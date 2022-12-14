@@ -1,0 +1,37 @@
+package utils
+
+import (
+	"context"
+
+	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_sms_api"
+)
+
+func SendRegSms(ctx context.Context, remoteAddr, phone, authCode string) error {
+	conn, err := ConnGrpc(remoteAddr)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+
+	client := extension_sms_api.NewExtensionSmsApiClient(conn)
+	_, err = client.SendRegSms(ctx, &extension_sms_api.SendRegSmsRequest{
+		Phone:    phone,
+		AuthCode: authCode,
+	})
+	return err
+}
+
+func SendResetSms(ctx context.Context, remoteAddr, phone, authCode string) error {
+	conn, err := ConnGrpc(remoteAddr)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+
+	client := extension_sms_api.NewExtensionSmsApiClient(conn)
+	_, err = client.SendResetSms(ctx, &extension_sms_api.SendResetSmsRequest{
+		Phone:    phone,
+		AuthCode: authCode,
+	})
+	return err
+}

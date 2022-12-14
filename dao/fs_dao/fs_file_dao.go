@@ -1,0 +1,71 @@
+package fs_dao
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+type FileInfoDbItem struct {
+	FileId       string `bson:"_id"`
+	FileName     string `bson:"fileName"`
+	FsId         string `bson:"fsId"`
+	FileSize     uint32 `bson:"fileSize"`
+	CreateTime   int64  `bson:"createTime"`
+	CreateUserId string `bson:"createUserId"`
+	OwnerType    int32  `bson:"ownerType"`
+	OwnerId      string `bson:"ownerId"`
+}
+
+func (item *FileInfoDbItem) ToFileInfo() *fs_api.FileInfo {
+	return &fs_api.FileInfo{
+		FileId:       item.FileId,
+		FileName:     item.FileName,
+		FileSize:     item.FileSize,
+		CreateTime:   item.CreateTime,
+		CreateUserId: item.CreateUserId,
+		OwnerType:    fs_api.FILE_OWNER_TYPE(item.OwnerType),
+		OwnerId:      item.OwnerId,
+	}
+}
+
+type _FsFileDao struct {
+	mc *mongo.Collection
+}
+
+func newFsFileDao(db *mongo.Database) (*_FsFileDao, error) {
+	mc := db.Collection(db_ns.DB_NS_FS + "file")
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"fsId", 1}},
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &_FsFileDao{mc: mc}, nil
+}
+
+func (db *_FsFileDao) Get(ctx context.Context, fsId, fileId string) (*FileInfoDbItem, error) {
+	retItem := &FileInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": fileId, "fsId": fsId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_FsFileDao) Insert(ctx context.Context, dbItem *FileInfoDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_FsFileDao) Exist(ctx context.Context, fsId, fileId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": fileId, "fsId": fsId})
+	return count > 0, err
+}
+
+func (db *_FsFileDao) SetOwner(ctx context.Context, fsId, fileId string, ownerType int32, ownerId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fileId, "fsId": fsId}, bson.M{"$set": bson.M{"ownerType": ownerType, "ownerId": ownerId}})
+	return err
+}

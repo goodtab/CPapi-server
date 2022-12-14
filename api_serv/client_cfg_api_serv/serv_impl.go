@@ -1,0 +1,56 @@
+package client_cfg_api_serv
+
+import (
+	"context"
+
+	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
+	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
+)
+
+type ClientCfgApiImpl struct {
+	client_cfg_api.UnimplementedClientCfgApiServer
+	canInvite bool
+}
+
+func NewClientCfgApiImpl(canInvite bool) *ClientCfgApiImpl {
+	return &ClientCfgApiImpl{
+		canInvite: canInvite,
+	}
+}
+
+func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api.GetCfgRequest) (*client_cfg_api.GetCfgResponse, error) {
+	menuItemList, err := client_cfg_dao.ExtraMenuDao.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	itemList := []*client_cfg_api.ExtraMenuItem{}
+	for _, menuItem := range menuItemList {
+		itemList = append(itemList, menuItem.ToExtraMenuItem())
+	}
+	adItemList, err := client_cfg_dao.AdDao.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	adList := []*client_cfg_api.AdItem{}
+	for _, adItem := range adItemList {
+		adList = append(adList, adItem.ToAdItem())
+	}
+	return &client_cfg_api.GetCfgResponse{
+		ItemList: itemList,
+		AdList:   adList,
+		ServerCap: &client_cfg_api.ServerCap{
+			ProjectDoc:       true,
+			ExpertQa:         true,
+			Sprit:            true,
+			Vc:               true,
+			Restrict:         true,
+			Search:           true,
+			Appraise:         true,
+			Issue:            true,
+			ProjectApp:       true,
+			ProjectBookStore: true,
+			ProjectBookShelf: true,
+		},
+		CanInvite: apiImpl.canInvite,
+	}, nil
+}

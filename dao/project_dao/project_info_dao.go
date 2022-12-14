@@ -1,0 +1,178 @@
+package project_dao
+
+import (
+	"context"
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+type BasicProjectInfoDbItem struct {
+	ProjectName string `bson:"projectName"`
+	ProjectDesc string `bson:"projectDesc"`
+}
+
+type ProjectInfoDbItem struct {
+	ProjectId         string                 `bson:"_id"`
+	BasicInfo         BasicProjectInfoDbItem `bson:"basicInfo"`
+	CreateTime        int64                  `bson:"createTime"`
+	UpdateTime        int64                  `bson:"updateTime"`
+	Closed            bool                   `bson:"closed"`
+	OwnerUserId       string                 `bson:"ownerUserId"`
+	DefaultChannelId  string                 `bson:"defaultChannelId"`
+	DefaultRoleId     string                 `bson:"defaultRoleId"`
+	DefaultDocSpaceId string                 `bson:"defaultDocSpaceId"`
+	ChannelFsId       string                 `bson:"channelFsId"`
+	WorkSnapShotFsId  string                 `bson:"workSnapShotFsId"`
+	ProjectFsId       string                 `bson:"projectFsId"`
+	IssueFsId         string                 `bson:"issueFsId"`
+	DocFsId           string                 `bson:"docFsId"`
+	EbookFsId         string                 `bson:"ebookFsId"`
+	ArtifactFsId      string                 `bson:"artifactFsId"`
+}
+
+func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
+	return &project_api.ProjectInfo{
+		ProjectId: item.ProjectId,
+		BasicInfo: &project_api.BasicProjectInfo{
+			ProjectName: item.BasicInfo.ProjectName,
+			ProjectDesc: item.BasicInfo.ProjectDesc,
+		},
+		CreateTime:        item.CreateTime,
+		UpdateTime:        item.UpdateTime,
+		Closed:            item.Closed,
+		OwnerUserId:       item.OwnerUserId,
+		DefaultChannelId:  item.DefaultChannelId,
+		DefaultRoleId:     item.DefaultRoleId,
+		DefaultDocSpaceId: item.DefaultDocSpaceId,
+		ChannelFsId:       item.ChannelFsId,
+		WorkSnapShotFsId:  item.WorkSnapShotFsId,
+		IssueFsId:         item.IssueFsId,
+		ProjectFsId:       item.ProjectFsId,
+		DocFsId:           item.DocFsId,
+		EbookFsId:         item.EbookFsId,
+		ArtifactFsId:      item.ArtifactFsId,
+		UserProjectPerm:   userProjectPerm,
+	}
+}
+
+func (item *ProjectInfoDbItem) ToProjectAdminInfo(displayName, logoUri string) *project_admin.ProjectInfo {
+	return &project_admin.ProjectInfo{
+		ProjectId:        item.ProjectId,
+		ProjectName:      item.BasicInfo.ProjectName,
+		ProjectDesc:      item.BasicInfo.ProjectDesc,
+		CreateTime:       item.CreateTime,
+		UpdateTime:       item.UpdateTime,
+		Closed:           item.Closed,
+		OwnerUserId:      item.OwnerUserId,
+		OwnerDisplayName: displayName,
+		OwnerLogoUri:     logoUri,
+		DefaultChannelId: item.DefaultChannelId,
+		DefaultRoleId:    item.DefaultRoleId,
+		ChannelFsId:      item.ChannelFsId,
+		WorkSnapShotFsId: item.WorkSnapShotFsId,
+		IssueFsId:        item.IssueFsId,
+		ProjectFsId:      item.ProjectFsId,
+		DocFsId:          item.DocFsId,
+		EbookFsId:        item.EbookFsId,
+		ArtifactFsId:     item.ArtifactFsId,
+
+		DefaultDocSpaceId: item.DefaultDocSpaceId,
+	}
+}
+
+type _ProjectInfoDao struct {
+	mc *mongo.Collection
+}
+
+func newProjectInfoDao(db *mongo.Database) (*_ProjectInfoDao, error) {
+	mc := db.Collection(db_ns.DB_NS_PROJECT + "info")
+	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.D{{"createTime", 1}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &_ProjectInfoDao{
+		mc: mc,
+	}, nil
+}
+
+func (db *_ProjectInfoDao) Insert(ctx context.Context, dbItem *ProjectInfoDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_ProjectInfoDao) Exist(ctx context.Context, projectId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": projectId})
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+func (db *_ProjectInfoDao) Get(ctx context.Context, projectId string) (*ProjectInfoDbItem, error) {
+	retItem := &ProjectInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": projectId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_ProjectInfoDao) UpdateByAdmin(ctx context.Context, dbItem *ProjectInfoDbItem) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.ProjectId}, bson.M{"$set": dbItem})
+	return err
+}
+
+func (db *_ProjectInfoDao) UpdateBasicInfo(ctx context.Context, projectId string, basicItem *BasicProjectInfoDbItem) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"basicInfo": basicItem, "updateTime": time.Now().UnixNano() / 1e6}})
+	return err
+}
+
+func (db *_ProjectInfoDao) ListById(ctx context.Context, projectIdList []string, filterClosed, closed bool) ([]*ProjectInfoDbItem, error) {
+	query := bson.M{"_id": bson.M{"$in": projectIdList}}
+	if filterClosed {
+		query["closed"] = closed
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"updateTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ProjectInfoDao) CountAll(ctx context.Context) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{})
+	return uint32(count), err
+}
+
+func (db *_ProjectInfoDao) ListAll(ctx context.Context, offset, limit int64) ([]*ProjectInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ProjectInfoDao) UpdateCloseFlag(ctx context.Context, projectId string, closeFlag bool) error {
+	nowTime := time.Now().UnixNano() / 1e6
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"closed": closeFlag, "updateTime": nowTime}})
+	return err
+}
+
+func (db *_ProjectInfoDao) UpdateProject(ctx context.Context, dbItem *ProjectInfoDbItem) error {
+	_, err := db.mc.UpdateByID(ctx, dbItem.ProjectId, bson.M{"$set": dbItem})
+	return err
+}
+
+func (db *_ProjectInfoDao) SetOwner(ctx context.Context, projectId, ownerUserId string, nowTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"ownerUserId": ownerUserId, "updateTime": nowTime}})
+	return err
+}

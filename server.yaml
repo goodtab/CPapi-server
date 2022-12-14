@@ -1,0 +1,72 @@
+grpcPort: 5000
+httpPort: 8088
+metricPort: 2121
+logging:
+  grpc: "logs/grpc.log"
+  task: "logs/task.log"
+  webhook: "logs/webhook.log"
+  search: "logs/search.log"
+  reg: "logs/reg.log"
+  mqtt: "logs/mqtt.log"
+webAddr: "http://your_host:8088"
+dataBase:
+  mongo:
+    url: your_mongo_url
+    dataBase: your_mongo_db
+  emitter:
+    urls:
+      - "tcp://emitter_host:8080"
+    secretKey: your_emitter_key
+  fileStore:
+    remoteAddr: "storage:5002"
+  redis:
+    addr: your_redis_host:6379
+    passWord: your_redis_password
+  mail:
+    remoteAddr: "mail:5003"
+  sms:
+    remoteAddr: "sms:5004"
+  es:
+    addrs: []
+    userName: ""
+    password: ""
+clientCfg:
+  brokerAddr: "tcp://your_server_host:8080"
+  serverAddr: "your_server_host:5000"
+  canInvite: false
+admin:
+  enable: true
+  secret: your_admin_secret
+restrict:
+  project:
+    maxOpenChannel: 200
+    maxMemberCount: 10
+    maxDocSpaceCount: 10
+    maxDocCount: 1000
+  projectFs:
+    hasTtl: false
+    maxFileSize: 1M
+    totalSize: 1G
+    autoRemoveOldFile: true
+  channelFs:
+    hasTtl: true
+    ttl: 3d
+    maxFileSize: 20M
+    totalSize: 1G
+    autoRemoveOldFile: true
+  snapShotFs:
+    hasTtl: true
+    ttl: 14d
+    maxFileSize: 5M
+    totalSize: 1G
+    autoRemoveOldFile: true
+  issueFs:
+    hasTtl: false
+    maxFileSize: 20M
+    totalSize: 1G
+    autoRemoveOldFile: true
+  docFs:
+    hasTtl: false
+    maxFileSize: 20M
+    totalSize: 1G
+    autoRemoveOldFile: true

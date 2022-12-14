@@ -1,0 +1,17 @@
+package project_api_serv
+
+import "jihulab.com/linksaas/proto-gen-go/project_api"
+
+type ProjectList []*project_api.ProjectInfo
+
+func (l ProjectList) Len() int {
+	return len(l)
+}
+
+func (l ProjectList) Swap(i, j int) {
+	l[i], l[j] = l[j], l[i]
+}
+
+func (l ProjectList) Less(i, j int) bool {
+	return l[i].UpdateTime < l[j].UpdateTime
+}

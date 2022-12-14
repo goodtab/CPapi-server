@@ -1,0 +1,289 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/elastic/go-elasticsearch/v7"
+	"github.com/go-redis/redis/v8"
+	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
+	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
+	grpc_recovery "github.com/grpc-ecosystem/go-grpc-middleware/recovery"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"google.golang.org/grpc"
+	"gopkg.in/natefinch/lumberjack.v2"
+	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
+	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"jihulab.com/linksaas/proto-gen-go/external_events_api"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_app_api"
+	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
+	"jihulab.com/linksaas/proto-gen-go/project_award_api"
+	"jihulab.com/linksaas/proto-gen-go/project_book_shelf_api"
+	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
+	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
+	"jihulab.com/linksaas/proto-gen-go/project_expert_qa_api"
+	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
+	"jihulab.com/linksaas/proto-gen-go/project_member_api"
+	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
+	"jihulab.com/linksaas/proto-gen-go/project_vc_api"
+	"jihulab.com/linksaas/proto-gen-go/robot_api"
+	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
+	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
+	"jihulab.com/linksaas/proto-gen-go/search_api"
+	"jihulab.com/linksaas/proto-gen-go/short_note_api"
+	"jihulab.com/linksaas/proto-gen-go/user_api"
+	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
+	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
+	"jihulab.com/linksaas/server/admin-proto-gen-go/fs_admin"
+	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
+	"jihulab.com/linksaas/server/admin-proto-gen-go/user_admin"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/client_cfg_admin_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/fs_admin_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/project_admin_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/user_admin_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/fs_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/link_aux_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_app_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_award_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_book_shelf_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_channel_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_expert_qa_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_issue_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_vc_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/robot_metric_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/search_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/user_kb_api_serv"
+	"jihulab.com/linksaas/server/api-server/bg_runner"
+	"jihulab.com/linksaas/server/api-server/config"
+	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/metric_serv"
+	"jihulab.com/linksaas/server/api-server/notice_serv"
+)
+
+var grpcServer *grpc.Server
+var fsRemoteAddr string
+var fsServ *fs_api_serv.FsApiImpl
+
+func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
+	clientOpts := options.Client().ApplyURI(dbUrl).SetConnectTimeout(10 * time.Second)
+	client, err := mongo.Connect(context.Background(), clientOpts)
+	if err != nil {
+		return nil, err
+	}
+	return client.Database(dbName), nil
+}
+
+func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logger, exitChan chan error) {
+	grpcServer = grpc.NewServer(grpc.StreamInterceptor(
+		grpc_middleware.ChainStreamServer(
+			grpc_zap.StreamServerInterceptor(grpcLogger),
+			grpc_recovery.StreamServerInterceptor(),
+			metric_serv.StreamServerInterceptor(),
+		)),
+		grpc.UnaryInterceptor(
+			grpc_middleware.ChainUnaryServer(
+				grpc_zap.UnaryServerInterceptor(grpcLogger),
+				grpc_recovery.UnaryServerInterceptor(),
+				metric_serv.UnaryServerInterceptor(),
+			)),
+	)
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite))
+	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
+	project_api.RegisterProjectApiServer(grpcServer, project_api_serv.NewProjectApiImpl(&servCfg.Restrict))
+	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})
+	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
+	var err error
+	fsServ, err = fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr)
+	if err != nil {
+		exitChan <- err
+		return
+	}
+	fs_api.RegisterFsApiServer(grpcServer, fsServ)
+	events_api.RegisterEventsApiServer(grpcServer, &events_api_serv.EventsApiImpl{})
+	external_events_api.RegisterExternalEventsApiServer(grpcServer, external_events_api_serv.NewExternalEventsApiImpl(servCfg.WebAddr))
+	project_issue_api.RegisterProjectIssueApiServer(grpcServer, &project_issue_api_serv.ProjectIssueApiImpl{})
+	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
+	project_appraise_api.RegisterProjectAppraiseApiServer(grpcServer, &project_appraise_api_serv.ProjectAppraiseApiImpl{})
+	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
+	project_vc_api.RegisterProjectVcApiServer(grpcServer, project_vc_api_serv.NewProjectVcApiImpl(servCfg.WebAddr))
+	project_app_api.RegisterProjectAppApiServer(grpcServer, project_app_api_serv.NewProjectAppApiImpl(servCfg.WebAddr))
+	project_expert_qa_api.RegisterProjectExpertQaApiServer(grpcServer, &project_expert_qa_api_serv.ProjectExpertQaApiImpl{})
+	project_award_api.RegisterProjectAwardApiServer(grpcServer, &project_award_api_serv.ProjectAwardApiImpl{})
+	user_kb_api.RegisterUserKbApiServer(grpcServer, &user_kb_api_serv.UserKbApiImpl{})
+	link_aux_api.RegisterLinkAuxApiServer(grpcServer, &link_aux_api_serv.LinkAuxApiImpl{})
+	search_api.RegisterSearchApiServer(grpcServer, &search_api_serv.SearchApiImpl{})
+	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
+	robot_api.RegisterRobotApiServer(grpcServer, robot_api_serv.NewRobotApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.ClientCfg.ServerAddr))
+	robot_metric_api.RegisterRobotMetricApiServer(grpcServer, &robot_metric_api_serv.RobotMetricApiImpl{})
+	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
+
+	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
+
+	if servCfg.Admin.Enable {
+		fs_admin.RegisterFsAdminApiServer(grpcServer, fs_admin_serv.NewFsAdminApiImpl(servCfg.Admin.Secret))
+		user_admin.RegisterUserAdminApiServer(grpcServer, user_admin_serv.NewUserAdminApiImpl(servCfg.Admin.Secret))
+		project_admin.RegisterProjectAdminApiServer(grpcServer, project_admin_serv.NewProjectAdminApiImpl(servCfg.Admin.Secret, &servCfg.Restrict))
+		client_cfg_admin.RegisterClientCfgAdminApiServer(grpcServer, client_cfg_admin_serv.NewClientCfgAdminApiImpl(servCfg.Admin.Secret))
+	}
+
+	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
+	if err != nil {
+		exitChan <- err
+		return
+	}
+	li, err := net.ListenTCP("tcp4", addr)
+	if err != nil {
+		exitChan <- err
+		return
+	}
+	fmt.Println("server start......")
+	err = grpcServer.Serve(li)
+	if err != nil {
+		exitChan <- err
+		return
+	}
+}
+
+func initLogger(logpath string, lv zapcore.Level) *zap.Logger {
+	hook := lumberjack.Logger{
+		Filename:   logpath,
+		LocalTime:  true,
+		MaxSize:    100,
+		MaxBackups: 30,
+		MaxAge:     30,
+		Compress:   false,
+	}
+
+	encoderConfig := zapcore.EncoderConfig{
+		TimeKey:        "time",
+		LevelKey:       "level",
+		NameKey:        "logger",
+		CallerKey:      "linenum",
+		MessageKey:     "msg",
+		StacktraceKey:  "stacktrace",
+		LineEnding:     zapcore.DefaultLineEnding,
+		EncodeLevel:    zapcore.CapitalLevelEncoder,
+		EncodeTime:     zapcore.ISO8601TimeEncoder,
+		EncodeDuration: zapcore.SecondsDurationEncoder,
+		EncodeCaller:   zapcore.FullCallerEncoder,
+		EncodeName:     zapcore.FullNameEncoder,
+	}
+
+	core := zapcore.NewCore(
+		zapcore.NewJSONEncoder(encoderConfig),
+		zapcore.AddSync(&hook),
+		lv,
+	)
+	return zap.New(core)
+}
+
+func main() {
+	if len(os.Args) != 2 {
+		fmt.Printf("Usage:%s [config file]\n", os.Args[0])
+		return
+	}
+	servCfg, err := config.ReadConfig(os.Args[1])
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fsRemoteAddr = servCfg.DataBase.FileStore.RemoteAddr
+
+	//init logger
+	grpcLogger := initLogger(servCfg.Logging.Grpc, zap.WarnLevel)
+	defer grpcLogger.Sync()
+	taskLogger := initLogger(servCfg.Logging.Task, zap.InfoLevel)
+	defer taskLogger.Sync()
+	webhookLogger := initLogger(servCfg.Logging.Webhook, zap.InfoLevel)
+	defer taskLogger.Sync()
+	searchLogger := initLogger(servCfg.Logging.Search, zap.InfoLevel)
+	defer searchLogger.Sync()
+	regLogger := initLogger(servCfg.Logging.Reg, zap.InfoLevel)
+	defer regLogger.Sync()
+	mqttLogger := initLogger(servCfg.Logging.Mqtt, zap.WarnLevel)
+	defer mqttLogger.Sync()
+	go func() {
+		for {
+			time.Sleep(30 * time.Second)
+			grpcLogger.Sync()
+			taskLogger.Sync()
+			taskLogger.Sync()
+			searchLogger.Sync()
+			regLogger.Sync()
+			mqttLogger.Sync()
+		}
+	}()
+
+	mongoDb, err := connMongoDb(servCfg.DataBase.Mongo.Url, servCfg.DataBase.Mongo.DataBase)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	rdb := redis.NewClient(&redis.Options{
+		Addr:     servCfg.DataBase.Redis.Addr,
+		Password: servCfg.DataBase.Redis.PassWord,
+	})
+	esClient, err := elasticsearch.NewClient(elasticsearch.Config{
+		Addresses: servCfg.DataBase.Es.Addrs,
+		Username:  servCfg.DataBase.Es.UserName,
+		Password:  servCfg.DataBase.Es.Password,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	err = dao.InitDao(mongoDb, rdb, esClient, searchLogger)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	err = notice_serv.Init(servCfg.DataBase.Emitter.Urls, servCfg.DataBase.Emitter.SecretKey, mqttLogger)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	exitChan := make(chan error, 10)
+	go func() {
+		sigChan := make(chan os.Signal, 1)
+		signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
+		<-sigChan
+		exitChan <- errors.New("catch signal")
+	}()
+	bg_runner.StartBgRunner(4, taskLogger, exitChan)
+	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
+	go runGrpcServer(servCfg, grpcLogger, regLogger, exitChan)
+	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)
+	err = <-exitChan
+	fmt.Println(err)
+	if grpcServer != nil {
+		fmt.Println("graceful stop server")
+		grpcServer.GracefulStop()
+		fmt.Println("wait exiting.....")
+		time.Sleep(3 * time.Second)
+	}
+}
