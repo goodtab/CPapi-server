@@ -230,6 +230,34 @@ func (db *_IssueDao) List(ctx context.Context, projectId string, listParam *proj
 	return retList, err
 }
 
+type IssueIdDbItem struct {
+	IssueId string `bson:"_id"`
+}
+
+func (db *_IssueDao) ListId(ctx context.Context, projectId string, listParam *project_issue_api.ListParam,
+	sortKey project_issue_api.SORT_KEY, sortType project_issue_api.SORT_TYPE, maxCount int64) ([]string, error) {
+	if maxCount == 0 {
+		return []string{}, nil
+	}
+	query := db.genListQuery(listParam)
+	query["projectId"] = projectId
+	sortParam := db.genSortItem(sortKey, sortType)
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(sortParam).SetLimit(maxCount).SetProjection(bson.M{"_id": 1}))
+	if err != nil {
+		return nil, err
+	}
+	tmpList := []*IssueIdDbItem{}
+	err = cursor.All(ctx, &tmpList)
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpItem := range tmpList {
+		retList = append(retList, tmpItem.IssueId)
+	}
+	return retList, nil
+}
+
 func (db *_IssueDao) ListById(ctx context.Context, projectId string, issueIdList []string) ([]*IssueInfoDbItem, error) {
 	if len(issueIdList) == 0 {
 		return []*IssueInfoDbItem{}, nil
