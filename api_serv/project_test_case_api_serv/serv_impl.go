@@ -463,6 +463,14 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveEntry(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
+		//删除rule
+		err = test_case_dao.RuleDao.RemoveByEntry(sessCtx, req.ProjectId, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		//TODO 删除metric
+		//TODO 删除content
+		//TODO 删除result
 		return &project_test_case_api.RemoveEntryResponse{
 			Code: project_test_case_api.RemoveEntryResponse_CODE_OK,
 		}, nil
