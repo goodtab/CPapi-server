@@ -10,7 +10,8 @@ import (
 )
 
 const (
-	COUNTER_KEY_ISSUE_ID = "issueId"
+	COUNTER_KEY_ISSUE_ID     = "issueId"
+	COUNTER_KEY_TEST_CASE_ID = "testCaseId"
 )
 
 type ProjectCounterDbItem struct {
@@ -44,6 +45,12 @@ func (db *_ProjectCounterDao) Insert(ctx context.Context, projectId, counterKey 
 		Value:      0,
 	})
 	return err
+}
+
+func (db *_ProjectCounterDao) Exist(ctx context.Context, projectId, counterKey string) (bool, error) {
+	counterId := db.genCounterId(projectId, counterKey)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": counterId})
+	return count > 0, err
 }
 
 func (db *_ProjectCounterDao) GetNextValue(ctx context.Context, projectId, counterKey string) (uint64, error) {

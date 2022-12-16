@@ -19,6 +19,10 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
+	err = project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_TEST_CASE_ID)
+	if err != nil {
+		return err
+	}
 	//创建默认和管理员角色
 	roleId := uuid.NewString()
 	err = project_dao.MemberRoleDao.Insert(ctx, &project_dao.RoleInfoDbItem{
