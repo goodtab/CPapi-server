@@ -83,6 +83,16 @@ func (db *_EntryDao) ListByParent(ctx context.Context, projectId, parentEntryId 
 	return retList, err
 }
 
+func (db *_EntryDao) ListById(ctx context.Context, projectId string, entryIdList []string) ([]*EntryDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": entryIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*EntryDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_EntryDao) UpdateTitle(ctx context.Context, projectId, entryId, title string, nowTime int64, updateUserId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId},
 		bson.M{"$set": bson.M{

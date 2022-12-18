@@ -6,6 +6,7 @@ var EntryDao *_EntryDao
 var RuleDao *_RuleDao
 var ContentDao *_ContentDao
 var MetricDao *_MetricDao
+var ResultDao *_ResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	EntryDao, err = newEntryDao(mgoDb)
@@ -24,6 +25,9 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
+	ResultDao, err = newResultDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }
