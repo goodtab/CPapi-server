@@ -85,7 +85,8 @@ func (apiImpl *ProjectTestCaseApiImpl) AddRule(ctx context.Context, req *project
 			return nil, err
 		}
 		return &project_test_case_api.AddRuleResponse{
-			Code: project_test_case_api.AddRuleResponse_CODE_OK,
+			Code:   project_test_case_api.AddRuleResponse_CODE_OK,
+			RuleId: ruleId,
 		}, nil
 	})
 	if err != nil {

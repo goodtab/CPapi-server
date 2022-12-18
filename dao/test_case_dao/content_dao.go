@@ -61,3 +61,8 @@ func (db *_ContentDao) Get(ctx context.Context, projectId, entryId string) (*Con
 	err := db.mc.FindOne(ctx, bson.M{"_id": entryId, "projectId": projectId}).Decode(retItem)
 	return retItem, err
 }
+
+func (db *_ContentDao) Remove(ctx context.Context, projectId, entryId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": entryId, "projectId": projectId})
+	return err
+}
