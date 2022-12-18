@@ -34,6 +34,7 @@ type ProjectInfoDbItem struct {
 	DocFsId           string                 `bson:"docFsId"`
 	EbookFsId         string                 `bson:"ebookFsId"`
 	ArtifactFsId      string                 `bson:"artifactFsId"`
+	TestCaseFsId      string                 `bson:"testCaseFsId"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -57,6 +58,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DocFsId:           item.DocFsId,
 		EbookFsId:         item.EbookFsId,
 		ArtifactFsId:      item.ArtifactFsId,
+		TestCaseFsId:      item.TestCaseFsId,
 		UserProjectPerm:   userProjectPerm,
 	}
 }
@@ -120,11 +122,6 @@ func (db *_ProjectInfoDao) Get(ctx context.Context, projectId string) (*ProjectI
 	retItem := &ProjectInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": projectId}).Decode(retItem)
 	return retItem, err
-}
-
-func (db *_ProjectInfoDao) UpdateByAdmin(ctx context.Context, dbItem *ProjectInfoDbItem) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.ProjectId}, bson.M{"$set": dbItem})
-	return err
 }
 
 func (db *_ProjectInfoDao) UpdateBasicInfo(ctx context.Context, projectId string, basicItem *BasicProjectInfoDbItem) error {

@@ -73,7 +73,11 @@ func (db *_ResultDao) Insert(ctx context.Context, dbItem *ResultDbItem) error {
 }
 
 func (db *_ResultDao) Exist(ctx context.Context, projectId, entryId, resultId string) (bool, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": resultId, "projectId": projectId, "entryId": entryId})
+	query := bson.M{"_id": resultId, "projectId": projectId}
+	if entryId != "" {
+		query["entryId"] = entryId
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return count > 0, err
 }
 

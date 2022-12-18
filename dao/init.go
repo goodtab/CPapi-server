@@ -2,6 +2,8 @@ package dao
 
 import (
 	"context"
+	"fmt"
+	"os"
 
 	"github.com/elastic/go-elasticsearch/v7"
 	"github.com/go-redis/redis/v8"
@@ -35,6 +37,7 @@ var CacheDao *_CacheDao
 var KeywordDao *_KeywordDao
 var BgTaskDao *_BgTaskDao
 var MsgDataDao *_MsgDataDao
+var VersionDao *_VersionDao
 
 func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.Client, searchLogger *zap.Logger) (err error) {
 	_mongoClient = mgoDb.Client()
@@ -54,6 +57,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
+	VersionDao, err = newVersionDao(mgoDb)
+	if err != nil {
+		return
+	}
+
 	err = issue_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -137,6 +145,13 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 
+	go func() {
+		upErr := upgradeDb()
+		if upErr != nil {
+			fmt.Println(upErr)
+			os.Exit(1)
+		}
+	}()
 	return
 }
 

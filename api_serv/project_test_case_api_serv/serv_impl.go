@@ -87,16 +87,6 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		indexId := uint64(0)
 		if req.EntryType == project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_TC { //只有测试用例需要TestCaseIndex
-			exist, err := project_dao.ProjectCounterDao.Exist(sessCtx, req.ProjectId, project_dao.COUNTER_KEY_TEST_CASE_ID)
-			if err != nil {
-				return nil, err
-			}
-			if !exist {
-				err = project_dao.ProjectCounterDao.Insert(sessCtx, req.ProjectId, project_dao.COUNTER_KEY_TEST_CASE_ID)
-				if err != nil {
-					return nil, err
-				}
-			}
 			indexId, err = project_dao.ProjectCounterDao.GetNextValue(sessCtx, req.ProjectId, project_dao.COUNTER_KEY_TEST_CASE_ID)
 			if err != nil {
 				return nil, err

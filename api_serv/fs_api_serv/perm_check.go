@@ -6,9 +6,11 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_book_shelf_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -81,6 +83,8 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 			return false, nil
 		}
 		return true, nil
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE_RESULT) {
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	}
 	return false, nil
 }
@@ -131,16 +135,31 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 }
 
 func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, projectId string, ownerType fs_api.FILE_OWNER_TYPE, ownerId string) (bool, error) {
+	memberExist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
+	if err != nil {
+		return false, err
+	}
+	if !memberExist {
+		return false, nil
+	}
 	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHANNEL {
 		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, ownerId, userId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE ||
-		ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_WORK_SNAPSHOT ||
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
+		return issue_dao.IssueDao.Exist(ctx, projectId, ownerId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_WORK_SNAPSHOT ||
 		ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
-		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
+		return true, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC {
 		return project_doc_dao.DocDao.Exist(ctx, projectId, "", ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_BOOK {
 		return project_book_shelf_dao.BookDao.Exist(ctx, projectId, ownerId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_ARTIFACT {
+		//无法通过接口设置
+		return false, nil
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE {
+		return test_case_dao.EntryDao.Exist(ctx, projectId, ownerId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE_RESULT {
+		return test_case_dao.ResultDao.Exist(ctx, projectId, "", ownerId)
 	}
 	return false, nil
 }
