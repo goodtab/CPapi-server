@@ -69,7 +69,10 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 			}, nil
 		}
 		if parentEntryItem.EntryType != uint32(project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR) {
-			//FIXME 缺少错误类型
+			return &project_test_case_api.CreateEntryResponse{
+				Code:   project_test_case_api.CreateEntryResponse_CODE_PARENT_NOT_DIR,
+				ErrMsg: "父节点不是目录",
+			}, nil
 		}
 	}
 

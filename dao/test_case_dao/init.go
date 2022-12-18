@@ -4,6 +4,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 
 var EntryDao *_EntryDao
 var RuleDao *_RuleDao
+var ContentDao *_ContentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	EntryDao, err = newEntryDao(mgoDb)
@@ -11,6 +12,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	RuleDao, err = newRuleDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ContentDao, err = newContentDao(mgoDb)
 	if err != nil {
 		return
 	}
