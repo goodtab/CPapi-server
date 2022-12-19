@@ -74,7 +74,7 @@ func (apiImpl *ProjectTestCaseApiImpl) AddResult(ctx context.Context, req *proje
 			BasicResult: test_case_dao.BasicResultDbItem{
 				Desc:            req.BasicResult.Desc,
 				ResultType:      uint32(req.BasicResult.ResultType),
-				ResultFrom:      req.BasicResult.ResultFrom,
+				ResultFrom:      uint32(req.BasicResult.ResultFrom),
 				ImageFileIdList: req.BasicResult.ImageFileIdList,
 				ExtraFileIdList: req.BasicResult.ExtraFileIdList,
 			},

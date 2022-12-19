@@ -13,7 +13,7 @@ import (
 type BasicResultDbItem struct {
 	Desc            string   `bson:"desc"`
 	ResultType      uint32   `bson:"resultType"`
-	ResultFrom      string   `bson:"resultFrom"`
+	ResultFrom      uint32   `bson:"resultFrom"`
 	ImageFileIdList []string `bson:"imageFileIdList"`
 	ExtraFileIdList []string `bson:"extraFileIdList"`
 }
@@ -35,7 +35,7 @@ func (item *ResultDbItem) ToResult() *project_test_case_api.Result {
 		BasicResult: &project_test_case_api.BasicResult{
 			Desc:            item.BasicResult.Desc,
 			ResultType:      project_test_case_api.RESULT_TYPE(item.BasicResult.ResultType),
-			ResultFrom:      item.BasicResult.ResultFrom,
+			ResultFrom:      project_test_case_api.RESULT_FROM(item.BasicResult.ResultFrom),
 			ImageFileIdList: item.BasicResult.ImageFileIdList,
 			ExtraFileIdList: item.BasicResult.ExtraFileIdList,
 		},
