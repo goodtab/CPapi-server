@@ -94,7 +94,8 @@ func (apiImpl *ProjectTestCaseApiImpl) SetTestContent(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateContentEvent(sessionItem, projectItem, entryItem)
 	return ret.(*project_test_case_api.SetTestContentResponse), nil
 }
 

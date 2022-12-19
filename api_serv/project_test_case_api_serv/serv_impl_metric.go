@@ -90,7 +90,8 @@ func (apiImpl *ProjectTestCaseApiImpl) AddMetric(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addAddMetricEvent(sessionItem, req, projectItem, entryItem, metricId, nowTime)
 	return ret.(*project_test_case_api.AddMetricResponse), nil
 }
 
@@ -140,7 +141,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateMetric(ctx context.Context, req *pr
 	}
 
 	//检查指标是否存在
-	_, err = test_case_dao.MetricDao.Get(ctx, req.ProjectId, req.EntryId, req.MetricId)
+	metricItem, err := test_case_dao.MetricDao.Get(ctx, req.ProjectId, req.EntryId, req.MetricId)
 	if err != nil {
 		return &project_test_case_api.UpdateMetricResponse{
 			Code:   project_test_case_api.UpdateMetricResponse_CODE_NO_METRIC,
@@ -171,7 +172,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateMetric(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateMetricEvent(sessionItem, req, projectItem, entryItem, metricItem, nowTime)
 	return ret.(*project_test_case_api.UpdateMetricResponse), nil
 }
 
@@ -205,7 +207,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveMetric(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查entry是否存在
-	_, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+	entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
 		return &project_test_case_api.RemoveMetricResponse{
 			Code:   project_test_case_api.RemoveMetricResponse_CODE_NO_ENTRY,
@@ -213,7 +215,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveMetric(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查指标是否存在
-	_, err = test_case_dao.MetricDao.Get(ctx, req.ProjectId, req.EntryId, req.MetricId)
+	metricItem, err := test_case_dao.MetricDao.Get(ctx, req.ProjectId, req.EntryId, req.MetricId)
 	if err != nil {
 		return &project_test_case_api.RemoveMetricResponse{
 			Code:   project_test_case_api.RemoveMetricResponse_CODE_NO_METRIC,
@@ -239,7 +241,8 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveMetric(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveMetricEvent(sessionItem, projectItem, entryItem, metricItem)
 	return ret.(*project_test_case_api.RemoveMetricResponse), nil
 }
 

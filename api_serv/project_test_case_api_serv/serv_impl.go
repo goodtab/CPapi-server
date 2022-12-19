@@ -64,7 +64,9 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 	}
 
 	//检查父节点
-	parentEntryItem := &test_case_dao.EntryDbItem{}
+	parentEntryItem := &test_case_dao.EntryDbItem{
+		Title: "根目录",
+	}
 	if req.ParentEntryId != "" {
 		parentEntryItem, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.ParentEntryId)
 		if err != nil {
@@ -121,7 +123,8 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateEntryEvent(sessionItem, req, projectItem, parentEntryItem, entryId, nowTime)
 	return ret.(*project_test_case_api.CreateEntryResponse), nil
 }
 
@@ -280,28 +283,32 @@ func (apiImpl *ProjectTestCaseApiImpl) SetParentEntry(ctx context.Context, req *
 	}
 
 	//检查entry是否存在
-	_, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+	entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
 		return &project_test_case_api.SetParentEntryResponse{
 			Code:   project_test_case_api.SetParentEntryResponse_CODE_NO_ENTRY,
 			ErrMsg: "节点不存在",
 		}, nil
 	}
-	//检查目标节点
-	parentEntryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.ParentEntryId)
-	if err != nil {
-		return &project_test_case_api.SetParentEntryResponse{
-			Code:   project_test_case_api.SetParentEntryResponse_CODE_NO_PARENT,
-			ErrMsg: "目标节点不存在",
-		}, nil
+	parentEntryItem := &test_case_dao.EntryDbItem{
+		Title: "根节点",
 	}
-	if parentEntryItem.EntryType != uint32(project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR) {
-		return &project_test_case_api.SetParentEntryResponse{
-			Code:   project_test_case_api.SetParentEntryResponse_CODE_PARENT_NOT_DIR,
-			ErrMsg: "目标节点不是目录",
-		}, nil
+	if req.ParentEntryId != "" {
+		//检查目标节点
+		parentEntryItem, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.ParentEntryId)
+		if err != nil {
+			return &project_test_case_api.SetParentEntryResponse{
+				Code:   project_test_case_api.SetParentEntryResponse_CODE_NO_PARENT,
+				ErrMsg: "目标节点不存在",
+			}, nil
+		}
+		if parentEntryItem.EntryType != uint32(project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR) {
+			return &project_test_case_api.SetParentEntryResponse{
+				Code:   project_test_case_api.SetParentEntryResponse_CODE_PARENT_NOT_DIR,
+				ErrMsg: "目标节点不是目录",
+			}, nil
+		}
 	}
-
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -321,7 +328,8 @@ func (apiImpl *ProjectTestCaseApiImpl) SetParentEntry(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addMoveEntryEvent(sessionItem, projectItem, entryItem, parentEntryItem, nowTime)
 	return ret.(*project_test_case_api.SetParentEntryResponse), nil
 }
 
@@ -364,7 +372,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateEntryTitle(ctx context.Context, req
 	}
 
 	//检查entry是否存在
-	_, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+	entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
 		return &project_test_case_api.UpdateEntryTitleResponse{
 			Code:   project_test_case_api.UpdateEntryTitleResponse_CODE_NO_ENTRY,
@@ -391,7 +399,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateEntryTitle(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateEntryTitleEvent(sessionItem, req, projectItem, entryItem, nowTime)
 	return ret.(*project_test_case_api.UpdateEntryTitleResponse), nil
 }
 
@@ -432,7 +441,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveEntry(ctx context.Context, req *pro
 		}, nil
 	}
 
-	_, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+	entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
 		return &project_test_case_api.RemoveEntryResponse{
 			Code:   project_test_case_api.RemoveEntryResponse_CODE_NO_ENTRY,
@@ -488,6 +497,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveEntry(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveEntryEvent(sessionItem, projectItem, entryItem)
 	return ret.(*project_test_case_api.RemoveEntryResponse), nil
 }

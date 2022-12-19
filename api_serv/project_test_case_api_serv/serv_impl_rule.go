@@ -92,7 +92,8 @@ func (apiImpl *ProjectTestCaseApiImpl) AddRule(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addAddRuleEvent(sessionItem, req, projectItem, entryItem, ruleId, nowTime)
 	return ret.(*project_test_case_api.AddRuleResponse), nil
 }
 
@@ -141,7 +142,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateRule(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查规则是否存在
-	_, err = test_case_dao.RuleDao.Get(ctx, req.ProjectId, req.EntryId, req.RuleId)
+	ruleItem, err := test_case_dao.RuleDao.Get(ctx, req.ProjectId, req.EntryId, req.RuleId)
 	if err != nil {
 		return &project_test_case_api.UpdateRuleResponse{
 			Code:   project_test_case_api.UpdateRuleResponse_CODE_NO_RULE,
@@ -173,7 +174,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateRule(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateRuleEvent(sessionItem, req, projectItem, entryItem, ruleItem, nowTime)
 	return ret.(*project_test_case_api.UpdateRuleResponse), nil
 }
 
@@ -208,7 +210,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveRule(ctx context.Context, req *proj
 	}
 
 	//检查entry是否存在
-	_, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+	entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
 		return &project_test_case_api.RemoveRuleResponse{
 			Code:   project_test_case_api.RemoveRuleResponse_CODE_NO_ENTRY,
@@ -216,7 +218,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveRule(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查规则是否存在
-	_, err = test_case_dao.RuleDao.Get(ctx, req.ProjectId, req.EntryId, req.RuleId)
+	ruleItem, err := test_case_dao.RuleDao.Get(ctx, req.ProjectId, req.EntryId, req.RuleId)
 	if err != nil {
 		return &project_test_case_api.RemoveRuleResponse{
 			Code:   project_test_case_api.RemoveRuleResponse_CODE_NO_RULE,
@@ -242,7 +244,8 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveRule(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveRuleEvent(sessionItem, projectItem, entryItem, ruleItem)
 	return ret.(*project_test_case_api.RemoveRuleResponse), nil
 }
 
