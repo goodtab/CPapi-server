@@ -17,6 +17,11 @@ import (
 
 type ProjectTestCaseApiImpl struct {
 	project_test_case_api.UnimplementedProjectTestCaseApiServer
+	remoteAddr string
+}
+
+func NewProjectTestCaseApiImpl(remoteAddr string) *ProjectTestCaseApiImpl {
+	return &ProjectTestCaseApiImpl{remoteAddr: remoteAddr}
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *project_test_case_api.CreateEntryRequest) (*project_test_case_api.CreateEntryResponse, error) {

@@ -26,6 +26,8 @@ dataBase:
     remoteAddr: "mail:5003"
   sms:
     remoteAddr: "sms:5004"
+  genTestCode:
+    remoteAddr: "testCode:5005"
   es:
     addrs: []
     userName: ""

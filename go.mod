@@ -22,7 +22,7 @@ require (
 	gopkg.in/yaml.v2 v2.4.0
 	jihulab.com/linksaas/proto-gen-go v0.0.0-20221218050739-53f72831be00
 	jihulab.com/linksaas/server/admin-proto-gen-go v0.0.0-20221212092626-1604563e1adf
-	jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221211051928-6ced63f76306
+	jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb
 	jihulab.com/linksaas/webhook v0.0.0-20220828093859-0367fa05bdbf
 )
 
