@@ -254,6 +254,10 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 		return nil, err
 	}
 
+	childCount, err := test_case_dao.EntryDao.CountByParent(ctx, req.ProjectId, req.EntryId)
+	if err != nil {
+		return nil, err
+	}
 	if req.EntryId == "" {
 		userItem, err := user_dao.UserInfoDao.Get(ctx, projectItem.OwnerUserId)
 		if err != nil {
@@ -282,6 +286,7 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 				UpdateDisplayName: userItem.BasicInfo.DisplayName,
 				UpdateLogoUri:     userItem.BasicInfo.LogoUri,
 			},
+			ChildCount: childCount,
 		}, nil
 	} else {
 		//获取节点数据
@@ -318,6 +323,7 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 			Code:            project_test_case_api.GetEntryResponse_CODE_OK,
 			PathElementList: pathElementList,
 			Entry:           entry,
+			ChildCount:      childCount,
 		}, nil
 	}
 }
