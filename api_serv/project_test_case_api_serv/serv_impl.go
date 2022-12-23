@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -130,68 +131,50 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *project_test_case_api.ListEntryRequest) (*project_test_case_api.ListEntryResponse, error) {
-	emptyPathElementList := []*project_test_case_api.PathElement{}
 	emptyEntryList := []*project_test_case_api.Entry{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_test_case_api.ListEntryResponse{
-			Code:            project_test_case_api.ListEntryResponse_CODE_WRONG_SESSION,
-			ErrMsg:          "会话不存在",
-			PathElementList: emptyPathElementList,
-			EntryList:       emptyEntryList,
+			Code:      project_test_case_api.ListEntryResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			EntryList: emptyEntryList,
 		}, nil
 	}
 	//检查权限
 	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListEntryResponse{
-			Code:            project_test_case_api.ListEntryResponse_CODE_NO_PROJECT,
-			ErrMsg:          "项目不存在",
-			PathElementList: emptyPathElementList,
-			EntryList:       emptyEntryList,
+			Code:      project_test_case_api.ListEntryResponse_CODE_NO_PROJECT,
+			ErrMsg:    "项目不存在",
+			EntryList: emptyEntryList,
 		}, nil
 	} else if err == utils.ErrNoRole {
 		return &project_test_case_api.ListEntryResponse{
-			Code:            project_test_case_api.ListEntryResponse_CODE_NO_PERMISSION,
-			ErrMsg:          "没有权限",
-			PathElementList: emptyPathElementList,
-			EntryList:       emptyEntryList,
+			Code:      project_test_case_api.ListEntryResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			EntryList: emptyEntryList,
 		}, nil
 	} else if err != nil {
 		return nil, err
 	}
 
-	var pathElementList []*project_test_case_api.PathElement
-	if req.EntryId == "" {
-		pathElementList = []*project_test_case_api.PathElement{
-			{
-				EntryId: "",
-				Title:   "根目录",
-			},
-		}
-	} else {
+	if req.EntryId != "" {
 		//检查节点类似
 		parentEntryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 		if err != nil {
 			return &project_test_case_api.ListEntryResponse{
-				Code:            project_test_case_api.ListEntryResponse_CODE_NO_ENTRY,
-				ErrMsg:          "节点不存在",
-				PathElementList: emptyPathElementList,
-				EntryList:       emptyEntryList,
+				Code:      project_test_case_api.ListEntryResponse_CODE_NO_ENTRY,
+				ErrMsg:    "节点不存在",
+				EntryList: emptyEntryList,
 			}, nil
 		}
 		if parentEntryItem.EntryType != uint32(project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR) {
 			return &project_test_case_api.ListEntryResponse{
-				Code:            project_test_case_api.ListEntryResponse_CODE_NOT_DIR,
-				ErrMsg:          "节点不是目录",
-				PathElementList: emptyPathElementList,
-				EntryList:       emptyEntryList,
+				Code:      project_test_case_api.ListEntryResponse_CODE_NOT_DIR,
+				ErrMsg:    "节点不是目录",
+				EntryList: emptyEntryList,
 			}, nil
-		}
-		pathElementList, err = apiImpl.calcPathElementList(ctx, parentEntryItem)
-		if err != nil {
-			return nil, err
 		}
 	}
 
@@ -233,10 +216,110 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 		entryList = append(entryList, entry)
 	}
 	return &project_test_case_api.ListEntryResponse{
-		Code:            project_test_case_api.ListEntryResponse_CODE_OK,
-		PathElementList: pathElementList,
-		EntryList:       entryList,
+		Code:      project_test_case_api.ListEntryResponse_CODE_OK,
+		EntryList: entryList,
 	}, nil
+}
+
+func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *project_test_case_api.GetEntryRequest) (*project_test_case_api.GetEntryResponse, error) {
+	emptyEntry := &project_test_case_api.Entry{}
+	emptyPathElementList := []*project_test_case_api.PathElement{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_test_case_api.GetEntryResponse{
+			Code:            project_test_case_api.GetEntryResponse_CODE_WRONG_SESSION,
+			ErrMsg:          "会话不存在",
+			PathElementList: emptyPathElementList,
+			Entry:           emptyEntry,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_test_case_api.GetEntryResponse{
+			Code:            project_test_case_api.GetEntryResponse_CODE_NO_PROJECT,
+			ErrMsg:          "项目不存在",
+			PathElementList: emptyPathElementList,
+			Entry:           emptyEntry,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_test_case_api.GetEntryResponse{
+			Code:            project_test_case_api.GetEntryResponse_CODE_NO_PERMISSION,
+			ErrMsg:          "没有权限",
+			PathElementList: emptyPathElementList,
+			Entry:           emptyEntry,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	if req.EntryId == "" {
+		userItem, err := user_dao.UserInfoDao.Get(ctx, projectItem.OwnerUserId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_test_case_api.GetEntryResponse{
+			Code: project_test_case_api.GetEntryResponse_CODE_OK,
+			PathElementList: []*project_test_case_api.PathElement{
+				{
+					EntryId: "",
+					Title:   "根目录",
+				},
+			},
+			Entry: &project_test_case_api.Entry{
+				EntryId:           "",
+				EntryType:         project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR,
+				Title:             "根目录",
+				ParentEntryId:     "",
+				TestCaseIndex:     0,
+				CreateTime:        projectItem.CreateTime,
+				CreateUserId:      projectItem.OwnerUserId,
+				CreateDisplayName: userItem.BasicInfo.DisplayName,
+				CreateLogoUri:     userItem.BasicInfo.LogoUri,
+				UpdateTime:        projectItem.CreateTime,
+				UpdateUserId:      projectItem.OwnerUserId,
+				UpdateDisplayName: userItem.BasicInfo.DisplayName,
+				UpdateLogoUri:     userItem.BasicInfo.LogoUri,
+			},
+		}, nil
+	} else {
+		//获取节点数据
+		entryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
+		if err != nil {
+			return &project_test_case_api.GetEntryResponse{
+				Code:            project_test_case_api.GetEntryResponse_CODE_NO_ENTRY,
+				ErrMsg:          "节点不存在",
+				PathElementList: emptyPathElementList,
+				Entry:           emptyEntry,
+			}, nil
+		}
+
+		pathElementList, err := apiImpl.calcPathElementList(ctx, entryItem)
+		if err != nil {
+			return nil, err
+		}
+		entry := entryItem.ToEntry()
+		//补充成员信息
+		createUserItem, err := user_dao.UserInfoDao.Get(ctx, entryItem.CreateUserId)
+		if err != nil {
+			return nil, err
+		}
+		updateUserItem, err := user_dao.UserInfoDao.Get(ctx, entryItem.UpdateUserId)
+		if err != nil {
+			return nil, err
+		}
+		entry.CreateDisplayName = createUserItem.BasicInfo.DisplayName
+		entry.CreateLogoUri = createUserItem.BasicInfo.LogoUri
+		entry.UpdateDisplayName = updateUserItem.BasicInfo.DisplayName
+		entry.UpdateLogoUri = updateUserItem.BasicInfo.LogoUri
+
+		return &project_test_case_api.GetEntryResponse{
+			Code:            project_test_case_api.GetEntryResponse_CODE_OK,
+			PathElementList: pathElementList,
+			Entry:           entry,
+		}, nil
+	}
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) calcPathElementList(ctx context.Context, entryItem *test_case_dao.EntryDbItem) ([]*project_test_case_api.PathElement, error) {
