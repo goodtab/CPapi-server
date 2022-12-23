@@ -2,6 +2,7 @@ package project_test_case_api_serv
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -129,7 +130,7 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateEntry(ctx context.Context, req *pro
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *project_test_case_api.ListEntryRequest) (*project_test_case_api.ListEntryResponse, error) {
-	emptyPathEntryIdList := []string{}
+	emptyPathElementList := []*project_test_case_api.PathElement{}
 	emptyEntryList := []*project_test_case_api.Entry{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -137,7 +138,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 		return &project_test_case_api.ListEntryResponse{
 			Code:            project_test_case_api.ListEntryResponse_CODE_WRONG_SESSION,
 			ErrMsg:          "会话不存在",
-			PathEntryIdList: emptyPathEntryIdList,
+			PathElementList: emptyPathElementList,
 			EntryList:       emptyEntryList,
 		}, nil
 	}
@@ -147,52 +148,36 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 		return &project_test_case_api.ListEntryResponse{
 			Code:            project_test_case_api.ListEntryResponse_CODE_NO_PROJECT,
 			ErrMsg:          "项目不存在",
-			PathEntryIdList: emptyPathEntryIdList,
+			PathElementList: emptyPathElementList,
 			EntryList:       emptyEntryList,
 		}, nil
 	} else if err == utils.ErrNoRole {
 		return &project_test_case_api.ListEntryResponse{
 			Code:            project_test_case_api.ListEntryResponse_CODE_NO_PERMISSION,
 			ErrMsg:          "没有权限",
-			PathEntryIdList: emptyPathEntryIdList,
+			PathElementList: emptyPathElementList,
 			EntryList:       emptyEntryList,
 		}, nil
 	} else if err != nil {
 		return nil, err
 	}
 
-	//检查节点类似
-	parentEntryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
-	if err != nil {
-		return &project_test_case_api.ListEntryResponse{
-			Code:            project_test_case_api.ListEntryResponse_CODE_NO_ENTRY,
-			ErrMsg:          "节点不存在",
-			PathEntryIdList: emptyPathEntryIdList,
-			EntryList:       emptyEntryList,
-		}, nil
-	}
-	if parentEntryItem.EntryType != uint32(project_test_case_api.ENTRY_TYPE_ENTRY_TYPE_DIR) {
-		return &project_test_case_api.ListEntryResponse{
-			Code:            project_test_case_api.ListEntryResponse_CODE_NOT_DIR,
-			ErrMsg:          "节点不是目录",
-			PathEntryIdList: emptyPathEntryIdList,
-			EntryList:       emptyEntryList,
-		}, nil
-	}
-
-	//计算到根的路径
-	pathIdList := []string{req.EntryId}
-	for i := 0; i < 10; i++ { //防止死循环
-		if parentEntryItem.ParentEntryId == "" {
-			break
+	var pathElementList []*project_test_case_api.PathElement
+	if req.EntryId == "" {
+		pathElementList = []*project_test_case_api.PathElement{
+			{
+				EntryId: "",
+				Title:   "根目录",
+			},
 		}
-		pathIdList = append(pathIdList, parentEntryItem.ParentEntryId)
-		parentEntryItem, err = test_case_dao.EntryDao.Get(ctx, req.ProjectId, parentEntryItem.ParentEntryId)
+	} else {
+		//检查节点类似
+		parentEntryItem, err := test_case_dao.EntryDao.Get(ctx, req.ProjectId, req.EntryId)
 		if err != nil {
 			return &project_test_case_api.ListEntryResponse{
 				Code:            project_test_case_api.ListEntryResponse_CODE_NO_ENTRY,
 				ErrMsg:          "节点不存在",
-				PathEntryIdList: emptyPathEntryIdList,
+				PathElementList: emptyPathElementList,
 				EntryList:       emptyEntryList,
 			}, nil
 		}
@@ -200,14 +185,16 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 			return &project_test_case_api.ListEntryResponse{
 				Code:            project_test_case_api.ListEntryResponse_CODE_NOT_DIR,
 				ErrMsg:          "节点不是目录",
-				PathEntryIdList: emptyPathEntryIdList,
+				PathElementList: emptyPathElementList,
 				EntryList:       emptyEntryList,
 			}, nil
 		}
+		pathElementList, err = apiImpl.calcPathElementList(ctx, parentEntryItem)
+		if err != nil {
+			return nil, err
+		}
 	}
-	for i, j := 0, len(pathIdList)-1; i < j; i, j = i+1, j-1 {
-		pathIdList[i], pathIdList[j] = pathIdList[j], pathIdList[i]
-	}
+
 	//列出目录内容
 	entryItemList, err := test_case_dao.EntryDao.ListByParent(ctx, req.ProjectId, req.EntryId)
 	if err != nil {
@@ -247,9 +234,49 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 	}
 	return &project_test_case_api.ListEntryResponse{
 		Code:            project_test_case_api.ListEntryResponse_CODE_OK,
-		PathEntryIdList: pathIdList,
+		PathElementList: pathElementList,
 		EntryList:       entryList,
 	}, nil
+}
+
+func (apiImpl *ProjectTestCaseApiImpl) calcPathElementList(ctx context.Context, entryItem *test_case_dao.EntryDbItem) ([]*project_test_case_api.PathElement, error) {
+	tmpList := []*project_test_case_api.PathElement{
+		{
+			EntryId: entryItem.EntryId,
+			Title:   entryItem.Title,
+		},
+	}
+	for {
+		if entryItem.ParentEntryId == "" {
+			tmpList = append(tmpList, &project_test_case_api.PathElement{
+				EntryId: "",
+				Title:   "根目录",
+			})
+			break
+		}
+		var err error
+		entryItem, err = test_case_dao.EntryDao.Get(ctx, entryItem.ProjectId, entryItem.ParentEntryId)
+		if err != nil {
+			return nil, err
+		}
+		tmpList = append(tmpList, &project_test_case_api.PathElement{
+			EntryId: entryItem.EntryId,
+			Title:   entryItem.Title,
+		})
+		//检查是否出现循环引用
+		tmpMap := map[string]bool{}
+		for _, tmpItem := range tmpList {
+			_, ok := tmpMap[tmpItem.EntryId]
+			if ok {
+				return nil, fmt.Errorf("path in circular reference")
+			}
+			tmpMap[tmpItem.EntryId] = true
+		}
+	}
+	for i, j := 0, len(tmpList)-1; i < j; i, j = i+1, j-1 {
+		tmpList[i], tmpList[j] = tmpList[j], tmpList[i]
+	}
+	return tmpList, nil
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) SetParentEntry(ctx context.Context, req *project_test_case_api.SetParentEntryRequest) (*project_test_case_api.SetParentEntryResponse, error) {
@@ -307,6 +334,19 @@ func (apiImpl *ProjectTestCaseApiImpl) SetParentEntry(ctx context.Context, req *
 				Code:   project_test_case_api.SetParentEntryResponse_CODE_PARENT_NOT_DIR,
 				ErrMsg: "目标节点不是目录",
 			}, nil
+		}
+		//检查是否移动到了自己的子节点上
+		pathElementList, err := apiImpl.calcPathElementList(ctx, parentEntryItem)
+		if err != nil {
+			return nil, err
+		}
+		for _, pathElement := range pathElementList {
+			if pathElement.EntryId == req.EntryId {
+				return &project_test_case_api.SetParentEntryResponse{
+					Code:   project_test_case_api.SetParentEntryResponse_CODE_NOT_MOVE_SELF_SUB,
+					ErrMsg: "无法移动到自己的子孙目录",
+				}, nil
+			}
 		}
 	}
 	nowTime := time.Now().UnixNano() / 1e6
