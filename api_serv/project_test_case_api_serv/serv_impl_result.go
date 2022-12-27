@@ -9,6 +9,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -67,6 +68,13 @@ func (apiImpl *ProjectTestCaseApiImpl) AddResult(ctx context.Context, req *proje
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		imageList := []test_case_dao.BasicResultImageDbItem{}
+		for _, img := range req.BasicResult.ImageList {
+			imageList = append(imageList, test_case_dao.BasicResultImageDbItem{
+				ThumbFileId: img.ThumbFileId,
+				FileId:      img.FileId,
+			})
+		}
 		err = test_case_dao.ResultDao.Insert(sessCtx, &test_case_dao.ResultDbItem{
 			ResultId:  resultId,
 			EntryId:   req.EntryId,
@@ -75,7 +83,7 @@ func (apiImpl *ProjectTestCaseApiImpl) AddResult(ctx context.Context, req *proje
 				Desc:            req.BasicResult.Desc,
 				ResultType:      uint32(req.BasicResult.ResultType),
 				ResultFrom:      uint32(req.BasicResult.ResultFrom),
-				ImageFileIdList: req.BasicResult.ImageFileIdList,
+				ImageList:       imageList,
 				ExtraFileIdList: req.BasicResult.ExtraFileIdList,
 			},
 			CreateTime:   nowTime,
@@ -182,7 +190,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListResultResponse{
 			Code:       project_test_case_api.ListResultResponse_CODE_NO_PROJECT,
@@ -210,9 +218,14 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 
 	memberUserIdList := []string{}
 	entryIdList := []string{}
+	fileIdList := []string{}
 	for _, resultItem := range resultItemList {
 		memberUserIdList = append(memberUserIdList, resultItem.CreateUserId)
 		entryIdList = append(entryIdList, resultItem.EntryId)
+		for _, img := range resultItem.BasicResult.ImageList {
+			fileIdList = append(fileIdList, img.FileId)
+		}
+		fileIdList = append(fileIdList, resultItem.BasicResult.ExtraFileIdList...)
 	}
 	//补充成员信息
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
@@ -232,6 +245,15 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 	for _, entryItem := range entryItemList {
 		entryTitleNap[entryItem.EntryId] = entryItem.Title
 	}
+	//补充文件信息
+	fileItemList, err := fs_dao.FsFileDao.ListById(ctx, projectItem.TestCaseFsId, fileIdList)
+	if err != nil {
+		return nil, err
+	}
+	fileItemMap := map[string]*fs_dao.FileInfoDbItem{}
+	for _, fileItem := range fileItemList {
+		fileItemMap[fileItem.FileId] = fileItem
+	}
 	//组装结果
 	resultList := []*project_test_case_api.Result{}
 	for _, resultItem := range resultItemList {
@@ -242,6 +264,19 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 			result.CreateLogoUri = memberInfo.LogoUri
 		}
 		result.EntryTitle = entryTitleNap[resultItem.EntryId]
+		for _, img := range result.ImageList {
+			fileItem, ok := fileItemMap[img.FileId]
+			if ok {
+				img.FileName = fileItem.FileName
+			}
+		}
+		for _, file := range result.ExtraFileList {
+			fileItem, ok := fileItemMap[file.FileId]
+			if ok {
+				file.FileName = fileItem.FileName
+				file.FileSize = fileItem.FileSize
+			}
+		}
 		resultList = append(resultList, result)
 	}
 	return &project_test_case_api.ListResultResponse{
