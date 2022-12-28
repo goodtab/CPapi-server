@@ -55,6 +55,19 @@ func (db *_FsFileDao) Get(ctx context.Context, fsId, fileId string) (*FileInfoDb
 	return retItem, err
 }
 
+func (db *_FsFileDao) ListById(ctx context.Context, fsId string, fileIdList []string) ([]*FileInfoDbItem, error) {
+	if len(fileIdList) == 0 {
+		return []*FileInfoDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": fileIdList}, "fsId": fsId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*FileInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_FsFileDao) Insert(ctx context.Context, dbItem *FileInfoDbItem) error {
 	_, err := db.mc.InsertOne(ctx, dbItem)
 	return err

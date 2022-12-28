@@ -1,0 +1,51 @@
+package dao
+
+import (
+	"context"
+	"fmt"
+)
+
+const (
+	SCHEAM_VERSION = uint32(2)
+)
+
+func upgradeDb() error {
+	ctx := context.Background()
+	exist, err := VersionDao.Exist(ctx, VERSION_KEY_SCHEMA)
+	if err != nil {
+		return err
+	}
+	if !exist {
+		err = VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 1)
+		if err != nil {
+			return err
+		}
+	}
+	for {
+		versionItem, err := VersionDao.Get(ctx, VERSION_KEY_SCHEMA)
+		if err != nil {
+			return err
+		}
+		if versionItem.Version == SCHEAM_VERSION {
+			return nil
+		}
+		err = execUpgrade(ctx, versionItem.Version)
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func execUpgrade(ctx context.Context, version uint32) error {
+	if version > SCHEAM_VERSION {
+		return fmt.Errorf("schema version is too high")
+	}
+	if version == 1 {
+		uper := &UpToVer2{}
+		err := uper.Exec(ctx)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
