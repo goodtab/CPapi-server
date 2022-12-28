@@ -142,7 +142,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListEntryResponse{
 			Code:      project_test_case_api.ListEntryResponse_CODE_NO_PROJECT,
@@ -213,6 +213,21 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 			entry.UpdateDisplayName = updateMemberInfo.DisplayName
 			entry.UpdateLogoUri = updateMemberInfo.LogoUri
 		}
+		canUpdate := false
+		canRemove := false
+		if !projectItem.Closed {
+			if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+				canUpdate = true
+				canRemove = true
+			}
+			if entryItem.CreateUserId == sessionItem.UserId {
+				canUpdate = true
+			}
+		}
+		entry.UserPerm = &project_test_case_api.UserPerm{
+			CanUpdate: canUpdate,
+			CanRemove: canRemove,
+		}
 		entryList = append(entryList, entry)
 	}
 	return &project_test_case_api.ListEntryResponse{
@@ -222,7 +237,9 @@ func (apiImpl *ProjectTestCaseApiImpl) ListEntry(ctx context.Context, req *proje
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *project_test_case_api.GetEntryRequest) (*project_test_case_api.GetEntryResponse, error) {
-	emptyEntry := &project_test_case_api.Entry{}
+	emptyEntry := &project_test_case_api.Entry{
+		UserPerm: &project_test_case_api.UserPerm{},
+	}
 	emptyPathElementList := []*project_test_case_api.PathElement{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -235,7 +252,7 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.GetEntryResponse{
 			Code:            project_test_case_api.GetEntryResponse_CODE_NO_PROJECT,
@@ -285,6 +302,10 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 				UpdateUserId:      projectItem.OwnerUserId,
 				UpdateDisplayName: userItem.BasicInfo.DisplayName,
 				UpdateLogoUri:     userItem.BasicInfo.LogoUri,
+				UserPerm: &project_test_case_api.UserPerm{
+					CanUpdate: false,
+					CanRemove: false,
+				},
 			},
 			ChildCount: childCount,
 		}, nil
@@ -318,6 +339,21 @@ func (apiImpl *ProjectTestCaseApiImpl) GetEntry(ctx context.Context, req *projec
 		entry.CreateLogoUri = createUserItem.BasicInfo.LogoUri
 		entry.UpdateDisplayName = updateUserItem.BasicInfo.DisplayName
 		entry.UpdateLogoUri = updateUserItem.BasicInfo.LogoUri
+		canUpdate := false
+		canRemove := false
+		if !projectItem.Closed {
+			if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+				canUpdate = true
+				canRemove = true
+			}
+			if entryItem.CreateUserId == sessionItem.UserId {
+				canUpdate = true
+			}
+		}
+		entry.UserPerm = &project_test_case_api.UserPerm{
+			CanUpdate: canUpdate,
+			CanRemove: canRemove,
+		}
 
 		return &project_test_case_api.GetEntryResponse{
 			Code:            project_test_case_api.GetEntryResponse_CODE_OK,
@@ -471,7 +507,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateEntryTitle(ctx context.Context, req
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.UpdateEntryTitleResponse{
 			Code:   project_test_case_api.UpdateEntryTitleResponse_CODE_NO_PROJECT,
@@ -506,6 +542,13 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateEntryTitle(ctx context.Context, req
 		return &project_test_case_api.UpdateEntryTitleResponse{
 			Code:   project_test_case_api.UpdateEntryTitleResponse_CODE_NO_ENTRY,
 			ErrMsg: "节点不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.UpdateEntryTitleResponse{
+			Code:   project_test_case_api.UpdateEntryTitleResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 

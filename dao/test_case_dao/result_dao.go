@@ -97,6 +97,16 @@ func (db *_ResultDao) Exist(ctx context.Context, projectId, entryId, resultId st
 	return count > 0, err
 }
 
+func (db *_ResultDao) Get(ctx context.Context, projectId, entryId, resultId string) (*ResultDbItem, error) {
+	query := bson.M{"_id": resultId, "projectId": projectId}
+	if entryId != "" {
+		query["entryId"] = entryId
+	}
+	retItem := &ResultDbItem{}
+	err := db.mc.FindOne(ctx, query).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_ResultDao) Remove(ctx context.Context, projectId, entryId, resultId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": resultId, "projectId": projectId, "entryId": entryId})
 	return err

@@ -258,7 +258,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListMetric(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListMetricResponse{
 			Code:       project_test_case_api.ListMetricResponse_CODE_NO_PROJECT,
@@ -326,6 +326,18 @@ func (apiImpl *ProjectTestCaseApiImpl) ListMetric(ctx context.Context, req *proj
 		if ok {
 			metric.UpdateDisplayName = updateMember.DisplayName
 			metric.UpdateLogoUri = updateMember.LogoUri
+		}
+		canUpdate := false
+		canRemove := false
+		if !projectItem.Closed {
+			if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || metricItem.CreateUserId == sessionItem.UserId {
+				canUpdate = true
+				canRemove = true
+			}
+		}
+		metric.UserPerm = &project_test_case_api.UserPerm{
+			CanUpdate: canUpdate,
+			CanRemove: canRemove,
 		}
 		metricList = append(metricList, metric)
 	}

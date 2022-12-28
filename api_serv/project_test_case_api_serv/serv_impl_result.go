@@ -113,7 +113,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveResult(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.RemoveResultResponse{
 			Code:   project_test_case_api.RemoveResultResponse_CODE_NO_PROJECT,
@@ -146,14 +146,18 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveResult(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查结果是否存在
-	exist, err = test_case_dao.ResultDao.Exist(ctx, req.ProjectId, req.EntryId, req.ResultId)
+	resultItem, err := test_case_dao.ResultDao.Get(ctx, req.ProjectId, req.EntryId, req.ResultId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_test_case_api.RemoveResultResponse{
 			Code:   project_test_case_api.RemoveResultResponse_CODE_NO_RESULT,
 			ErrMsg: "测试结果不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || resultItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.RemoveResultResponse{
+			Code:   project_test_case_api.RemoveResultResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
@@ -190,7 +194,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListResultResponse{
 			Code:       project_test_case_api.ListResultResponse_CODE_NO_PROJECT,
@@ -276,6 +280,16 @@ func (apiImpl *ProjectTestCaseApiImpl) ListResult(ctx context.Context, req *proj
 				file.FileName = fileItem.FileName
 				file.FileSize = fileItem.FileSize
 			}
+		}
+		canRemove := false
+		if !projectItem.Closed {
+			if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || resultItem.CreateUserId == sessionItem.SessionId {
+				canRemove = true
+			}
+		}
+		result.UserPerm = &project_test_case_api.UserPerm{
+			CanUpdate: false,
+			CanRemove: canRemove,
 		}
 		resultList = append(resultList, result)
 	}

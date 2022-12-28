@@ -106,7 +106,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateRule(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.UpdateRuleResponse{
 			Code:   project_test_case_api.UpdateRuleResponse_CODE_NO_PROJECT,
@@ -150,6 +150,13 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateRule(ctx context.Context, req *proj
 		}, nil
 	}
 
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || ruleItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.UpdateRuleResponse{
+			Code:   project_test_case_api.UpdateRuleResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -188,7 +195,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveRule(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.RemoveRuleResponse{
 			Code:   project_test_case_api.RemoveRuleResponse_CODE_NO_PROJECT,
@@ -223,6 +230,13 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveRule(ctx context.Context, req *proj
 		return &project_test_case_api.RemoveRuleResponse{
 			Code:   project_test_case_api.RemoveRuleResponse_CODE_NO_RULE,
 			ErrMsg: "验证规则不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || ruleItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.RemoveRuleResponse{
+			Code:   project_test_case_api.RemoveRuleResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
@@ -261,7 +275,7 @@ func (apiImpl *ProjectTestCaseApiImpl) ListRule(ctx context.Context, req *projec
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.ListRuleResponse{
 			Code:     project_test_case_api.ListRuleResponse_CODE_NO_PROJECT,
@@ -329,6 +343,18 @@ func (apiImpl *ProjectTestCaseApiImpl) ListRule(ctx context.Context, req *projec
 		if ok {
 			rule.UpdateDisplayName = updateMember.DisplayName
 			rule.UpdateLogoUri = updateMember.LogoUri
+		}
+		canUpdate := false
+		canRemove := false
+		if !projectItem.Closed {
+			if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || ruleItem.CreateUserId == sessionItem.UserId {
+				canUpdate = true
+				canRemove = true
+			}
+		}
+		rule.UserPerm = &project_test_case_api.UserPerm{
+			CanUpdate: canUpdate,
+			CanRemove: canRemove,
 		}
 		ruleList = append(ruleList, rule)
 	}
