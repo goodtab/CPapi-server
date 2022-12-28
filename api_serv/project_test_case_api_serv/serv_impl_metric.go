@@ -104,7 +104,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateMetric(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.UpdateMetricResponse{
 			Code:   project_test_case_api.UpdateMetricResponse_CODE_NO_PROJECT,
@@ -149,6 +149,13 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateMetric(ctx context.Context, req *pr
 		}, nil
 	}
 
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || metricItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.UpdateMetricResponse{
+			Code:   project_test_case_api.UpdateMetricResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -186,7 +193,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveMetric(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_test_case_api.RemoveMetricResponse{
 			Code:   project_test_case_api.RemoveMetricResponse_CODE_NO_PROJECT,
@@ -220,6 +227,13 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveMetric(ctx context.Context, req *pr
 		return &project_test_case_api.RemoveMetricResponse{
 			Code:   project_test_case_api.RemoveMetricResponse_CODE_NO_METRIC,
 			ErrMsg: "验证指标不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || metricItem.CreateUserId == sessionItem.UserId) {
+		return &project_test_case_api.RemoveMetricResponse{
+			Code:   project_test_case_api.RemoveMetricResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
