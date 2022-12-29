@@ -10,7 +10,8 @@ import (
 )
 
 const (
-	COUNTER_KEY_ISSUE_ID = "issueId"
+	COUNTER_KEY_ISSUE_ID     = "issueId"
+	COUNTER_KEY_TEST_CASE_ID = "testCaseId"
 )
 
 type ProjectCounterDbItem struct {
@@ -33,6 +34,12 @@ func newProjectCounterDao(db *mongo.Database) (*_ProjectCounterDao, error) {
 		return nil, err
 	}
 	return &_ProjectCounterDao{mc: mc}, nil
+}
+
+func (db *_ProjectCounterDao) Exist(ctx context.Context, projectId, counterKey string) (bool, error) {
+	counterId := db.genCounterId(projectId, counterKey)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": counterId, "projectId": projectId})
+	return count > 0, err
 }
 
 func (db *_ProjectCounterDao) Insert(ctx context.Context, projectId, counterKey string) error {

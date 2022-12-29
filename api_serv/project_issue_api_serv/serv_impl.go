@@ -822,6 +822,42 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	return infoList, nil
 }
 
+func (apiImpl *ProjectIssueApiImpl) ListId(ctx context.Context, req *project_issue_api.ListIdRequest) (*project_issue_api.ListIdResponse, error) {
+	emptyList := []string{}
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.ListIdResponse{
+			Code:        project_issue_api.ListIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:      "会话不存在",
+			IssueIdList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_issue_api.ListIdResponse{
+			Code:        project_issue_api.ListIdResponse_CODE_NO_PROJECT,
+			ErrMsg:      "项目不存在",
+			IssueIdList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_issue_api.ListIdResponse{
+			Code:        project_issue_api.ListIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			IssueIdList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	issueIdList, err := issue_dao.IssueDao.ListId(ctx, req.ProjectId, req.ListParam, req.SortKey, req.SortType, int64(req.MaxCount))
+	if err != nil {
+		return nil, err
+	}
+	return &project_issue_api.ListIdResponse{
+		Code:        project_issue_api.ListIdResponse_CODE_OK,
+		IssueIdList: issueIdList,
+	}, nil
+}
+
 func (apiImpl *ProjectIssueApiImpl) ListById(ctx context.Context, req *project_issue_api.ListByIdRequest) (*project_issue_api.ListByIdResponse, error) {
 	emptyList := []*project_issue_api.IssueInfo{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)

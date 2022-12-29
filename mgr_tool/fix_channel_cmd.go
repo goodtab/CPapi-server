@@ -82,7 +82,7 @@ func createDefaultChanIfNeed(projectItem *project_dao.ProjectInfoDbItem) error {
 	//创建默认频道
 	if projectItem.DefaultChannelId == "" {
 		projectItem.DefaultChannelId = uuid.NewString()
-		err := project_dao.ProjectInfoDao.UpdateByAdmin(context.Background(), projectItem)
+		err := project_dao.ProjectInfoDao.UpdateProject(context.Background(), projectItem)
 		if err != nil {
 			return err
 		}

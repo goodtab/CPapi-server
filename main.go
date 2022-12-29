@@ -37,6 +37,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
+	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
 	"jihulab.com/linksaas/proto-gen-go/project_vc_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
@@ -69,6 +70,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_issue_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_test_case_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_vc_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
@@ -140,8 +142,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_api.RegisterRobotApiServer(grpcServer, robot_api_serv.NewRobotApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.ClientCfg.ServerAddr))
 	robot_metric_api.RegisterRobotMetricApiServer(grpcServer, &robot_metric_api_serv.RobotMetricApiImpl{})
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
-
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
+	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 
 	if servCfg.Admin.Enable {
 		fs_admin.RegisterFsAdminApiServer(grpcServer, fs_admin_serv.NewFsAdminApiImpl(servCfg.Admin.Secret))
