@@ -23,6 +23,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
@@ -56,6 +57,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/user_admin_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/fs_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/link_aux_api_serv"
@@ -144,6 +146,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
+	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 
 	if servCfg.Admin.Enable {
 		fs_admin.RegisterFsAdminApiServer(grpcServer, fs_admin_serv.NewFsAdminApiImpl(servCfg.Admin.Secret))
