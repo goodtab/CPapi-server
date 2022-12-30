@@ -1,12 +1,27 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_project"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 )
+
+func getChatBotStr(chatBotType uint32) string {
+	if chatBotType == uint32(events_subscribe_api.CHAT_BOT_TYPE_CHAT_BOT_QYWX) {
+		return "企业微信"
+	} else if chatBotType == uint32(events_subscribe_api.CHAT_BOT_TYPE_CHAT_BOT_DING) {
+		return "钉钉"
+	} else if chatBotType == uint32(events_subscribe_api.CHAT_BOT_TYPE_CHAT_BOT_FS) {
+		return "飞书"
+	}
+	return ""
+}
 
 func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	createProjectEvent := &events_project.CreateProjectEvent{}
 	if event.EventData.MessageIs(createProjectEvent) {
@@ -14,10 +29,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 创建项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +44,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 更新项目 %s(原项目名 %s)。", event.UserDisplayName, updateProjectEvent.NewProjectName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +59,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 激活项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.OpenProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +74,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 关闭项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CloseProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -74,10 +89,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 删除项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -89,10 +104,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 发送项目邀请。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.GenInvite {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -104,10 +119,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 加入项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.JoinProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -119,10 +134,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 离开项目 %s。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.LeaveProject {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -134,10 +149,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建角色 %s。", event.UserDisplayName, event.ProjectName, createRoleEvent.RoleName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateRole {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -149,10 +164,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新角色 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateRoleEvent.NewRoleName, updateRoleEvent.OldRoleName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateRole {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -164,10 +180,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除角色 %s。", event.UserDisplayName, event.ProjectName, removeRoleEvent.RoleName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveRole {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -179,10 +195,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新项目成员 %s。", event.UserDisplayName, event.ProjectName, updateProjectMemberEvent.NewMemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateProjectMember {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -194,10 +210,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除项目成员 %s。", event.UserDisplayName, event.ProjectName, removeProjectMemberEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveProjectMember {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -209,10 +225,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 设置 项目成员 %s 角色 %s。", event.UserDisplayName, event.ProjectName,
+			setProjectMemberRoleEvent.MemberDisplayName, setProjectMemberRoleEvent.RoleName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.SetProjectMemberRole {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -224,10 +241,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建频道 %s。", event.UserDisplayName, event.ProjectName, createChannelEvent.ChannelName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateChannel {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -239,10 +256,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新频道 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateChannelEvent.NewChannelName, updateChannelEvent.OldChannelName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateChannel {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -254,10 +272,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 激活频道 %s。", event.UserDisplayName, event.ProjectName, openChannelEvent.ChannelName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.OpenChannel {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -269,10 +287,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 关闭频道 %s。", event.UserDisplayName, event.ProjectName, closeChannelEvent.ChannelName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CloseChannel {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -284,10 +302,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除频道 %s。", event.UserDisplayName, event.ProjectName, removeChannelEvent.ChannelName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveChannel {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -299,24 +317,27 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在频道 %s 新增成员 %s。", event.UserDisplayName, event.ProjectName,
+			addChannelMemberEvent.ChannelName, addChannelMemberEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.AddChannelMember {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
 	}
+
 	removeChannelMemberEvent := &events_project.RemoveChannelMemberEvent{}
 	if event.EventData.MessageIs(removeChannelMemberEvent) {
 		err = event.EventData.UnmarshalTo(removeChannelMemberEvent)
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在频道 %s 移除成员 %s。", event.UserDisplayName, event.ProjectName,
+			removeChannelMemberEvent.ChannelName, removeChannelMemberEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveChannelMember {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -328,10 +349,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建评估 %s。", event.UserDisplayName, event.ProjectName, createAppraiseEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateAppraise {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -343,10 +364,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 修改评估 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateAppraiseEvent.NewTitle, updateAppraiseEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateAppraise {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -358,10 +380,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除评估 %s。", event.UserDisplayName, event.ProjectName, removeAppraiseEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveAppraise {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -373,10 +395,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 增加应用 %s(%s)。", event.UserDisplayName, event.ProjectName, addProjectAppEvent.AppName, addProjectAppEvent.AppUrl)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.AddProjectApp {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -388,10 +410,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除应用 %s。", event.UserDisplayName, event.ProjectName, removeProjectAppEvent.AppName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveProjectApp {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -403,10 +425,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建了新目标。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateGoal {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -418,10 +440,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新了目标。", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateGoal {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -433,10 +455,10 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 转移 超级管理员 给 %s。", event.UserDisplayName, event.ProjectName, changeOwnerEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.ChangeOwner {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -448,10 +470,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 增加事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
+			getChatBotStr(createEventSubscribeEvent.ChatBotType), createEventSubscribeEvent.ChatBotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateSubscribe {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -463,10 +486,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新事件订阅 %s %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			getChatBotStr(updateEventSubscribeEvent.ChatBotType), updateEventSubscribeEvent.NewChatBotName, updateEventSubscribeEvent.OldChatBotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateSubscribe {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -478,10 +502,11 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
+			getChatBotStr(removeEventSubscribeEvent.ChatBotType), removeEventSubscribeEvent.ChatBotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.RemoveSubscribe {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil

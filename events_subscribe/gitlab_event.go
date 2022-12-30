@@ -1,12 +1,15 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_gitlab"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 )
 
 func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	buildEvent := &events_gitlab.BuildEvent{}
 	if event.EventData.MessageIs(buildEvent) {
@@ -14,10 +17,10 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s TODO", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Build {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +32,17 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 评论 ", event.UserDisplayName, event.ProjectName, commentEvent.User.Name)
+		if commentEvent.Commit != nil && commentEvent.Commit.Url != "" {
+			msg = msg + fmt.Sprintf("Commit(%s),%s ", commentEvent.Commit.Id, commentEvent.Commit.Url)
+		}
+		if commentEvent.Issue != nil && commentEvent.Issue.Id != 0 {
+			msg = msg + fmt.Sprintf("工单 %s ", commentEvent.Issue.Title)
+		}
+		msg = msg + fmt.Sprintf("内容：%s", commentEvent.ObjectAttributes.Description)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Comment {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +54,17 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		opt := "创建"
+		if issueEvent.ObjectAttributes.Action == "close" {
+			opt = "关闭"
+		} else if issueEvent.ObjectAttributes.Action == "reopen" {
+			opt = "重新打开"
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s工单 %s %s。", event.UserDisplayName, event.ProjectName,
+			issueEvent.User.Name, opt, issueEvent.ObjectAttributes.Title, issueEvent.ObjectAttributes.Url)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Issue {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +76,10 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s TODO", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Job {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -74,10 +91,17 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		opt := "打开"
+		if mergeRequestEvent.ObjectAttributes.Action != "open" {
+			opt = "关闭"
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s 合并需求 %s(%s) %s 至 %s(%s) %s。", event.UserDisplayName, event.ProjectName,
+			mergeRequestEvent.User.Name, opt,
+			mergeRequestEvent.ObjectAttributes.Source.Name, mergeRequestEvent.ObjectAttributes.Source.Homepage, mergeRequestEvent.ObjectAttributes.SourceBranch,
+			mergeRequestEvent.ObjectAttributes.Target.Name, mergeRequestEvent.ObjectAttributes.Target.Homepage, mergeRequestEvent.ObjectAttributes.TargetBranch)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.MergeRequest {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -89,10 +113,10 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s TODO", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Pipeline {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -104,10 +128,15 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		lastCommit := ""
+		if len(pushEvent.Commits) > 0 {
+			lastCommit = pushEvent.Commits[len(pushEvent.Commits)-1].Title
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 推送 %s(%s),包含%d次提交,最后提交内容 %s。", event.UserDisplayName, event.ProjectName,
+			pushEvent.UserName, pushEvent.Project.Name, pushEvent.Project.Homepage, len(pushEvent.Commits), lastCommit)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Push {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -119,10 +148,15 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		opt := "新增"
+		if len(tagEvent.Commits) == 0 {
+			opt = "删除"
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s标签。", event.UserDisplayName, event.ProjectName,
+			tagEvent.UserName, opt)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Tag {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -134,10 +168,23 @@ func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		opt := "创建"
+		if wikiEvent.ObjectAttributes.Action == "update" {
+			opt = "更新"
+		} else if wikiEvent.ObjectAttributes.Action == "delete" {
+			opt = "删除"
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s WIKI ", event.UserDisplayName, event.ProjectName,
+			wikiEvent.User.Name, opt)
+		if wikiEvent.ObjectAttributes.Action == "delete" {
+			msg = msg + wikiEvent.ObjectAttributes.Title
+		} else {
+			msg = msg + fmt.Sprintf("%s(%s)", wikiEvent.ObjectAttributes.Title, wikiEvent.ObjectAttributes.Url)
+		}
+		msg = msg + "。"
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GitlabEvCfg.Wiki {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil

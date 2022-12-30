@@ -2,8 +2,9 @@ package events_subscribe
 
 import (
 	"context"
+	"fmt"
 
-	"github.com/golang/protobuf/proto"
+	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
@@ -15,6 +16,12 @@ type CfgItem struct {
 }
 
 func DispatchEvent(event *events_api.Event) error {
+
+	defer func() {
+		err2 := recover()
+		fmt.Println(err2)
+	}()
+
 	subItemList, err := event_dao.SubscribeDao.List(context.Background(), event.ProjectId)
 	if err != nil {
 		return err

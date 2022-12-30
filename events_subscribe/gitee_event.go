@@ -1,12 +1,15 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_gitee"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 )
 
 func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	pushEvent := &events_gitee.PushEvent{}
 	if event.EventData.MessageIs(pushEvent) {
@@ -14,10 +17,25 @@ func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		repoUrl := ""
+		projectName := ""
+		if len(pushEvent.Project) > 0 {
+			repoUrl = pushEvent.Project[0].Url
+			projectName = pushEvent.Project[0].FullName
+		}
+		srcUser := ""
+		if len(pushEvent.Sender) > 0 {
+			srcUser = pushEvent.Sender[0].Name
+		}
+		lastCommit := ""
+		if len(pushEvent.Commits) > 0 {
+			lastCommit = pushEvent.Commits[len(pushEvent.Commits)-1].Msg
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 推送 %s(%s),包含%d次提交,最后提交内容 %s。", event.UserDisplayName, event.ProjectName,
+			srcUser, projectName, repoUrl, pushEvent.TotalCommitsCount, lastCommit)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GiteeEvCfg.Push {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +47,29 @@ func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		action := ""
+		if issueEvent.Action == "open" {
+			action = "新建工单"
+		} else if issueEvent.Action == "state_change" {
+			action = "修改工单状态"
+		} else if issueEvent.Action == "delete" {
+			action = "删除工单"
+		}
+		issueTitle := ""
+		issueUrl := ""
+		if len(issueEvent.Issue) > 0 {
+			issueTitle = issueEvent.Issue[0].Title
+			issueUrl = issueEvent.Issue[0].HtmlUrl
+		}
+		srcUser := ""
+		if len(issueEvent.Sender) > 0 {
+			srcUser = issueEvent.Sender[0].Name
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s %s(%s)。", event.UserDisplayName, event.ProjectName,
+			srcUser, action, issueTitle, issueUrl)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GiteeEvCfg.Issue {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +81,10 @@ func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s TODO", event.UserDisplayName, event.ProjectName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GiteeEvCfg.PullRequest {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +96,25 @@ func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		commentUrl := ""
+		commentTitle := ""
+		if noteEvent.Comment != nil {
+			commentUrl = noteEvent.Comment.HtmlUrl
+			commentTitle = noteEvent.Comment.Body
+		}
+		issueUrl := ""
+		if len(noteEvent.Issue) > 0 {
+			issueUrl = noteEvent.Issue[0].HtmlUrl
+		}
+		srcUser := ""
+		if len(noteEvent.Sender) > 0 {
+			srcUser = noteEvent.Sender[0].Name
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 对工单 %s(%s) 发布评论 %s(%s)。", event.UserDisplayName, event.ProjectName,
+			srcUser, noteEvent.Title, issueUrl, commentTitle, commentUrl)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.GiteeEvCfg.Note {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil

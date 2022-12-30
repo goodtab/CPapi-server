@@ -1,12 +1,15 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_doc"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 )
 
 func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	createSpaceEvent := &events_doc.CreateSpaceEvent{}
 	if event.EventData.MessageIs(createSpaceEvent) {
@@ -14,10 +17,10 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建文档空间 %s。", event.UserDisplayName, event.ProjectName, createSpaceEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.CreateSpace {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +32,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新文档空间 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateSpaceEvent.NewTitle, updateSpaceEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.UpdateSpace {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +48,10 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除文档空间 %s。", event.UserDisplayName, event.ProjectName, removeSpaceEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.RemoveSpace {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +63,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 创建文档 %s。", event.UserDisplayName, event.ProjectName,
+			createDocEvent.DocSpaceName, createDocEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.CreateDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -74,10 +79,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 更新文档 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateDocEvent.DocSpaceName, updateDocEvent.NewTitle, updateDocEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.UpdateDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -89,10 +95,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 删除文件 %s。", event.UserDisplayName, event.ProjectName,
+			moveDocToRecycleEvent.DocSpaceName, moveDocToRecycleEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.MoveDocToRecycle {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -104,10 +111,10 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 从回收站清除文档 %s。", event.UserDisplayName, event.ProjectName, removeDocEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.RemoveDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -119,10 +126,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 恢复文档 %s(文档空间 %s)。", event.UserDisplayName, event.ProjectName,
+			recoverDocEvent.Title, recoverDocEvent.DocSpaceName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.RecoverDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -134,10 +142,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 关注 文档 %s。", event.UserDisplayName, event.ProjectName,
+			watchDocEvent.DocSpaceName, watchDocEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.WatchDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -149,10 +158,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 取消关注 文档 %s。", event.UserDisplayName, event.ProjectName,
+			unWatchDocEvent.DocSpaceName, unWatchDocEvent.Title)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.UnWatchDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -164,10 +174,11 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目  %s 移动文档 %s ,从 文档空间 %s 到 文档空间 %s。", event.UserDisplayName, event.ProjectName,
+			moveDocEvent.Title, moveDocEvent.SrcDocSpaceName, moveDocEvent.DestDocSpaceName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.DocEvCfg.MoveDoc {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil

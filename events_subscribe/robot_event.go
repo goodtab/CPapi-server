@@ -1,12 +1,15 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_robot"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 )
 
 func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	createEvent := &events_robot.CreateEvent{}
 	if event.EventData.MessageIs(createEvent) {
@@ -14,10 +17,10 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 创建机器人 %s。", event.UserDisplayName, event.ProjectName, createEvent.RobotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.Create {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +32,10 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新机器人 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName, updateEvent.NewRobotname, updateEvent.OldRobotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.Update {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +47,10 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除机器人 %s。", event.UserDisplayName, event.ProjectName, removeEvent.RobotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.Remove {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +62,11 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 对机器人 %s 增加用户 %s 访问权限。", event.UserDisplayName, event.ProjectName,
+			addAccessUserEvent.RobotName, addAccessUserEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.AddAccessUser {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -74,10 +78,11 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 对机器人 %s 移除用户 %s 访问权限。", event.UserDisplayName, event.ProjectName,
+			removeAccessUserEvent.RobotName, removeAccessUserEvent.MemberDisplayName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.RemoveAccessUser {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -89,10 +94,10 @@ func processRobotEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 更新 %s 访问令牌。", event.UserDisplayName, event.ProjectName, renewTokenEvent.RobotName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RobotEvCfg.RenewToken {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil

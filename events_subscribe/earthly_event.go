@@ -1,12 +1,15 @@
 package events_subscribe
 
 import (
+	"fmt"
+
 	"jihulab.com/linksaas/proto-gen-go/events/events_earthly"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 )
 
 func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
+	var msg string
 
 	addRepoEvent := &events_earthly.AddRepoEvent{}
 	if event.EventData.MessageIs(addRepoEvent) {
@@ -14,10 +17,10 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 增加仓库 %s。", event.UserDisplayName, event.ProjectName, addRepoEvent.RepoUrl)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.AddRepo {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -29,10 +32,10 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 删除仓库 %s。", event.UserDisplayName, event.ProjectName, removeRepoEvent.RepoUrl)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.RemoveRepo {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -44,10 +47,11 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 对仓库 %s 创建命令 %s。", event.UserDisplayName, event.ProjectName,
+			createActionEvent.RepoUrl, createActionEvent.ActionName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.CreateAction {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -59,10 +63,11 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 对仓库 %s 更新命令 %s。", event.UserDisplayName, event.ProjectName,
+			updateActionEvent.RepoUrl, updateActionEvent.ActionName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.UpdateAction {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
@@ -74,10 +79,11 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		//TODO
+		msg = fmt.Sprintf("%s 在项目 %s 对仓库 %s 删除命令 %s。", event.UserDisplayName, event.ProjectName,
+			removeActionEvent.RepoUrl, removeActionEvent.ActionName)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.RemoveAction {
-				//TODO
+				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
 		return true, nil
