@@ -17,6 +17,7 @@ build:
   COPY notice_serv notice_serv
   COPY utils utils
   COPY webhook_serv webhook_serv
+  COPY events_subscribe events_subscribe
   RUN go env -w GOPRIVATE="gitee.com,jihulab.com"
   RUN go env -w GOPROXY="https://goproxy.cn,direct"
   RUN go mod tidy -compat=1.17
