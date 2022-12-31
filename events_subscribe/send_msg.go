@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"time"
 
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
@@ -80,19 +81,23 @@ func sendToDing(msg, addr, sec string) error {
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequest("POST", addr, bytes.NewBuffer(data))
+
+	req, err := http.NewRequest("POST", addr+fmt.Sprintf("&timestamp=%d&sign=%s", nowTime, url.QueryEscape(signStr)), bytes.NewBuffer(data))
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json; charset=utf-8")
-	req.Header.Set("timestamp", fmt.Sprint(nowTime))
-	req.Header.Set("sign", signStr)
 
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
 	}
 	defer res.Body.Close()
+	// data, err = io.ReadAll(res.Body)
+	// if err != nil {
+	// 	return err
+	// }
+	// fmt.Println(string(data))
 	return nil
 }
 
@@ -109,7 +114,7 @@ type FsMsg struct {
 
 //发送到飞书
 func sendToFs(msg, addr, sec string) error {
-	nowTime := time.Now().UnixNano() / 1e6
+	nowTime := time.Now().Unix()
 	toSignStr := fmt.Sprintf("%v\n%s", nowTime, sec)
 	h := hmac.New(sha256.New, []byte(toSignStr))
 	signStr := base64.StdEncoding.EncodeToString(h.Sum(nil))
@@ -136,5 +141,10 @@ func sendToFs(msg, addr, sec string) error {
 		return err
 	}
 	defer res.Body.Close()
+	// data, err = io.ReadAll(res.Body)
+	// if err != nil {
+	// 	return err
+	// }
+	// fmt.Println(string(data))
 	return nil
 }
