@@ -43,6 +43,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/robot_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
+	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/proto-gen-go/search_api"
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
@@ -77,6 +78,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_metric_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/robot_script_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
@@ -144,6 +146,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_api.RegisterRobotApiServer(grpcServer, robot_api_serv.NewRobotApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.ClientCfg.ServerAddr))
 	robot_metric_api.RegisterRobotMetricApiServer(grpcServer, &robot_metric_api_serv.RobotMetricApiImpl{})
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
+	robot_script_api.RegisterRobotScriptApiServer(grpcServer, &robot_script_api_serv.RobotScriptApiImpl{})
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})

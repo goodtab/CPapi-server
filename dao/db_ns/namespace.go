@@ -22,4 +22,5 @@ const (
 	DB_NS_ROBOT              = "robot_"
 	DB_NS_EARTHLY            = "earthly_"
 	DB_NS_TEST_CASE          = "testcase_"
+	DB_NS_SCRIPT             = "script_"
 )
