@@ -2,6 +2,7 @@ package api_common
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -9,6 +10,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/events_subscribe"
 )
 
 func AddEvent(ctx context.Context, event *events_api.Event, skipUserIndex bool, eventSourceId, sourceUserName string) error {
@@ -42,6 +44,12 @@ func AddEvent(ctx context.Context, event *events_api.Event, skipUserIndex bool, 
 		if err != nil {
 			return err
 		}
+		go func() {
+			err = events_subscribe.DispatchEvent(event)
+			if err != nil {
+				fmt.Println(err)
+			}
+		}()
 	}
 	//更新user index
 	if event.UserId != "" && !skipUserIndex {

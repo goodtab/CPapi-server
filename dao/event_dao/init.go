@@ -15,6 +15,8 @@ var EventSourceStateDao *_EventSourceStateDao
 
 var DayAddonInfoDao *_DayAddonInfoDao
 
+var SubscribeDao *_SubscribeDao
+
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ProjectDayEventStatusDao, err = newProjectDayEventStatusDao(mgoDb)
 	if err != nil {
@@ -53,6 +55,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	DayAddonInfoDao, err = newDayAddonInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	SubscribeDao, err = newSubscribeDao(mgoDb)
 	if err != nil {
 		return
 	}
