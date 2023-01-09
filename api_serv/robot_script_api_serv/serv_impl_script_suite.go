@@ -202,7 +202,8 @@ func (apiImpl *RobotScriptApiImpl) CreateScriptSuite(ctx context.Context, req *r
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateScriptSuiteEvent(sessionItem, req, projectItem, scriptSuiteId, nowTime)
 	return ret.(*robot_script_api.CreateScriptSuiteResponse), nil
 }
 
@@ -449,13 +450,15 @@ func (apiImpl *RobotScriptApiImpl) RemoveScriptSuite(ctx context.Context, req *r
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.RemoveScriptSuiteResponse{
 			Code:   robot_script_api.RemoveScriptSuiteResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -497,7 +500,8 @@ func (apiImpl *RobotScriptApiImpl) RemoveScriptSuite(ctx context.Context, req *r
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveScriptSuiteEvent(sessionItem, projectItem, keyItem, nowTime)
 	return ret.(*robot_script_api.RemoveScriptSuiteResponse), nil
 }
 
@@ -536,12 +540,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateEnvPerm(ctx context.Context, req *robot
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateEnvPermResponse{
 			Code:   robot_script_api.UpdateEnvPermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -571,7 +579,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateEnvPerm(ctx context.Context, req *robot
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateEnvPermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateEnvPermResponse), nil
 }
 
@@ -610,12 +619,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateSysPerm(ctx context.Context, req *robot
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateSysPermResponse{
 			Code:   robot_script_api.UpdateSysPermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -650,7 +663,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateSysPerm(ctx context.Context, req *robot
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateSysPermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateSysPermResponse), nil
 }
 
@@ -690,12 +704,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateNetPerm(ctx context.Context, req *robot
 	}
 
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateNetPermResponse{
 			Code:   robot_script_api.UpdateNetPermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 	//检查地址是否合法
 	for _, addr := range req.NetPerm.AddrList {
@@ -736,7 +754,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateNetPerm(ctx context.Context, req *robot
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateNetPermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateNetPermResponse), nil
 }
 
@@ -775,12 +794,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateReadPerm(ctx context.Context, req *robo
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateReadPermResponse{
 			Code:   robot_script_api.UpdateReadPermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 	//检查路径是否是绝对路径
 	for _, p := range req.ReadPerm.PathList {
@@ -819,7 +842,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateReadPerm(ctx context.Context, req *robo
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateReadPermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateReadPermResponse), nil
 }
 
@@ -858,12 +882,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateWritePerm(ctx context.Context, req *rob
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateWritePermResponse{
 			Code:   robot_script_api.UpdateWritePermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 	//检查路径是否是绝对路径
 	for _, p := range req.WritePerm.PathList {
@@ -902,7 +930,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateWritePerm(ctx context.Context, req *rob
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateWritePermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateWritePermResponse), nil
 }
 
@@ -941,12 +970,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateRunPerm(ctx context.Context, req *robot
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateRunPermResponse{
 			Code:   robot_script_api.UpdateRunPermResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -976,7 +1009,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateRunPerm(ctx context.Context, req *robot
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateRunPermEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateRunPermResponse), nil
 }
 
@@ -1015,7 +1049,7 @@ func (apiImpl *RobotScriptApiImpl) UpdateScript(ctx context.Context, req *robot_
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateScriptResponse{
 			Code:   robot_script_api.UpdateScriptResponse_CODE_NO_SCRIPT_SUITE,
@@ -1062,7 +1096,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateScript(ctx context.Context, req *robot_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateScriptEvent(sessionItem, projectItem, keyItem, nowTime)
 	return ret.(*robot_script_api.UpdateScriptResponse), nil
 }
 
@@ -1101,7 +1136,7 @@ func (apiImpl *RobotScriptApiImpl) UpdateExecUser(ctx context.Context, req *robo
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateExecUserResponse{
 			Code:   robot_script_api.UpdateExecUserResponse_CODE_NO_SCRIPT_SUITE,
@@ -1133,7 +1168,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateExecUser(ctx context.Context, req *robo
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateExecUserEvent(sessionItem, req, projectItem, keyItem, nowTime)
 	return ret.(*robot_script_api.UpdateExecUserResponse), nil
 }
 
@@ -1172,12 +1208,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateEnvParamDef(ctx context.Context, req *r
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateEnvParamDefResponse{
 			Code:   robot_script_api.UpdateEnvParamDefResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 	//检查env参数
 	for _, paramDef := range req.EnvParamDefList {
@@ -1221,7 +1261,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateEnvParamDef(ctx context.Context, req *r
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateEnvParamDefEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateEnvParamDefResponse), nil
 }
 
@@ -1260,12 +1301,16 @@ func (apiImpl *RobotScriptApiImpl) UpdateArgParamDef(ctx context.Context, req *r
 		}, nil
 	}
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.UpdateArgParamDefResponse{
 			Code:   robot_script_api.UpdateArgParamDefResponse_CODE_NO_SCRIPT_SUITE,
 			ErrMsg: "脚本套件不存在",
 		}, nil
+	}
+	infoItem, err := script_dao.ScriptSuiteInfoDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
 	}
 	//检查arg参数
 	for _, paramDef := range req.ArgParamDefList {
@@ -1308,7 +1353,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateArgParamDef(ctx context.Context, req *r
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateArgParamDefEvent(sessionItem, req, projectItem, keyItem, infoItem, nowTime)
 	return ret.(*robot_script_api.UpdateArgParamDefResponse), nil
 }
 
@@ -1498,7 +1544,7 @@ func (apiImpl *RobotScriptApiImpl) RecoverScriptFromHistory(ctx context.Context,
 	}
 
 	//检查脚本组件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.RecoverScriptFromHistoryResponse{
 			Code:   robot_script_api.RecoverScriptFromHistoryResponse_CODE_NO_SCRIPT_SUITE,
@@ -1547,6 +1593,7 @@ func (apiImpl *RobotScriptApiImpl) RecoverScriptFromHistory(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRecoverScriptEvent(sessionItem, req, projectItem, keyItem, nowTime)
 	return ret.(*robot_script_api.RecoverScriptFromHistoryResponse), nil
 }

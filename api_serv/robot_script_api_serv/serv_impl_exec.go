@@ -27,7 +27,7 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &robot_script_api.ExecScriptSuitResponse{
 			Code:   robot_script_api.ExecScriptSuitResponse_CODE_NO_PROJECT,
@@ -43,7 +43,7 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 	}
 
 	//检查脚本套件是否存在
-	_, err = script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
 	if err != nil {
 		return &robot_script_api.ExecScriptSuitResponse{
 			Code:   robot_script_api.ExecScriptSuitResponse_CODE_NO_SCRIPT_SUITE,
@@ -139,7 +139,8 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addExecEvent(sessionItem, req, projectItem, keyItem, infoItem, execId, nowTime)
 	return ret.(*robot_script_api.ExecScriptSuitResponse), nil
 }
 
