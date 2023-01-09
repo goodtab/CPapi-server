@@ -5,6 +5,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -24,8 +25,9 @@ type SysPermissionDbItem struct {
 }
 
 type NetPermissionDbItem struct {
-	AllowAll bool     `bson:"allowAll"`
-	AddrList []string `bson:"addrList"`
+	AllowAll      bool     `bson:"allowAll"`
+	AddrList      []string `bson:"addrList"`
+	AllowVcUpdate bool     `bson:"allowVcUpdate"`
 }
 
 type ReadPermissionDbItem struct {
@@ -59,6 +61,30 @@ type ExecParamDefDbItem struct {
 	ArgParamDefList []ArgParamDefDbItem `bson:"argParamDefList"`
 }
 
+func (item *ExecParamDefDbItem) ToExecParamDef() *robot_script_api.ExecParamDef {
+	envDefList := []*robot_script_api.EnvParamDef{}
+	for _, envDefine := range item.EnvParamDefList {
+		envDefList = append(envDefList, &robot_script_api.EnvParamDef{
+			EnvName:      envDefine.EnvName,
+			Desc:         envDefine.Desc,
+			DefaultValue: envDefine.DefaultValue,
+		})
+	}
+
+	argDefList := []*robot_script_api.ArgParamDef{}
+	for _, argDefine := range item.ArgParamDefList {
+		argDefList = append(argDefList, &robot_script_api.ArgParamDef{
+			Desc:         argDefine.Desc,
+			DefaultValue: argDefine.DefaultValue,
+		})
+	}
+
+	return &robot_script_api.ExecParamDef{
+		EnvParamDefList: envDefList,
+		ArgParamDefList: argDefList,
+	}
+}
+
 type PermissionDbItem struct {
 	EnvPerm   EnvPermissionDbItem   `bson:"envPerm"`
 	SysPerm   SysPermissionDbItem   `bson:"sysPerm"`
@@ -66,6 +92,41 @@ type PermissionDbItem struct {
 	ReadPerm  ReadPermissionDbItem  `bson:"readPerm"`
 	WritePerm WritePermissionDbItem `bson:"writePerm"`
 	RunPerm   RunPermissionDbItem   `bson:"runPerm"`
+}
+
+func (item *PermissionDbItem) ToPermission() *robot_script_api.Permission {
+	return &robot_script_api.Permission{
+		EnvPerm: &robot_script_api.EnvPermission{
+			AllowAll: item.EnvPerm.AllowAll,
+			EnvList:  item.EnvPerm.EnvList,
+		},
+		SysPerm: &robot_script_api.SysPermission{
+			AllowHostname:          item.SysPerm.AllowHostname,
+			AllowNetworkInterfaces: item.SysPerm.AllowNetworkInterfaces,
+			AllowLoadavg:           item.SysPerm.AllowLoadavg,
+			AllowGetUid:            item.SysPerm.AllowGetUid,
+			AllowGetGid:            item.SysPerm.AllowGetGid,
+			AllowOsRelease:         item.SysPerm.AllowOsRelease,
+			AllowSystemMemoryInfo:  item.SysPerm.AllowSystemMemoryInfo,
+		},
+		NetPerm: &robot_script_api.NetPermission{
+			AllowAll:      item.NetPerm.AllowAll,
+			AddrList:      item.NetPerm.AddrList,
+			AllowVcUpdate: item.NetPerm.AllowVcUpdate,
+		},
+		ReadPerm: &robot_script_api.ReadPermission{
+			AllowAll: item.ReadPerm.AllowAll,
+			PathList: item.ReadPerm.PathList,
+		},
+		WritePerm: &robot_script_api.WritePermission{
+			AllowAll: item.WritePerm.AllowAll,
+			PathList: item.WritePerm.PathList,
+		},
+		RunPerm: &robot_script_api.RunPermission{
+			AllowAll: item.RunPerm.AllowAll,
+			FileList: item.RunPerm.FileList,
+		},
+	}
 }
 
 type ScriptSuiteInfoDbItem struct {

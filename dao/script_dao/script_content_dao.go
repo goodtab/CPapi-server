@@ -62,7 +62,8 @@ func (db *_ScriptContentDao) CountByScriptSuite(ctx context.Context, scriptSuite
 }
 
 func (db *_ScriptContentDao) ListByScriptSuite(ctx context.Context, scriptSuiteId string, offset, limit int64) ([]*ScriptContentDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"scriptSuiteId": scriptSuiteId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	cursor, err := db.mc.Find(ctx, bson.M{"scriptSuiteId": scriptSuiteId},
+		options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}).SetProjection(bson.M{"scriptSuiteId": 1, "createTime": 1, "createUserId": 1}))
 	if err != nil {
 		return nil, err
 	}

@@ -6,6 +6,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -18,6 +19,20 @@ type ScriptSuiteKeyDbItem struct {
 	CreateTime      int64  `bson:"createTime"`
 	UpdateUserId    string `bson:"updateUserId"`
 	UpdateTime      int64  `bson:"updateTime"`
+	ExecCount       uint32 `bson:"execCount"`
+}
+
+func (item *ScriptSuiteKeyDbItem) ToScriptSuiteKey() *robot_script_api.ScriptSuiteKey {
+	return &robot_script_api.ScriptSuiteKey{
+		ScriptSuiteId:   item.ScriptSuiteId,
+		ScriptSuiteName: item.ScriptSuiteName,
+		ExecUser:        item.ExecUser,
+		ExecCount:       item.ExecCount,
+		CreateUserId:    item.CreateUserId,
+		CreateTime:      item.CreateTime,
+		UpdateUserId:    item.UpdateUserId,
+		UpdateTime:      item.UpdateTime,
+	}
 }
 
 type _ScriptSuiteKeyDao struct {
@@ -81,5 +96,10 @@ func (db *_ScriptSuiteKeyDao) UpdateExecUser(ctx context.Context, projectId, scr
 func (db *_ScriptSuiteKeyDao) SetUpdateInfo(ctx context.Context, projectId, scriptSuiteId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": scriptSuiteId, "projectId": projectId},
 		bson.M{"$set": bson.M{"updateUserId": updateUserId, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_ScriptSuiteKeyDao) IncExecCount(ctx context.Context, projectId, scriptSuiteId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": scriptSuiteId, "projectId": projectId}, bson.M{"$inc": bson.M{"execCount": 1}})
 	return err
 }
