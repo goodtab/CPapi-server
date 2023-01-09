@@ -6,6 +6,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -28,6 +29,29 @@ type ExecInfoDbItem struct {
 	ExecTime      int64           `bson:"execTime"`
 	ExecState     int32           `bson:"execState"`
 	ExecParam     ExecParamDbItem `bson:"execParam"`
+}
+
+func (item *ExecInfoDbItem) ToExecInfo() *robot_script_api.ExecInfo {
+	envParamList := []*robot_script_api.EnvParam{}
+	for _, envParam := range item.ExecParam.EnvParamList {
+		envParamList = append(envParamList, &robot_script_api.EnvParam{
+			EnvName:  envParam.EnvName,
+			EnvValue: envParam.EnvValue,
+		})
+	}
+	return &robot_script_api.ExecInfo{
+		ExecId:        item.ExecId,
+		ProjectId:     item.ProjectId,
+		ScriptSuiteId: item.ScriptSuiteId,
+		ScriptTime:    item.ScriptTime,
+		ExecUserId:    item.ExecUserId,
+		ExecTime:      item.ExecTime,
+		ExecState:     robot_script_api.EXEC_STATE(item.ExecState),
+		ExecParam: &robot_script_api.ExecParam{
+			EnvParamList: envParamList,
+			ArgParamList: item.ExecParam.ArgParamList,
+		},
+	}
 }
 
 type _ExecInfoDao struct {

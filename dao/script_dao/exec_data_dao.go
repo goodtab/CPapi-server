@@ -7,6 +7,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -16,6 +17,14 @@ type ExecDataDbItem struct {
 	TimeOffset uint32 `bson:"timeOffset"`
 	DataIndex  uint32 `bson:"dataIndex"`
 	Data       []byte `bson:"data"`
+}
+
+func (item *ExecDataDbItem) ToExecData() *robot_script_api.ExecData {
+	return &robot_script_api.ExecData{
+		TimeOffset: item.TimeOffset,
+		DataIndex:  item.DataIndex,
+		Data:       item.Data,
+	}
 }
 
 type _ExecDataDao struct {
