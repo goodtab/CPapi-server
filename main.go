@@ -146,7 +146,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_api.RegisterRobotApiServer(grpcServer, robot_api_serv.NewRobotApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.ClientCfg.ServerAddr))
 	robot_metric_api.RegisterRobotMetricApiServer(grpcServer, &robot_metric_api_serv.RobotMetricApiImpl{})
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
-	robot_script_api.RegisterRobotScriptApiServer(grpcServer, &robot_script_api_serv.RobotScriptApiImpl{})
+	robot_script_api.RegisterRobotScriptApiServer(grpcServer, robot_script_api_serv.NewRobotScriptApiImpl(servCfg.WebAddr))
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})

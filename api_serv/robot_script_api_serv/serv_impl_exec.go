@@ -2,6 +2,7 @@ package robot_script_api_serv
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"time"
 
@@ -54,7 +55,28 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 	if err != nil {
 		return nil, err
 	}
-	//TODO 检查执行参数
+	//检查执行参数
+	for _, envParam := range req.ExecParam.EnvParamList {
+		match := false
+		for _, envParamDef := range infoItem.ExecParamDef.EnvParamDefList {
+			if envParam.EnvName == envParamDef.EnvName {
+				match = true
+				break
+			}
+		}
+		if !match {
+			return &robot_script_api.ExecScriptSuitResponse{
+				Code:   robot_script_api.ExecScriptSuitResponse_CODE_WRONG_ARG_PARAM,
+				ErrMsg: fmt.Sprintf("环境变量%s不在定义中", envParam.EnvName),
+			}, nil
+		}
+	}
+	if len(req.ExecParam.ArgParamList) != len(infoItem.ExecParamDef.ArgParamDefList) {
+		return &robot_script_api.ExecScriptSuitResponse{
+			Code:   robot_script_api.ExecScriptSuitResponse_CODE_WRONG_ARG_PARAM,
+			ErrMsg: "参数长度和定义不匹配",
+		}, nil
+	}
 	//检查robot状态
 	robotInfo, err := robot_dao.RobotInfoDao.Get(ctx, req.ProjectId, req.RobotId)
 	if err != nil {
@@ -88,6 +110,7 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 		},
 		MemberUserId:      sessionItem.UserId,
 		MemberDisplayName: sessionItem.DisplayName,
+		VcServerAddr:      apiImpl.webAddr,
 	})
 	if err != nil {
 		return nil, err

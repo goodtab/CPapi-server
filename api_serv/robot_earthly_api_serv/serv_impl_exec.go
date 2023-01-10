@@ -190,7 +190,8 @@ func (apiImpl *RobotEarthlyApiImpl) ExecAction(ctx context.Context, req *robot_e
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addExecEvent(sessionItem, req, projectItem, repoItem, actionItem, execId, nowTime)
 	return ret.(*robot_earthly_api.ExecActionResponse), nil
 }
 
