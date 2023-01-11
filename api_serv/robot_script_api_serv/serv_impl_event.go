@@ -95,6 +95,48 @@ func (apiImpl *RobotScriptApiImpl) addRemoveScriptSuiteEvent(
 	})
 }
 
+func (apiImpl *RobotScriptApiImpl) addUpdateScriptSuiteNameEvent(
+	sessionItem *dao.SessionDbItem,
+	req *robot_script_api.UpdateScriptSuiteNameRequest,
+	projectItem *project_dao.ProjectInfoDbItem,
+	keyItem *script_dao.ScriptSuiteKeyDbItem,
+	nowTime int64,
+) {
+	eventData, err := anypb.New(&events_script.UpdateScriptSuiteNameEvent{
+		ScriptSuiteId:   keyItem.ScriptSuiteId,
+		ScriptSuiteName: keyItem.ScriptSuiteName,
+		OldName:         keyItem.ScriptSuiteName,
+		NewName:         req.Name,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SCRIPT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SCRIPT,
+			RefId:           keyItem.ScriptSuiteId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
 func (apiImpl *RobotScriptApiImpl) addUpdateEnvPermEvent(
 	sessionItem *dao.SessionDbItem,
 	req *robot_script_api.UpdateEnvPermRequest,

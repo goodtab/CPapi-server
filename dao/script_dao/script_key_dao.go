@@ -93,6 +93,12 @@ func (db *_ScriptSuiteKeyDao) UpdateExecUser(ctx context.Context, projectId, scr
 	return err
 }
 
+func (db *_ScriptSuiteKeyDao) UpdateScriptSuiteName(ctx context.Context, projectId, scriptSuiteId, scriptSuiteName string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": scriptSuiteId, "projectId": projectId},
+		bson.M{"$set": bson.M{"scriptSuiteName": scriptSuiteName}})
+	return err
+}
+
 func (db *_ScriptSuiteKeyDao) SetUpdateInfo(ctx context.Context, projectId, scriptSuiteId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": scriptSuiteId, "projectId": projectId},
 		bson.M{"$set": bson.M{"updateUserId": updateUserId, "updateTime": updateTime}})

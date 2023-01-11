@@ -505,6 +505,77 @@ func (apiImpl *RobotScriptApiImpl) RemoveScriptSuite(ctx context.Context, req *r
 	return ret.(*robot_script_api.RemoveScriptSuiteResponse), nil
 }
 
+func (apiImpl *RobotScriptApiImpl) UpdateScriptSuiteName(ctx context.Context, req *robot_script_api.UpdateScriptSuiteNameRequest) (*robot_script_api.UpdateScriptSuiteNameResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查脚本套件是否存在
+	keyItem, err := script_dao.ScriptSuiteKeyDao.Get(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code:   robot_script_api.UpdateScriptSuiteNameResponse_CODE_NO_SCRIPT_SUITE,
+			ErrMsg: "脚本套件不存在",
+		}, nil
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = script_dao.ScriptSuiteKeyDao.UpdateScriptSuiteName(sessCtx, req.ProjectId, req.ScriptSuiteId, req.Name)
+		if err != nil {
+			return nil, err
+		}
+		err = script_dao.ScriptSuiteKeyDao.SetUpdateInfo(sessCtx, req.ProjectId, req.ScriptSuiteId, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &robot_script_api.UpdateScriptSuiteNameResponse{
+			Code: robot_script_api.UpdateScriptSuiteNameResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUpdateScriptSuiteNameEvent(sessionItem, req, projectItem, keyItem, nowTime)
+	return ret.(*robot_script_api.UpdateScriptSuiteNameResponse), nil
+}
+
 func (apiImpl *RobotScriptApiImpl) UpdateEnvPerm(ctx context.Context, req *robot_script_api.UpdateEnvPermRequest) (*robot_script_api.UpdateEnvPermResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
