@@ -451,6 +451,68 @@ func (apiImpl *RobotScriptApiImpl) ListExecData(ctx context.Context, req *robot_
 	}, nil
 }
 
+func (apiImpl *RobotScriptApiImpl) GetLastExecParam(ctx context.Context, req *robot_script_api.GetLastExecParamRequest) (*robot_script_api.GetLastExecParamResponse, error) {
+	emptyParam := &robot_script_api.ExecParam{
+		EnvParamList: []*robot_script_api.EnvParam{},
+		ArgParamList: []string{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &robot_script_api.GetLastExecParamResponse{
+			Code:      robot_script_api.GetLastExecParamResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			ExecParam: emptyParam,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &robot_script_api.GetLastExecParamResponse{
+			Code:      robot_script_api.GetLastExecParamResponse_CODE_NO_PROJECT,
+			ErrMsg:    "项目不存在",
+			ExecParam: emptyParam,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &robot_script_api.GetLastExecParamResponse{
+			Code:      robot_script_api.GetLastExecParamResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			ExecParam: emptyParam,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	//检查脚本套件是否存在
+	exist, err := script_dao.ScriptSuiteKeyDao.Exist(ctx, req.ProjectId, req.ScriptSuiteId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &robot_script_api.GetLastExecParamResponse{
+			Code:      robot_script_api.GetLastExecParamResponse_CODE_NO_SCRIPT_SUITE,
+			ErrMsg:    "脚本套件不存在",
+			ExecParam: emptyParam,
+		}, nil
+	}
+
+	execItemList, err := script_dao.ExecInfoDao.List(ctx, req.ProjectId, req.ScriptSuiteId, 0, 1)
+	if err != nil {
+		return nil, err
+	}
+	if len(execItemList) == 0 {
+		return &robot_script_api.GetLastExecParamResponse{
+			Code:      robot_script_api.GetLastExecParamResponse_CODE_NO_EXEC,
+			ErrMsg:    "无执行记录",
+			ExecParam: emptyParam,
+		}, nil
+	}
+	info := execItemList[0].ToExecInfo()
+
+	return &robot_script_api.GetLastExecParamResponse{
+		Code:      robot_script_api.GetLastExecParamResponse_CODE_OK,
+		ExecParam: info.ExecParam,
+	}, nil
+}
+
 func (apiImpl *RobotScriptApiImpl) GetScriptSuiteByExec(ctx context.Context, req *robot_script_api.GetScriptSuiteByExecRequest) (*robot_script_api.GetScriptSuiteByExecResponse, error) {
 	emptyInfo := &robot_script_api.ScriptSuiteInfo{
 		Permission: &robot_script_api.Permission{
