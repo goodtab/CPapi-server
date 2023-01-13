@@ -374,7 +374,7 @@ func (apiImpl *RobotEarthlyApiImpl) GetExec(ctx context.Context, req *robot_eart
 			Info:   emptyInfo,
 		}, nil
 	}
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{emptyInfo.ExecUserId})
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{execItem.ExecUserId})
 	if err != nil {
 		return nil, err
 	}
