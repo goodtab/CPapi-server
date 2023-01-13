@@ -103,10 +103,9 @@ func (apiImpl *RobotScriptApiImpl) addUpdateScriptSuiteNameEvent(
 	nowTime int64,
 ) {
 	eventData, err := anypb.New(&events_script.UpdateScriptSuiteNameEvent{
-		ScriptSuiteId:   keyItem.ScriptSuiteId,
-		ScriptSuiteName: keyItem.ScriptSuiteName,
-		OldName:         keyItem.ScriptSuiteName,
-		NewName:         req.Name,
+		ScriptSuiteId: keyItem.ScriptSuiteId,
+		OldName:       keyItem.ScriptSuiteName,
+		NewName:       req.Name,
 	})
 	if err != nil {
 		fmt.Println(err)
