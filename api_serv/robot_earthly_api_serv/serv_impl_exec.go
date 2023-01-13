@@ -190,6 +190,8 @@ func (apiImpl *RobotEarthlyApiImpl) ExecAction(ctx context.Context, req *robot_e
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addExecEvent(sessionItem, req, projectItem, repoItem, actionItem, execId, nowTime)
 	return ret.(*robot_earthly_api.ExecActionResponse), nil
 }
 
@@ -372,7 +374,7 @@ func (apiImpl *RobotEarthlyApiImpl) GetExec(ctx context.Context, req *robot_eart
 			Info:   emptyInfo,
 		}, nil
 	}
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{emptyInfo.ExecUserId})
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{execItem.ExecUserId})
 	if err != nil {
 		return nil, err
 	}
@@ -684,12 +686,14 @@ func (apiImpl *RobotEarthlyApiImpl) SendExecData(ctx context.Context, req *robot
 	}
 	//发送notice
 	memberUserIdList, err := earthly_dao.WatchDao.DistinctMemberUserId(ctx, req.ExecId)
-	for _, memberUserId := range memberUserIdList {
-		notice_serv.PublishToUser(memberUserId, &notices_earthly.ExecDataNotice{
-			ExecId:    req.ExecId,
-			DataIndex: req.Data.DataIndex,
-			Data:      req.Data.Data,
-		})
+	if err == nil {
+		for _, memberUserId := range memberUserIdList {
+			notice_serv.PublishToUser(memberUserId, &notices_earthly.ExecDataNotice{
+				ExecId:    req.ExecId,
+				DataIndex: req.Data.DataIndex,
+				Data:      req.Data.Data,
+			})
+		}
 	}
 	return &robot_earthly_api.SendExecDataResponse{
 		Code: robot_earthly_api.SendExecDataResponse_CODE_OK,
@@ -806,14 +810,24 @@ func (apiImpl *RobotEarthlyApiImpl) SendExecStat(ctx context.Context, req *robot
 		err = earthly_dao.ExecInfoDao.UpdateState(sessCtx, req.ProjectId, req.RepoId, req.ActionId, req.ExecId, int32(req.ExecState))
 		return nil, err
 	})
+	if err != nil {
+		return nil, err
+	}
 	//发送notice
 	memberUserIdList, err := earthly_dao.WatchDao.DistinctMemberUserId(ctx, req.ExecId)
-	for _, memberUserId := range memberUserIdList {
-		notice_serv.PublishToUser(memberUserId, &notices_earthly.ExecStateNotice{
-			ExecId:    req.ExecId,
-			ExecState: int32(req.ExecState),
-		})
+	if err == nil {
+		for _, memberUserId := range memberUserIdList {
+			notice_serv.PublishToUser(memberUserId, &notices_earthly.ExecStateNotice{
+				ExecId:    req.ExecId,
+				ExecState: int32(req.ExecState),
+			})
+
+		}
 	}
+	if req.ExecState == robot_earthly_api.EXEC_STATE_EXEC_STATE_FAIL || req.ExecState == robot_earthly_api.EXEC_STATE_EXEC_STATE_SUCCESS {
+		earthly_dao.WatchDao.RemoveByExec(ctx, req.ExecId) //skip error check
+	}
+
 	return &robot_earthly_api.SendExecStatResponse{
 		Code: robot_earthly_api.SendExecStatResponse_CODE_OK,
 	}, nil

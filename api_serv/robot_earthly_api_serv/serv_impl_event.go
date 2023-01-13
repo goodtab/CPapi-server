@@ -221,3 +221,57 @@ func (apiImpl *RobotEarthlyApiImpl) addRemoveActionEvent(
 		return nil, err
 	})
 }
+
+func (apiImpl *RobotEarthlyApiImpl) addExecEvent(
+	sessionItem *dao.SessionDbItem,
+	req *robot_earthly_api.ExecActionRequest,
+	projectItem *project_dao.ProjectInfoDbItem,
+	repoItem *earthly_dao.RepoInfoDbItem,
+	actionItem *earthly_dao.ActionInfoDbItem,
+	execId string,
+	nowTime int64,
+) {
+	paramList := []*events_earthly.Param{}
+	for _, p := range req.ParamList {
+		paramList = append(paramList, &events_earthly.Param{
+			Name:  p.Name,
+			Value: p.Value,
+		})
+	}
+	eventData, err := anypb.New(&events_earthly.ExecEvent{
+		ExecId:     execId,
+		RepoId:     repoItem.RepoId,
+		RepoUrl:    repoItem.BasicInfo.RepoUrl,
+		ActionId:   actionItem.ActionId,
+		ActionName: actionItem.BasicInfo.ActionName,
+		Branch:     req.Branch,
+		ParamList:  paramList,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_EARTHLY,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REPO,
+			RefId:           repoItem.RepoId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}

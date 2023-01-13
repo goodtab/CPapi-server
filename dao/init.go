@@ -25,6 +25,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_vc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/restrict_dao"
 	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
+	"jihulab.com/linksaas/server/api-server/dao/script_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
@@ -137,6 +138,10 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 	err = earthly_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+	err = script_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
