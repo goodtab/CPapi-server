@@ -45,8 +45,8 @@ func (apiImpl *RobotScriptApiImpl) addCreateScriptSuiteEvent(
 			ProjectName:     projectItem.BasicInfo.ProjectName,
 			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SCRIPT,
 			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           projectItem.ProjectId,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SCRIPT,
+			RefId:           scriptSuiteId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {
@@ -84,8 +84,8 @@ func (apiImpl *RobotScriptApiImpl) addRemoveScriptSuiteEvent(
 			ProjectName:     projectItem.BasicInfo.ProjectName,
 			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SCRIPT,
 			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           projectItem.ProjectId,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SCRIPT,
+			RefId:           keyItem.ScriptSuiteId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {

@@ -2,6 +2,7 @@ package events_subscribe
 
 import (
 	"fmt"
+	"strings"
 
 	"jihulab.com/linksaas/proto-gen-go/events/events_earthly"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
@@ -81,6 +82,30 @@ func processEarthlyEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 对仓库 %s 删除命令 %s。", event.UserDisplayName, event.ProjectName,
 			removeActionEvent.RepoUrl, removeActionEvent.ActionName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.EarthlyEvCfg.RemoveAction {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	execEvent := &events_earthly.ExecEvent{}
+	if event.EventData.MessageIs(execEvent) {
+		err = event.EventData.UnmarshalTo(execEvent)
+		if err != nil {
+			return false, err
+		}
+		execParamStr := "无"
+		tmpList := []string{}
+		for _, param := range execEvent.ParamList {
+			tmpList = append(tmpList, fmt.Sprintf("%s=%s", param.Name, param.Value))
+		}
+		if len(tmpList) > 0 {
+			execParamStr = strings.Join(tmpList, " , ")
+		}
+		msg = fmt.Sprintf("%s 在项目 %s  从仓库 %s 删除命令 %s。执行参数 %s。", event.UserDisplayName, event.ProjectName,
+			execEvent.RepoUrl, execEvent.ActionName, execParamStr)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.EarthlyEvCfg.RemoveAction {
 				sendChatMsg(msg, cfgItem.subItem)
