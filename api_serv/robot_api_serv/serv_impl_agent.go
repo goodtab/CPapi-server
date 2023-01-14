@@ -94,8 +94,9 @@ func (apiImpl *RobotApiImpl) SetAgentInfo(ctx context.Context, req *robot_api.Se
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = robot_dao.RobotInfoDao.UpdateVersionAndCap(sessCtx, req.ProjectId, req.RobotId, req.RobotVersion, &robot_dao.RobotCapDbItem{
-			Earthly:  req.RobotCap.Earthly,
-			Artifact: req.RobotCap.Artifact,
+			Earthly:    req.RobotCap.Earthly,
+			Artifact:   req.RobotCap.Artifact,
+			DenoScript: req.RobotCap.DenoScript,
 		})
 		if err != nil {
 			return nil, err

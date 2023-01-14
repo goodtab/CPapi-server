@@ -97,6 +97,7 @@ func writeArtifactFile(c context.Context, fh *multipart.FileHeader, fsId, execId
 			err2 := rs.Send(&extension_fs_api.WriteFileRequest{
 				FsId:   fsId,
 				FileId: fileId,
+				Data:   buf[:n],
 			})
 			if err2 != nil {
 				return err2

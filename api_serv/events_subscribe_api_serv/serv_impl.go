@@ -62,7 +62,7 @@ func (apiImpl *EventSubscribeApiImpl) Create(ctx context.Context, req *events_su
 			}, nil
 		}
 	}
-
+	req.EventCfg = apiImpl.adjustEventCfg(req.EventCfg)
 	evCfgData, err := proto.Marshal(req.EventCfg)
 	if err != nil {
 		return nil, err
@@ -151,6 +151,7 @@ func (apiImpl *EventSubscribeApiImpl) Update(ctx context.Context, req *events_su
 		}, nil
 	}
 
+	req.EventCfg = apiImpl.adjustEventCfg(req.EventCfg)
 	evCfgData, err := proto.Marshal(req.EventCfg)
 	if err != nil {
 		return nil, err
@@ -179,6 +180,14 @@ func (apiImpl *EventSubscribeApiImpl) Update(ctx context.Context, req *events_su
 	//记录事件
 	apiImpl.addUpdateEventSubscribeEvent(sessionItem, req, projectItem, subItem, nowTime)
 	return ret.(*events_subscribe_api.UpdateResponse), nil
+}
+
+func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api.EventCfg) *events_subscribe_api.EventCfg {
+	//保证所有配置非空(客户端版本差异造成)
+	if evCfg.ScriptEvCfg == nil {
+		evCfg.ScriptEvCfg = &events_subscribe_api.ScriptEvCfg{}
+	}
+	return evCfg
 }
 
 func (apiImpl *EventSubscribeApiImpl) List(ctx context.Context, req *events_subscribe_api.ListRequest) (*events_subscribe_api.ListResponse, error) {
@@ -237,6 +246,7 @@ func (apiImpl *EventSubscribeApiImpl) List(ctx context.Context, req *events_subs
 		if err != nil {
 			continue
 		}
+		info.EventCfg = apiImpl.adjustEventCfg(info.EventCfg)
 		createMember, ok := memberInfoMap[subItem.CreateUserId]
 		if ok {
 			info.CreateDisplayName = createMember.DisplayName
