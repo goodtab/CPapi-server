@@ -33,6 +33,9 @@ func DispatchEvent(event *events_api.Event) error {
 		if err != nil {
 			return err
 		}
+		if eventCfg.ScriptEvCfg == nil {
+			eventCfg.ScriptEvCfg = &events_subscribe_api.ScriptEvCfg{}
+		}
 		cfgItemList = append(cfgItemList, &CfgItem{
 			subItem:  subItem,
 			eventCfg: eventCfg,
@@ -60,6 +63,13 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 	ok, err = processEarthlyEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+	ok, err = processScriptEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
