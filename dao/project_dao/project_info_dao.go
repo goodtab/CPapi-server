@@ -8,7 +8,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -60,31 +59,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		ArtifactFsId:      item.ArtifactFsId,
 		TestCaseFsId:      item.TestCaseFsId,
 		UserProjectPerm:   userProjectPerm,
-	}
-}
-
-func (item *ProjectInfoDbItem) ToProjectAdminInfo(displayName, logoUri string) *project_admin.ProjectInfo {
-	return &project_admin.ProjectInfo{
-		ProjectId:        item.ProjectId,
-		ProjectName:      item.BasicInfo.ProjectName,
-		ProjectDesc:      item.BasicInfo.ProjectDesc,
-		CreateTime:       item.CreateTime,
-		UpdateTime:       item.UpdateTime,
-		Closed:           item.Closed,
-		OwnerUserId:      item.OwnerUserId,
-		OwnerDisplayName: displayName,
-		OwnerLogoUri:     logoUri,
-		DefaultChannelId: item.DefaultChannelId,
-		DefaultRoleId:    item.DefaultRoleId,
-		ChannelFsId:      item.ChannelFsId,
-		WorkSnapShotFsId: item.WorkSnapShotFsId,
-		IssueFsId:        item.IssueFsId,
-		ProjectFsId:      item.ProjectFsId,
-		DocFsId:          item.DocFsId,
-		EbookFsId:        item.EbookFsId,
-		ArtifactFsId:     item.ArtifactFsId,
-
-		DefaultDocSpaceId: item.DefaultDocSpaceId,
 	}
 }
 
@@ -150,6 +124,36 @@ func (db *_ProjectInfoDao) CountAll(ctx context.Context) (uint32, error) {
 
 func (db *_ProjectInfoDao) ListAll(ctx context.Context, offset, limit int64) ([]*ProjectInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, filterClose, closed, filterByProjectId bool, projectIdList []string) (uint32, error) {
+	query := bson.M{}
+	if filterClose {
+		query["closed"] = closed
+	}
+	if filterByProjectId {
+		query["_id"] = bson.M{"$in": projectIdList}
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, filterClose, closed, filterByProjectId bool,
+	projectIdList []string, offset, limit int64) ([]*ProjectInfoDbItem, error) {
+	query := bson.M{}
+	if filterClose {
+		query["closed"] = closed
+	}
+	if filterByProjectId {
+		query["_id"] = bson.M{"$in": projectIdList}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}

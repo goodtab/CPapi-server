@@ -48,14 +48,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/fs_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/user_admin"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/client_cfg_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/fs_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/project_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/user_admin_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
@@ -152,10 +144,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 
 	if servCfg.Admin.Enable {
-		fs_admin.RegisterFsAdminApiServer(grpcServer, fs_admin_serv.NewFsAdminApiImpl(servCfg.Admin.Secret))
-		user_admin.RegisterUserAdminApiServer(grpcServer, user_admin_serv.NewUserAdminApiImpl(servCfg.Admin.Secret))
-		project_admin.RegisterProjectAdminApiServer(grpcServer, project_admin_serv.NewProjectAdminApiImpl(servCfg.Admin.Secret, &servCfg.Restrict))
-		client_cfg_admin.RegisterClientCfgAdminApiServer(grpcServer, client_cfg_admin_serv.NewClientCfgAdminApiImpl(servCfg.Admin.Secret))
+		//TODO
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

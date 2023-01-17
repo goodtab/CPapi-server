@@ -38,7 +38,7 @@ clientCfg:
   canInvite: false
 admin:
   enable: true
-  secret: your_admin_secret
+  userFile: "admin_user.yaml"
 restrict:
   project:
     maxOpenChannel: 200

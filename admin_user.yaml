@@ -1,0 +1,20 @@
+- userName: admin
+  pubKey: your_ssh_pub_key_content
+  perm:
+    org:
+      read: true
+      create: true
+      update: true
+      remove: true
+    user:
+      read: true
+      create: true
+      setState: true
+    project:
+      read: true
+      create: true
+      update: true
+    projectMember:
+      read: true
+      add: true
+      remove: true

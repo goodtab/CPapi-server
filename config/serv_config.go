@@ -3,7 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"os"
 	"strconv"
 	"strings"
 
@@ -188,8 +188,8 @@ type LoggingCfg struct {
 }
 
 type AdminCfg struct {
-	Enable bool   `yaml:"enable"`
-	Secret string `yaml:"secret"`
+	Enable   bool   `yaml:"enable"`
+	UserFile string `yaml:"userFile"`
 }
 
 type ServerConfig struct {
@@ -205,7 +205,7 @@ type ServerConfig struct {
 }
 
 func ReadConfig(fileName string) (*ServerConfig, error) {
-	data, err := ioutil.ReadFile(fileName)
+	data, err := os.ReadFile(fileName)
 	if err != nil {
 		return nil, err
 	}
