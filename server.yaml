@@ -36,6 +36,7 @@ clientCfg:
   brokerAddr: "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"
   canInvite: false
+  canRegister: true
 admin:
   enable: true
   userFile: "admin_user.yaml"
