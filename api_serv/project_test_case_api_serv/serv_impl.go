@@ -373,10 +373,12 @@ func (apiImpl *ProjectTestCaseApiImpl) calcPathElementList(ctx context.Context, 
 	}
 	for {
 		if entryItem.ParentEntryId == "" {
-			tmpList = append(tmpList, &project_test_case_api.PathElement{
-				EntryId: "",
-				Title:   "根目录",
-			})
+			if entryItem.EntryId != "" {
+				tmpList = append(tmpList, &project_test_case_api.PathElement{
+					EntryId: "",
+					Title:   "根目录",
+				})
+			}
 			break
 		}
 		var err error
