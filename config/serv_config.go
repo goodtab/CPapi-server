@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -193,6 +194,25 @@ type AdminCfg struct {
 	UserFile string `yaml:"userFile"`
 }
 
+func (cfg *AdminCfg) AdjustPath(baseCfgFileName string) error {
+	if !cfg.Enable {
+		return nil
+	}
+	if filepath.IsAbs(cfg.UserFile) {
+		return nil
+	} else {
+		baseDir := filepath.Dir(baseCfgFileName)
+		tmpPath := strings.Join([]string{baseDir, cfg.UserFile}, string(os.PathSeparator))
+		var err error
+		cfg.UserFile, err = filepath.Abs(tmpPath)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
+}
+
 type ServerConfig struct {
 	GrpcPort   uint16      `yaml:"grpcPort"`
 	HttpPort   uint16      `yaml:"httpPort"`
@@ -225,6 +245,10 @@ func ReadConfig(fileName string) (*ServerConfig, error) {
 		return nil, fmt.Errorf("miss metricPort")
 	}
 	err = servCfg.Restrict.CalcValue()
+	if err != nil {
+		return nil, err
+	}
+	err = servCfg.Admin.AdjustPath(fileName)
 	if err != nil {
 		return nil, err
 	}

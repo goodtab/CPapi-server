@@ -54,6 +54,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
@@ -154,7 +155,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(servCfg.Admin.UserFile))
 		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(servCfg.Admin.UserFile, &servCfg.Restrict))
 		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(servCfg.Admin.UserFile))
-		//TODO
+		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

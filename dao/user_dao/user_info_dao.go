@@ -2,8 +2,10 @@ package user_dao
 
 import (
 	"context"
+	"regexp"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
@@ -135,6 +137,7 @@ func (db *_UserInfoDao) ListById(ctx context.Context, userIdList []string) ([]*U
 	}
 	return retList, nil
 }
+
 func (db *_UserInfoDao) CountAll(ctx context.Context, filterByState bool, state uint32) (uint32, error) {
 	query := bson.M{}
 	if filterByState {
@@ -146,6 +149,49 @@ func (db *_UserInfoDao) CountAll(ctx context.Context, filterByState bool, state 
 
 func (db *_UserInfoDao) ListAll(ctx context.Context, filterByState bool, state uint32, offset, limit int64) ([]*UserInfoDbItem, error) {
 	query := bson.M{}
+	if filterByState {
+		query["userState"] = state
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": -1}).SetSkip(offset).SetLimit(limit))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*UserInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	if err != nil {
+		return nil, err
+	}
+	return retList, nil
+}
+
+func (db *_UserInfoDao) CountByAdminApi(ctx context.Context,
+	filterByKeyword bool, keyword string,
+	filterByState bool, state uint32) (uint32, error) {
+	query := bson.M{}
+	if filterByKeyword {
+		query["basicInfo.displayName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
+	if filterByState {
+		query["userState"] = state
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_UserInfoDao) ListByAdminApi(ctx context.Context,
+	filterByKeyword bool, keyword string,
+	filterByState bool, state uint32,
+	offset, limit int64) ([]*UserInfoDbItem, error) {
+	query := bson.M{}
+	if filterByKeyword {
+		query["basicInfo.displayName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
 	if filterByState {
 		query["userState"] = state
 	}

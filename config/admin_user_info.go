@@ -18,9 +18,10 @@ type OrgPermConfig struct {
 }
 
 type UserPermConfig struct {
-	Read     bool `yaml:"read"`
-	Create   bool `yaml:"create"`
-	SetState bool `yaml:"setState"`
+	Read          bool `yaml:"read"`
+	Create        bool `yaml:"create"`
+	SetState      bool `yaml:"setState"`
+	ResetPassword bool `yaml:"resetPassword"`
 }
 
 type ProjectPermConfig struct {
@@ -54,9 +55,10 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			RemoveUser: perm.Org.RemoveUser,
 		},
 		UserPerm: &admin_auth_api.UserPerm{
-			Read:     perm.User.Read,
-			Create:   perm.User.Create,
-			SetState: perm.User.SetState,
+			Read:          perm.User.Read,
+			Create:        perm.User.Create,
+			SetState:      perm.User.SetState,
+			ResetPassword: perm.User.ResetPassword,
 		},
 		ProjectPerm: &admin_auth_api.ProjectPerm{
 			Read:   perm.Project.Read,

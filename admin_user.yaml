@@ -13,6 +13,7 @@
       read: true
       create: true
       setState: true
+      resetPassword: true
     project:
       read: true
       create: true
