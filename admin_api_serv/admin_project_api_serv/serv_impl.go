@@ -55,6 +55,7 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			ProjectInfoList: emptyList,
 		}, nil
 	}
+
 	projectIdList := []string{}
 	if req.FilterByUserId {
 		projectIdList, err = project_dao.MemberInfoDao.ListProjectByMember(ctx, req.UserId)
