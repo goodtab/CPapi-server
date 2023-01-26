@@ -11,12 +11,14 @@ type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
 	canInvite   bool
 	canRegister bool
+	enableAdmin bool
 }
 
-func NewClientCfgApiImpl(canInvite, canRegister bool) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(canInvite, canRegister, enableAdmin bool) *ClientCfgApiImpl {
 	return &ClientCfgApiImpl{
 		canInvite:   canInvite,
 		canRegister: canRegister,
+		enableAdmin: enableAdmin,
 	}
 }
 
@@ -55,5 +57,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		},
 		CanInvite:   apiImpl.canInvite,
 		CanRegister: apiImpl.canRegister,
+		EnableAdmin: apiImpl.enableAdmin,
 	}, nil
 }
