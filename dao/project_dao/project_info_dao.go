@@ -2,9 +2,11 @@ package project_dao
 
 import (
 	"context"
+	"regexp"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
@@ -132,10 +134,16 @@ func (db *_ProjectInfoDao) ListAll(ctx context.Context, offset, limit int64) ([]
 	return retList, err
 }
 
-func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, filterClose, closed, filterByProjectId bool, projectIdList []string) (uint32, error) {
+func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, filterClose, closed, filterByKeyword bool, keyword string, filterByProjectId bool, projectIdList []string) (uint32, error) {
 	query := bson.M{}
 	if filterClose {
 		query["closed"] = closed
+	}
+	if filterByKeyword {
+		query["basicInfo.projectName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
 	}
 	if filterByProjectId {
 		query["_id"] = bson.M{"$in": projectIdList}
@@ -144,11 +152,17 @@ func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, filterClose, clo
 	return uint32(count), err
 }
 
-func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, filterClose, closed, filterByProjectId bool,
+func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, filterClose, closed, filterByKeyword bool, keyword string, filterByProjectId bool,
 	projectIdList []string, offset, limit int64) ([]*ProjectInfoDbItem, error) {
 	query := bson.M{}
 	if filterClose {
 		query["closed"] = closed
+	}
+	if filterByKeyword {
+		query["basicInfo.projectName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
 	}
 	if filterByProjectId {
 		query["_id"] = bson.M{"$in": projectIdList}

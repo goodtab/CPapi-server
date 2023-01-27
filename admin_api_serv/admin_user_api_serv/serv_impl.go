@@ -33,6 +33,7 @@ func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminLi
 			UserInfoList: emptyList,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &user_api.AdminListResponse{
 			Code:         user_api.AdminListResponse_CODE_NOT_AUTH,
@@ -87,6 +88,7 @@ func (apiImpl *UserAdminApiImpl) Get(ctx context.Context, req *user_api.AdminGet
 			UserInfo: emptyInfo,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &user_api.AdminGetResponse{
 			Code:     user_api.AdminGetResponse_CODE_NOT_AUTH,
@@ -129,6 +131,7 @@ func (apiImpl *UserAdminApiImpl) SetState(ctx context.Context, req *user_api.Adm
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &user_api.AdminSetStateResponse{
 			Code:   user_api.AdminSetStateResponse_CODE_NOT_AUTH,
@@ -186,6 +189,7 @@ func (apiImpl *UserAdminApiImpl) Create(ctx context.Context, req *user_api.Admin
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &user_api.AdminCreateResponse{
 			Code:   user_api.AdminCreateResponse_CODE_NOT_AUTH,
@@ -254,6 +258,7 @@ func (apiImpl *UserAdminApiImpl) ResetPassword(ctx context.Context, req *user_ap
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &user_api.AdminResetPasswordResponse{
 			Code:   user_api.AdminResetPasswordResponse_CODE_NOT_AUTH,

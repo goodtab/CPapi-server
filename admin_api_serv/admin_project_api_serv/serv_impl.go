@@ -37,6 +37,7 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			ProjectInfoList: emptyList,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminListResponse{
 			Code:            project_api.AdminListResponse_CODE_NOT_AUTH,
@@ -63,11 +64,11 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			return nil, err
 		}
 	}
-	count, err := project_dao.ProjectInfoDao.CountByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByUserId, projectIdList)
+	count, err := project_dao.ProjectInfoDao.CountByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByKeyword, req.Keyword, req.FilterByUserId, projectIdList)
 	if err != nil {
 		return nil, err
 	}
-	projectItemList, err := project_dao.ProjectInfoDao.ListByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByUserId, projectIdList, int64(req.Offset), int64(req.Limit))
+	projectItemList, err := project_dao.ProjectInfoDao.ListByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByKeyword, req.Keyword, req.FilterByUserId, projectIdList, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -118,6 +119,7 @@ func (apiImpl *ProjectAdminApiImpl) Get(ctx context.Context, req *project_api.Ad
 			ProjectInfo: emptyInfo,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminGetResponse{
 			Code:        project_api.AdminGetResponse_CODE_NOT_AUTH,
@@ -170,6 +172,7 @@ func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminCreateResponse{
 			Code:   project_api.AdminCreateResponse_CODE_NOT_AUTH,
@@ -233,6 +236,7 @@ func (apiImpl *ProjectAdminApiImpl) Update(ctx context.Context, req *project_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminUpdateResponse{
 			Code:   project_api.AdminUpdateResponse_CODE_NOT_AUTH,

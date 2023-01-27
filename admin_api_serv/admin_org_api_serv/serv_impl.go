@@ -32,6 +32,7 @@ func (apiImpl *OrgAdminApiImpl) CreateDepartMent(ctx context.Context, req *org_a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminCreateDepartMentResponse{
 			Code:   org_api.AdminCreateDepartMentResponse_CODE_NOT_AUTH,
@@ -98,6 +99,7 @@ func (apiImpl *OrgAdminApiImpl) UpdateDepartMent(ctx context.Context, req *org_a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminUpdateDepartMentResponse{
 			Code:   org_api.AdminUpdateDepartMentResponse_CODE_NOT_AUTH,
@@ -160,6 +162,7 @@ func (apiImpl *OrgAdminApiImpl) ListDepartMent(ctx context.Context, req *org_api
 			PathElementList: emptyPathList,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminListDepartMentResponse{
 			Code:            org_api.AdminListDepartMentResponse_CODE_NOT_AUTH,
@@ -266,6 +269,7 @@ func (apiImpl *OrgAdminApiImpl) MoveDepartMent(ctx context.Context, req *org_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminMoveDepartMentResponse{
 			Code:   org_api.AdminMoveDepartMentResponse_CODE_NOT_AUTH,
@@ -344,6 +348,7 @@ func (apiImpl *OrgAdminApiImpl) RemoveDepartMent(ctx context.Context, req *org_a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminRemoveDepartMentResponse{
 			Code:   org_api.AdminRemoveDepartMentResponse_CODE_NOT_AUTH,
@@ -419,6 +424,7 @@ func (apiImpl *OrgAdminApiImpl) AddDepartMentUser(ctx context.Context, req *org_
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminAddDepartMentUserResponse{
 			Code:   org_api.AdminAddDepartMentUserResponse_CODE_NOT_AUTH,
@@ -504,6 +510,7 @@ func (apiImpl *OrgAdminApiImpl) RemoveDepartMentUser(ctx context.Context, req *o
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminRemoveDepartMentUserResponse{
 			Code:   org_api.AdminRemoveDepartMentUserResponse_CODE_NOT_AUTH,
@@ -580,6 +587,7 @@ func (apiImpl *OrgAdminApiImpl) ListDepartMentUser(ctx context.Context, req *org
 			UserInfoList: emptyList,
 		}, nil
 	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &org_api.AdminListDepartMentUserResponse{
 			Code:         org_api.AdminListDepartMentUserResponse_CODE_NOT_AUTH,
