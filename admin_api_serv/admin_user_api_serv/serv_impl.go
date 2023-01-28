@@ -75,6 +75,42 @@ func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminLi
 	}, nil
 }
 
+func (apiImpl *UserAdminApiImpl) Exist(ctx context.Context, req *user_api.AdminExistRequest) (*user_api.AdminExistResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &user_api.AdminExistResponse{
+			Code:   user_api.AdminExistResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &user_api.AdminExistResponse{
+			Code:   user_api.AdminExistResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.User.Read {
+		return &user_api.AdminExistResponse{
+			Code:   user_api.AdminExistResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	exist, err := user_dao.UserInfoDao.ExistByName(ctx, req.UserName)
+	if err != nil {
+		return nil, err
+	}
+	return &user_api.AdminExistResponse{
+		Code:  user_api.AdminExistResponse_CODE_OK,
+		Exist: exist,
+	}, nil
+}
+
 func (apiImpl *UserAdminApiImpl) Get(ctx context.Context, req *user_api.AdminGetRequest) (*user_api.AdminGetResponse, error) {
 	emptyInfo := &user_api.UserInfo{
 		BasicInfo: &user_api.BasicUserInfo{},
