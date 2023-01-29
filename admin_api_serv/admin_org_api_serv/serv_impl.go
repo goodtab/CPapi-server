@@ -76,9 +76,21 @@ func (apiImpl *OrgAdminApiImpl) CreateDepartMent(ctx context.Context, req *org_a
 			DepartMentId:       departMentId,
 			Name:               req.Name,
 			ParentDepartMentId: req.ParentDepartMentId,
+			SubDepartMentCount: 0,
 		})
 		if err != nil {
 			return nil, err
+		}
+		//更新父节点部门数量
+		if req.ParentDepartMentId != "" {
+			count, err := org_dao.DepartMentDao.CountByParent(sessCtx, req.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateSubCount(sessCtx, req.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &org_api.AdminCreateDepartMentResponse{
 			Code:         org_api.AdminCreateDepartMentResponse_CODE_OK,
@@ -287,11 +299,8 @@ func (apiImpl *OrgAdminApiImpl) MoveDepartMent(ctx context.Context, req *org_api
 		}, nil
 	}
 
-	exist, err := org_dao.DepartMentDao.Exist(ctx, req.DepartMentId)
+	departMentItem, err := org_dao.DepartMentDao.Get(ctx, req.DepartMentId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &org_api.AdminMoveDepartMentResponse{
 			Code:   org_api.AdminMoveDepartMentResponse_CODE_NO_DEPARTMENT,
 			ErrMsg: "部门不存在",
@@ -327,6 +336,24 @@ func (apiImpl *OrgAdminApiImpl) MoveDepartMent(ctx context.Context, req *org_api
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = org_dao.DepartMentDao.UpdateParent(sessCtx, req.DepartMentId, req.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		//计算原父节点部门数量
+		oldCount, err := org_dao.DepartMentDao.CountByParent(sessCtx, departMentItem.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.DepartMentDao.UpdateSubCount(sessCtx, departMentItem.ParentDepartMentId, oldCount)
+		if err != nil {
+			return nil, err
+		}
+		//计算新父节点部门数量
+		newCount, err := org_dao.DepartMentDao.CountByParent(sessCtx, req.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.DepartMentDao.UpdateSubCount(sessCtx, req.ParentDepartMentId, newCount)
 		if err != nil {
 			return nil, err
 		}
@@ -403,6 +430,15 @@ func (apiImpl *OrgAdminApiImpl) RemoveDepartMent(ctx context.Context, req *org_a
 			return nil, err
 		}
 		err = org_dao.DepartMentUserDao.RemoveByDepartMent(sessCtx, req.DepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		//更新父节点部门数量
+		count, err := org_dao.DepartMentDao.CountByParent(sessCtx, departItem.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.DepartMentDao.UpdateSubCount(sessCtx, departItem.ParentDepartMentId, count)
 		if err != nil {
 			return nil, err
 		}

@@ -15,6 +15,7 @@ type DepartMentInfoDbItem struct {
 	Name               string `bson:"name"`
 	ParentDepartMentId string `bson:"parentId"`
 	UserCount          uint32 `bson:"userCount"`
+	SubDepartMentCount uint32 `bson:"subDepartMentCount"`
 }
 
 func (item *DepartMentInfoDbItem) ToDepartMentInfo() *org_api.DepartMentInfo {
@@ -23,6 +24,7 @@ func (item *DepartMentInfoDbItem) ToDepartMentInfo() *org_api.DepartMentInfo {
 		Name:               item.Name,
 		ParentDepartMentId: item.ParentDepartMentId,
 		UserCount:          item.UserCount,
+		SubDepartMentCount: item.SubDepartMentCount,
 	}
 }
 
@@ -70,6 +72,11 @@ func (db *_DepartMentDao) ListByParent(ctx context.Context, parentDepartMentId s
 	retList := []*DepartMentInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_DepartMentDao) UpdateSubCount(ctx context.Context, departMentId string, subDepartMentCount uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": departMentId}, bson.M{"$set": bson.M{"subDepartMentCount": subDepartMentCount}})
+	return err
 }
 
 func (db *_DepartMentDao) UpdateName(ctx context.Context, departMentId, name string) error {
