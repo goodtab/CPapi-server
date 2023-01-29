@@ -245,7 +245,7 @@ func (apiImpl *ProjectMemberAdminApiImpl) Add(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	if !exist {
+	if exist {
 		return &project_member_api.AdminAddResponse{
 			Code:   project_member_api.AdminAddResponse_CODE_ALLREADY_IN_PROJECT,
 			ErrMsg: "项目成员已经存在",
