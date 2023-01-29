@@ -64,6 +64,41 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 	}
 }
 
+type ListProjectByAdminApiParam struct {
+	FilterClosed      bool
+	Closed            bool
+	FilterByKeyword   bool
+	Keyword           string
+	FilterByRemove    bool
+	Remove            bool
+	FilterByProjectId bool
+	ProjectIdList     []string
+}
+
+func (param *ListProjectByAdminApiParam) genQuery() bson.M {
+	query := bson.M{}
+	if param.FilterClosed {
+		query["closed"] = param.Closed
+	}
+	if param.FilterByKeyword {
+		query["basicInfo.projectName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(param.Keyword),
+			Options: "i",
+		}
+	}
+	if param.FilterByRemove {
+		if param.Remove {
+			query["ownerUserId"] = ""
+		} else {
+			query["ownerUserId"] = bson.M{"$ne": ""}
+		}
+	}
+	if param.FilterByProjectId {
+		query["_id"] = bson.M{"$in": param.ProjectIdList}
+	}
+	return query
+}
+
 type _ProjectInfoDao struct {
 	mc *mongo.Collection
 }
@@ -134,40 +169,13 @@ func (db *_ProjectInfoDao) ListAll(ctx context.Context, offset, limit int64) ([]
 	return retList, err
 }
 
-func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, filterClose, closed, filterByKeyword bool, keyword string, filterByProjectId bool, projectIdList []string) (uint32, error) {
-	query := bson.M{}
-	if filterClose {
-		query["closed"] = closed
-	}
-	if filterByKeyword {
-		query["basicInfo.projectName"] = primitive.Regex{
-			Pattern: regexp.QuoteMeta(keyword),
-			Options: "i",
-		}
-	}
-	if filterByProjectId {
-		query["_id"] = bson.M{"$in": projectIdList}
-	}
-	count, err := db.mc.CountDocuments(ctx, query)
+func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, param *ListProjectByAdminApiParam) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, param.genQuery())
 	return uint32(count), err
 }
 
-func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, filterClose, closed, filterByKeyword bool, keyword string, filterByProjectId bool,
-	projectIdList []string, offset, limit int64) ([]*ProjectInfoDbItem, error) {
-	query := bson.M{}
-	if filterClose {
-		query["closed"] = closed
-	}
-	if filterByKeyword {
-		query["basicInfo.projectName"] = primitive.Regex{
-			Pattern: regexp.QuoteMeta(keyword),
-			Options: "i",
-		}
-	}
-	if filterByProjectId {
-		query["_id"] = bson.M{"$in": projectIdList}
-	}
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, param *ListProjectByAdminApiParam, offset, limit int64) ([]*ProjectInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, param.genQuery(), options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}

@@ -64,11 +64,21 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			return nil, err
 		}
 	}
-	count, err := project_dao.ProjectInfoDao.CountByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByKeyword, req.Keyword, req.FilterByUserId, projectIdList)
+	listParam := &project_dao.ListProjectByAdminApiParam{
+		FilterClosed:      req.FilterClosed,
+		Closed:            req.Closed,
+		FilterByKeyword:   req.FilterByKeyword,
+		Keyword:           req.Keyword,
+		FilterByRemove:    req.FilterByRemove,
+		Remove:            req.Remove,
+		FilterByProjectId: req.FilterByUserId,
+		ProjectIdList:     projectIdList,
+	}
+	count, err := project_dao.ProjectInfoDao.CountByAdminApi(ctx, listParam)
 	if err != nil {
 		return nil, err
 	}
-	projectItemList, err := project_dao.ProjectInfoDao.ListByAdminApi(ctx, req.FilterClosed, req.Closed, req.FilterByKeyword, req.Keyword, req.FilterByUserId, projectIdList, int64(req.Offset), int64(req.Limit))
+	projectItemList, err := project_dao.ProjectInfoDao.ListByAdminApi(ctx, listParam, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
