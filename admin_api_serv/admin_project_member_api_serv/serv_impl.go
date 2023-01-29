@@ -150,11 +150,29 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 	for _, goalItem := range goalItemList {
 		goalItemMap[goalItem.GoalId] = goalItem
 	}
+	//补充成员信息
+	memberUserIdList := []string{}
+	for _, memberItem := range memberItemList {
+		memberUserIdList = append(memberUserIdList, memberItem.MemberUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, memberUserIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
 	//组装结果
 	infoList := []*project_member_api.MemberInfo{}
 	for _, memberItem := range memberItemList {
 		logoUri := ""
 		displayName := ""
+		userItem, ok := userItemMap[memberItem.MemberUserId]
+		if ok {
+			logoUri = userItem.BasicInfo.LogoUri
+			displayName = userItem.BasicInfo.DisplayName
+		}
 		info := memberItem.ToMemberInfo(logoUri, displayName)
 		roleItem, ok := roleItemMap[memberItem.RoleId]
 		if ok {
