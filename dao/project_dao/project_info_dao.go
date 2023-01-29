@@ -176,6 +176,12 @@ func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, filterClose, clos
 	return retList, err
 }
 
+func (db *_ProjectInfoDao) ClearOwner(ctx context.Context, projectId string) error {
+	nowTime := time.Now().UnixNano() / 1e6
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"ownerUserId": "", "updateTime": nowTime}})
+	return err
+}
+
 func (db *_ProjectInfoDao) UpdateCloseFlag(ctx context.Context, projectId string, closeFlag bool) error {
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"closed": closeFlag, "updateTime": nowTime}})

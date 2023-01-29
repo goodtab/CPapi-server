@@ -484,6 +484,8 @@ func (apiImpl *ProjectApiImpl) Remove(ctx context.Context, req *project_api.Remo
 		if err != nil {
 			return nil, err
 		}
+		//清除project owner
+		project_dao.ProjectInfoDao.ClearOwner(sessCtx, req.ProjectId)
 		return &project_api.RemoveResponse{
 			Code: project_api.RemoveResponse_CODE_OK,
 		}, nil
