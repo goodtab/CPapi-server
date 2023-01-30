@@ -231,6 +231,9 @@ func (apiImpl *ProjectMemberAdminApiImpl) Add(ctx context.Context, req *project_
 			ErrMsg: "项目不存在",
 		}, nil
 	}
+	if req.RoleId == "" {
+		req.RoleId = projectItem.DefaultRoleId
+	}
 	exist, err := project_dao.MemberRoleDao.Exist(ctx, req.ProjectId, req.RoleId)
 	if err != nil {
 		return nil, err
