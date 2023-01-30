@@ -16,6 +16,7 @@ type AdDbItem struct {
 	Url       string `bson:"url"`
 	ImgUrl    string `bson:"imgUrl"`
 	TimeStamp int64  `bson:"timeStamp"`
+	Weight    int32  `bson:"weight"`
 }
 
 func (item *AdDbItem) ToAdItem() *client_cfg_api.AdItem {
@@ -23,6 +24,7 @@ func (item *AdDbItem) ToAdItem() *client_cfg_api.AdItem {
 		Url:    item.Url,
 		ImgUrl: item.ImgUrl,
 		AdId:   item.AdId,
+		Weight: item.Weight,
 	}
 }
 
@@ -55,8 +57,14 @@ func (db *_AdDao) Exist(ctx context.Context, adId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": adId})
 	return count > 0, err
 }
+
+func (db *_AdDao) UpdateWeight(ctx context.Context, adId string, weight int32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": adId}, bson.M{"$set": bson.M{"weight": weight}})
+	return err
+}
+
 func (db *_AdDao) List(ctx context.Context) ([]*AdDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"timeStamp": -1}))
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"weight": -1}))
 	if err != nil {
 		return nil, err
 	}

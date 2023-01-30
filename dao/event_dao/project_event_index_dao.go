@@ -74,8 +74,11 @@ func (db *_ProjectEventIndexDao) genEventIndexId(projectId, eventId string) stri
 	return fmt.Sprintf("%s:%s", projectId, eventId)
 }
 
-func (db *_ProjectEventIndexDao) Count(ctx context.Context, projectId string, filterUserId bool, userId string, fromTime, toTime int64) (uint32, error) {
-	query := bson.M{"projectId": projectId, "eventTime": bson.M{"$gte": fromTime, "$lte": toTime}}
+func (db *_ProjectEventIndexDao) Count(ctx context.Context, projectId string, filterUserId bool, userId string, filterByTime bool, fromTime, toTime int64) (uint32, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByTime {
+		query["eventTime"] = bson.M{"$gte": fromTime, "$lte": toTime}
+	}
 	if filterUserId {
 		query["userId"] = userId
 	}
@@ -83,12 +86,19 @@ func (db *_ProjectEventIndexDao) Count(ctx context.Context, projectId string, fi
 	return uint32(count), err
 }
 
-func (db *_ProjectEventIndexDao) List(ctx context.Context, projectId string, filterUserId bool, userId string, fromTime, toTime, offset, limit int64) ([]*ProjectEventIndexDbItem, error) {
-	query := bson.M{"projectId": projectId, "eventTime": bson.M{"$gte": fromTime, "$lte": toTime}}
+func (db *_ProjectEventIndexDao) List(ctx context.Context, projectId string, filterUserId bool, userId string, filterByTime bool, fromTime, toTime, offset, limit int64, reverse bool) ([]*ProjectEventIndexDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByTime {
+		query["eventTime"] = bson.M{"$gte": fromTime, "$lte": toTime}
+	}
 	if filterUserId {
 		query["userId"] = userId
 	}
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"eventTime": 1}).SetSkip(offset).SetLimit(limit))
+	sort := 1
+	if reverse {
+		sort = -1
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"eventTime": sort}).SetSkip(offset).SetLimit(limit))
 	if err != nil {
 		return nil, err
 	}
