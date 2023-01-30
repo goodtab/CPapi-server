@@ -13,7 +13,6 @@ import (
 	"go.uber.org/zap"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/user_admin"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -223,7 +222,7 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 			},
 		}, nil
 	}
-	if userInfoItem.UserState == uint32(user_admin.USER_STATE_USER_STATE_FORBIDDEN) {
+	if userInfoItem.UserState == uint32(user_api.USER_STATE_USER_STATE_FORBIDDEN) {
 		return &user_api.LoginResponse{
 			Code:   user_api.LoginResponse_CODE_USER_FORBIDDEN,
 			ErrMsg: "用户被冻结",

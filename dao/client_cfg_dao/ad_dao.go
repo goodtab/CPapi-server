@@ -7,7 +7,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -25,17 +24,6 @@ func (item *AdDbItem) ToAdItem() *client_cfg_api.AdItem {
 		ImgUrl: item.ImgUrl,
 		AdId:   item.AdId,
 		Weight: item.Weight,
-	}
-}
-
-func (item *AdDbItem) ToAdAdminItem() *client_cfg_admin.AdItem {
-	return &client_cfg_admin.AdItem{
-		AdId: item.AdId,
-		BasicInfo: &client_cfg_admin.BasicAdItem{
-			Url:    item.Url,
-			ImgUrl: item.ImgUrl,
-		},
-		TimeStamp: item.TimeStamp,
 	}
 }
 

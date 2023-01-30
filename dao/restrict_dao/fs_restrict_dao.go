@@ -6,7 +6,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/fs_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -17,17 +16,6 @@ type FsRestrictDbItem struct {
 	MaxFileSize       uint32 `bson:"maxFileSize"`
 	TotalSize         uint64 `bson:"totalSize"`
 	AutoRemoveOldFile bool   `bson:"autoRemoveOldFile"`
-}
-
-func (item *FsRestrictDbItem) ToFsRestrict() *fs_admin.FsRestrict {
-	return &fs_admin.FsRestrict{
-		FsId:              item.FsId,
-		HasTtl:            item.HasTtl,
-		Ttl:               item.Ttl,
-		MaxFileSize:       item.MaxFileSize,
-		TotalSize:         item.TotalSize,
-		AutoRemoveOldFile: item.AutoRemoveOldFile,
-	}
 }
 
 type _FsRestrictDao struct {

@@ -9,7 +9,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/user_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -41,19 +40,7 @@ func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
 		UpdateTime:       dbItem.UpdateTime,
 		UserFsId:         dbItem.UserFsId,
 		DefaultKbSpaceId: dbItem.DefaultKbSpaceId,
-	}
-}
-
-func (dbItem *UserInfoDbItem) ToUserAdminInfo() *user_admin.UserInfo {
-	return &user_admin.UserInfo{
-		UserId:           dbItem.UserId,
-		UserName:         dbItem.UserName,
-		DisplayName:      dbItem.BasicInfo.DisplayName,
-		LogoUri:          dbItem.BasicInfo.LogoUri,
-		CreateTime:       dbItem.CreateTime,
-		UserFsId:         dbItem.UserFsId,
-		UserState:        user_admin.USER_STATE(dbItem.UserState),
-		DefaultKbSpaceId: dbItem.DefaultKbSpaceId,
+		UserState:        user_api.USER_STATE(dbItem.UserState),
 	}
 }
 

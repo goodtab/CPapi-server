@@ -7,7 +7,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -25,17 +24,6 @@ func (item *ExtraMenuDbItem) ToExtraMenuItem() *client_cfg_api.ExtraMenuItem {
 		Url:    item.Url,
 		MenuId: item.MenuId,
 		Weight: item.Weight,
-	}
-}
-
-func (item *ExtraMenuDbItem) ToExtraMenuAdminItem() *client_cfg_admin.ExtraMenuItem {
-	return &client_cfg_admin.ExtraMenuItem{
-		MenuId: item.MenuId,
-		BasicInfo: &client_cfg_admin.BasicExtraMenuItem{
-			Name: item.Name,
-			Url:  item.Url,
-		},
-		TimeStamp: item.TimeStamp,
 	}
 }
 
