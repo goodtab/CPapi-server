@@ -6,7 +6,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -16,16 +15,6 @@ type ProjectRestrictDbItem struct {
 	MaxMemberCount   uint32 `bson:"maxMemberCount"`
 	MaxDocSpaceCount uint32 `bson:"maxDocSpaceCount"`
 	MaxDocCount      uint32 `bson:"maxDocCount"`
-}
-
-func (item *ProjectRestrictDbItem) ToProjectRestrict() *project_admin.ProjectRestrict {
-	return &project_admin.ProjectRestrict{
-		ProjectId:        item.ProjectId,
-		MaxOpenChannel:   item.MaxOpenChannel,
-		MaxMemberCount:   item.MaxMemberCount,
-		MaxDocSpaceCount: item.MaxDocSpaceCount,
-		MaxDocCount:      item.MaxDocCount,
-	}
 }
 
 type _ProjectRestrictDao struct {

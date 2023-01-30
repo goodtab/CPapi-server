@@ -2,13 +2,14 @@ package project_dao
 
 import (
 	"context"
+	"regexp"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -63,29 +64,39 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 	}
 }
 
-func (item *ProjectInfoDbItem) ToProjectAdminInfo(displayName, logoUri string) *project_admin.ProjectInfo {
-	return &project_admin.ProjectInfo{
-		ProjectId:        item.ProjectId,
-		ProjectName:      item.BasicInfo.ProjectName,
-		ProjectDesc:      item.BasicInfo.ProjectDesc,
-		CreateTime:       item.CreateTime,
-		UpdateTime:       item.UpdateTime,
-		Closed:           item.Closed,
-		OwnerUserId:      item.OwnerUserId,
-		OwnerDisplayName: displayName,
-		OwnerLogoUri:     logoUri,
-		DefaultChannelId: item.DefaultChannelId,
-		DefaultRoleId:    item.DefaultRoleId,
-		ChannelFsId:      item.ChannelFsId,
-		WorkSnapShotFsId: item.WorkSnapShotFsId,
-		IssueFsId:        item.IssueFsId,
-		ProjectFsId:      item.ProjectFsId,
-		DocFsId:          item.DocFsId,
-		EbookFsId:        item.EbookFsId,
-		ArtifactFsId:     item.ArtifactFsId,
+type ListProjectByAdminApiParam struct {
+	FilterClosed      bool
+	Closed            bool
+	FilterByKeyword   bool
+	Keyword           string
+	FilterByRemove    bool
+	Remove            bool
+	FilterByProjectId bool
+	ProjectIdList     []string
+}
 
-		DefaultDocSpaceId: item.DefaultDocSpaceId,
+func (param *ListProjectByAdminApiParam) genQuery() bson.M {
+	query := bson.M{}
+	if param.FilterClosed {
+		query["closed"] = param.Closed
 	}
+	if param.FilterByKeyword {
+		query["basicInfo.projectName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(param.Keyword),
+			Options: "i",
+		}
+	}
+	if param.FilterByRemove {
+		if param.Remove {
+			query["ownerUserId"] = ""
+		} else {
+			query["ownerUserId"] = bson.M{"$ne": ""}
+		}
+	}
+	if param.FilterByProjectId {
+		query["_id"] = bson.M{"$in": param.ProjectIdList}
+	}
+	return query
 }
 
 type _ProjectInfoDao struct {
@@ -156,6 +167,27 @@ func (db *_ProjectInfoDao) ListAll(ctx context.Context, offset, limit int64) ([]
 	retList := []*ProjectInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_ProjectInfoDao) CountByAdminApi(ctx context.Context, param *ListProjectByAdminApiParam) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, param.genQuery())
+	return uint32(count), err
+}
+
+func (db *_ProjectInfoDao) ListByAdminApi(ctx context.Context, param *ListProjectByAdminApiParam, offset, limit int64) ([]*ProjectInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, param.genQuery(), options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ProjectInfoDao) ClearOwner(ctx context.Context, projectId string) error {
+	nowTime := time.Now().UnixNano() / 1e6
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"ownerUserId": "", "updateTime": nowTime}})
+	return err
 }
 
 func (db *_ProjectInfoDao) UpdateCloseFlag(ctx context.Context, projectId string, closeFlag bool) error {

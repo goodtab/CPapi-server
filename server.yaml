@@ -36,9 +36,10 @@ clientCfg:
   brokerAddr: "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"
   canInvite: false
+  canRegister: true
 admin:
   enable: true
-  secret: your_admin_secret
+  userFile: "admin_user.yaml"
 restrict:
   project:
     maxOpenChannel: 200

@@ -172,7 +172,15 @@ func (apiImpl *ProjectApiImpl) Get(ctx context.Context, req *project_api.GetRequ
 	}
 	userProjectPerm := apiImpl.calcUserProjectPerm(ctx, infoItem, sessionItem.UserId, memberItemMap, roleItemMap)
 	info := infoItem.ToProjectInfo(userProjectPerm)
-
+	//补充成员信息
+	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, []string{infoItem.OwnerUserId})
+	if err != nil {
+		return nil, err
+	}
+	if len(memberInfoList) > 0 {
+		info.OwnerDisplayName = memberInfoList[0].DisplayName
+		info.OwnerLogoUri = memberInfoList[0].LogoUri
+	}
 	return &project_api.GetResponse{
 		Code: project_api.GetResponse_CODE_OK,
 		Info: info,
@@ -216,11 +224,30 @@ func (apiImpl *ProjectApiImpl) List(ctx context.Context, req *project_api.ListRe
 	for _, roleItem := range roleItemList {
 		roleItemMap[roleItem.RoleId] = roleItem
 	}
+	//补充成员信息
+	memberUserIdList := []string{}
+	for _, infoItem := range infoItemList {
+		memberUserIdList = append(memberUserIdList, infoItem.OwnerUserId)
+	}
+	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, memberUserIdList)
+	if err != nil {
+		return nil, err
+	}
+	memberInfoMap := map[string]api_common.CommonMemberInfo{}
+	for _, memberInfo := range memberInfoList {
+		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	}
 
 	infoList := []*project_api.ProjectInfo{}
 	for _, infoItem := range infoItemList {
 		userProjectPerm := apiImpl.calcUserProjectPerm(ctx, infoItem, sessionItem.UserId, memberItemMap, roleItemMap)
-		infoList = append(infoList, infoItem.ToProjectInfo(userProjectPerm))
+		info := infoItem.ToProjectInfo(userProjectPerm)
+		memberInfo, ok := memberInfoMap[infoItem.OwnerUserId]
+		if ok {
+			info.OwnerDisplayName = memberInfo.DisplayName
+			info.OwnerLogoUri = memberInfo.LogoUri
+		}
+		infoList = append(infoList, info)
 	}
 	sort.Sort(sort.Reverse(ProjectList(infoList)))
 	return &project_api.ListResponse{
@@ -457,6 +484,8 @@ func (apiImpl *ProjectApiImpl) Remove(ctx context.Context, req *project_api.Remo
 		if err != nil {
 			return nil, err
 		}
+		//清除project owner
+		project_dao.ProjectInfoDao.ClearOwner(sessCtx, req.ProjectId)
 		return &project_api.RemoveResponse{
 			Code: project_api.RemoveResponse_CODE_OK,
 		}, nil

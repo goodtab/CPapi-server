@@ -9,7 +9,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -52,17 +51,6 @@ func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project
 		LastGoalInfo: &project_member_api.BasicGoalInfo{
 			OkrList: []*project_member_api.BasicGoalInfo_OKR{},
 		},
-	}
-}
-
-func (item *MemberInfoDbItem) ToMemberAdminInfo(logoUri, displayName string) *project_admin.MemberInfo {
-	return &project_admin.MemberInfo{
-		ProjectId:    item.ProjectId,
-		MemberUserId: item.MemberUserId,
-		CreateTime:   item.CreateTime,
-		UpdateTime:   item.UpdateTime,
-		DisplayName:  displayName,
-		LogoUri:      logoUri,
 	}
 }
 

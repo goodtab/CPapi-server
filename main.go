@@ -21,12 +21,14 @@ import (
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/grpc"
 	"gopkg.in/natefinch/lumberjack.v2"
+	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
+	"jihulab.com/linksaas/proto-gen-go/org_api"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_app_api"
 	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
@@ -48,14 +50,11 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/fs_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/project_admin"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/user_admin"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/client_cfg_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/fs_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/project_admin_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/user_admin_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
@@ -117,7 +116,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	)
-	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite))
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite, servCfg.ClientCfg.CanRegister, servCfg.Admin.Enable))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
 	project_api.RegisterProjectApiServer(grpcServer, project_api_serv.NewProjectApiImpl(&servCfg.Restrict))
 	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})
@@ -152,10 +151,11 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 
 	if servCfg.Admin.Enable {
-		fs_admin.RegisterFsAdminApiServer(grpcServer, fs_admin_serv.NewFsAdminApiImpl(servCfg.Admin.Secret))
-		user_admin.RegisterUserAdminApiServer(grpcServer, user_admin_serv.NewUserAdminApiImpl(servCfg.Admin.Secret))
-		project_admin.RegisterProjectAdminApiServer(grpcServer, project_admin_serv.NewProjectAdminApiImpl(servCfg.Admin.Secret, &servCfg.Restrict))
-		client_cfg_admin.RegisterClientCfgAdminApiServer(grpcServer, client_cfg_admin_serv.NewClientCfgAdminApiImpl(servCfg.Admin.Secret))
+		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
+		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(servCfg.Admin.UserFile))
+		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(servCfg.Admin.UserFile, &servCfg.Restrict))
+		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(servCfg.Admin.UserFile))
+		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
