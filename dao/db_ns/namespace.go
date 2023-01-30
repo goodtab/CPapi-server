@@ -23,4 +23,5 @@ const (
 	DB_NS_EARTHLY            = "earthly_"
 	DB_NS_TEST_CASE          = "testcase_"
 	DB_NS_SCRIPT             = "script_"
+	DB_NS_ORG                = "org_"
 )

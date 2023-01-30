@@ -3,7 +3,8 @@ package config
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -173,9 +174,10 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	BrokerAddr string `yaml:"brokerAddr"`
-	ServerAddr string `yaml:"serverAddr"`
-	CanInvite  bool   `yaml:"canInvite"`
+	BrokerAddr  string `yaml:"brokerAddr"`
+	ServerAddr  string `yaml:"serverAddr"`
+	CanInvite   bool   `yaml:"canInvite"`
+	CanRegister bool   `yaml:"canRegister"`
 }
 
 type LoggingCfg struct {
@@ -188,8 +190,27 @@ type LoggingCfg struct {
 }
 
 type AdminCfg struct {
-	Enable bool   `yaml:"enable"`
-	Secret string `yaml:"secret"`
+	Enable   bool   `yaml:"enable"`
+	UserFile string `yaml:"userFile"`
+}
+
+func (cfg *AdminCfg) AdjustPath(baseCfgFileName string) error {
+	if !cfg.Enable {
+		return nil
+	}
+	if filepath.IsAbs(cfg.UserFile) {
+		return nil
+	} else {
+		baseDir := filepath.Dir(baseCfgFileName)
+		tmpPath := strings.Join([]string{baseDir, cfg.UserFile}, string(os.PathSeparator))
+		var err error
+		cfg.UserFile, err = filepath.Abs(tmpPath)
+		if err != nil {
+			return err
+		}
+		return nil
+	}
+
 }
 
 type ServerConfig struct {
@@ -205,7 +226,7 @@ type ServerConfig struct {
 }
 
 func ReadConfig(fileName string) (*ServerConfig, error) {
-	data, err := ioutil.ReadFile(fileName)
+	data, err := os.ReadFile(fileName)
 	if err != nil {
 		return nil, err
 	}
@@ -224,6 +245,10 @@ func ReadConfig(fileName string) (*ServerConfig, error) {
 		return nil, fmt.Errorf("miss metricPort")
 	}
 	err = servCfg.Restrict.CalcValue()
+	if err != nil {
+		return nil, err
+	}
+	err = servCfg.Admin.AdjustPath(fileName)
 	if err != nil {
 		return nil, err
 	}

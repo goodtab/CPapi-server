@@ -31,6 +31,10 @@ func fixProject(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
+		err = removeOwnerIfNeed(projectItem)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -63,4 +67,18 @@ func addDefaultDocSpaceIfNeed(projectItem *project_dao.ProjectInfoDbItem) error 
 	}
 	fmt.Println("fix default doc space for project", projectItem.BasicInfo.ProjectName)
 	return nil
+}
+
+func removeOwnerIfNeed(projectItem *project_dao.ProjectInfoDbItem) error {
+	if !projectItem.Closed {
+		return nil
+	}
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(context.Background(), projectItem.ProjectId, true, false)
+	if err != nil {
+		return err
+	}
+	if len(memberItemList) > 0 {
+		return nil
+	}
+	return project_dao.ProjectInfoDao.ClearOwner(context.Background(), projectItem.ProjectId)
 }

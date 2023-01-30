@@ -237,7 +237,15 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		return nil, errors.New("get sub key failed")
 	}
 	//创建会话
-	sessionId := uniuri.NewLenChars(64, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	sessionId := ""
+	for {
+		tmpId := uniuri.NewLenChars(64, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+		_, ok = dao.CacheDao.GetSession(ctx, tmpId)
+		if !ok {
+			sessionId = tmpId
+			break
+		}
+	}
 	dao.CacheDao.SetSession(ctx, &dao.SessionDbItem{
 		SessionId:   sessionId,
 		UserId:      userInfoItem.UserId,

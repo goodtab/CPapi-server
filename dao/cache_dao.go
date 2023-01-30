@@ -12,6 +12,7 @@ import (
 
 const (
 	_CACHE_PREFIX_SESS           = "sess:"
+	_CACHE_PREFIX_ADMIN_SESS     = "admSess:"
 	_CACHE_PREFIX_NOTICE_KEY     = "nk:"
 	_CACHE_PREFIX_AUTH_CODE      = "authcode:"
 	_CACHE_PREFIX_AUTH_CODE_TIME = "authcodetime:"
@@ -31,6 +32,13 @@ type SessionDbItem struct {
 	UserName    string `json:"userName"`
 	DisplayName string `json:"displayName"`
 	LogoUri     string `json:"logUri"`
+}
+
+type AdminSessionDbItem struct {
+	AdminSessionId string `json:"adminSessionId"`
+	UserName       string `json:"userName"`
+	ToSignStr      string `json:"toSignStr"`
+	AuthOk         bool   `json:"authOk"`
 }
 
 type DocEditDbItem struct {
@@ -105,7 +113,39 @@ func (db *_CacheDao) KeepSessionAlive(ctx context.Context, sessionId string) {
 	sessionItem, ok := db.GetSession(ctx, sessionId)
 	if ok {
 		db.rdb.SetEX(ctx, CACHE_PREFIX_USER+sessionItem.UserId, "{}", 3*time.Minute).Err() //skip error
-		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 3*time.Minute)
+		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 3*time.Minute).Result()
+	}
+}
+
+func (db *_CacheDao) SetAdminSession(ctx context.Context, dbItem *AdminSessionDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return err
+	}
+	return db.rdb.SetEX(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 10*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetAdminSession(ctx context.Context, adminSessionId string) (*AdminSessionDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &AdminSessionDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
+}
+
+func (db *_CacheDao) RemoveAdminSession(ctx context.Context, adminSessionId string) {
+	db.rdb.Del(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId).Result()
+}
+
+func (db *_CacheDao) KeepAdminSessionAlive(ctx context.Context, adminSessionId string) {
+	_, ok := db.GetSession(ctx, adminSessionId)
+	if ok {
+		db.rdb.Expire(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId, 10*time.Minute).Result()
 	}
 }
 
