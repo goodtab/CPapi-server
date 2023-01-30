@@ -75,6 +75,52 @@ func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminLi
 	}, nil
 }
 
+func (apiImpl *UserAdminApiImpl) ListById(ctx context.Context, req *user_api.AdminListByIdRequest) (*user_api.AdminListByIdResponse, error) {
+	emptyList := []*user_api.UserInfo{}
+
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &user_api.AdminListByIdResponse{
+			Code:         user_api.AdminListByIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:       "会话不存在",
+			UserInfoList: emptyList,
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &user_api.AdminListByIdResponse{
+			Code:         user_api.AdminListByIdResponse_CODE_NOT_AUTH,
+			ErrMsg:       "未授权会话",
+			UserInfoList: emptyList,
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.User.Read {
+		return &user_api.AdminListByIdResponse{
+			Code:         user_api.AdminListByIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:       "没有权限",
+			UserInfoList: emptyList,
+		}, nil
+	}
+
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, req.UserIdList)
+	if err != nil {
+		return nil, err
+	}
+
+	infoList := []*user_api.UserInfo{}
+	for _, userItem := range userItemList {
+		infoList = append(infoList, userItem.ToUserInfo())
+	}
+	return &user_api.AdminListByIdResponse{
+		Code:         user_api.AdminListByIdResponse_CODE_OK,
+		UserInfoList: infoList,
+	}, nil
+}
+
 func (apiImpl *UserAdminApiImpl) Exist(ctx context.Context, req *user_api.AdminExistRequest) (*user_api.AdminExistResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
