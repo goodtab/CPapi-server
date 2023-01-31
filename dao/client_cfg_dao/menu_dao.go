@@ -7,7 +7,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/admin-proto-gen-go/client_cfg_admin"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -16,6 +15,7 @@ type ExtraMenuDbItem struct {
 	Name      string `bson:"name"`
 	Url       string `bson:"url"`
 	TimeStamp int64  `bson:"timeStamp"`
+	Weight    int32  `bson:"weight"`
 }
 
 func (item *ExtraMenuDbItem) ToExtraMenuItem() *client_cfg_api.ExtraMenuItem {
@@ -23,17 +23,7 @@ func (item *ExtraMenuDbItem) ToExtraMenuItem() *client_cfg_api.ExtraMenuItem {
 		Name:   item.Name,
 		Url:    item.Url,
 		MenuId: item.MenuId,
-	}
-}
-
-func (item *ExtraMenuDbItem) ToExtraMenuAdminItem() *client_cfg_admin.ExtraMenuItem {
-	return &client_cfg_admin.ExtraMenuItem{
-		MenuId: item.MenuId,
-		BasicInfo: &client_cfg_admin.BasicExtraMenuItem{
-			Name: item.Name,
-			Url:  item.Url,
-		},
-		TimeStamp: item.TimeStamp,
+		Weight: item.Weight,
 	}
 }
 
@@ -56,8 +46,13 @@ func (db *_ExtraMenuDao) Exist(ctx context.Context, menuId string) (bool, error)
 	return count > 0, err
 }
 
+func (db *_ExtraMenuDao) UpdateWeight(ctx context.Context, menuId string, weight int32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": menuId}, bson.M{"$set": bson.M{"weight": weight}})
+	return err
+}
+
 func (db *_ExtraMenuDao) List(ctx context.Context) ([]*ExtraMenuDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"timeStamp": 1}))
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"weight": -1}))
 	if err != nil {
 		return nil, err
 	}

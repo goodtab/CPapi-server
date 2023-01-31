@@ -22,12 +22,14 @@ type UserPermConfig struct {
 	Create        bool `yaml:"create"`
 	SetState      bool `yaml:"setState"`
 	ResetPassword bool `yaml:"resetPassword"`
+	AccessEvent   bool `yaml:"accessEvent"`
 }
 
 type ProjectPermConfig struct {
-	Read   bool `yaml:"read"`
-	Create bool `yaml:"create"`
-	Update bool `yaml:"update"`
+	Read        bool `yaml:"read"`
+	Create      bool `yaml:"create"`
+	Update      bool `yaml:"update"`
+	AccessEvent bool `yaml:"accessEvent"`
 }
 
 type ProjectMemberConfig struct {
@@ -36,11 +38,27 @@ type ProjectMemberConfig struct {
 	Remove bool `yaml:"remove"`
 }
 
+type MenuConfig struct {
+	Read      bool `yaml:"read"`
+	Add       bool `yaml:"add"`
+	Remove    bool `yaml:"remove"`
+	SetWeight bool `yaml:"setWeight"`
+}
+
+type AdConfig struct {
+	Read      bool `yaml:"read"`
+	Add       bool `yaml:"add"`
+	Remove    bool `yaml:"remove"`
+	SetWeight bool `yaml:"setWeight"`
+}
+
 type AdminPermConfig struct {
 	Org           OrgPermConfig       `yaml:"org"`
 	User          UserPermConfig      `yaml:"user"`
 	Project       ProjectPermConfig   `yaml:"project"`
 	ProjectMember ProjectMemberConfig `yaml:"projectMember"`
+	Menu          MenuConfig          `yaml:"menu"`
+	Ad            AdConfig            `yaml:"ad"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -59,16 +77,30 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			Create:        perm.User.Create,
 			SetState:      perm.User.SetState,
 			ResetPassword: perm.User.ResetPassword,
+			AccessEvent:   perm.User.AccessEvent,
 		},
 		ProjectPerm: &admin_auth_api.ProjectPerm{
-			Read:   perm.Project.Read,
-			Create: perm.Project.Create,
-			Update: perm.Project.Update,
+			Read:        perm.Project.Read,
+			Create:      perm.Project.Create,
+			Update:      perm.Project.Update,
+			AccessEvent: perm.Project.AccessEvent,
 		},
 		ProjectMemberPerm: &admin_auth_api.ProjectMemberPerm{
 			Read:   perm.ProjectMember.Read,
 			Add:    perm.ProjectMember.Add,
 			Remove: perm.ProjectMember.Remove,
+		},
+		MenuPerm: &admin_auth_api.MenuPerm{
+			Read:      perm.Menu.Read,
+			Add:       perm.Menu.Add,
+			Remove:    perm.Menu.Remove,
+			SetWeight: perm.Menu.SetWeight,
+		},
+		AdPerm: &admin_auth_api.AdPerm{
+			Read:      perm.Ad.Read,
+			Add:       perm.Ad.Add,
+			Remove:    perm.Ad.Remove,
+			SetWeight: perm.Ad.SetWeight,
 		},
 	}
 }
