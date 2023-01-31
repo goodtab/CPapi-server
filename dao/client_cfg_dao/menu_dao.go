@@ -52,7 +52,7 @@ func (db *_ExtraMenuDao) UpdateWeight(ctx context.Context, menuId string, weight
 }
 
 func (db *_ExtraMenuDao) List(ctx context.Context) ([]*ExtraMenuDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"weight": 1}))
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"weight": -1}))
 	if err != nil {
 		return nil, err
 	}
