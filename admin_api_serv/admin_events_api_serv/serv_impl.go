@@ -66,7 +66,7 @@ func (apiImpl *EventsAdminApiImpl) ListUserEv(ctx context.Context, req *events_a
 	if err != nil {
 		return nil, err
 	}
-	eventItemList, err := event_dao.UserEventIndexDao.List(ctx, req.UserId, req.FilterByTime, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit))
+	eventItemList, err := event_dao.UserEventIndexDao.List(ctx, req.UserId, req.FilterByTime, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit), true)
 	if err != nil {
 		return nil, err
 	}

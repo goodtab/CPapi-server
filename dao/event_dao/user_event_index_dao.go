@@ -78,13 +78,17 @@ func (db *_UserEventIndexDao) Count(ctx context.Context, userId string, filterBy
 	return uint32(count), err
 }
 
-func (db *_UserEventIndexDao) List(ctx context.Context, userId string, filterByTime bool, fromTime, toTime, offset, limit int64) ([]*UserEventIndexDbItem, error) {
+func (db *_UserEventIndexDao) List(ctx context.Context, userId string, filterByTime bool, fromTime, toTime, offset, limit int64, reverse bool) ([]*UserEventIndexDbItem, error) {
 	query := bson.M{"userId": userId}
 	if filterByTime {
 		query["eventTime"] = bson.M{"$gte": fromTime, "$lte": toTime}
 	}
+	sort := 1
+	if reverse {
+		sort = -1
+	}
 	curser, err := db.mc.Find(ctx, query,
-		options.Find().SetSort(bson.M{"eventTime": 1}).SetSkip(offset).SetLimit(limit))
+		options.Find().SetSort(bson.M{"eventTime": sort}).SetSkip(offset).SetLimit(limit))
 	if err != nil {
 		return nil, err
 	}
