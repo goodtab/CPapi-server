@@ -97,6 +97,7 @@ func (apiImpl *RobotApiImpl) SetAgentInfo(ctx context.Context, req *robot_api.Se
 			Earthly:    req.RobotCap.Earthly,
 			Artifact:   req.RobotCap.Artifact,
 			DenoScript: req.RobotCap.DenoScript,
+			PushImage:  req.RobotCap.PushImage,
 		})
 		if err != nil {
 			return nil, err

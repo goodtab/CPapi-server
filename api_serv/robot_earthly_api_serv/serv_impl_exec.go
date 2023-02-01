@@ -143,6 +143,7 @@ func (apiImpl *RobotEarthlyApiImpl) ExecAction(ctx context.Context, req *robot_e
 		MemberUserId:      sessionItem.UserId,
 		MemberDisplayName: sessionItem.DisplayName,
 		ArtifactToken:     artifactToken,
+		PushImage:         req.PushImage,
 	})
 	if err != nil {
 		return nil, err

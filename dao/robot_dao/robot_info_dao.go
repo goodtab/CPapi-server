@@ -18,6 +18,7 @@ type RobotCapDbItem struct {
 	Earthly    bool `bson:"earthly"`
 	Artifact   bool `bson:"artifact"`
 	DenoScript bool `bson:"denoScript"`
+	PushImage  bool `bson:"pushImage"`
 }
 
 type RobotInfoDbItem struct {
@@ -40,6 +41,7 @@ func (item *RobotInfoDbItem) ToRobotInfo(accessMemberIdList []string, canMetric,
 		Earthly:    item.RobotCap.Earthly,
 		Artifact:   item.RobotCap.Artifact,
 		DenoScript: item.RobotCap.DenoScript,
+		PushImage:  item.RobotCap.PushImage,
 	}
 	if !online {
 		robotVersion = ""
