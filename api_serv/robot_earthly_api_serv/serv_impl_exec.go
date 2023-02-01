@@ -75,10 +75,20 @@ func (apiImpl *RobotEarthlyApiImpl) ExecAction(ctx context.Context, req *robot_e
 		if err != nil {
 			return nil, err
 		}
-		if online {
-			execRobotId = robotId
-			break
+		if !online {
+			continue
 		}
+		if req.PushImage {
+			robotItem, err := robot_dao.RobotInfoDao.Get(ctx, req.ProjectId, robotId)
+			if err != nil {
+				continue
+			}
+			if !robotItem.RobotCap.PushImage {
+				continue
+			}
+		}
+		execRobotId = robotId
+		break
 	}
 	if execRobotId == "" {
 		return &robot_earthly_api.ExecActionResponse{
