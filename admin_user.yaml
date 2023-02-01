@@ -14,11 +14,23 @@
       create: true
       setState: true
       resetPassword: true
+      accessEvent: true
     project:
       read: true
       create: true
       update: true
+      accessEvent: true
     projectMember:
       read: true
       add: true
       remove: true
+    menu:
+      read: true
+      add: true
+      remove: true
+      setWeight: true
+    ad:
+      read: true
+      add: true
+      remove: true
+      setWeight: true

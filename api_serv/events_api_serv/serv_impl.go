@@ -47,11 +47,11 @@ func (apiImpl *EventsApiImpl) ListUserEvent(ctx context.Context, req *events_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	count, err := event_dao.UserEventIndexDao.Count(ctx, sessionItem.UserId, req.FromTime, req.ToTime)
+	count, err := event_dao.UserEventIndexDao.Count(ctx, sessionItem.UserId, true, req.FromTime, req.ToTime)
 	if err != nil {
 		return nil, err
 	}
-	eventItemList, err := event_dao.UserEventIndexDao.List(ctx, sessionItem.UserId, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit))
+	eventItemList, err := event_dao.UserEventIndexDao.List(ctx, sessionItem.UserId, true, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit), false)
 	if err != nil {
 		return nil, err
 	}
@@ -164,11 +164,13 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 	}
 
 	//列出事件
-	count, err := event_dao.ProjectEventIndexDao.Count(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId, req.FromTime, req.ToTime)
+	count, err := event_dao.ProjectEventIndexDao.Count(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId, true, req.FromTime, req.ToTime)
 	if err != nil {
 		return nil, err
 	}
-	eventItemList, err := event_dao.ProjectEventIndexDao.List(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit))
+	eventItemList, err := event_dao.ProjectEventIndexDao.List(ctx, req.ProjectId,
+		req.FilterByMemberUserId, req.MemberUserId, true, req.FromTime, req.ToTime,
+		int64(req.Offset), int64(req.Limit), false)
 	if err != nil {
 		return nil, err
 	}

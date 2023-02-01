@@ -69,14 +69,26 @@ func (db *_UserEventIndexDao) genEventIndexId(userId string, eventId string) str
 	return fmt.Sprintf("%s:%s", userId, eventId)
 }
 
-func (db *_UserEventIndexDao) Count(ctx context.Context, userId string, fromTime, toTime int64) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId, "eventTime": bson.M{"$gte": fromTime, "$lte": toTime}})
+func (db *_UserEventIndexDao) Count(ctx context.Context, userId string, filterByTime bool, fromTime, toTime int64) (uint32, error) {
+	query := bson.M{"userId": userId}
+	if filterByTime {
+		query["eventTime"] = bson.M{"$gte": fromTime, "$lte": toTime}
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_UserEventIndexDao) List(ctx context.Context, userId string, fromTime, toTime, offset, limit int64) ([]*UserEventIndexDbItem, error) {
-	curser, err := db.mc.Find(ctx, bson.M{"userId": userId, "eventTime": bson.M{"$gte": fromTime, "$lte": toTime}},
-		options.Find().SetSort(bson.M{"eventTime": 1}).SetSkip(offset).SetLimit(limit))
+func (db *_UserEventIndexDao) List(ctx context.Context, userId string, filterByTime bool, fromTime, toTime, offset, limit int64, reverse bool) ([]*UserEventIndexDbItem, error) {
+	query := bson.M{"userId": userId}
+	if filterByTime {
+		query["eventTime"] = bson.M{"$gte": fromTime, "$lte": toTime}
+	}
+	sort := 1
+	if reverse {
+		sort = -1
+	}
+	curser, err := db.mc.Find(ctx, query,
+		options.Find().SetSort(bson.M{"eventTime": sort}).SetSkip(offset).SetLimit(limit))
 	if err != nil {
 		return nil, err
 	}
