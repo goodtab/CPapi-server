@@ -174,6 +174,7 @@ func (apiImpl *RobotEarthlyApiImpl) ExecAction(ctx context.Context, req *robot_e
 			ExecState:  int32(robot_earthly_api.EXEC_STATE_EXEC_STATE_INIT),
 			Branch:     req.Branch,
 			ParamList:  dbParamList,
+			PushImage:  req.PushImage,
 		})
 		if err != nil {
 			return nil, err
@@ -293,11 +294,11 @@ func (apiImpl *RobotEarthlyApiImpl) ListExec(ctx context.Context, req *robot_ear
 	for _, execItem := range execItemList {
 		artifactList := []*robot_earthly_api.ArtifactInfo{}
 		artifactItemList = artifactItemMap[execItem.ExecId]
-		if artifactItemList != nil {
-			for _, artifactItem := range artifactItemList {
-				artifactList = append(artifactList, artifactItem.ToArtifactInfo())
-			}
+
+		for _, artifactItem := range artifactItemList {
+			artifactList = append(artifactList, artifactItem.ToArtifactInfo())
 		}
+
 		info := execItem.ToExecInfo(artifactList)
 		member, ok := memberInfoMap[execItem.ExecUserId]
 		if ok {
