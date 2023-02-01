@@ -9,16 +9,18 @@ import (
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	canInvite   bool
-	canRegister bool
-	enableAdmin bool
+	canInvite    bool
+	canRegister  bool
+	enableAdmin  bool
+	enableSearch bool
 }
 
-func NewClientCfgApiImpl(canInvite, canRegister, enableAdmin bool) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(canInvite, canRegister, enableAdmin, enableSearch bool) *ClientCfgApiImpl {
 	return &ClientCfgApiImpl{
-		canInvite:   canInvite,
-		canRegister: canRegister,
-		enableAdmin: enableAdmin,
+		canInvite:    canInvite,
+		canRegister:  canRegister,
+		enableAdmin:  enableAdmin,
+		enableSearch: enableSearch,
 	}
 }
 
@@ -55,8 +57,9 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectBookStore: true,
 			ProjectBookShelf: true,
 		},
-		CanInvite:   apiImpl.canInvite,
-		CanRegister: apiImpl.canRegister,
-		EnableAdmin: apiImpl.enableAdmin,
+		CanInvite:    apiImpl.canInvite,
+		CanRegister:  apiImpl.canRegister,
+		EnableAdmin:  apiImpl.enableAdmin,
+		EnableSearch: apiImpl.enableSearch,
 	}, nil
 }
