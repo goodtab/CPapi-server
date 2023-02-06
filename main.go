@@ -118,7 +118,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	)
-	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite, servCfg.ClientCfg.CanRegister, servCfg.Admin.Enable))
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite, servCfg.ClientCfg.CanRegister, servCfg.Admin.Enable, len(servCfg.DataBase.Es.Addrs) > 0))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
 	project_api.RegisterProjectApiServer(grpcServer, project_api_serv.NewProjectApiImpl(&servCfg.Restrict))
 	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})
@@ -259,14 +259,17 @@ func main() {
 		Addr:     servCfg.DataBase.Redis.Addr,
 		Password: servCfg.DataBase.Redis.PassWord,
 	})
-	esClient, err := elasticsearch.NewClient(elasticsearch.Config{
-		Addresses: servCfg.DataBase.Es.Addrs,
-		Username:  servCfg.DataBase.Es.UserName,
-		Password:  servCfg.DataBase.Es.Password,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
+	var esClient *elasticsearch.Client
+	if len(servCfg.DataBase.Es.Addrs) > 0 {
+		esClient, err = elasticsearch.NewClient(elasticsearch.Config{
+			Addresses: servCfg.DataBase.Es.Addrs,
+			Username:  servCfg.DataBase.Es.UserName,
+			Password:  servCfg.DataBase.Es.Password,
+		})
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
 	}
 	err = dao.InitDao(mongoDb, rdb, esClient, searchLogger)
 	if err != nil {

@@ -25,8 +25,9 @@ type IssueIndexDbItem struct {
 }
 
 type _IssueIndexDao struct {
-	esClient *elasticsearch.Client
-	logger   *zap.Logger
+	esClient     *elasticsearch.Client
+	logger       *zap.Logger
+	enableSearch bool
 }
 
 type _SearchIssueItemSource struct {
@@ -58,6 +59,9 @@ type _SearchIssueResponse struct {
 }
 
 func newIssueIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (*_IssueIndexDao, error) {
+	if esClient == nil {
+		return &_IssueIndexDao{}, nil
+	}
 	//检查index是否存在
 	existRes, err := esClient.Indices.Exists([]string{_PROJECT_ISSUE_INDEX})
 	if err != nil {
@@ -87,15 +91,21 @@ func newIssueIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (*_Iss
 	if createRes.StatusCode != 200 {
 		return nil, errors.New("create index failed")
 	}
-	return &_IssueIndexDao{esClient: esClient, logger: logger}, nil
+	return &_IssueIndexDao{esClient: esClient, logger: logger, enableSearch: true}, nil
 }
 
 func (db *_IssueIndexDao) Update(issueId string, dbItem *IssueIndexDbItem) error {
+	if !db.enableSearch {
+		return nil
+	}
 	dbItem.Content = utils.ConvertPromiseMsg(dbItem.Content)
 	return setIndexDoc(issueId, _PROJECT_ISSUE_INDEX, db.esClient, db.logger, dbItem)
 }
 
 func (db *_IssueIndexDao) Remove(issueId string) error {
+	if !db.enableSearch {
+		return nil
+	}
 	return removeIndexDoc(issueId, _PROJECT_ISSUE_INDEX, db.esClient, db.logger)
 }
 
@@ -106,6 +116,11 @@ func (db *_IssueIndexDao) Search(
 	timeFilter *TimeRangeFilter,
 	offset, limit int) (uint32, []*search_api.IssueResultItem, error) {
 	emptyList := []*search_api.IssueResultItem{}
+
+	if !db.enableSearch {
+		return 0, emptyList, nil
+	}
+
 	if len(projectIdList) == 0 || len(keyWord) == 0 || limit == 0 {
 		return 0, emptyList, nil
 	}
