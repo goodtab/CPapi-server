@@ -36,6 +36,7 @@ type ProjectInfoDbItem struct {
 	EbookFsId         string                 `bson:"ebookFsId"`
 	ArtifactFsId      string                 `bson:"artifactFsId"`
 	TestCaseFsId      string                 `bson:"testCaseFsId"`
+	MinAppFsId        string                 `bson:"minAppFsId"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -60,6 +61,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		EbookFsId:         item.EbookFsId,
 		ArtifactFsId:      item.ArtifactFsId,
 		TestCaseFsId:      item.TestCaseFsId,
+		MinAppFsId:        item.MinAppFsId,
 		UserProjectPerm:   userProjectPerm,
 	}
 }

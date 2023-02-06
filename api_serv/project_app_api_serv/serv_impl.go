@@ -255,3 +255,154 @@ func (apiImpl *ProjectAppApiImpl) GetTokenUrl(ctx context.Context, req *project_
 		Url:  fmt.Sprintf("%sapptoken/%s", apiImpl.webAddr, appToken),
 	}, nil
 }
+
+func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *project_app_api.SetMinAppPermRequest) (*project_app_api.SetMinAppPermResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//只有管理员可以调整权限
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	appItem, err := project_app_dao.AppDao.Get(ctx, req.ProjectId, req.AppId)
+	if err != nil {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+		}, nil
+	}
+	if !(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_REMOTE) ||
+		appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_LOCAL)) {
+		return &project_app_api.SetMinAppPermResponse{
+			Code:   project_app_api.SetMinAppPermResponse_CODE_NOT_MIN_APP,
+			ErrMsg: "应用不是微应用",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_app_dao.MinAppPermDao.Set(sessCtx, &project_app_dao.MinAppPermDbItem{
+			NetPerm: project_app_dao.MinAppNetPermDbItem{
+				CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
+			},
+			MemberPerm: project_app_dao.MinAppMemberPermDbItem{
+				ListMember:      req.Perm.MemberPerm.ListMember,
+				GetLastGoal:     req.Perm.MemberPerm.GetLastGoal,
+				ListGoalHistory: req.Perm.MemberPerm.ListGoalHistory,
+			},
+			IssuePerm: project_app_dao.MinAppIssuePermDbItem{
+				ListMyTask:  req.Perm.IssuePerm.ListMyTask,
+				ListAllTask: req.Perm.IssuePerm.ListAllTask,
+				ListMyBug:   req.Perm.IssuePerm.ListMyBug,
+				ListAllBug:  req.Perm.IssuePerm.ListAllBug,
+			},
+			EventPerm: project_app_dao.MinAppEventPermDbItem{
+				ListMyEvent:  req.Perm.EventPerm.ListMyEvent,
+				ListAllEvent: req.Perm.EventPerm.ListAllEvent,
+			},
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_app_api.SetMinAppPermResponse{
+			Code: project_app_api.SetMinAppPermResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_app_api.SetMinAppPermResponse), nil
+}
+
+func (apiImpl *ProjectAppApiImpl) GetMinAppPerm(ctx context.Context, req *project_app_api.GetMinAppPermRequest) (*project_app_api.GetMinAppPermResponse, error) {
+	emptyPerm := &project_app_api.MinAppPerm{
+		NetPerm:    &project_app_api.MinAppNetPerm{},
+		MemberPerm: &project_app_api.MinAppMemberPerm{},
+		IssuePerm:  &project_app_api.MinAppIssuePerm{},
+		EventPerm:  &project_app_api.MinAppEventPerm{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_app_api.GetMinAppPermResponse{
+			Code:   project_app_api.GetMinAppPermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Perm:   emptyPerm,
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_app_api.GetMinAppPermResponse{
+			Code:   project_app_api.GetMinAppPermResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Perm:   emptyPerm,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_app_api.GetMinAppPermResponse{
+			Code:   project_app_api.GetMinAppPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Perm:   emptyPerm,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	appItem, err := project_app_dao.AppDao.Get(ctx, req.ProjectId, req.AppId)
+	if err != nil {
+		return &project_app_api.GetMinAppPermResponse{
+			Code:   project_app_api.GetMinAppPermResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+			Perm:   emptyPerm,
+		}, nil
+	}
+	if !(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_REMOTE) ||
+		appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_LOCAL)) {
+		return &project_app_api.GetMinAppPermResponse{
+			Code:   project_app_api.GetMinAppPermResponse_CODE_NOT_MIN_APP,
+			ErrMsg: "应用不是微应用",
+			Perm:   emptyPerm,
+		}, nil
+	}
+
+	permItem, err := project_app_dao.MinAppPermDao.Get(ctx, req.AppId)
+	if err != nil {
+		return &project_app_api.GetMinAppPermResponse{
+			Code: project_app_api.GetMinAppPermResponse_CODE_OK,
+			Perm: emptyPerm,
+		}, nil
+	}
+
+	return &project_app_api.GetMinAppPermResponse{
+		Code: project_app_api.GetMinAppPermResponse_CODE_OK,
+		Perm: permItem.ToMinAppPerm(),
+	}, nil
+}
