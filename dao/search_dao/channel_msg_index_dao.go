@@ -24,8 +24,9 @@ type ChannelMsgIndexDbItem struct {
 }
 
 type _ChannelMsgIndexDao struct {
-	esClient *elasticsearch.Client
-	logger   *zap.Logger
+	esClient     *elasticsearch.Client
+	logger       *zap.Logger
+	enableSearch bool
 }
 
 type _SearchChannelMsgItemSource struct {
@@ -57,6 +58,9 @@ type _SearchChannelMsgResponse struct {
 }
 
 func newChannelMsgIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (*_ChannelMsgIndexDao, error) {
+	if esClient == nil {
+		return &_ChannelMsgIndexDao{}, nil
+	}
 	//检查index是否存在
 	existRes, err := esClient.Indices.Exists([]string{_PROJECT_CHANNEL_MSG_INDEX})
 	if err != nil {
@@ -85,15 +89,21 @@ func newChannelMsgIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (
 	if createRes.StatusCode != 200 {
 		return nil, errors.New("create index failed")
 	}
-	return &_ChannelMsgIndexDao{esClient: esClient, logger: logger}, nil
+	return &_ChannelMsgIndexDao{esClient: esClient, logger: logger, enableSearch: true}, nil
 }
 
 func (db *_ChannelMsgIndexDao) Update(msgId string, dbItem *ChannelMsgIndexDbItem) error {
+	if !db.enableSearch {
+		return nil
+	}
 	dbItem.Content = utils.ConvertPromiseMsg(dbItem.Content)
 	return setIndexDoc(msgId, _PROJECT_CHANNEL_MSG_INDEX, db.esClient, db.logger, dbItem)
 }
 
 func (db *_ChannelMsgIndexDao) Remove(msgId string) error {
+	if !db.enableSearch {
+		return nil
+	}
 	return removeIndexDoc(msgId, _PROJECT_CHANNEL_MSG_INDEX, db.esClient, db.logger)
 }
 
@@ -103,6 +113,9 @@ func (db *_ChannelMsgIndexDao) Search(
 	timeFilter *TimeRangeFilter,
 	offset, limit int) (uint32, []*search_api.ChannelResultItem, error) {
 	emptyList := []*search_api.ChannelResultItem{}
+	if !db.enableSearch {
+		return 0, emptyList, nil
+	}
 	if len(channelIdList) == 0 || len(keyWord) == 0 || limit == 0 {
 		return 0, emptyList, nil
 	}

@@ -11,8 +11,8 @@ import (
 )
 
 type ParamDbItem struct {
-	Name  string
-	Value string
+	Name  string `bson:"name"`
+	Value string `bson:"value"`
 }
 
 type ExecInfoDbItem struct {
@@ -25,6 +25,8 @@ type ExecInfoDbItem struct {
 	ExecState  int32         `bson:"execState"`
 	Branch     string        `bson:"branch"`
 	ParamList  []ParamDbItem `bson:"paramList"`
+
+	PushImage bool `bson:"pushImage"`
 }
 
 func (item *ExecInfoDbItem) ToExecInfo(artifactList []*robot_earthly_api.ArtifactInfo) *robot_earthly_api.ExecInfo {
@@ -48,6 +50,7 @@ func (item *ExecInfoDbItem) ToExecInfo(artifactList []*robot_earthly_api.Artifac
 		Branch:       item.Branch,
 		ParamList:    paramList,
 		ArtifactList: artifactList,
+		PushImage:    item.PushImage,
 	}
 }
 
