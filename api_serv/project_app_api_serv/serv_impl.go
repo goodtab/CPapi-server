@@ -316,7 +316,6 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 			},
 			MemberPerm: project_app_dao.MinAppMemberPermDbItem{
 				ListMember:      req.Perm.MemberPerm.ListMember,
-				GetLastGoal:     req.Perm.MemberPerm.GetLastGoal,
 				ListGoalHistory: req.Perm.MemberPerm.ListGoalHistory,
 			},
 			IssuePerm: project_app_dao.MinAppIssuePermDbItem{

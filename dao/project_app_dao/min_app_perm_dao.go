@@ -16,7 +16,6 @@ type MinAppNetPermDbItem struct {
 
 type MinAppMemberPermDbItem struct {
 	ListMember      bool `bson:"listMember"`
-	GetLastGoal     bool `bson:"getLastGoal"`
 	ListGoalHistory bool `bson:"listGoalHistory"`
 }
 
@@ -47,7 +46,6 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 		},
 		MemberPerm: &project_app_api.MinAppMemberPerm{
 			ListMember:      item.MemberPerm.ListMember,
-			GetLastGoal:     item.MemberPerm.GetLastGoal,
 			ListGoalHistory: item.MemberPerm.ListGoalHistory,
 		},
 		IssuePerm: &project_app_api.MinAppIssuePerm{
