@@ -310,6 +310,7 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_app_dao.MinAppPermDao.Set(sessCtx, &project_app_dao.MinAppPermDbItem{
+			AppId: req.AppId,
 			NetPerm: project_app_dao.MinAppNetPermDbItem{
 				CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
 			},
