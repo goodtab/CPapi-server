@@ -196,6 +196,10 @@ func (apiImpl *ProjectAppApiImpl) Remove(ctx context.Context, req *project_app_a
 		if err != nil {
 			return nil, err
 		}
+		err = project_app_dao.MinAppPermDao.Remove(sessCtx, req.AppId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_app_api.RemoveResponse{
 			Code: project_app_api.RemoveResponse_CODE_OK,
 		}, nil

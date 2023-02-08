@@ -80,3 +80,8 @@ func (db *_MinAppPermDao) Get(ctx context.Context, appId string) (*MinAppPermDbI
 	err := db.mc.FindOne(ctx, bson.M{"_id": appId}).Decode(retItem)
 	return retItem, err
 }
+
+func (db *_MinAppPermDao) Remove(ctx context.Context, appId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": appId})
+	return err
+}
