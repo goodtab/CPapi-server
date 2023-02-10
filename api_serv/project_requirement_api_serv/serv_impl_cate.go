@@ -82,7 +82,8 @@ func (apiImpl *ProjectRequirementApiImpl) CreateCate(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateCateEvent(sessionItem, req, projectItem, cateId, nowTime)
 	return ret.(*project_requirement_api.CreateCateResponse), nil
 }
 
@@ -184,7 +185,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateCate(ctx context.Context, req *p
 		}, nil
 	}
 
-	cateInfo, err := requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
+	cateItem, err := requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
 	if err != nil {
 		return &project_requirement_api.UpdateCateResponse{
 			Code:   project_requirement_api.UpdateCateResponse_CODE_NO_CATE,
@@ -198,7 +199,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateCate(ctx context.Context, req *p
 			ErrMsg: "错误的类别名称",
 		}, nil
 	}
-	if cateInfo.CateName == req.CateName {
+	if cateItem.CateName == req.CateName {
 		return &project_requirement_api.UpdateCateResponse{
 			Code: project_requirement_api.UpdateCateResponse_CODE_OK,
 		}, nil
@@ -224,7 +225,8 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateCate(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateCateEvent(sessionItem, req, projectItem, cateItem, nowTime)
 	return ret.(*project_requirement_api.UpdateCateResponse), nil
 }
 func (apiImpl *ProjectRequirementApiImpl) RemoveCate(ctx context.Context, req *project_requirement_api.RemoveCateRequest) (*project_requirement_api.RemoveCateResponse, error) {
@@ -255,7 +257,7 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveCate(ctx context.Context, req *p
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	_, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
+	cateItem, err := requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
 	if err != nil {
 		return &project_requirement_api.RemoveCateResponse{
 			Code:   project_requirement_api.RemoveCateResponse_CODE_NO_CATE,
@@ -273,6 +275,7 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveCate(ctx context.Context, req *p
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -291,6 +294,7 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveCate(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveCateEvent(sessionItem, projectItem, cateItem, nowTime)
 	return ret.(*project_requirement_api.RemoveCateResponse), nil
 }

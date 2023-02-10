@@ -20,7 +20,7 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_PROJECT,
@@ -47,15 +47,26 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 		}, nil
 	}
 	//检查需求是否存在
-	_, err = requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
 	if err != nil {
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
 		}, nil
 	}
+	cateItem := &requirement_dao.CateInfoDbItem{
+		CateId:    "",
+		ProjectId: req.ProjectId,
+		CateName:  "未分类需求",
+	}
+	if reqItem.CateId != "" {
+		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
+		if err != nil {
+			return nil, err
+		}
+	}
 	//检查工单是否存在
-	_, err = issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_ISSUE,
@@ -96,7 +107,8 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addLinkIssueEvent(sessionItem, projectItem, cateItem, reqItem, issueItem, nowTime)
 	return ret.(*project_requirement_api.LinkIssueResponse), nil
 }
 
@@ -108,7 +120,7 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.UnlinkIssueResponse{
 			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_PROJECT,
@@ -135,21 +147,34 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 		}, nil
 	}
 	//检查需求是否存在
-	_, err = requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
 	if err != nil {
 		return &project_requirement_api.UnlinkIssueResponse{
 			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
 		}, nil
 	}
+	cateItem := &requirement_dao.CateInfoDbItem{
+		CateId:    "",
+		ProjectId: req.ProjectId,
+		CateName:  "未分类需求",
+	}
+	if reqItem.CateId != "" {
+		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
+		if err != nil {
+			return nil, err
+		}
+	}
 	//检查工单是否存在
-	_, err = issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
 		return &project_requirement_api.UnlinkIssueResponse{
 			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_ISSUE,
 			ErrMsg: "工单不存在",
 		}, nil
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -177,7 +202,8 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, cateItem, reqItem, issueItem, nowTime)
 	return ret.(*project_requirement_api.UnlinkIssueResponse), nil
 }
 
