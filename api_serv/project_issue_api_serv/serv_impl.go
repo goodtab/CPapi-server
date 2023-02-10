@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -1162,6 +1163,13 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		}, nil
 	}
 
+	//获取关联的需求
+	requirementId := ""
+	linkItem, err := requirement_dao.LinkIssueInfoDao.Get(ctx, req.IssueId, "")
+	if err == nil {
+		requirementId = linkItem.RequirementId
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -1196,6 +1204,21 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		err = apiImpl.processAward(sessCtx, issueItem, nil, nowTime)
 		if err != nil {
 			return nil, err
+		}
+		//处理需求链接
+		if requirementId != "" {
+			err = requirement_dao.LinkIssueInfoDao.Remove(sessCtx, req.IssueId, requirementId)
+			if err != nil {
+				return nil, err
+			}
+			count, err := requirement_dao.LinkIssueInfoDao.Count(sessCtx, req.ProjectId, requirementId)
+			if err != nil {
+				return nil, err
+			}
+			err = requirement_dao.RequirementInfoDao.UpdateIssueLinkCount(sessCtx, req.ProjectId, requirementId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_issue_api.RemoveResponse{
 			Code: project_issue_api.RemoveResponse_CODE_OK,
