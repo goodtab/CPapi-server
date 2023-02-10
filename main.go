@@ -39,6 +39,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_expert_qa_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
+	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
 	"jihulab.com/linksaas/proto-gen-go/project_vc_api"
@@ -73,6 +74,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_expert_qa_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_issue_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_requirement_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_test_case_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_vc_api_serv"
@@ -151,6 +153,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
+	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))

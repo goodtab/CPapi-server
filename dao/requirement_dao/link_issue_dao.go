@@ -69,3 +69,12 @@ func (db *_LinkIssueInfoDao) Get(ctx context.Context, issueId, requirementId str
 	err := db.mc.FindOne(ctx, query).Decode(retItem)
 	return retItem, err
 }
+
+func (db *_LinkIssueInfoDao) Exist(ctx context.Context, issueId, requirementId string) (bool, error) {
+	query := bson.M{"_id": issueId}
+	if requirementId != "" {
+		query["requirementId"] = requirementId
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
+	return count > 0, err
+}

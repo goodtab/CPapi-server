@@ -114,3 +114,9 @@ func (db *_RequirementInfoDao) UpdateCateId(ctx context.Context, projectId, requ
 		bson.M{"$set": bson.M{"cateId": cateId, "updateUserId": updateUserId, "updateTime": updateTime}})
 	return err
 }
+
+func (db *_RequirementInfoDao) UpdateIssueLinkCount(ctx context.Context, projectId, requirementId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
+		bson.M{"$set": bson.M{"issueLinkCount": count}})
+	return err
+}

@@ -22,7 +22,7 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.CreateRequirementResponse{
 			Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_PROJECT,
@@ -35,12 +35,6 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_requirement_api.CreateRequirementResponse{
-			Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
 	}
 
 	req.BaseInfo.Title = strings.Trim(req.BaseInfo.Title, " \t\r\n")
@@ -205,7 +199,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.UpdateRequirementResponse{
 			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PROJECT,
@@ -218,12 +212,6 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_requirement_api.UpdateRequirementResponse{
-			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
 	}
 
 	req.BaseInfo.Title = strings.Trim(req.BaseInfo.Title, " \t\r\n")
@@ -278,7 +266,7 @@ func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.SetRequirementCateResponse{
 			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PROJECT,
@@ -291,12 +279,6 @@ func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
 	}
 
 	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
@@ -391,12 +373,6 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 	} else if err != nil {
 		return nil, err
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_requirement_api.RemoveRequirementResponse{
-			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
 
 	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
 	if err != nil {
@@ -405,6 +381,13 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 			ErrMsg: "需求不存在",
 		}, nil
 	}
+	if !(sessionItem.UserId == reqItem.CreateUserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	count, err := requirement_dao.LinkIssueInfoDao.Count(ctx, req.ProjectId, req.RequirementId)
 	if err != nil {
 		return nil, err
