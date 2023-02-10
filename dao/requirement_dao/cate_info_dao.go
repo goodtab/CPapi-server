@@ -11,24 +11,26 @@ import (
 )
 
 type CateInfoDbItem struct {
-	CateId       string `bson:"_id"`
-	ProjectId    string `bson:"projectId"`
-	CateName     string `bson:"cateName"`
-	CreateUserId string `bson:"createUserId"`
-	CreateTime   int64  `bson:"createTime"`
-	UpdateUserId string `bson:"updateUserId"`
-	UpdateTime   int64  `bson:"updateTime"`
+	CateId           string `bson:"_id"`
+	ProjectId        string `bson:"projectId"`
+	CateName         string `bson:"cateName"`
+	RequirementCount uint32 `bson:"requirementCount"`
+	CreateUserId     string `bson:"createUserId"`
+	CreateTime       int64  `bson:"createTime"`
+	UpdateUserId     string `bson:"updateUserId"`
+	UpdateTime       int64  `bson:"updateTime"`
 }
 
 func (item *CateInfoDbItem) ToCateInfo() *project_requirement_api.CateInfo {
 	return &project_requirement_api.CateInfo{
-		CateId:       item.CateId,
-		ProjectId:    item.ProjectId,
-		CateName:     item.CateName,
-		CreateUserId: item.CreateUserId,
-		CreateTime:   item.CreateTime,
-		UpdateUserId: item.UpdateUserId,
-		UpdateTime:   item.UpdateTime,
+		CateId:           item.CateId,
+		ProjectId:        item.ProjectId,
+		CateName:         item.CateName,
+		RequirementCount: item.RequirementCount,
+		CreateUserId:     item.CreateUserId,
+		CreateTime:       item.CreateTime,
+		UpdateUserId:     item.UpdateUserId,
+		UpdateTime:       item.UpdateTime,
 	}
 }
 
@@ -88,5 +90,11 @@ func (db *_CateInfoDao) Get(ctx context.Context, projectId, cateId string) (*Cat
 
 func (db *_CateInfoDao) Remove(ctx context.Context, projectId, cateId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": cateId, "projectId": projectId})
+	return err
+}
+
+func (db *_CateInfoDao) UpdateRequirementCount(ctx context.Context, projectId, cateId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId, "projectId": projectId},
+		bson.M{"$set": bson.M{"requirementCount": count}})
 	return err
 }

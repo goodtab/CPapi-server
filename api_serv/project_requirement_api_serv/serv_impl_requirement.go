@@ -2,31 +2,449 @@ package project_requirement_api_serv
 
 import (
 	"context"
+	"strings"
+	"time"
 
+	"github.com/google/uuid"
+	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
+	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context, req *project_requirement_api.CreateRequirementRequest) (*project_requirement_api.CreateRequirementResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:   project_requirement_api.CreateRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	req.BaseInfo.Title = strings.Trim(req.BaseInfo.Title, " \t\r\n")
+	if req.BaseInfo.Title == "" {
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:   project_requirement_api.CreateRequirementResponse_CODE_EMPTY_TITLE,
+			ErrMsg: "需求标题为空",
+		}, nil
+	}
+
+	if req.CateId != "" {
+		_, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
+		if err != nil {
+			return &project_requirement_api.CreateRequirementResponse{
+				Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_CATE,
+				ErrMsg: "需求分类不存在",
+			}, nil
+		}
+	}
+
+	requireId := uuid.NewString()
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.Insert(sessCtx, &requirement_dao.RequirementInfoDbItem{
+			RequirementId: requireId,
+			CateId:        req.CateId,
+			ProjectId:     req.ProjectId,
+			BaseInfo: requirement_dao.BaseRequirementInfoDbItem{
+				Title:   req.BaseInfo.Title,
+				Content: req.BaseInfo.Content,
+			},
+			IssueLinkCount: 0,
+			CreateUserId:   sessionItem.UserId,
+			CreateTime:     nowTime,
+			UpdateUserId:   sessionItem.UserId,
+			UpdateTime:     nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+		if req.CateId != "" {
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, req.CateId)
+			if err != nil {
+				return nil, err
+			}
+			err = requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, req.CateId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &project_requirement_api.CreateRequirementResponse{
+			Code:          project_requirement_api.CreateRequirementResponse_CODE_OK,
+			RequirementId: requireId,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 记录事件
+	return ret.(*project_requirement_api.CreateRequirementResponse), nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, req *project_requirement_api.ListRequirementRequest) (*project_requirement_api.ListRequirementResponse, error) {
-	//TODO
-	return nil, nil
+	emptyList := []*project_requirement_api.RequirementInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.ListRequirementResponse{
+			Code:            project_requirement_api.ListRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg:          "会话不存在",
+			RequirementList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.ListRequirementResponse{
+			Code:            project_requirement_api.ListRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg:          "项目不存在",
+			RequirementList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.ListRequirementResponse{
+			Code:            project_requirement_api.ListRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg:          "没有权限",
+			RequirementList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	if req.FilterByCateId && req.CateId != "" {
+		exist, err := requirement_dao.CateInfoDao.Exist(ctx, req.ProjectId, req.CateId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_requirement_api.ListRequirementResponse{
+				Code:            project_requirement_api.ListRequirementResponse_CODE_NO_CATE,
+				ErrMsg:          "需求分类不存在",
+				RequirementList: emptyList,
+			}, nil
+		}
+	}
+
+	count, err := requirement_dao.RequirementInfoDao.Count(ctx, req.ProjectId, req.FilterByCateId, req.CateId)
+	if err != nil {
+		return nil, err
+	}
+	reqItemList, err := requirement_dao.RequirementInfoDao.List(ctx, req.ProjectId, req.FilterByCateId, req.CateId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+	//补全用户信息
+	memberUserIdList := []string{}
+	for _, reqItem := range reqItemList {
+		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
+		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
+	}
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	if err != nil {
+		return nil, err
+	}
+	memberInfoMap := map[string]api_common.CommonMemberInfo{}
+	for _, memberInfo := range memberInfoList {
+		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	}
+	//生成结果
+	infoList := []*project_requirement_api.RequirementInfo{}
+	for _, reqItem := range reqItemList {
+		info := reqItem.ToRequirementInfo()
+		createMember, ok := memberInfoMap[reqItem.CreateUserId]
+		if ok {
+			info.CreateDisplayName = createMember.DisplayName
+			info.CreateLogoUri = createMember.LogoUri
+		}
+		updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+		if ok {
+			info.UpdateDisplayName = updateMember.DisplayName
+			info.UpdateLogoUri = updateMember.LogoUri
+		}
+		infoList = append(infoList, info)
+	}
+	return &project_requirement_api.ListRequirementResponse{
+		Code:            project_requirement_api.ListRequirementResponse_CODE_OK,
+		TotalCount:      count,
+		RequirementList: infoList,
+	}, nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context, req *project_requirement_api.UpdateRequirementRequest) (*project_requirement_api.UpdateRequirementResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	req.BaseInfo.Title = strings.Trim(req.BaseInfo.Title, " \t\r\n")
+	if req.BaseInfo.Title == "" {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_EMPTY_TITLE,
+			ErrMsg: "需求标题为空",
+		}, nil
+	}
+
+	_, err = requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.UpdateBaseInfo(sessCtx, req.ProjectId,
+			req.RequirementId, &requirement_dao.BaseRequirementInfoDbItem{
+				Title:   req.BaseInfo.Title,
+				Content: req.BaseInfo.Content,
+			}, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code: project_requirement_api.UpdateRequirementResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 记录事件
+	return ret.(*project_requirement_api.UpdateRequirementResponse), nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context, req *project_requirement_api.SetRequirementCateRequest) (*project_requirement_api.SetRequirementCateResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code:   project_requirement_api.SetRequirementCateResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+
+	if reqItem.CateId == req.CateId {
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code: project_requirement_api.SetRequirementCateResponse_CODE_OK,
+		}, nil
+	}
+
+	if req.CateId != "" {
+		_, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
+		if err != nil {
+			return &project_requirement_api.SetRequirementCateResponse{
+				Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_CATE,
+				ErrMsg: "需求分类不存在",
+			}, nil
+		}
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.UpdateCateId(sessCtx, req.ProjectId, req.RequirementId, req.CateId, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		//更新老分类需求数量
+		if reqItem.CateId != "" {
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, reqItem.CateId)
+			if err != nil {
+				return nil, err
+			}
+			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, reqItem.CateId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//更新新分类需求数量
+		if req.CateId != "" {
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, req.CateId)
+			if err != nil {
+				return nil, err
+			}
+			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, req.CateId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &project_requirement_api.SetRequirementCateResponse{
+			Code: project_requirement_api.SetRequirementCateResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 记录事件
+	return ret.(*project_requirement_api.SetRequirementCateResponse), nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context, req *project_requirement_api.RemoveRequirementRequest) (*project_requirement_api.RemoveRequirementResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+	count, err := requirement_dao.LinkIssueInfoDao.Count(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return nil, err
+	}
+	if count > 0 {
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code:   project_requirement_api.RemoveRequirementResponse_CODE_HAS_ISSUE_LINK,
+			ErrMsg: "存在工单关联",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.Remove(sessCtx, req.ProjectId, reqItem.CateId, req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		//更新需求分类信息里面的需求数量
+		if reqItem.CateId != "" {
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, reqItem.CateId)
+			if err != nil {
+				return nil, err
+			}
+			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, reqItem.CateId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &project_requirement_api.RemoveRequirementResponse{
+			Code: project_requirement_api.RemoveRequirementResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 记录时事件
+	return ret.(*project_requirement_api.RemoveRequirementResponse), nil
 }

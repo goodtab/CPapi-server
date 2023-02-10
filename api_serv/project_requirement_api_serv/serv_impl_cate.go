@@ -62,13 +62,14 @@ func (apiImpl *ProjectRequirementApiImpl) CreateCate(ctx context.Context, req *p
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = requirement_dao.CateInfoDao.Insert(sessCtx, &requirement_dao.CateInfoDbItem{
-			CateId:       cateId,
-			ProjectId:    req.ProjectId,
-			CateName:     req.CateName,
-			CreateUserId: sessionItem.UserId,
-			CreateTime:   nowTime,
-			UpdateUserId: sessionItem.UserId,
-			UpdateTime:   nowTime,
+			CateId:           cateId,
+			ProjectId:        req.ProjectId,
+			CateName:         req.CateName,
+			RequirementCount: 0,
+			CreateUserId:     sessionItem.UserId,
+			CreateTime:       nowTime,
+			UpdateUserId:     sessionItem.UserId,
+			UpdateTime:       nowTime,
 		})
 		if err != nil {
 			return nil, err
