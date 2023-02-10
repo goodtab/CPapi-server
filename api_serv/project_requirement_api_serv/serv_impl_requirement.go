@@ -197,6 +197,72 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	}, nil
 }
 
+func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, req *project_requirement_api.GetRequirementRequest) (*project_requirement_api.GetRequirementResponse, error) {
+	emptyInfo := &project_requirement_api.RequirementInfo{
+		BaseInfo: &project_requirement_api.BaseRequirementInfo{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.GetRequirementResponse{
+			Code:        project_requirement_api.GetRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg:      "会话不存在",
+			Requirement: emptyInfo,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.GetRequirementResponse{
+			Code:        project_requirement_api.GetRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg:      "项目不存在",
+			Requirement: emptyInfo,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.GetRequirementResponse{
+			Code:        project_requirement_api.GetRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			Requirement: emptyInfo,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.GetRequirementResponse{
+			Code:        project_requirement_api.GetRequirementResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg:      "需求不存在",
+			Requirement: emptyInfo,
+		}, nil
+	}
+	//补充用户信息
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{reqItem.CreateUserId, reqItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	memberInfoMap := map[string]api_common.CommonMemberInfo{}
+	for _, memberInfo := range memberInfoList {
+		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	}
+	//生成结果
+	info := reqItem.ToRequirementInfo()
+	createMember, ok := memberInfoMap[reqItem.CreateUserId]
+	if ok {
+		info.CreateDisplayName = createMember.DisplayName
+		info.CreateLogoUri = createMember.LogoUri
+	}
+	updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+	if ok {
+		info.UpdateDisplayName = updateMember.DisplayName
+		info.UpdateLogoUri = updateMember.LogoUri
+	}
+
+	return &project_requirement_api.GetRequirementResponse{
+		Code:        project_requirement_api.GetRequirementResponse_CODE_OK,
+		Requirement: info,
+	}, nil
+}
+
 func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context, req *project_requirement_api.UpdateRequirementRequest) (*project_requirement_api.UpdateRequirementResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
