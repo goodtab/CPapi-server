@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -71,6 +72,12 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_ISSUE,
 			ErrMsg: "工单不存在",
+		}, nil
+	}
+	if issueItem.IssueType != int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+		return &project_requirement_api.LinkIssueResponse{
+			Code:   project_requirement_api.LinkIssueResponse_CODE_NOT_ISSUE_TASK,
+			ErrMsg: "只能关联任务类型的工单",
 		}, nil
 	}
 
