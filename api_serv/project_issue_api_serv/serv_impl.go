@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -810,6 +811,26 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	for _, commonMember := range commMemberList {
 		displayNameMap[commonMember.MemberUserId] = commonMember.DisplayName
 	}
+	//获取项目需求信息
+	issueIdList := []string{}
+	for _, issueItem := range issueItemList {
+		issueIdList = append(issueIdList, issueItem.IssueId)
+	}
+	linkItemList, err := requirement_dao.LinkIssueInfoDao.ListByIssueId(ctx, projectItem.ProjectId, issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	requirementIdList := []string{}
+	linkItemMap := map[string]*requirement_dao.LinkIssueInfoDbItem{}
+	for _, linkItem := range linkItemList {
+		requirementIdList = append(requirementIdList, linkItem.RequirementId)
+		linkItemMap[linkItem.IssueId] = linkItem
+	}
+	reqTitleMap, err := requirement_dao.RequirementInfoDao.GetTitleMapById(ctx, projectItem.ProjectId, requirementIdList)
+	if err != nil {
+		return nil, err
+	}
+	//生成结果
 	for _, info := range infoList {
 		info.CreateDisplayName = displayNameMap[info.CreateUserId]
 		if info.ExecUserId != "" {
@@ -817,6 +838,15 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		}
 		if info.CheckUserId != "" {
 			info.CheckDisplayName = displayNameMap[info.CheckUserId]
+		}
+		//补充项目需求信息
+		linkItem, ok := linkItemMap[info.IssueId]
+		if ok {
+			info.RequirementId = linkItem.RequirementId
+			reqTitle, ok := reqTitleMap[linkItem.RequirementId]
+			if ok {
+				info.RequirementTitle = reqTitle
+			}
 		}
 	}
 	return infoList, nil
@@ -1071,45 +1101,21 @@ func (apiImpl *ProjectIssueApiImpl) Get(ctx context.Context, req *project_issue_
 			Info:   emptyIssue,
 		}, nil
 	}
-	spritIdMap := map[string]bool{}
-	if issueItem.SpritId != "" {
-		spritIdMap[issueItem.SpritId] = true
+	infoList, err := apiImpl.listIssue(ctx, sessionItem, projectItem, roleItem, []*issue_dao.IssueInfoDbItem{issueItem})
+	if err != nil {
+		return nil, err
+	}
+	if len(infoList) != 1 {
+		return &project_issue_api.GetResponse{
+			Code:   project_issue_api.GetResponse_CODE_NO_ISSUE,
+			ErrMsg: "工单不存在",
+			Info:   emptyIssue,
+		}, nil
 	}
 
-	spritIdList := []string{}
-	for sprintId, _ := range spritIdMap {
-		spritIdList = append(spritIdList, sprintId)
-	}
-	spritItemMap, err := issue_dao.SpritDao.ListMapById(ctx, req.ProjectId, spritIdList)
-	if err != nil {
-		return nil, err
-	}
-	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
-	sprintName := ""
-	sprintItem, ok := spritItemMap[issueItem.SpritId]
-	if ok {
-		sprintName = sprintItem.BasicInfo.Title
-	}
-	info := issueItem.ToIssueInfo(sprintName, userPerm)
-	//add user display name
-	commonMemberList, err := api_common.ListMemberInfo(ctx, req.ProjectId, false, false)
-	if err != nil {
-		return nil, err
-	}
-	displayNameMap := map[string]string{}
-	for _, commonMember := range commonMemberList {
-		displayNameMap[commonMember.MemberUserId] = commonMember.DisplayName
-	}
-	info.CreateDisplayName = displayNameMap[info.CreateUserId]
-	if info.ExecUserId != "" {
-		info.ExecDisplayName = displayNameMap[info.ExecUserId]
-	}
-	if info.CheckUserId != "" {
-		info.CheckDisplayName = displayNameMap[info.CheckUserId]
-	}
 	return &project_issue_api.GetResponse{
 		Code: project_issue_api.GetResponse_CODE_OK,
-		Info: info,
+		Info: infoList[0],
 	}, nil
 }
 
@@ -1162,6 +1168,13 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		}, nil
 	}
 
+	//获取关联的需求
+	requirementId := ""
+	linkItem, err := requirement_dao.LinkIssueInfoDao.Get(ctx, req.IssueId, "")
+	if err == nil {
+		requirementId = linkItem.RequirementId
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -1196,6 +1209,21 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		err = apiImpl.processAward(sessCtx, issueItem, nil, nowTime)
 		if err != nil {
 			return nil, err
+		}
+		//处理需求链接
+		if requirementId != "" {
+			err = requirement_dao.LinkIssueInfoDao.Remove(sessCtx, req.IssueId, requirementId)
+			if err != nil {
+				return nil, err
+			}
+			count, err := requirement_dao.LinkIssueInfoDao.Count(sessCtx, req.ProjectId, requirementId)
+			if err != nil {
+				return nil, err
+			}
+			err = requirement_dao.RequirementInfoDao.UpdateIssueLinkCount(sessCtx, req.ProjectId, requirementId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_issue_api.RemoveResponse{
 			Code: project_issue_api.RemoveResponse_CODE_OK,
