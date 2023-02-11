@@ -51,6 +51,16 @@ func (db *_LinkIssueInfoDao) List(ctx context.Context, projectId, requirementId 
 	return retList, err
 }
 
+func (db *_LinkIssueInfoDao) ListByIssueId(ctx context.Context, projectId string, issueIdList []string) ([]*LinkIssueInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": issueIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*LinkIssueInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_LinkIssueInfoDao) Remove(ctx context.Context, issueId, requirementId string) error {
 	query := bson.M{"_id": issueId}
 	if requirementId != "" {
