@@ -1037,6 +1037,25 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取项目需求信息
+	issueIdList := []string{}
+	for _, issueItem := range issueItemList {
+		issueIdList = append(issueIdList, issueItem.IssueId)
+	}
+	linkItemList, err := requirement_dao.LinkIssueInfoDao.ListByIssueId(ctx, "", issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	requirementIdList := []string{}
+	linkItemMap := map[string]*requirement_dao.LinkIssueInfoDbItem{}
+	for _, linkItem := range linkItemList {
+		requirementIdList = append(requirementIdList, linkItem.RequirementId)
+		linkItemMap[linkItem.IssueId] = linkItem
+	}
+	reqTitleMap, err := requirement_dao.RequirementInfoDao.GetTitleMapById(ctx, "", requirementIdList)
+	if err != nil {
+		return nil, err
+	}
 	//add user display name
 	for _, info := range infoList {
 		userItem, ok := userItemMap[info.CreateUserId]
@@ -1050,6 +1069,15 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		userItem, ok = userItemMap[info.CheckUserId]
 		if ok {
 			info.CheckDisplayName = userItem.BasicInfo.DisplayName
+		}
+		//补充项目需求信息
+		linkItem, ok := linkItemMap[info.IssueId]
+		if ok {
+			info.RequirementId = linkItem.RequirementId
+			reqTitle, ok := reqTitleMap[linkItem.RequirementId]
+			if ok {
+				info.RequirementTitle = reqTitle
+			}
 		}
 	}
 	return &project_issue_api.ListMyTodoResponse{
