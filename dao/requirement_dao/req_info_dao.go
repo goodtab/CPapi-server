@@ -122,7 +122,11 @@ func (db *_RequirementInfoDao) UpdateIssueLinkCount(ctx context.Context, project
 }
 
 func (db *_RequirementInfoDao) GetTitleMapById(ctx context.Context, projectId string, requirementIdList []string) (map[string]string, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": requirementIdList}, "projectId": projectId},
+	query := bson.M{"_id": bson.M{"$in": requirementIdList}}
+	if projectId != "" {
+		query["projectId"] = projectId
+	}
+	cursor, err := db.mc.Find(ctx, query,
 		options.Find().SetProjection(bson.M{"_id": 1, "baseInfo.title": 1}))
 	if err != nil {
 		return nil, err

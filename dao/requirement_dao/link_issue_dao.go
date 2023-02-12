@@ -52,7 +52,11 @@ func (db *_LinkIssueInfoDao) List(ctx context.Context, projectId, requirementId 
 }
 
 func (db *_LinkIssueInfoDao) ListByIssueId(ctx context.Context, projectId string, issueIdList []string) ([]*LinkIssueInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": issueIdList}})
+	query := bson.M{"_id": bson.M{"$in": issueIdList}}
+	if projectId != "" {
+		query["projectId"] = projectId
+	}
+	cursor, err := db.mc.Find(ctx, query)
 	if err != nil {
 		return nil, err
 	}
