@@ -1,0 +1,159 @@
+package events_subscribe
+
+import (
+	"fmt"
+
+	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
+	"jihulab.com/linksaas/proto-gen-go/events_api"
+)
+
+func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
+	var err error
+	var msg string
+
+	createCateEvent := &events_requirement.CreateCateEvent{}
+	if event.EventData.MessageIs(createCateEvent) {
+		err = event.EventData.UnmarshalTo(createCateEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 创建需求分类 %s。", event.UserDisplayName, event.ProjectName,
+			createCateEvent.CateName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.CreateCate {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	updateCateEvent := &events_requirement.UpdateCateEvent{}
+	if event.EventData.MessageIs(updateCateEvent) {
+		err = event.EventData.UnmarshalTo(updateCateEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新需求分类 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateCateEvent.NewCateName, updateCateEvent.OldCateName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.UpdateCate {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	removeCateEvent := &events_requirement.RemoveCateEvent{}
+	if event.EventData.MessageIs(removeCateEvent) {
+		err = event.EventData.UnmarshalTo(removeCateEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 删除需求分类 %s。", event.UserDisplayName, event.ProjectName,
+			removeCateEvent.CateName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.RemoveCate {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	createRequirementEvent := &events_requirement.CreateRequirementEvent{}
+	if event.EventData.MessageIs(createRequirementEvent) {
+		err = event.EventData.UnmarshalTo(createRequirementEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 创建需求 %s。", event.UserDisplayName, event.ProjectName,
+			createRequirementEvent.CateName, createRequirementEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.CreateRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	updateRequirementEvent := &events_requirement.UpdateRequirementEvent{}
+	if event.EventData.MessageIs(updateRequirementEvent) {
+		err = event.EventData.UnmarshalTo(updateRequirementEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 修改需求 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+			updateRequirementEvent.CateName, updateRequirementEvent.NewTitle, updateRequirementEvent.OldTitle)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.UpdateRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	setRequirementCateEvent := &events_requirement.SetRequirementCateEvent{}
+	if event.EventData.MessageIs(setRequirementCateEvent) {
+		err = event.EventData.UnmarshalTo(setRequirementCateEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新需求 %s 需求分类 %s(原分类 %s)。", event.UserDisplayName, event.ProjectName,
+			setRequirementCateEvent.Title, setRequirementCateEvent.NewCateName, setRequirementCateEvent.OldCateName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.SetRequirementCate {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	removeRequirementEvent := &events_requirement.RemoveRequirementEvent{}
+	if event.EventData.MessageIs(removeRequirementEvent) {
+		err = event.EventData.UnmarshalTo(removeRequirementEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 删除需求 %s。", event.UserDisplayName, event.ProjectName,
+			removeRequirementEvent.CateName, removeRequirementEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.RemoveRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	linkIssueEvent := &events_requirement.LinkIssueEvent{}
+	if event.EventData.MessageIs(linkIssueEvent) {
+		err = event.EventData.UnmarshalTo(linkIssueEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 关联需求 %s 和 任务 %s。", event.UserDisplayName, event.ProjectName,
+			linkIssueEvent.Title, linkIssueEvent.IssueTitle)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.LinkIssue {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	unlinkIssueEvent := &events_requirement.UnlinkIssueEvent{}
+	if event.EventData.MessageIs(unlinkIssueEvent) {
+		err = event.EventData.UnmarshalTo(unlinkIssueEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 取消关联需求 %s 和 任务 %s。", event.UserDisplayName, event.ProjectName,
+			unlinkIssueEvent.Title, unlinkIssueEvent.IssueTitle)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementCfg.UnlinkIssue {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	return false, nil
+}
