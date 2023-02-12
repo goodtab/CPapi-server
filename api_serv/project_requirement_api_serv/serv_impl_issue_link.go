@@ -264,7 +264,48 @@ func (apiImpl *ProjectRequirementApiImpl) ListIssueLink(ctx context.Context, req
 	}
 	return &project_requirement_api.ListIssueLinkResponse{
 		Code:        project_requirement_api.ListIssueLinkResponse_CODE_OK,
-		ErrMsg:      "需求不存在",
+		IssueIdList: issueIdList,
+	}, nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) ListMultiIssueLink(ctx context.Context, req *project_requirement_api.ListMultiIssueLinkRequest) (*project_requirement_api.ListMultiIssueLinkResponse, error) {
+	emptyList := []string{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.ListMultiIssueLinkResponse{
+			Code:        project_requirement_api.ListMultiIssueLinkResponse_CODE_WRONG_SESSION,
+			ErrMsg:      "会话不存在",
+			IssueIdList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.ListMultiIssueLinkResponse{
+			Code:        project_requirement_api.ListMultiIssueLinkResponse_CODE_NO_PROJECT,
+			ErrMsg:      "项目不存在",
+			IssueIdList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.ListMultiIssueLinkResponse{
+			Code:        project_requirement_api.ListMultiIssueLinkResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			IssueIdList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	linkItemList, err := requirement_dao.LinkIssueInfoDao.ListMulti(ctx, req.ProjectId, req.RequirementIdList)
+	if err != nil {
+		return nil, err
+	}
+	issueIdList := []string{}
+	for _, linkItem := range linkItemList {
+		issueIdList = append(issueIdList, linkItem.IssueId)
+	}
+	return &project_requirement_api.ListMultiIssueLinkResponse{
+		Code:        project_requirement_api.ListMultiIssueLinkResponse_CODE_OK,
 		IssueIdList: issueIdList,
 	}, nil
 }
