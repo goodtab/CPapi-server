@@ -20,7 +20,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 创建需求分类 %s。", event.UserDisplayName, event.ProjectName,
 			createCateEvent.CateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.CreateCate {
+			if cfgItem.eventCfg.RequirementEvCfg.CreateCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -36,7 +36,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 更新需求分类 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
 			updateCateEvent.NewCateName, updateCateEvent.OldCateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.UpdateCate {
+			if cfgItem.eventCfg.RequirementEvCfg.UpdateCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -52,7 +52,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 删除需求分类 %s。", event.UserDisplayName, event.ProjectName,
 			removeCateEvent.CateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.RemoveCate {
+			if cfgItem.eventCfg.RequirementEvCfg.RemoveCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -68,7 +68,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 创建需求 %s。", event.UserDisplayName, event.ProjectName,
 			createRequirementEvent.CateName, createRequirementEvent.Title)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.CreateRequirement {
+			if cfgItem.eventCfg.RequirementEvCfg.CreateRequirement {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -84,7 +84,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 修改需求 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
 			updateRequirementEvent.CateName, updateRequirementEvent.NewTitle, updateRequirementEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.UpdateRequirement {
+			if cfgItem.eventCfg.RequirementEvCfg.UpdateRequirement {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -100,7 +100,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 更新需求 %s 需求分类 %s(原分类 %s)。", event.UserDisplayName, event.ProjectName,
 			setRequirementCateEvent.Title, setRequirementCateEvent.NewCateName, setRequirementCateEvent.OldCateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.SetRequirementCate {
+			if cfgItem.eventCfg.RequirementEvCfg.SetRequirementCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -116,7 +116,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 删除需求 %s。", event.UserDisplayName, event.ProjectName,
 			removeRequirementEvent.CateName, removeRequirementEvent.Title)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.RemoveRequirement {
+			if cfgItem.eventCfg.RequirementEvCfg.RemoveRequirement {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -132,7 +132,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 关联需求 %s 和 任务 %s。", event.UserDisplayName, event.ProjectName,
 			linkIssueEvent.Title, linkIssueEvent.IssueTitle)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.LinkIssue {
+			if cfgItem.eventCfg.RequirementEvCfg.LinkIssue {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -148,7 +148,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		msg = fmt.Sprintf("%s 在项目 %s 取消关联需求 %s 和 任务 %s。", event.UserDisplayName, event.ProjectName,
 			unlinkIssueEvent.Title, unlinkIssueEvent.IssueTitle)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.RequirementCfg.UnlinkIssue {
+			if cfgItem.eventCfg.RequirementEvCfg.UnlinkIssue {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
