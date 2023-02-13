@@ -215,6 +215,73 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	}, nil
 }
 
+func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Context, req *project_requirement_api.ListRequirementByIdRequest) (*project_requirement_api.ListRequirementByIdResponse, error) {
+	emptyList := []*project_requirement_api.RequirementInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.ListRequirementByIdResponse{
+			Code:            project_requirement_api.ListRequirementByIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:          "会话不存在",
+			RequirementList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.ListRequirementByIdResponse{
+			Code:            project_requirement_api.ListRequirementByIdResponse_CODE_NO_PROJECT,
+			ErrMsg:          "项目不存在",
+			RequirementList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.ListRequirementByIdResponse{
+			Code:            project_requirement_api.ListRequirementByIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:          "没有权限",
+			RequirementList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	reqItemList, err := requirement_dao.RequirementInfoDao.ListById(ctx, req.ProjectId, req.RequirementIdList)
+	if err != nil {
+		return nil, err
+	}
+	//补全用户信息
+	memberUserIdList := []string{}
+	for _, reqItem := range reqItemList {
+		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
+		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
+	}
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	if err != nil {
+		return nil, err
+	}
+	memberInfoMap := map[string]api_common.CommonMemberInfo{}
+	for _, memberInfo := range memberInfoList {
+		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	}
+	//生成结果
+	infoList := []*project_requirement_api.RequirementInfo{}
+	for _, reqItem := range reqItemList {
+		info := reqItem.ToRequirementInfo()
+		createMember, ok := memberInfoMap[reqItem.CreateUserId]
+		if ok {
+			info.CreateDisplayName = createMember.DisplayName
+			info.CreateLogoUri = createMember.LogoUri
+		}
+		updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+		if ok {
+			info.UpdateDisplayName = updateMember.DisplayName
+			info.UpdateLogoUri = updateMember.LogoUri
+		}
+		infoList = append(infoList, info)
+	}
+	return &project_requirement_api.ListRequirementByIdResponse{
+		Code:            project_requirement_api.ListRequirementByIdResponse_CODE_OK,
+		RequirementList: infoList,
+	}, nil
+}
+
 func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, req *project_requirement_api.GetRequirementRequest) (*project_requirement_api.GetRequirementResponse, error) {
 	emptyInfo := &project_requirement_api.RequirementInfo{
 		BaseInfo: &project_requirement_api.BaseRequirementInfo{},

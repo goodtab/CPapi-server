@@ -114,6 +114,19 @@ func (db *_RequirementInfoDao) List(ctx context.Context, param *LinkRequirementP
 	return retList, err
 }
 
+func (db *_RequirementInfoDao) ListById(ctx context.Context, projectId string, requirementIdList []string) ([]*RequirementInfoDbItem, error) {
+	if len(requirementIdList) == 0 {
+		return []*RequirementInfoDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": requirementIdList}, "projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*RequirementInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_RequirementInfoDao) Exist(ctx context.Context, projectId, requirementId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": requirementId, "projectId": projectId})
 	return count > 0, err
