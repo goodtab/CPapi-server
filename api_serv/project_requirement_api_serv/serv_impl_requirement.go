@@ -79,6 +79,7 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 				Content: req.BaseInfo.Content,
 			},
 			IssueLinkCount: 0,
+			CommentCount:   0,
 			CreateUserId:   sessionItem.UserId,
 			CreateTime:     nowTime,
 			UpdateUserId:   sessionItem.UserId,
@@ -88,7 +89,15 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 			return nil, err
 		}
 		if req.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, req.CateId)
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
+				ProjectId:            req.ProjectId,
+				FilterByCateId:       true,
+				CateId:               req.CateId,
+				FilterByKeyword:      false,
+				Keyword:              "",
+				FilterByHasLinkIssue: false,
+				HasLinkIssue:         false,
+			})
 			if err != nil {
 				return nil, err
 			}
@@ -151,12 +160,21 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 			}, nil
 		}
 	}
+	listParam := &requirement_dao.LinkRequirementParam{
+		ProjectId:            req.ProjectId,
+		FilterByCateId:       req.FilterByCateId,
+		CateId:               req.CateId,
+		FilterByKeyword:      req.FilterByKeyword,
+		Keyword:              req.Keyword,
+		FilterByHasLinkIssue: req.FilterByHasLinkIssue,
+		HasLinkIssue:         req.HasLinkIssue,
+	}
 
-	count, err := requirement_dao.RequirementInfoDao.Count(ctx, req.ProjectId, req.FilterByCateId, req.CateId)
+	count, err := requirement_dao.RequirementInfoDao.Count(ctx, listParam)
 	if err != nil {
 		return nil, err
 	}
-	reqItemList, err := requirement_dao.RequirementInfoDao.List(ctx, req.ProjectId, req.FilterByCateId, req.CateId, int64(req.Offset), int64(req.Limit))
+	reqItemList, err := requirement_dao.RequirementInfoDao.List(ctx, listParam, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -428,7 +446,15 @@ func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context
 		}
 		//更新老分类需求数量
 		if reqItem.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, reqItem.CateId)
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
+				ProjectId:            req.ProjectId,
+				FilterByCateId:       true,
+				CateId:               reqItem.CateId,
+				FilterByKeyword:      false,
+				Keyword:              "",
+				FilterByHasLinkIssue: false,
+				HasLinkIssue:         false,
+			})
 			if err != nil {
 				return nil, err
 			}
@@ -439,7 +465,15 @@ func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context
 		}
 		//更新新分类需求数量
 		if req.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, req.CateId)
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
+				ProjectId:            req.ProjectId,
+				FilterByCateId:       true,
+				CateId:               req.CateId,
+				FilterByKeyword:      false,
+				Keyword:              "",
+				FilterByHasLinkIssue: false,
+				HasLinkIssue:         false,
+			})
 			if err != nil {
 				return nil, err
 			}
@@ -535,7 +569,15 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		}
 		//更新需求分类信息里面的需求数量
 		if reqItem.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, req.ProjectId, true, reqItem.CateId)
+			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
+				ProjectId:            req.ProjectId,
+				FilterByCateId:       true,
+				CateId:               reqItem.CateId,
+				FilterByKeyword:      false,
+				Keyword:              "",
+				FilterByHasLinkIssue: false,
+				HasLinkIssue:         false,
+			})
 			if err != nil {
 				return nil, err
 			}

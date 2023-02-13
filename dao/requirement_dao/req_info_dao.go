@@ -2,8 +2,10 @@ package requirement_dao
 
 import (
 	"context"
+	"regexp"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
@@ -21,6 +23,7 @@ type RequirementInfoDbItem struct {
 	ProjectId      string                    `bson:"projectId"`
 	BaseInfo       BaseRequirementInfoDbItem `bson:"baseInfo"`
 	IssueLinkCount uint32                    `bson:"issueLinkCount"`
+	CommentCount   uint32                    `bson:"commentCount"`
 	CreateUserId   string                    `bson:"createUserId"`
 	CreateTime     int64                     `bson:"createTime"`
 	UpdateUserId   string                    `bson:"updateUserId"`
@@ -37,11 +40,43 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 			Content: item.BaseInfo.Content,
 		},
 		IssueLinkCount: item.IssueLinkCount,
+		CommentCount:   item.CommentCount,
 		CreateUserId:   item.CreateUserId,
 		CreateTime:     item.CreateTime,
 		UpdateUserId:   item.UpdateUserId,
 		UpdateTime:     item.UpdateTime,
 	}
+}
+
+type LinkRequirementParam struct {
+	ProjectId            string
+	FilterByCateId       bool
+	CateId               string
+	FilterByKeyword      bool
+	Keyword              string
+	FilterByHasLinkIssue bool
+	HasLinkIssue         bool
+}
+
+func (param *LinkRequirementParam) genQuery() bson.M {
+	query := bson.M{"projectId": param.ProjectId}
+	if param.FilterByCateId {
+		query["cateId"] = param.CateId
+	}
+	if param.FilterByKeyword {
+		query["baseInfo.title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(param.Keyword),
+			Options: "i",
+		}
+	}
+	if param.FilterByHasLinkIssue {
+		if param.HasLinkIssue {
+			query["issueLinkCount"] = bson.M{"$gt": 0}
+		} else {
+			query["issueLinkCount"] = 0
+		}
+	}
+	return query
 }
 
 type _RequirementInfoDao struct {
@@ -64,21 +99,13 @@ func (db *_RequirementInfoDao) Insert(ctx context.Context, dbItem *RequirementIn
 	return err
 }
 
-func (db *_RequirementInfoDao) Count(ctx context.Context, projectId string, filterByCateId bool, cateId string) (uint32, error) {
-	query := bson.M{"projectId": projectId}
-	if filterByCateId {
-		query["cateId"] = cateId
-	}
-	count, err := db.mc.CountDocuments(ctx, query)
+func (db *_RequirementInfoDao) Count(ctx context.Context, param *LinkRequirementParam) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, param.genQuery())
 	return uint32(count), err
 }
 
-func (db *_RequirementInfoDao) List(ctx context.Context, projectId string, filterByCateId bool, cateId string, offset, limit int64) ([]*RequirementInfoDbItem, error) {
-	query := bson.M{"projectId": projectId}
-	if filterByCateId {
-		query["cateId"] = cateId
-	}
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+func (db *_RequirementInfoDao) List(ctx context.Context, param *LinkRequirementParam, offset, limit int64) ([]*RequirementInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, param.genQuery(), options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
 		return nil, err
 	}
@@ -118,6 +145,12 @@ func (db *_RequirementInfoDao) UpdateCateId(ctx context.Context, projectId, requ
 func (db *_RequirementInfoDao) UpdateIssueLinkCount(ctx context.Context, projectId, requirementId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
 		bson.M{"$set": bson.M{"issueLinkCount": count}})
+	return err
+}
+
+func (db *_RequirementInfoDao) UpdateCommentCount(ctx context.Context, projectId, requirementId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
+		bson.M{"$set": bson.M{"commentCount": count}})
 	return err
 }
 
