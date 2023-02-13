@@ -5,6 +5,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 var CateInfoDao *_CateInfoDao
 var RequirementInfoDao *_RequirementInfoDao
 var LinkIssueInfoDao *_LinkIssueInfoDao
+var CommentDao *_CommentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateInfoDao, err = newCateInfoDao(mgoDb)
@@ -16,6 +17,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return err
 	}
 	LinkIssueInfoDao, err = newLinkIssueInfoDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	CommentDao, err = newCommentDao(mgoDb)
 	if err != nil {
 		return err
 	}

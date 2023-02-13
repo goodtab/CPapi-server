@@ -51,6 +51,17 @@ func (db *_LinkIssueInfoDao) List(ctx context.Context, projectId, requirementId 
 	return retList, err
 }
 
+func (db *_LinkIssueInfoDao) ListMulti(ctx context.Context, projectId string, requirementIdList []string) ([]*LinkIssueInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "requirementId": bson.M{"$in": requirementIdList}},
+		options.Find().SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*LinkIssueInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_LinkIssueInfoDao) ListByIssueId(ctx context.Context, projectId string, issueIdList []string) ([]*LinkIssueInfoDbItem, error) {
 	query := bson.M{"_id": bson.M{"$in": issueIdList}}
 	if projectId != "" {
