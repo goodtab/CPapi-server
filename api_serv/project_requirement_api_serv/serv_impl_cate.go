@@ -264,7 +264,15 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveCate(ctx context.Context, req *p
 			ErrMsg: "需求分类不存在",
 		}, nil
 	}
-	count, err := requirement_dao.RequirementInfoDao.Count(ctx, req.ProjectId, true, req.CateId)
+	count, err := requirement_dao.RequirementInfoDao.Count(ctx, &requirement_dao.LinkRequirementParam{
+		ProjectId:            req.ProjectId,
+		FilterByCateId:       true,
+		CateId:               req.CateId,
+		FilterByKeyword:      false,
+		Keyword:              "",
+		FilterByHasLinkIssue: false,
+		HasLinkIssue:         false,
+	})
 	if err != nil {
 		return nil, err
 	}
