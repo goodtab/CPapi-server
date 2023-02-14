@@ -208,3 +208,8 @@ func (db *_UserInfoDao) UpdateUserState(ctx context.Context, userId string, user
 	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"userState": userState}})
 	return err
 }
+
+func (db *_UserInfoDao) UpdateDefaultKbSpaceId(ctx context.Context, userId, kbSpaceId string) error {
+	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"defaultKbSpaceId": kbSpaceId}})
+	return err
+}
