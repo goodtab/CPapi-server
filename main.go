@@ -42,7 +42,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
-	"jihulab.com/linksaas/proto-gen-go/project_vc_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
@@ -77,7 +76,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_requirement_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_test_case_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_vc_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_metric_api_serv"
@@ -138,7 +136,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
 	project_appraise_api.RegisterProjectAppraiseApiServer(grpcServer, &project_appraise_api_serv.ProjectAppraiseApiImpl{})
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
-	project_vc_api.RegisterProjectVcApiServer(grpcServer, project_vc_api_serv.NewProjectVcApiImpl(servCfg.WebAddr))
 	project_app_api.RegisterProjectAppApiServer(grpcServer, project_app_api_serv.NewProjectAppApiImpl(servCfg.WebAddr))
 	project_expert_qa_api.RegisterProjectExpertQaApiServer(grpcServer, &project_expert_qa_api_serv.ProjectExpertQaApiImpl{})
 	project_award_api.RegisterProjectAwardApiServer(grpcServer, &project_award_api_serv.ProjectAwardApiImpl{})
@@ -149,7 +146,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_api.RegisterRobotApiServer(grpcServer, robot_api_serv.NewRobotApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.ClientCfg.ServerAddr))
 	robot_metric_api.RegisterRobotMetricApiServer(grpcServer, &robot_metric_api_serv.RobotMetricApiImpl{})
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
-	robot_script_api.RegisterRobotScriptApiServer(grpcServer, robot_script_api_serv.NewRobotScriptApiImpl(servCfg.WebAddr))
+	robot_script_api.RegisterRobotScriptApiServer(grpcServer, robot_script_api_serv.NewRobotScriptApiImpl())
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})

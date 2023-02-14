@@ -11,7 +11,6 @@ const (
 	DB_NS_USER                 = "user_"
 	DB_NS_USER_KB              = "userkb_"
 	DB_NS_PROJECT_DOC          = "prjdoc_"
-	DB_NS_PROJECT_VC           = "prjvc_"
 	DB_NS_PROJECT_EXPERT_QA    = "prjeq_"
 	DB_NS_RESTRICT             = "restrict_"
 	DB_NS_CLIENT_CFG           = "clientcfg_"

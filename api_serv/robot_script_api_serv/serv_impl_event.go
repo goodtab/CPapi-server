@@ -256,14 +256,12 @@ func (apiImpl *RobotScriptApiImpl) addUpdateNetPermEvent(
 		ScriptSuiteId:   keyItem.ScriptSuiteId,
 		ScriptSuiteName: keyItem.ScriptSuiteName,
 		OldPerm: &events_script.NetPermission{
-			AllowAll:      infoItem.Permission.NetPerm.AllowAll,
-			AddrList:      infoItem.Permission.NetPerm.AddrList,
-			AllowVcUpdate: infoItem.Permission.NetPerm.AllowVcUpdate,
+			AllowAll: infoItem.Permission.NetPerm.AllowAll,
+			AddrList: infoItem.Permission.NetPerm.AddrList,
 		},
 		NewPerm: &events_script.NetPermission{
-			AllowAll:      req.NetPerm.AllowAll,
-			AddrList:      req.NetPerm.AddrList,
-			AllowVcUpdate: req.NetPerm.AllowVcUpdate,
+			AllowAll: req.NetPerm.AllowAll,
+			AddrList: req.NetPerm.AddrList,
 		},
 	})
 	if err != nil {

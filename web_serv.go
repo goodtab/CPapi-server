@@ -6,19 +6,15 @@ import (
 	"io"
 	"io/ioutil"
 	"mime/multipart"
-	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/proto-gen-go/project_vc_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/earthly_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_vc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/metric_serv"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -29,7 +25,6 @@ import (
 func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {
 	s := gin.New()
 	s.Use(gin.Recovery())
-	s.POST("/vc/:blockId", processVcUpdate)
 	s.POST("/webhook/:projectId/:eventSourceId", func(c *gin.Context) {
 		processWebHook(c, logger)
 	})
@@ -154,80 +149,6 @@ func processWebHook(c *gin.Context, logger *zap.Logger) {
 	}
 	metric_serv.HttpCount.WithLabelValues("webhook", "200").Inc()
 	c.Status(200)
-}
-
-func processVcUpdate(c *gin.Context) {
-	blockId := c.Param("blockId")
-	accessToken := c.GetHeader("ACCESS_TOKEN")
-	typeStr := strings.ToLower(c.Query("type"))
-	contentType := project_vc_api.BLOCK_CONTENT_TYPE_BLOCK_CONTENT_TEXT
-	if typeStr == "html" {
-		contentType = project_vc_api.BLOCK_CONTENT_TYPE_BLOCK_CONTENT_HTML
-	} else if typeStr == "markdown" {
-		contentType = project_vc_api.BLOCK_CONTENT_TYPE_BLOCK_CONTENT_MARKDOWN
-	}
-	content, err := ioutil.ReadAll(c.Request.Body)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-
-	blockItem, err := project_vc_dao.BlockDao.GetByBlockId(c, blockId)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-	if blockItem.Removed {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, "ERR\nblock war removed")
-		return
-	}
-	blockCollItem, err := project_vc_dao.BlockCollDao.Get(c, blockItem.ProjectId, blockItem.BlockCollId)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-	if accessToken != blockCollItem.AccessToken {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, "ERR\nwrong access token")
-		return
-	}
-	err = project_vc_dao.BlockContentDao.Insert(c, &project_vc_dao.BlockContentDbItem{
-		BlockId:     blockId,
-		TimeStamp:   time.Now().UnixNano() / 1e6,
-		ContentType: uint32(contentType),
-		Content:     string(content),
-	})
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-	timeStampList, err := project_vc_dao.BlockContentDao.DistinctTimeStamp(c, blockId)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-	if len(timeStampList) > 10 {
-		err = project_vc_dao.BlockContentDao.RemoveTimeStamp(c, blockId, timeStampList[10:])
-		if err != nil {
-			metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-			c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-			return
-		}
-	}
-	err = project_vc_dao.BlockDao.IncRecvContentCount(c, blockId)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("vc", "500").Inc()
-		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
-		return
-	}
-	metric_serv.HttpCount.WithLabelValues("cv", "200").Inc()
-	c.String(200, "OK")
 }
 
 type AppTokenInfo struct {

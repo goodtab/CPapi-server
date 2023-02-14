@@ -246,9 +246,8 @@ func (apiImpl *RobotScriptApiImpl) UpdateNetPerm(ctx context.Context, req *robot
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = script_dao.ScriptSuiteInfoDao.UpdateNetPerm(sessCtx, req.ProjectId, req.ScriptSuiteId, &script_dao.NetPermissionDbItem{
-			AllowAll:      req.NetPerm.AllowAll,
-			AddrList:      req.NetPerm.AddrList,
-			AllowVcUpdate: req.NetPerm.AllowVcUpdate,
+			AllowAll: req.NetPerm.AllowAll,
+			AddrList: req.NetPerm.AddrList,
 		})
 		if err != nil {
 			return nil, err
