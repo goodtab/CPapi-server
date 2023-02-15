@@ -39,6 +39,7 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		OwnerUserId: userId,
 		KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
 		SshPubKey:   "",
+		DocCount:    0,
 	})
 	if err != nil {
 		return err

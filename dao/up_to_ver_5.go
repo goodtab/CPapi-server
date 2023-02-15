@@ -47,6 +47,7 @@ func (up *UpToVer5) processDefaultKbSpace(ctx context.Context, userItem *user_da
 				OwnerUserId: userItem.UserId,
 				KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
 				SshPubKey:   "",
+				DocCount:    0,
 			})
 			if err != nil {
 				return err
@@ -83,6 +84,7 @@ func (up *UpToVer5) processDefaultKbSpace(ctx context.Context, userItem *user_da
 				OwnerUserId: userItem.UserId,
 				KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
 				SshPubKey:   "",
+				DocCount:    0,
 			})
 			if err != nil {
 				return err

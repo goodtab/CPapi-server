@@ -57,6 +57,14 @@ func (apiImpl *UserKbApiImpl) CreateDoc(ctx context.Context, req *user_kb_api.Cr
 		if err != nil {
 			return nil, err
 		}
+		count, err := user_kb_dao.DocIndexInfoDao.CountBySpace(sessCtx, req.BasicInfo.SpaceId)
+		if err != nil {
+			return nil, err
+		}
+		err = user_kb_dao.UserKbSpaceInfoDao.UpdateDocCount(sessCtx, sessionItem.UserId, req.BasicInfo.SpaceId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &user_kb_api.CreateDocResponse{
 			Code:  user_kb_api.CreateDocResponse_CODE_OK,
 			DocId: docId,
@@ -255,6 +263,14 @@ func (apiImpl *UserKbApiImpl) RemoveDoc(ctx context.Context, req *user_kb_api.Re
 		if err != nil {
 			return nil, err
 		}
+		count, err := user_kb_dao.DocIndexInfoDao.CountBySpace(sessCtx, req.SpaceId)
+		if err != nil {
+			return nil, err
+		}
+		err = user_kb_dao.UserKbSpaceInfoDao.UpdateDocCount(sessCtx, sessionItem.UserId, req.SpaceId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &user_kb_api.RemoveDocResponse{
 			Code: user_kb_api.RemoveDocResponse_CODE_OK,
 		}, nil
@@ -318,6 +334,22 @@ func (apiImpl *UserKbApiImpl) MoveDoc(ctx context.Context, req *user_kb_api.Move
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = user_kb_dao.DocIndexInfoDao.UpdateSpaceId(sessCtx, req.FromSpaceId, req.DocId, req.ToSpaceId)
+		if err != nil {
+			return nil, err
+		}
+		fromCount, err := user_kb_dao.DocIndexInfoDao.CountBySpace(sessCtx, req.FromSpaceId)
+		if err != nil {
+			return nil, err
+		}
+		err = user_kb_dao.UserKbSpaceInfoDao.UpdateDocCount(sessCtx, sessionItem.UserId, req.FromSpaceId, fromCount)
+		if err != nil {
+			return nil, err
+		}
+		toCount, err := user_kb_dao.DocIndexInfoDao.CountBySpace(sessCtx, req.ToSpaceId)
+		if err != nil {
+			return nil, err
+		}
+		err = user_kb_dao.UserKbSpaceInfoDao.UpdateDocCount(sessCtx, sessionItem.UserId, req.ToSpaceId, toCount)
 		if err != nil {
 			return nil, err
 		}
