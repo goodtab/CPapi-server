@@ -21,6 +21,8 @@ type KbSpaceInfoDbItem struct {
 	UpdateTime  int64                  `bson:"updateTime"`
 	Default     bool                   `bson:"default"`
 	OwnerUserId string                 `bson:"ownerUserId"`
+	KbSpaceType uint32                 `bson:"kbSpaceType"`
+	SshPubKey   string                 `bson:"sshPubKey"`
 }
 
 func (item *KbSpaceInfoDbItem) ToKbSpaceInfo() *user_kb_api.KbSpaceInfo {
@@ -33,6 +35,8 @@ func (item *KbSpaceInfoDbItem) ToKbSpaceInfo() *user_kb_api.KbSpaceInfo {
 		UpdateTime:  item.UpdateTime,
 		Default:     item.Default,
 		OwnerUserId: item.OwnerUserId,
+		KbSpaceType: user_kb_api.KB_SPACE_TYPE(item.KbSpaceType),
+		SshPubKey:   item.SshPubKey,
 	}
 }
 

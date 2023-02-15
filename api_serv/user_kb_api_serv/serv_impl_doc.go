@@ -264,3 +264,69 @@ func (apiImpl *UserKbApiImpl) RemoveDoc(ctx context.Context, req *user_kb_api.Re
 	}
 	return ret.(*user_kb_api.RemoveDocResponse), nil
 }
+
+func (apiImpl *UserKbApiImpl) MoveDoc(ctx context.Context, req *user_kb_api.MoveDocRequest) (*user_kb_api.MoveDocResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	fromSpaceItem, err := user_kb_dao.UserKbSpaceInfoDao.Get(ctx, sessionItem.UserId, req.FromSpaceId)
+	if err != nil {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_NO_FROM_SPACE,
+			ErrMsg: "源头文档空间不存在",
+		}, nil
+	}
+	if fromSpaceItem.KbSpaceType == uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_SECURE) {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_IN_SECURE_SPACE,
+			ErrMsg: "源头文档空间是加密空间",
+		}, nil
+	}
+	toSpaceItem, err := user_kb_dao.UserKbSpaceInfoDao.Get(ctx, sessionItem.UserId, req.ToSpaceId)
+	if err != nil {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_NO_TO_SPACE,
+			ErrMsg: "目标文档空间不存在",
+		}, nil
+	}
+	if toSpaceItem.KbSpaceType == uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_SECURE) {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_IN_SECURE_SPACE,
+			ErrMsg: "目标文档空间是加密空间",
+		}, nil
+	}
+	exist, err := user_kb_dao.DocIndexInfoDao.Exist(ctx, req.FromSpaceId, req.DocId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &user_kb_api.MoveDocResponse{
+			Code:   user_kb_api.MoveDocResponse_CODE_NO_DOC,
+			ErrMsg: "文档不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = user_kb_dao.DocIndexInfoDao.UpdateSpaceId(sessCtx, req.FromSpaceId, req.DocId, req.ToSpaceId)
+		if err != nil {
+			return nil, err
+		}
+		return &user_kb_api.MoveDocResponse{
+			Code: user_kb_api.MoveDocResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*user_kb_api.MoveDocResponse), nil
+}

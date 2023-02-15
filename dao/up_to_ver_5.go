@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/google/uuid"
+	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
@@ -44,6 +45,8 @@ func (up *UpToVer5) processDefaultKbSpace(ctx context.Context, userItem *user_da
 				UpdateTime:  userItem.CreateTime,
 				Default:     true,
 				OwnerUserId: userItem.UserId,
+				KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
+				SshPubKey:   "",
 			})
 			if err != nil {
 				return err
@@ -78,6 +81,8 @@ func (up *UpToVer5) processDefaultKbSpace(ctx context.Context, userItem *user_da
 				UpdateTime:  userItem.CreateTime,
 				Default:     true,
 				OwnerUserId: userItem.UserId,
+				KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
+				SshPubKey:   "",
 			})
 			if err != nil {
 				return err

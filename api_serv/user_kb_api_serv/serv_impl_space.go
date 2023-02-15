@@ -29,6 +29,8 @@ func (apiImpl *UserKbApiImpl) CreateSpace(ctx context.Context, req *user_kb_api.
 		UpdateTime:  nowTime,
 		Default:     false,
 		OwnerUserId: sessionItem.UserId,
+		KbSpaceType: uint32(req.KbSpaceType),
+		SshPubKey:   req.SshPubKey,
 	})
 	if err != nil {
 		return nil, err
