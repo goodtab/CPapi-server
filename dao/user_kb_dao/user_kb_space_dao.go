@@ -21,6 +21,9 @@ type KbSpaceInfoDbItem struct {
 	UpdateTime  int64                  `bson:"updateTime"`
 	Default     bool                   `bson:"default"`
 	OwnerUserId string                 `bson:"ownerUserId"`
+	KbSpaceType uint32                 `bson:"kbSpaceType"`
+	SshPubKey   string                 `bson:"sshPubKey"`
+	DocCount    uint32                 `bson:"docCount"`
 }
 
 func (item *KbSpaceInfoDbItem) ToKbSpaceInfo() *user_kb_api.KbSpaceInfo {
@@ -33,6 +36,9 @@ func (item *KbSpaceInfoDbItem) ToKbSpaceInfo() *user_kb_api.KbSpaceInfo {
 		UpdateTime:  item.UpdateTime,
 		Default:     item.Default,
 		OwnerUserId: item.OwnerUserId,
+		KbSpaceType: user_kb_api.KB_SPACE_TYPE(item.KbSpaceType),
+		SshPubKey:   item.SshPubKey,
+		DocCount:    item.DocCount,
 	}
 }
 
@@ -58,6 +64,11 @@ func (db *_UserKbSpaceInfoDao) Insert(ctx context.Context, dbItem *KbSpaceInfoDb
 
 func (db *_UserKbSpaceInfoDao) UpdateBasicInfo(ctx context.Context, ownerUserId, spaceId string, dbItem *BasicKbSpaceInfoDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spaceId, "ownerUserId": ownerUserId}, bson.M{"$set": bson.M{"basicInfo": dbItem}})
+	return err
+}
+
+func (db *_UserKbSpaceInfoDao) UpdateDocCount(ctx context.Context, ownerUserId, spaceId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spaceId, "ownerUserId": ownerUserId}, bson.M{"$set": bson.M{"docCount": count}})
 	return err
 }
 

@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -36,6 +37,9 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		UpdateTime:  nowTime,
 		Default:     true,
 		OwnerUserId: userId,
+		KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
+		SshPubKey:   "",
+		DocCount:    0,
 	})
 	if err != nil {
 		return err
