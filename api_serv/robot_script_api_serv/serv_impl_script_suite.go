@@ -159,9 +159,8 @@ func (apiImpl *RobotScriptApiImpl) CreateScriptSuite(ctx context.Context, req *r
 					AllowSystemMemoryInfo:  req.Permission.SysPerm.AllowSystemMemoryInfo,
 				},
 				NetPerm: script_dao.NetPermissionDbItem{
-					AllowAll:      req.Permission.NetPerm.AllowAll,
-					AddrList:      req.Permission.NetPerm.AddrList,
-					AllowVcUpdate: req.Permission.NetPerm.AllowVcUpdate,
+					AllowAll: req.Permission.NetPerm.AllowAll,
+					AddrList: req.Permission.NetPerm.AddrList,
 				},
 				ReadPerm: script_dao.ReadPermissionDbItem{
 					AllowAll: req.Permission.ReadPerm.AllowAll,

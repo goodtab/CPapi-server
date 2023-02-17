@@ -25,9 +25,8 @@ type SysPermissionDbItem struct {
 }
 
 type NetPermissionDbItem struct {
-	AllowAll      bool     `bson:"allowAll"`
-	AddrList      []string `bson:"addrList"`
-	AllowVcUpdate bool     `bson:"allowVcUpdate"`
+	AllowAll bool     `bson:"allowAll"`
+	AddrList []string `bson:"addrList"`
 }
 
 type ReadPermissionDbItem struct {
@@ -110,9 +109,8 @@ func (item *PermissionDbItem) ToPermission() *robot_script_api.Permission {
 			AllowSystemMemoryInfo:  item.SysPerm.AllowSystemMemoryInfo,
 		},
 		NetPerm: &robot_script_api.NetPermission{
-			AllowAll:      item.NetPerm.AllowAll,
-			AddrList:      item.NetPerm.AddrList,
-			AllowVcUpdate: item.NetPerm.AllowVcUpdate,
+			AllowAll: item.NetPerm.AllowAll,
+			AddrList: item.NetPerm.AddrList,
 		},
 		ReadPerm: &robot_script_api.ReadPermission{
 			AllowAll: item.ReadPerm.AllowAll,

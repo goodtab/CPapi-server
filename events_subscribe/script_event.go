@@ -160,15 +160,9 @@ func processScriptEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, 
 		if !updateNetPermEvent.OldPerm.AllowAll && len(updateNetPermEvent.OldPerm.AddrList) > 0 {
 			oldPerm = oldPerm + fmt.Sprintf(",可访问网络:%s", strings.Join(updateNetPermEvent.OldPerm.AddrList, ","))
 		}
-		if !updateNetPermEvent.OldPerm.AllowAll {
-			oldPerm = oldPerm + fmt.Sprintf(",更新可变内容块:%v", updateNetPermEvent.OldPerm.AllowVcUpdate)
-		}
 		newPerm := fmt.Sprintf("访问全部网络:%v", updateNetPermEvent.NewPerm.AllowAll)
 		if !updateNetPermEvent.NewPerm.AllowAll && len(updateNetPermEvent.NewPerm.AddrList) > 0 {
 			newPerm = newPerm + fmt.Sprintf(",可访问网络:%s", strings.Join(updateNetPermEvent.NewPerm.AddrList, ","))
-		}
-		if !updateNetPermEvent.NewPerm.AllowAll {
-			newPerm = newPerm + fmt.Sprintf(",更新可变内容块:%v", updateNetPermEvent.NewPerm.AllowVcUpdate)
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 更新脚本套件 %s 网络访问权限。旧权限 %s。新权限 %s。", event.UserDisplayName, event.ProjectName,
 			updateNetPermEvent.ScriptSuiteName, oldPerm, newPerm)

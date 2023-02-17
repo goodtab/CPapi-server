@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/spf13/cobra"
+	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
@@ -48,6 +49,9 @@ func fixUserKb(cmd *cobra.Command, args []string) error {
 				UpdateTime:  nowTime,
 				Default:     true,
 				OwnerUserId: userItem.UserId,
+				KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
+				SshPubKey:   "",
+				DocCount:    0,
 			})
 			if err != nil {
 				return err

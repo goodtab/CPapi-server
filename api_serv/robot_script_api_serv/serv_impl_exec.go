@@ -110,7 +110,6 @@ func (apiImpl *RobotScriptApiImpl) ExecScriptSuit(ctx context.Context, req *robo
 		},
 		MemberUserId:      sessionItem.UserId,
 		MemberDisplayName: sessionItem.DisplayName,
-		VcServerAddr:      apiImpl.webAddr,
 	})
 	if err != nil {
 		return nil, err

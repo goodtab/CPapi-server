@@ -70,6 +70,12 @@ func (db *_DocIndexInfoDao) UpdateTitle(ctx context.Context, spaceId, docId, tit
 	return err
 }
 
+func (db *_DocIndexInfoDao) UpdateSpaceId(ctx context.Context, fromSpaceId, docId, toSpaceId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": docId, "spaceId": fromSpaceId},
+		bson.M{"$set": bson.M{"spaceId": toSpaceId}})
+	return err
+}
+
 func (db *_DocIndexInfoDao) List(ctx context.Context, spaceId string) ([]*DocIndexInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"spaceId": spaceId},
 		options.Find().SetSort(bson.M{"updateTime": -1}))
