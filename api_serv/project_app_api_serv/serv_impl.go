@@ -332,6 +332,10 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 				ListMyEvent:  req.Perm.EventPerm.ListMyEvent,
 				ListAllEvent: req.Perm.EventPerm.ListAllEvent,
 			},
+			FsPerm: project_app_dao.MinAppFsPermDbItem{
+				ReadFile:  req.Perm.FsPerm.ReadFile,
+				WriteFile: req.Perm.FsPerm.WriteFile,
+			},
 		})
 		if err != nil {
 			return nil, err
