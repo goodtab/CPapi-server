@@ -1,0 +1,92 @@
+package appstore_dao
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+const (
+	CATE_LEVEL_MAJOR     = uint32(1)
+	CATE_LEVEL_MINOR     = uint32(2)
+	CATE_LEVEL_SUB_MINOR = uint32(3)
+)
+
+type CateDbItem struct {
+	CateId       string `bson:"_id"`
+	CateName     string `bson:"cateName"`
+	ParentCateId string `bson:"parentCateId"`
+	Level        uint32 `bson:"level"`
+}
+
+type _CateDao struct {
+	mc *mongo.Collection
+}
+
+func newCateDao(db *mongo.Database) (*_CateDao, error) {
+	mc := db.Collection(db_ns.DB_NS_APP_STORE + "cate")
+	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.D{{"parentCateId", 1}, {"level", 1}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &_CateDao{mc: mc}, nil
+}
+
+func (db *_CateDao) Insert(ctx context.Context, dbItem *CateDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_CateDao) Count(ctx context.Context, parentCateId string, level uint32) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"parentCateId": parentCateId, "level": level})
+	return uint32(count), err
+}
+
+func (db *_CateDao) List(ctx context.Context, parentCateId string, level uint32) ([]*CateDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"parentCateId": parentCateId, "level": level})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CateDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_CateDao) ListById(ctx context.Context, cateIdList []string) ([]*CateDbItem, error) {
+	if len(cateIdList) == 0 {
+		return []*CateDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": cateIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CateDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_CateDao) Exist(ctx context.Context, cateId string, level uint32) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": cateId, "level": level})
+	return count > 0, err
+}
+
+func (db *_CateDao) Get(ctx context.Context, cateId string, level uint32) (*CateDbItem, error) {
+	retItem := &CateDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": cateId, "level": level}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_CateDao) Remove(ctx context.Context, cateId string, level uint32) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": cateId, "level": level})
+	return err
+}
+
+func (db *_CateDao) UpdateName(ctx context.Context, cateId string, level uint32, cateName string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId, "level": level},
+		bson.M{"$set": bson.M{"cateName": cateName}})
+	return err
+}

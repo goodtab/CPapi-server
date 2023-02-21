@@ -164,7 +164,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(servCfg.Admin.UserFile))
 		client_cfg_api.RegisterClientCfgAdminApiServer(grpcServer, admin_client_cfg_api_serv.NewClientCfgAdminApiImpl(servCfg.Admin.UserFile))
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
-		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, &admin_appstore_api_serv.AppstoreAdminImpl{})
+		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
