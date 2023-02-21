@@ -5,6 +5,7 @@ import (
 
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
 type ClientCfgApiImpl struct {
@@ -41,6 +42,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, adItem := range adItemList {
 		adList = append(adList, adItem.ToAdItem())
 	}
+	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx) //skip error check
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -60,5 +62,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		CanRegister:  apiImpl.canRegister,
 		EnableAdmin:  apiImpl.enableAdmin,
 		EnableSearch: apiImpl.enableSearch,
+		AppStoreFsId: appStoreFsId,
 	}, nil
 }

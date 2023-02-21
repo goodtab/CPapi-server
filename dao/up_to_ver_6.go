@@ -1,0 +1,39 @@
+package dao
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+)
+
+type UpToVer6 struct{}
+
+func (up *UpToVer6) Exec(ctx context.Context) error {
+	exist, err := fs_dao.GlobalFsDao.ExistAppStoreFs(ctx)
+	if err != nil {
+		return err
+	}
+	if !exist {
+		appStoreFsId := uuid.NewString()
+		err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+			FsId:      appStoreFsId,
+			OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL),
+			OwnerId:   "",
+			Status: fs_dao.FsStatusDbItem{
+				FileCount:     0,
+				TotalFileSize: 0,
+			},
+		})
+		if err != nil {
+			return err
+		}
+		err = fs_dao.GlobalFsDao.InsertAppStoreFs(ctx, appStoreFsId)
+		if err != nil {
+			return err
+		}
+	}
+	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 6)
+
+}
