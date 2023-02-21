@@ -27,14 +27,20 @@ func NewProjectFsApiImpl(remoteAddr string) (*FsApiImpl, error) {
 
 func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequest) (*fs_api.StatFileResponse, error) {
 	emptyFileInfo := &fs_api.FileInfo{}
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &fs_api.StatFileResponse{
-			Code:     fs_api.StatFileResponse_CODE_WRONG_SESSION,
-			ErrMsg:   "会话不存在",
-			FileInfo: emptyFileInfo,
-		}, nil
+	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+	var userId = ""
+	if !adminOk {
+		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+		if !ok {
+			return &fs_api.StatFileResponse{
+				Code:     fs_api.StatFileResponse_CODE_WRONG_SESSION,
+				ErrMsg:   "会话不存在",
+				FileInfo: emptyFileInfo,
+			}, nil
+		}
+		userId = sessionItem.UserId
 	}
+
 	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
 	if err != nil {
 		return &fs_api.StatFileResponse{
@@ -51,17 +57,20 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 			FileInfo: emptyFileInfo,
 		}, nil
 	}
-	allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, sessionItem.UserId, fsItem, fileItem)
-	if err != nil {
-		return nil, err
+	if !adminOk {
+		allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, userId, fsItem, fileItem)
+		if err != nil {
+			return nil, err
+		}
+		if !allow {
+			return &fs_api.StatFileResponse{
+				Code:     fs_api.StatFileResponse_CODE_NO_PERMISSION,
+				ErrMsg:   "没有权限",
+				FileInfo: emptyFileInfo,
+			}, nil
+		}
 	}
-	if !allow {
-		return &fs_api.StatFileResponse{
-			Code:     fs_api.StatFileResponse_CODE_NO_PERMISSION,
-			ErrMsg:   "没有权限",
-			FileInfo: emptyFileInfo,
-		}, nil
-	}
+
 	return &fs_api.StatFileResponse{
 		Code:     fs_api.StatFileResponse_CODE_OK,
 		FileInfo: fileItem.ToFileInfo(),
@@ -70,13 +79,19 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 
 func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_ReadFileServer) error {
 	ctx := s.Context()
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return s.Send(&fs_api.ReadFileResponse{
-			Code:   fs_api.ReadFileResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		})
+	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+	var userId = ""
+	if !adminOk {
+		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+		if !ok {
+			return s.Send(&fs_api.ReadFileResponse{
+				Code:   fs_api.ReadFileResponse_CODE_WRONG_SESSION,
+				ErrMsg: "会话不存在",
+			})
+		}
+		userId = sessionItem.UserId
 	}
+
 	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
 	if err != nil {
 		return s.Send(&fs_api.ReadFileResponse{
@@ -93,16 +108,18 @@ func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_R
 			Data:   []byte{},
 		})
 	}
-	allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, sessionItem.UserId, fsItem, fileItem)
-	if err != nil {
-		return err
-	}
-	if !allow {
-		return s.Send(&fs_api.ReadFileResponse{
-			Code:   fs_api.ReadFileResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-			Data:   []byte{},
-		})
+	if !adminOk {
+		allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, userId, fsItem, fileItem)
+		if err != nil {
+			return err
+		}
+		if !allow {
+			return s.Send(&fs_api.ReadFileResponse{
+				Code:   fs_api.ReadFileResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+				Data:   []byte{},
+			})
+		}
 	}
 	if apiImpl.remoteAddr == "" {
 		return s.Send(&fs_api.ReadFileResponse{
@@ -175,12 +192,17 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 		}
 		lastReq = req
 		if createUserId == "" { //first req
-			sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-			if !ok {
-				return s.SendAndClose(&fs_api.WriteFileResponse{
-					Code:   fs_api.WriteFileResponse_CODE_WRONG_SESSION,
-					ErrMsg: "会话不存在",
-				})
+			_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+			var userId = "__ADMIN__"
+			if !adminOk {
+				sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+				if !ok {
+					return s.SendAndClose(&fs_api.WriteFileResponse{
+						Code:   fs_api.WriteFileResponse_CODE_WRONG_SESSION,
+						ErrMsg: "会话不存在",
+					})
+				}
+				userId = sessionItem.UserId
 			}
 			fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
 			if err != nil {
@@ -189,17 +211,19 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 					ErrMsg: "文件存储不存在",
 				})
 			}
-			allow, err := apiImpl.fsPermCheck.CheckAllowWrite(ctx, sessionItem.UserId, fsItem)
-			if err != nil {
-				return err
+			if !adminOk {
+				allow, err := apiImpl.fsPermCheck.CheckAllowWrite(ctx, userId, fsItem)
+				if err != nil {
+					return err
+				}
+				if !allow {
+					return s.SendAndClose(&fs_api.WriteFileResponse{
+						Code:   fs_api.WriteFileResponse_CODE_NO_PERMISSION,
+						ErrMsg: "没有权限",
+					})
+				}
 			}
-			if !allow {
-				return s.SendAndClose(&fs_api.WriteFileResponse{
-					Code:   fs_api.WriteFileResponse_CODE_NO_PERMISSION,
-					ErrMsg: "没有权限",
-				})
-			}
-			createUserId = sessionItem.UserId
+			createUserId = userId
 		}
 		err = rs.Send(&extension_fs_api.WriteFileRequest{
 			FsId:   req.FsId,
