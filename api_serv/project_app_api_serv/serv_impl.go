@@ -299,7 +299,8 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 			ErrMsg: "应用不存在",
 		}, nil
 	}
-	if appItem.BasicInfo.AppOpenType != uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP) {
+	if !(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP) ||
+		(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE))) {
 		return &project_app_api.SetMinAppPermResponse{
 			Code:   project_app_api.SetMinAppPermResponse_CODE_NOT_MIN_APP,
 			ErrMsg: "应用不是微应用",
@@ -391,7 +392,8 @@ func (apiImpl *ProjectAppApiImpl) GetMinAppPerm(ctx context.Context, req *projec
 			Perm:   emptyPerm,
 		}, nil
 	}
-	if appItem.BasicInfo.AppOpenType != uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP) {
+	if !(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP) ||
+		(appItem.BasicInfo.AppOpenType == uint32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE))) {
 		return &project_app_api.GetMinAppPermResponse{
 			Code:   project_app_api.GetMinAppPermResponse_CODE_NOT_MIN_APP,
 			ErrMsg: "应用不是微应用",
