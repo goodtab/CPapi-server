@@ -50,6 +50,7 @@ func (apiImpl *AppstoreAdminImpl) CreateMajorCate(ctx context.Context, req *apps
 			CateName:     req.CateName,
 			ParentCateId: "",
 			Level:        appstore_dao.CATE_LEVEL_MAJOR,
+			ChildCount:   0,
 		})
 		if err != nil {
 			return nil, err
@@ -261,6 +262,14 @@ func (apiImpl *AppstoreAdminImpl) CreateMinorCate(ctx context.Context, req *apps
 		if err != nil {
 			return nil, err
 		}
+		count, err := appstore_dao.CateDao.Count(sessCtx, req.MajorCateId, appstore_dao.CATE_LEVEL_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.CateDao.UpdateChildCount(sessCtx, req.MajorCateId, appstore_dao.CATE_LEVEL_MAJOR, count)
+		if err != nil {
+			return nil, err
+		}
 		return &appstore_api.AdminCreateMinorCateResponse{
 			Code:   appstore_api.AdminCreateMinorCateResponse_CODE_OK,
 			CateId: cateId,
@@ -355,11 +364,8 @@ func (apiImpl *AppstoreAdminImpl) RemoveMinorCate(ctx context.Context, req *apps
 		}, nil
 	}
 
-	exist, err := appstore_dao.CateDao.Exist(ctx, req.CateId, appstore_dao.CATE_LEVEL_MINOR)
+	cateItem, err := appstore_dao.CateDao.Get(ctx, req.CateId, appstore_dao.CATE_LEVEL_MINOR)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &appstore_api.AdminRemoveMinorCateResponse{
 			Code:   appstore_api.AdminRemoveMinorCateResponse_CODE_NO_MINOR_CATE,
 			ErrMsg: "二级分类不存在",
@@ -400,6 +406,14 @@ func (apiImpl *AppstoreAdminImpl) RemoveMinorCate(ctx context.Context, req *apps
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = appstore_dao.CateDao.Remove(sessCtx, req.CateId, appstore_dao.CATE_LEVEL_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		count, err = appstore_dao.CateDao.Count(sessCtx, cateItem.ParentCateId, appstore_dao.CATE_LEVEL_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.CateDao.UpdateChildCount(sessCtx, cateItem.ParentCateId, appstore_dao.CATE_LEVEL_MAJOR, count)
 		if err != nil {
 			return nil, err
 		}
@@ -464,6 +478,14 @@ func (apiImpl *AppstoreAdminImpl) CreateSubMinorCate(ctx context.Context, req *a
 			ParentCateId: req.MinorCateId,
 			Level:        appstore_dao.CATE_LEVEL_SUB_MINOR,
 		})
+		if err != nil {
+			return nil, err
+		}
+		count, err := appstore_dao.CateDao.Count(sessCtx, req.MinorCateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.CateDao.UpdateChildCount(sessCtx, req.MinorCateId, appstore_dao.CATE_LEVEL_MINOR, count)
 		if err != nil {
 			return nil, err
 		}
@@ -562,11 +584,8 @@ func (apiImpl *AppstoreAdminImpl) RemoveSubMinorCate(ctx context.Context, req *a
 		}, nil
 	}
 
-	exist, err := appstore_dao.CateDao.Exist(ctx, req.CateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
+	cateItem, err := appstore_dao.CateDao.Get(ctx, req.CateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &appstore_api.AdminRemoveSubMinorCateResponse{
 			Code:   appstore_api.AdminRemoveSubMinorCateResponse_CODE_NO_SUB_MINOR_CATE,
 			ErrMsg: "三级分类不存在",
@@ -595,6 +614,14 @@ func (apiImpl *AppstoreAdminImpl) RemoveSubMinorCate(ctx context.Context, req *a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = appstore_dao.CateDao.Remove(sessCtx, req.CateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		count, err = appstore_dao.CateDao.Count(sessCtx, cateItem.ParentCateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.CateDao.UpdateChildCount(sessCtx, cateItem.ParentCateId, appstore_dao.CATE_LEVEL_MINOR, count)
 		if err != nil {
 			return nil, err
 		}

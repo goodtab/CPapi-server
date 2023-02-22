@@ -20,8 +20,9 @@ func (apiImpl *AppstoreApiImpl) ListMajorCate(ctx context.Context, req *appstore
 	cateInfoList := []*appstore_api.MajorCate{}
 	for _, cateItem := range cateItemList {
 		cateInfoList = append(cateInfoList, &appstore_api.MajorCate{
-			CateId:   cateItem.CateId,
-			CateName: cateItem.CateName,
+			CateId:         cateItem.CateId,
+			CateName:       cateItem.CateName,
+			MinorCateCount: cateItem.ChildCount,
 		})
 	}
 
@@ -52,8 +53,9 @@ func (apiImpl *AppstoreApiImpl) ListMinorCate(ctx context.Context, req *appstore
 	cateInfoList := []*appstore_api.MinorCate{}
 	for _, cateItem := range cateItemList {
 		cateInfoList = append(cateInfoList, &appstore_api.MinorCate{
-			CateId:   cateItem.CateId,
-			CateName: cateItem.CateName,
+			CateId:            cateItem.CateId,
+			CateName:          cateItem.CateName,
+			SubMinorCateCount: cateItem.ChildCount,
 		})
 	}
 	return &appstore_api.ListMinorCateResponse{

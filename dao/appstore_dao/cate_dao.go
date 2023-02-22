@@ -19,6 +19,7 @@ type CateDbItem struct {
 	CateName     string `bson:"cateName"`
 	ParentCateId string `bson:"parentCateId"`
 	Level        uint32 `bson:"level"`
+	ChildCount   uint32 `bson:"childCount"`
 }
 
 type _CateDao struct {
@@ -88,5 +89,11 @@ func (db *_CateDao) Remove(ctx context.Context, cateId string, level uint32) err
 func (db *_CateDao) UpdateName(ctx context.Context, cateId string, level uint32, cateName string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId, "level": level},
 		bson.M{"$set": bson.M{"cateName": cateName}})
+	return err
+}
+
+func (db *_CateDao) UpdateChildCount(ctx context.Context, cateId string, level, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId, "level": level},
+		bson.M{"$set": bson.M{"childCount": count}})
 	return err
 }
