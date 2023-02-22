@@ -81,6 +81,12 @@ func (db *_CateDao) Get(ctx context.Context, cateId string, level uint32) (*Cate
 	return retItem, err
 }
 
+func (db *_CateDao) GetWithoutLevel(ctx context.Context, cateId string) (*CateDbItem, error) {
+	retItem := &CateDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": cateId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_CateDao) Remove(ctx context.Context, cateId string, level uint32) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": cateId, "level": level})
 	return err

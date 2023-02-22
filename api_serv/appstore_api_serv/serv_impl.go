@@ -95,6 +95,44 @@ func (apiImpl *AppstoreApiImpl) ListSubMinorCate(ctx context.Context, req *appst
 	}, nil
 }
 
+func (apiImpl *AppstoreApiImpl) GetCatePath(ctx context.Context, req *appstore_api.GetCatePathRequest) (*appstore_api.GetCatePathResponse, error) {
+	emptyInfo := &appstore_api.CatePath{}
+
+	cateIdList := []string{}
+	cateId := req.CateId
+	for i := 0; i < 3; i++ { //防止死循环
+		if cateId == "" {
+			break
+		}
+		tmpCateIdList := []string{cateId}
+		tmpCateIdList = append(tmpCateIdList, cateIdList...)
+		cateIdList = tmpCateIdList
+		cateItem, err := appstore_dao.CateDao.GetWithoutLevel(ctx, cateId)
+		if err != nil {
+			return &appstore_api.GetCatePathResponse{
+				Code:     appstore_api.GetCatePathResponse_CODE_NO_CATE,
+				ErrMsg:   "分类不存在",
+				CatePath: emptyInfo,
+			}, nil
+		}
+		cateId = cateItem.ParentCateId
+	}
+	pathInfo := &appstore_api.CatePath{}
+	for index, cateId := range cateIdList {
+		if index == 0 {
+			pathInfo.MajorCateId = cateId
+		} else if index == 1 {
+			pathInfo.MinorCateId = cateId
+		} else if index == 2 {
+			pathInfo.SubMinorCateId = cateId
+		}
+	}
+	return &appstore_api.GetCatePathResponse{
+		Code:     appstore_api.GetCatePathResponse_CODE_OK,
+		CatePath: pathInfo,
+	}, nil
+}
+
 func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.ListAppRequest) (*appstore_api.ListAppResponse, error) {
 	count, err := appstore_dao.AppDao.Count(ctx, req.ListParam)
 	if err != nil {
