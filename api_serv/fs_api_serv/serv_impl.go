@@ -284,13 +284,19 @@ func (apiImpl *FsApiImpl) AddFileInDb(ctx context.Context, fsId, fileId, fileNam
 }
 
 func (apiImpl *FsApiImpl) SetFileOwner(ctx context.Context, req *fs_api.SetFileOwnerRequest) (*fs_api.SetFileOwnerResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &fs_api.SetFileOwnerResponse{
-			Code:   fs_api.SetFileOwnerResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
+	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+	var userId = ""
+	if !adminOk {
+		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+		if !ok {
+			return &fs_api.SetFileOwnerResponse{
+				Code:   fs_api.SetFileOwnerResponse_CODE_WRONG_SESSION,
+				ErrMsg: "会话不存在",
+			}, nil
+		}
+		userId = sessionItem.UserId
 	}
+
 	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
 	if err != nil {
 		return &fs_api.SetFileOwnerResponse{
@@ -305,15 +311,17 @@ func (apiImpl *FsApiImpl) SetFileOwner(ctx context.Context, req *fs_api.SetFileO
 			ErrMsg: "文件不存在",
 		}, nil
 	}
-	allow, err := apiImpl.fsPermCheck.CheckAllowSetOwner(ctx, sessionItem.UserId, fsItem, fileItem, req.OwnerType, req.OwnerId)
-	if err != nil {
-		return nil, err
-	}
-	if !allow {
-		return &fs_api.SetFileOwnerResponse{
-			Code:   fs_api.SetFileOwnerResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
+	if !adminOk {
+		allow, err := apiImpl.fsPermCheck.CheckAllowSetOwner(ctx, userId, fsItem, fileItem, req.OwnerType, req.OwnerId)
+		if err != nil {
+			return nil, err
+		}
+		if !allow {
+			return &fs_api.SetFileOwnerResponse{
+				Code:   fs_api.SetFileOwnerResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+			}, nil
+		}
 	}
 
 	dbSess, err := dao.StartSession()
