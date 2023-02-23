@@ -77,7 +77,7 @@ func (db *_AppDao) Get(ctx context.Context, projectId, appId string) (*AppDbItem
 
 func (db *_AppDao) List(ctx context.Context, projectId string) ([]*AppDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"basicInfo.projectId": projectId},
-		options.Find().SetSort(bson.M{"createTime": 1}))
+		options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
