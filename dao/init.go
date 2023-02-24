@@ -31,6 +31,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
@@ -163,6 +164,12 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
+
+	err = user_app_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
 	err = search_dao.InitDao(esClient, searchLogger)
 	if err != nil {
 		return

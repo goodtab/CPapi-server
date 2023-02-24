@@ -15,6 +15,7 @@ const (
 	DB_NS_RESTRICT             = "restrict_"
 	DB_NS_CLIENT_CFG           = "clientcfg_"
 	DB_NS_PROJECT_APP          = "prjapp_"
+	DB_NS_USER_APP             = "userapp_"
 	DB_NS_PROJECT_BOOK_SHELF   = "prjbookshelf_"
 	DB_NS_PROJECT_AWARD        = "prjaward_"
 	DB_NS_SHORT_NOTE           = "shortnote_"

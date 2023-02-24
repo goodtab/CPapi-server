@@ -1,0 +1,63 @@
+package user_app_dao
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/user_app_api"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+type UserAppNetPermDbItem struct {
+	CrossDomainHttp bool `bson:"crossDomainHttp"`
+}
+
+type UserAppFsPermDbItem struct {
+	ReadFile  bool `bson:"readFile"`
+	WriteFile bool `bson:"writeFile"`
+}
+
+type UserAppPermDbItem struct {
+	AppId   string               `bson:"_id"`
+	NetPerm UserAppNetPermDbItem `bson:"netPerm"`
+	FsPerm  UserAppFsPermDbItem  `bson:"fsPerm"`
+}
+
+func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
+	return &user_app_api.UserAppPerm{
+		NetPerm: &user_app_api.UserAppNetPerm{
+			CrossDomainHttp: item.NetPerm.CrossDomainHttp,
+		},
+		FsPerm: &user_app_api.UserAppFsPerm{
+			ReadFile:  item.FsPerm.ReadFile,
+			WriteFile: item.FsPerm.WriteFile,
+		},
+	}
+}
+
+type _UserAppPermDao struct {
+	mc *mongo.Collection
+}
+
+func newUserAppPermDao(db *mongo.Database) (*_UserAppPermDao, error) {
+	mc := db.Collection(db_ns.DB_NS_USER_APP + "user_app_perm")
+	return &_UserAppPermDao{mc: mc}, nil
+}
+
+func (db *_UserAppPermDao) Set(ctx context.Context, dbItem *UserAppPermDbItem) error {
+	_, err := db.mc.UpdateByID(ctx, dbItem.AppId, bson.M{"$set": dbItem}, options.Update().SetUpsert(true))
+	return err
+}
+
+func (db *_UserAppPermDao) Get(ctx context.Context, appId string) (*UserAppPermDbItem, error) {
+	retItem := &UserAppPermDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": appId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_UserAppPermDao) Remove(ctx context.Context, appId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": appId})
+	return err
+}
