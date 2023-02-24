@@ -26,6 +26,8 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 		return fpc.checkProjectRead(ctx, userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return fpc.checkUserRead(ctx, userId, fsItem.OwnerId, fileItem)
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
+		return true, nil
 	}
 	return false, nil
 }

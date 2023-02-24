@@ -31,12 +31,18 @@ type MinAppEventPermDbItem struct {
 	ListAllEvent bool `bson:"listAllEvent"`
 }
 
+type MinAppFsPermDbItem struct {
+	ReadFile  bool `bson:"readFile"`
+	WriteFile bool `bson:"writeFile"`
+}
+
 type MinAppPermDbItem struct {
 	AppId      string                 `bson:"_id"`
 	NetPerm    MinAppNetPermDbItem    `bson:"netPerm"`
 	MemberPerm MinAppMemberPermDbItem `bson:"memberPerm"`
 	IssuePerm  MinAppIssuePermDbItem  `bson:"issuePerm"`
 	EventPerm  MinAppEventPermDbItem  `bson:"eventPerm"`
+	FsPerm     MinAppFsPermDbItem     `bson:"fsPerm"`
 }
 
 func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
@@ -57,6 +63,10 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 		EventPerm: &project_app_api.MinAppEventPerm{
 			ListMyEvent:  item.EventPerm.ListMyEvent,
 			ListAllEvent: item.EventPerm.ListAllEvent,
+		},
+		FsPerm: &project_app_api.MinAppFsPerm{
+			ReadFile:  item.FsPerm.ReadFile,
+			WriteFile: item.FsPerm.WriteFile,
 		},
 	}
 }

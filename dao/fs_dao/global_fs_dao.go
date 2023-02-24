@@ -1,0 +1,48 @@
+package fs_dao
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+const _GLOBAL_FS_APP_STORE = "appStore"
+
+type GlobalFsDbItem struct {
+	Key  string `bson:"_id"`
+	FsId string `bson:"fsId"`
+}
+
+type _GlobalFsDao struct {
+	mc *mongo.Collection
+}
+
+func newGlobalFsDao(db *mongo.Database) (*_GlobalFsDao, error) {
+	mc := db.Collection(db_ns.DB_NS_FS + "global_fs")
+	return &_GlobalFsDao{mc: mc}, nil
+
+}
+
+func (db *_GlobalFsDao) InsertAppStoreFs(ctx context.Context, fsId string) error {
+	_, err := db.mc.InsertOne(ctx, &GlobalFsDbItem{
+		Key:  _GLOBAL_FS_APP_STORE,
+		FsId: fsId,
+	})
+	return err
+}
+
+func (db *_GlobalFsDao) ExistAppStoreFs(ctx context.Context) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": _GLOBAL_FS_APP_STORE})
+	return count > 0, err
+}
+
+func (db *_GlobalFsDao) GetAppStoreFs(ctx context.Context) (string, error) {
+	dbItem := &GlobalFsDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_APP_STORE}).Decode(dbItem)
+	if err != nil {
+		return "", err
+	}
+	return dbItem.FsId, nil
+}
