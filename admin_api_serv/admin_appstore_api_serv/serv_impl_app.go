@@ -134,6 +134,9 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 					ReadFile:  req.AppPerm.FsPerm.ReadFile,
 					WriteFile: req.AppPerm.FsPerm.WriteFile,
 				},
+				ExtraPerm: appstore_dao.AppExtraPermDbItem{
+					CrossOriginIsolated: req.AppPerm.ExtraPerm.CrossOriginIsolated,
+				},
 			},
 			FileId:     req.FileId,
 			OsWindows:  req.OsWindows,
@@ -510,6 +513,9 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 			FsPerm: appstore_dao.AppFsPermDbItem{
 				ReadFile:  req.AppPerm.FsPerm.ReadFile,
 				WriteFile: req.AppPerm.FsPerm.WriteFile,
+			},
+			ExtraPerm: appstore_dao.AppExtraPermDbItem{
+				CrossOriginIsolated: req.AppPerm.ExtraPerm.CrossOriginIsolated,
 			},
 		})
 		if err != nil {

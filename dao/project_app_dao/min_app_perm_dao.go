@@ -36,6 +36,10 @@ type MinAppFsPermDbItem struct {
 	WriteFile bool `bson:"writeFile"`
 }
 
+type MinAppExtraPermDbItem struct {
+	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+}
+
 type MinAppPermDbItem struct {
 	AppId      string                 `bson:"_id"`
 	NetPerm    MinAppNetPermDbItem    `bson:"netPerm"`
@@ -43,6 +47,7 @@ type MinAppPermDbItem struct {
 	IssuePerm  MinAppIssuePermDbItem  `bson:"issuePerm"`
 	EventPerm  MinAppEventPermDbItem  `bson:"eventPerm"`
 	FsPerm     MinAppFsPermDbItem     `bson:"fsPerm"`
+	ExtraPerm  MinAppExtraPermDbItem  `bson:"extraPerm"`
 }
 
 func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
@@ -67,6 +72,9 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 		FsPerm: &project_app_api.MinAppFsPerm{
 			ReadFile:  item.FsPerm.ReadFile,
 			WriteFile: item.FsPerm.WriteFile,
+		},
+		ExtraPerm: &project_app_api.MinAppExtraPerm{
+			CrossOriginIsolated: item.ExtraPerm.CrossOriginIsolated,
 		},
 	}
 }
