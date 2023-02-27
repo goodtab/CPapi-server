@@ -19,10 +19,15 @@ type UserAppFsPermDbItem struct {
 	WriteFile bool `bson:"writeFile"`
 }
 
+type UserAppExtraPermDbItem struct {
+	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+}
+
 type UserAppPermDbItem struct {
-	AppId   string               `bson:"_id"`
-	NetPerm UserAppNetPermDbItem `bson:"netPerm"`
-	FsPerm  UserAppFsPermDbItem  `bson:"fsPerm"`
+	AppId     string                 `bson:"_id"`
+	NetPerm   UserAppNetPermDbItem   `bson:"netPerm"`
+	FsPerm    UserAppFsPermDbItem    `bson:"fsPerm"`
+	ExtraPerm UserAppExtraPermDbItem `bson:"extraPerm"`
 }
 
 func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
@@ -33,6 +38,9 @@ func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
 		FsPerm: &user_app_api.UserAppFsPerm{
 			ReadFile:  item.FsPerm.ReadFile,
 			WriteFile: item.FsPerm.WriteFile,
+		},
+		ExtraPerm: &user_app_api.UserAppExtraPerm{
+			CrossOriginIsolated: item.ExtraPerm.CrossOriginIsolated,
 		},
 	}
 }

@@ -43,12 +43,17 @@ type AppFsPermDbItem struct {
 	WriteFile bool `bson:"writeFile"`
 }
 
+type AppExtraPermDbItem struct {
+	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+}
+
 type AppPermDbItem struct {
 	NetPerm    AppNetPermDbItem    `bson:"netPerm"`
 	MemberPerm AppMemberPermDbItem `bson:"memberPerm"`
 	IssuePerm  AppIssuePermDbItem  `bson:"issuePerm"`
 	EventPerm  AppEventPermDbItem  `bson:"eventPerm"`
 	FsPerm     AppFsPermDbItem     `bson:"fsPerm"`
+	ExtraPerm  AppExtraPermDbItem  `bson:"extraPerm"`
 }
 
 type AppInfoDbItem struct {
@@ -106,6 +111,9 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 			FsPerm: &appstore_api.AppFsPerm{
 				ReadFile:  item.AppPerm.FsPerm.ReadFile,
 				WriteFile: item.AppPerm.FsPerm.WriteFile,
+			},
+			ExtraPerm: &appstore_api.AppExtraPerm{
+				CrossOriginIsolated: item.AppPerm.ExtraPerm.CrossOriginIsolated,
 			},
 		},
 		FileId:     item.FileId,
