@@ -337,6 +337,9 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 				ReadFile:  req.Perm.FsPerm.ReadFile,
 				WriteFile: req.Perm.FsPerm.WriteFile,
 			},
+			ExtraPerm: project_app_dao.MinAppExtraPermDbItem{
+				CrossOriginIsolated: req.Perm.ExtraPerm.CrossOriginIsolated,
+			},
 		})
 		if err != nil {
 			return nil, err
