@@ -57,12 +57,6 @@ restrict:
     maxFileSize: 20M
     totalSize: 1G
     autoRemoveOldFile: true
-  snapShotFs:
-    hasTtl: true
-    ttl: 14d
-    maxFileSize: 5M
-    totalSize: 1G
-    autoRemoveOldFile: true
   issueFs:
     hasTtl: false
     maxFileSize: 20M

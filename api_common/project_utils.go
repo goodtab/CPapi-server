@@ -103,16 +103,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
-	workSnapShotFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      workSnapShotFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
 	issueFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      issueFsId,
@@ -189,7 +179,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DefaultRoleId:     roleId,
 		DefaultDocSpaceId: docSpaceId,
 		ChannelFsId:       channelFsId,
-		WorkSnapShotFsId:  workSnapShotFsId,
 		IssueFsId:         issueFsId,
 		ProjectFsId:       projectFsId,
 		DocFsId:           docFsId,
@@ -259,19 +248,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			}
 		}
 
-		if restrictCfg.SnapShotFs != nil {
-			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
-				FsId:              workSnapShotFsId,
-				HasTtl:            restrictCfg.SnapShotFs.HasTtl,
-				Ttl:               restrictCfg.SnapShotFs.TtlValue,
-				MaxFileSize:       restrictCfg.SnapShotFs.MaxFileSize,
-				TotalSize:         restrictCfg.SnapShotFs.TotalSize,
-				AutoRemoveOldFile: restrictCfg.SnapShotFs.AutoRemoveOldFile,
-			})
-			if err != nil {
-				return err
-			}
-		}
 		if restrictCfg.IssueFs != nil {
 			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
 				FsId:              issueFsId,

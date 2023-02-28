@@ -29,7 +29,6 @@ type ProjectInfoDbItem struct {
 	DefaultRoleId     string                 `bson:"defaultRoleId"`
 	DefaultDocSpaceId string                 `bson:"defaultDocSpaceId"`
 	ChannelFsId       string                 `bson:"channelFsId"`
-	WorkSnapShotFsId  string                 `bson:"workSnapShotFsId"`
 	ProjectFsId       string                 `bson:"projectFsId"`
 	IssueFsId         string                 `bson:"issueFsId"`
 	DocFsId           string                 `bson:"docFsId"`
@@ -55,7 +54,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultRoleId:     item.DefaultRoleId,
 		DefaultDocSpaceId: item.DefaultDocSpaceId,
 		ChannelFsId:       item.ChannelFsId,
-		WorkSnapShotFsId:  item.WorkSnapShotFsId,
 		IssueFsId:         item.IssueFsId,
 		ProjectFsId:       item.ProjectFsId,
 		DocFsId:           item.DocFsId,

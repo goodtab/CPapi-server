@@ -13,7 +13,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 type _FsPermCheck struct{}
@@ -37,14 +36,6 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, fileItem.OwnerId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_WORK_SNAPSHOT) {
-		projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, projectId, userId)
-		if err != nil {
-			return false, err
-		}
-		if projectItem.OwnerUserId == userId || roleItem.BasicInfo.Admin {
-			return true, nil
-		}
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 		if err != nil {
@@ -169,8 +160,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, ownerId, userId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
 		return issue_dao.IssueDao.Exist(ctx, projectId, ownerId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_WORK_SNAPSHOT ||
-		ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
 		return true, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC {
 		return project_doc_dao.DocDao.Exist(ctx, projectId, "", ownerId)
