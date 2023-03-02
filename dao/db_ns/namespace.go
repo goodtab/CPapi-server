@@ -26,4 +26,5 @@ const (
 	DB_NS_ORG                  = "org_"
 	DB_NS_PROJECT_REQUIRE_MENT = "prjReqMent_"
 	DB_NS_APP_STORE            = "appstore_"
+	DB_NS_PROJECT_CODE         = "prjcode_"
 )
