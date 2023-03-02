@@ -3,11 +3,9 @@ package link_aux_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
@@ -75,20 +73,7 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessEvent(ctx context.Context, req *link_a
 			CanAccess: false,
 		}, nil
 	}
-	//检查是否是特殊类型
-	eventIndexItem, err := event_dao.ProjectEventIndexDao.Get(ctx, req.ProjectId, req.EventId)
-	if err != nil {
-		return &link_aux_api.CheckAccessEventResponse{
-			Code:      link_aux_api.CheckAccessEventResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	}
-	if eventIndexItem.EventType == uint32(events_api.EVENT_TYPE_EVENT_TYPE_WORK_SNAPSHOT) {
-		return &link_aux_api.CheckAccessEventResponse{
-			Code:      link_aux_api.CheckAccessEventResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	}
+
 	return &link_aux_api.CheckAccessEventResponse{
 		Code:      link_aux_api.CheckAccessEventResponse_CODE_OK,
 		CanAccess: true,

@@ -12,37 +12,26 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
-type WorkSnapShotInfoDbItem struct {
-	Enable   bool   `bson:"enable"`
-	Interval uint32 `bson:"interval"`
-}
-
 type MemberInfoDbItem struct {
-	MemberId          string                 `bson:"_id"`
-	ProjectId         string                 `bson:"projectId"`
-	MemberUserId      string                 `bson:"memberUserId"`
-	RoleId            string                 `bson:"roleId"`
-	WorkSnapShot      WorkSnapShotInfoDbItem `bson:"workSnapShot"`
-	CreateTime        int64                  `bson:"createTime"`
-	UpdateTime        int64                  `bson:"updateTime"`
-	Leaved            bool                   `bson:"leaved"`
-	LastEventId       string                 `bson:"lastEventId"`
-	LastGoalId        string                 `bson:"lastGoalId"`
-	LastWorkSnapShot  int64                  `bson:"lastWorkSnapShot"`
-	ReminderChannelId string                 `bson:"reminderChannelId"`
+	MemberId          string `bson:"_id"`
+	ProjectId         string `bson:"projectId"`
+	MemberUserId      string `bson:"memberUserId"`
+	RoleId            string `bson:"roleId"`
+	CreateTime        int64  `bson:"createTime"`
+	UpdateTime        int64  `bson:"updateTime"`
+	Leaved            bool   `bson:"leaved"`
+	LastEventId       string `bson:"lastEventId"`
+	LastGoalId        string `bson:"lastGoalId"`
+	ReminderChannelId string `bson:"reminderChannelId"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project_member_api.MemberInfo {
 	return &project_member_api.MemberInfo{
-		ProjectId:    item.ProjectId,
-		MemberUserId: item.MemberUserId,
-		RoleId:       item.RoleId,
-		CreateTime:   item.CreateTime,
-		UpdateTime:   item.UpdateTime,
-		WorkSnapShotInfo: &project_member_api.WorkSnapShotInfo{
-			Enable:   item.WorkSnapShot.Enable,
-			Interval: item.WorkSnapShot.Interval,
-		},
+		ProjectId:         item.ProjectId,
+		MemberUserId:      item.MemberUserId,
+		RoleId:            item.RoleId,
+		CreateTime:        item.CreateTime,
+		UpdateTime:        item.UpdateTime,
 		LastEventId:       item.LastEventId,
 		ReminderChannelId: item.ReminderChannelId,
 		LogoUri:           logoUri,
@@ -145,13 +134,6 @@ func (db *_MemberInfoDao) UpdateLeaveFlag(ctx context.Context, projectId, member
 func (db *_MemberInfoDao) UpdateLeaveFlagByProject(ctx context.Context, projectId string, leaveFlag bool) error {
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId}, bson.M{"$set": bson.M{"leaved": leaveFlag, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_MemberInfoDao) UpdateLastWorkSnapShot(ctx context.Context, projectId, memberUserId string) error {
-	memberId := db.genMemberId(projectId, memberUserId)
-	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"lastWorkSnapShot": nowTime, "updateTime": nowTime}})
 	return err
 }
 
@@ -272,13 +254,5 @@ func (db *_MemberInfoDao) SetLastGoalId(ctx context.Context, projectId, memberUs
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId},
 		bson.M{"$set": bson.M{"lastGoalId": lastGoalId, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_MemberInfoDao) UpdateWorkSnapShot(ctx context.Context, projectId, memberUserId string, dbItem *WorkSnapShotInfoDbItem) error {
-	memberId := db.genMemberId(projectId, memberUserId)
-	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false},
-		bson.M{"$set": bson.M{"workSnapShot": dbItem, "updateTime": nowTime}})
 	return err
 }

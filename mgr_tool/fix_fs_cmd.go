@@ -44,10 +44,6 @@ func fixProjectFs() error {
 			prjItem.ChannelFsId = uuid.NewString()
 			changePrj = true
 		}
-		if prjItem.WorkSnapShotFsId == "" {
-			prjItem.WorkSnapShotFsId = uuid.NewString()
-			changePrj = true
-		}
 		if prjItem.IssueFsId == "" {
 			prjItem.IssueFsId = uuid.NewString()
 			changePrj = true
@@ -75,10 +71,6 @@ func fixProjectFs() error {
 			}
 		}
 		err = createFs(prjItem.ChannelFsId, fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT, prjItem.ProjectId)
-		if err != nil {
-			return err
-		}
-		err = createFs(prjItem.WorkSnapShotFsId, fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT, prjItem.ProjectId)
 		if err != nil {
 			return err
 		}

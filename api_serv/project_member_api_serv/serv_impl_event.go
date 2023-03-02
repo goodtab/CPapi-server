@@ -327,46 +327,6 @@ func (apiImpl *ProjectMemberApiImpl) addSetMemberRoleEvent(
 
 }
 
-func (apiImpl *ProjectMemberApiImpl) addUploadWorkSnapShotEvent(
-	sessionItem *dao.SessionDbItem,
-	req *project_member_api.UploadWorkSnapShotRequest,
-	projectItem *project_dao.ProjectInfoDbItem) {
-	eventTime := time.Now().UnixNano() / 1e6
-	eventData, err := anypb.New(&events_project.UploadWorkSnapShotEvent{
-		FsId:        req.FsId,
-		FileId:      req.FileId,
-		ThumbFileId: req.ThumbFileId,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//不进入用户事件索引
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       req.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_WORK_SNAPSHOT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           req.ProjectId,
-			EventData:       eventData,
-		}, true, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
 func (apiImpl *ProjectMemberApiImpl) addCreateGoalEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,

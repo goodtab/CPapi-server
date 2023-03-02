@@ -120,12 +120,11 @@ func (cfg *FsRestrictCfg) calcSizeStr(sizeStr string) (uint64, error) {
 }
 
 type RestrictCfg struct {
-	Project    *ProjectRestrictCfg `yaml:"project"`
-	ProjectFs  *FsRestrictCfg      `yaml:"projectFs"`
-	ChannelFs  *FsRestrictCfg      `yaml:"channelFs"`
-	SnapShotFs *FsRestrictCfg      `yaml:"snapShotFs"`
-	IssueFs    *FsRestrictCfg      `yaml:"issueFs"`
-	DocFs      *FsRestrictCfg      `yaml:"docFs"`
+	Project   *ProjectRestrictCfg `yaml:"project"`
+	ProjectFs *FsRestrictCfg      `yaml:"projectFs"`
+	ChannelFs *FsRestrictCfg      `yaml:"channelFs"`
+	IssueFs   *FsRestrictCfg      `yaml:"issueFs"`
+	DocFs     *FsRestrictCfg      `yaml:"docFs"`
 }
 
 func (cfg *RestrictCfg) CalcValue() error {
@@ -137,12 +136,6 @@ func (cfg *RestrictCfg) CalcValue() error {
 	}
 	if cfg.ChannelFs != nil {
 		err := cfg.ChannelFs.CalcValue()
-		if err != nil {
-			return err
-		}
-	}
-	if cfg.SnapShotFs != nil {
-		err := cfg.SnapShotFs.CalcValue()
 		if err != nil {
 			return err
 		}

@@ -17,38 +17,35 @@ func (apiImpl *RestrictApiImpl) GetProjectRestrict(ctx context.Context, req *res
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &restrict_api.GetProjectRestrictResponse{
-			Code:                   restrict_api.GetProjectRestrictResponse_CODE_WRONG_SESSION,
-			ErrMsg:                 "会话不存在",
-			ProjectRestrict:        &restrict_api.ProjectRestrict{},
-			ProjectFsRestrict:      &restrict_api.FsRestrict{},
-			ChannelFsRestrict:      &restrict_api.FsRestrict{},
-			WorkSnapShotFsRestrict: &restrict_api.FsRestrict{},
-			IssueFsRestrict:        &restrict_api.FsRestrict{},
-			DocFsRestrict:          &restrict_api.FsRestrict{},
+			Code:              restrict_api.GetProjectRestrictResponse_CODE_WRONG_SESSION,
+			ErrMsg:            "会话不存在",
+			ProjectRestrict:   &restrict_api.ProjectRestrict{},
+			ProjectFsRestrict: &restrict_api.FsRestrict{},
+			ChannelFsRestrict: &restrict_api.FsRestrict{},
+			IssueFsRestrict:   &restrict_api.FsRestrict{},
+			DocFsRestrict:     &restrict_api.FsRestrict{},
 		}, nil
 	}
 	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &restrict_api.GetProjectRestrictResponse{
-			Code:                   restrict_api.GetProjectRestrictResponse_CODE_NO_PROJECT,
-			ErrMsg:                 "项目不存在",
-			ProjectRestrict:        &restrict_api.ProjectRestrict{},
-			ProjectFsRestrict:      &restrict_api.FsRestrict{},
-			ChannelFsRestrict:      &restrict_api.FsRestrict{},
-			WorkSnapShotFsRestrict: &restrict_api.FsRestrict{},
-			IssueFsRestrict:        &restrict_api.FsRestrict{},
-			DocFsRestrict:          &restrict_api.FsRestrict{},
+			Code:              restrict_api.GetProjectRestrictResponse_CODE_NO_PROJECT,
+			ErrMsg:            "项目不存在",
+			ProjectRestrict:   &restrict_api.ProjectRestrict{},
+			ProjectFsRestrict: &restrict_api.FsRestrict{},
+			ChannelFsRestrict: &restrict_api.FsRestrict{},
+			IssueFsRestrict:   &restrict_api.FsRestrict{},
+			DocFsRestrict:     &restrict_api.FsRestrict{},
 		}, nil
 	} else if err == utils.ErrNoRole {
 		return &restrict_api.GetProjectRestrictResponse{
-			Code:                   restrict_api.GetProjectRestrictResponse_CODE_NO_PERMISSION,
-			ErrMsg:                 "没有权限",
-			ProjectRestrict:        &restrict_api.ProjectRestrict{},
-			ProjectFsRestrict:      &restrict_api.FsRestrict{},
-			ChannelFsRestrict:      &restrict_api.FsRestrict{},
-			WorkSnapShotFsRestrict: &restrict_api.FsRestrict{},
-			IssueFsRestrict:        &restrict_api.FsRestrict{},
-			DocFsRestrict:          &restrict_api.FsRestrict{},
+			Code:              restrict_api.GetProjectRestrictResponse_CODE_NO_PERMISSION,
+			ErrMsg:            "没有权限",
+			ProjectRestrict:   &restrict_api.ProjectRestrict{},
+			ProjectFsRestrict: &restrict_api.FsRestrict{},
+			ChannelFsRestrict: &restrict_api.FsRestrict{},
+			IssueFsRestrict:   &restrict_api.FsRestrict{},
+			DocFsRestrict:     &restrict_api.FsRestrict{},
 		}, nil
 	} else if err != nil {
 		return nil, err
@@ -73,7 +70,7 @@ func (apiImpl *RestrictApiImpl) GetProjectRestrict(ctx context.Context, req *res
 			HasRestrict:      true,
 		}
 	}
-	fsRestrictItemList, err := restrict_dao.FsRestrictDao.ListById(ctx, []string{projectItem.ChannelFsId, projectItem.DocFsId, projectItem.IssueFsId, projectItem.ProjectFsId, projectItem.WorkSnapShotFsId})
+	fsRestrictItemList, err := restrict_dao.FsRestrictDao.ListById(ctx, []string{projectItem.ChannelFsId, projectItem.DocFsId, projectItem.IssueFsId, projectItem.ProjectFsId})
 	if err != nil {
 		return nil, err
 	}
@@ -93,11 +90,7 @@ func (apiImpl *RestrictApiImpl) GetProjectRestrict(ctx context.Context, req *res
 	if ok {
 		channelFsRestrict = toFsRestrict(channelFsRestrictItem)
 	}
-	workSnapShotFsRestrict := &restrict_api.FsRestrict{}
-	workSnapShotFsRestrictItem, ok := fsRestrictItemMap[projectItem.WorkSnapShotFsId]
-	if ok {
-		workSnapShotFsRestrict = toFsRestrict(workSnapShotFsRestrictItem)
-	}
+
 	issueFsRestrict := &restrict_api.FsRestrict{}
 	issueFsRestrictItem, ok := fsRestrictItemMap[projectItem.IssueFsId]
 	if ok {
@@ -110,13 +103,12 @@ func (apiImpl *RestrictApiImpl) GetProjectRestrict(ctx context.Context, req *res
 	}
 
 	return &restrict_api.GetProjectRestrictResponse{
-		Code:                   restrict_api.GetProjectRestrictResponse_CODE_OK,
-		ProjectRestrict:        projectRestrict,
-		ProjectFsRestrict:      projectFsRestrict,
-		ChannelFsRestrict:      channelFsRestrict,
-		WorkSnapShotFsRestrict: workSnapShotFsRestrict,
-		IssueFsRestrict:        issueFsRestrict,
-		DocFsRestrict:          docFsRestrict,
+		Code:              restrict_api.GetProjectRestrictResponse_CODE_OK,
+		ProjectRestrict:   projectRestrict,
+		ProjectFsRestrict: projectFsRestrict,
+		ChannelFsRestrict: channelFsRestrict,
+		IssueFsRestrict:   issueFsRestrict,
+		DocFsRestrict:     docFsRestrict,
 	}, nil
 }
 

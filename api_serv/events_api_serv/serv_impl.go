@@ -91,7 +91,7 @@ func (apiImpl *EventsApiImpl) ListProjectDayStatus(ctx context.Context, req *eve
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &events_api.ListProjectDayStatusResponse{
 			Code:   events_api.ListProjectDayStatusResponse_CODE_NO_PROJECT,
@@ -115,14 +115,7 @@ func (apiImpl *EventsApiImpl) ListProjectDayStatus(ctx context.Context, req *eve
 		return nil, err
 	}
 	statusItemList := []*events_api.DayEventStatusItem{}
-	canViewSnapShot := false
-	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin {
-		canViewSnapShot = true
-	}
 	for _, evStatusItem := range evStatusItemList {
-		if !canViewSnapShot && evStatusItem.EventType == int32(events_api.EVENT_TYPE_EVENT_TYPE_WORK_SNAPSHOT) {
-			continue
-		}
 		statusItemList = append(statusItemList, evStatusItem.ToDayEventStatusItem())
 	}
 	return &events_api.ListProjectDayStatusResponse{
@@ -144,7 +137,7 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 			DayAddonList: emptyAddonList,
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &events_api.ListProjectEventResponse{
 			Code:         events_api.ListProjectEventResponse_CODE_NO_PROJECT,
@@ -182,10 +175,7 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 	if err != nil {
 		return nil, err
 	}
-	canViewSnapShot := false
-	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin {
-		canViewSnapShot = true
-	}
+
 	commUserInfoList, err := api_common.ListMemberInfo(ctx, req.ProjectId, false, false)
 	if err != nil {
 		return nil, err
@@ -204,9 +194,6 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 		err = proto.Unmarshal(eventData.EventData, eventObj)
 		if err != nil {
 			return nil, err
-		}
-		if !canViewSnapShot && eventItem.EventType == uint32(events_api.EVENT_TYPE_EVENT_TYPE_WORK_SNAPSHOT) {
-			continue
 		}
 		curDisplayName := ""
 		curLogoUri := ""

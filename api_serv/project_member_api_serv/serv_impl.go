@@ -402,9 +402,7 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 }
 
 func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project_member_api.GetMemberRequest) (*project_member_api.GetMemberResponse, error) {
-	emptyMember := &project_member_api.MemberInfo{
-		WorkSnapShotInfo: &project_member_api.WorkSnapShotInfo{},
-	}
+	emptyMember := &project_member_api.MemberInfo{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_member_api.GetMemberResponse{
