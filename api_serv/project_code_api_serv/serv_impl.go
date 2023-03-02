@@ -159,7 +159,7 @@ func (apiImpl *ProjectCodeApiImpl) ListComment(ctx context.Context, req *project
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_code_api.ListCommentResponse{
 			Code:        project_code_api.ListCommentResponse_CODE_NO_PROJECT,
@@ -202,6 +202,12 @@ func (apiImpl *ProjectCodeApiImpl) ListComment(ctx context.Context, req *project
 			comment.UserDisplayName = userItem.BasicInfo.DisplayName
 			comment.UserLogoUri = userItem.BasicInfo.LogoUri
 		}
+		if commentItem.UserId == sessionItem.UserId {
+			comment.CanUpdate = true
+		}
+		if commentItem.UserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+			comment.CanRemove = true
+		}
 		commentList = append(commentList, comment)
 	}
 	return &project_code_api.ListCommentResponse{
@@ -222,7 +228,7 @@ func (apiImpl *ProjectCodeApiImpl) GetComment(ctx context.Context, req *project_
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_code_api.GetCommentResponse{
 			Code:    project_code_api.GetCommentResponse_CODE_NO_PROJECT,
@@ -255,6 +261,12 @@ func (apiImpl *ProjectCodeApiImpl) GetComment(ctx context.Context, req *project_
 	if len(userItemList) == 1 {
 		comment.UserDisplayName = userItemList[0].BasicInfo.DisplayName
 		comment.UserLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+	if commentItem.UserId == sessionItem.UserId {
+		comment.CanUpdate = true
+	}
+	if commentItem.UserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		comment.CanRemove = true
 	}
 	return &project_code_api.GetCommentResponse{
 		Code:    project_code_api.GetCommentResponse_CODE_OK,
