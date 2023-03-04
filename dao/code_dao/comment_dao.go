@@ -82,7 +82,7 @@ func (db *_CommentDao) UpdateContent(ctx context.Context, projectId, commentId s
 
 func (db *_CommentDao) ListByThread(ctx context.Context, projectId, threadId string) ([]*CommentDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "threadId": threadId},
-		options.Find().SetSort(bson.M{"createTime": -1}))
+		options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {
 		return nil, err
 	}
