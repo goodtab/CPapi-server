@@ -57,6 +57,8 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectApp:       true,
 			ProjectBookStore: true,
 			ProjectBookShelf: true,
+			ProjectAward:     true,
+			ProjectSetting:   true,
 		},
 		CanInvite:    apiImpl.canInvite,
 		CanRegister:  apiImpl.canRegister,

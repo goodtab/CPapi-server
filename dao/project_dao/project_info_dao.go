@@ -18,6 +18,16 @@ type BasicProjectInfoDbItem struct {
 	ProjectDesc string `bson:"projectDesc"`
 }
 
+type SettingDbItem struct {
+	LayoutType            uint32 `bson:"layoutType"`
+	DisableMemberAppraise bool   `bson:"disableMemberAppraise"`
+	DisableTestCase       bool   `bson:"disableTestCase"`
+	DisableSprit          bool   `bson:"disableSprit"`
+	DisableServerAgent    bool   `bson:"disableServerAgent"`
+	DisableExtEvent       bool   `bson:"disableExtEvent"`
+	DisableAppStore       bool   `bson:"disableAppStore"`
+}
+
 type ProjectInfoDbItem struct {
 	ProjectId         string                 `bson:"_id"`
 	BasicInfo         BasicProjectInfoDbItem `bson:"basicInfo"`
@@ -37,6 +47,7 @@ type ProjectInfoDbItem struct {
 	TestCaseFsId      string                 `bson:"testCaseFsId"`
 	MinAppFsId        string                 `bson:"minAppFsId"`
 	RequireMentFsId   string                 `bson:"requireMentFsId"`
+	Setting           SettingDbItem          `bson:"setting"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -63,6 +74,15 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		MinAppFsId:        item.MinAppFsId,
 		RequireMentFsId:   item.RequireMentFsId,
 		UserProjectPerm:   userProjectPerm,
+		Setting: &project_api.Setting{
+			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
+			DisableMemberAppraise: item.Setting.DisableMemberAppraise,
+			DisableTestCase:       item.Setting.DisableTestCase,
+			DisableSprit:          item.Setting.DisableSprit,
+			DisableServerAgent:    item.Setting.DisableServerAgent,
+			DisableExtEvent:       item.Setting.DisableExtEvent,
+			DisableAppStore:       item.Setting.DisableAppStore,
+		},
 	}
 }
 
@@ -139,6 +159,11 @@ func (db *_ProjectInfoDao) Get(ctx context.Context, projectId string) (*ProjectI
 
 func (db *_ProjectInfoDao) UpdateBasicInfo(ctx context.Context, projectId string, basicItem *BasicProjectInfoDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"basicInfo": basicItem, "updateTime": time.Now().UnixNano() / 1e6}})
+	return err
+}
+
+func (db *_ProjectInfoDao) UpdateSetting(ctx context.Context, projectId string, setting *SettingDbItem) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"setting": setting, "updateTime": time.Now().UnixNano() / 1e6}})
 	return err
 }
 

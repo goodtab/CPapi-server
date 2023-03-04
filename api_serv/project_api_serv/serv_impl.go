@@ -128,6 +128,74 @@ func (apiImpl *ProjectApiImpl) Update(ctx context.Context, req *project_api.Upda
 	return ret.(*project_api.UpdateResponse), nil
 }
 
+func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_api.UpdateSettingRequest) (*project_api.UpdateSettingResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_api.UpdateSettingResponse{
+			Code:   project_api.UpdateSettingResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_api.UpdateSettingResponse{
+			Code:   project_api.UpdateSettingResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_api.UpdateSettingResponse{
+			Code:   project_api.UpdateSettingResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if projectItem.Closed {
+		return &project_api.UpdateSettingResponse{
+			Code:   project_api.UpdateSettingResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_api.UpdateSettingResponse{
+			Code:   project_api.UpdateSettingResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	//更新信息
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
+			LayoutType:            uint32(req.Setting.LayoutType),
+			DisableMemberAppraise: req.Setting.DisableMemberAppraise,
+			DisableTestCase:       req.Setting.DisableTestCase,
+			DisableSprit:          req.Setting.DisableSprit,
+			DisableServerAgent:    req.Setting.DisableServerAgent,
+			DisableExtEvent:       req.Setting.DisableExtEvent,
+			DisableAppStore:       req.Setting.DisableAppStore,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_api.UpdateSettingResponse{
+			Code: project_api.UpdateSettingResponse_CODE_OK,
+		}, nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+		ProjectId: req.ProjectId,
+	})
+	return ret.(*project_api.UpdateSettingResponse), nil
+}
+
 func (apiImpl *ProjectApiImpl) Get(ctx context.Context, req *project_api.GetRequest) (*project_api.GetResponse, error) {
 	emptyInfo := &project_api.ProjectInfo{
 		BasicInfo:       &project_api.BasicProjectInfo{},
