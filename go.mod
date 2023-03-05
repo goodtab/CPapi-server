@@ -20,7 +20,7 @@ require (
 	google.golang.org/protobuf v1.28.1
 	gopkg.in/natefinch/lumberjack.v2 v2.0.0
 	gopkg.in/yaml.v2 v2.4.0
-	jihulab.com/linksaas/proto-gen-go v0.0.0-20230304040043-3af893d3dc9e
+	jihulab.com/linksaas/proto-gen-go v0.0.0-20230305022017-30d25dad5c59
 	jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb
 	jihulab.com/linksaas/webhook v0.0.0-20220828093859-0367fa05bdbf
 )
