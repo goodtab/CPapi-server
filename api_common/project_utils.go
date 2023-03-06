@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
@@ -187,6 +188,15 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		TestCaseFsId:      testCaseFsId,
 		MinAppFsId:        minAppFsId,
 		RequireMentFsId:   requireMentFsId,
+		Setting: project_dao.SettingDbItem{
+			LayoutType:            uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
+			DisableMemberAppraise: false,
+			DisableTestCase:       false,
+			DisableSprit:          false,
+			DisableServerAgent:    false,
+			DisableExtEvent:       false,
+			DisableAppStore:       false,
+		},
 	}
 	err = project_dao.ProjectInfoDao.Insert(ctx, projectItem)
 	if err != nil {
