@@ -10,6 +10,7 @@ var RemoveIssueDao *_RemoveIssueDao
 var IssueCommentDao *_IssueCommentDao
 var SubIssueDao *_SubIssueDao
 var DependDao *_DependDao
+var BurnDownInfoDao *_BurnDownInfoDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	SpritDao, err = newSpritDao(mgoDb)
@@ -41,6 +42,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	DependDao, err = newDependDao(mgoDb)
+	if err != nil {
+		return
+	}
+	BurnDownInfoDao, err = newBurnDownInfoDao(mgoDb)
 	if err != nil {
 		return
 	}
