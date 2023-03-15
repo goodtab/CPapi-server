@@ -197,6 +197,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableExtEvent:       false,
 			DisableAppStore:       false,
 		},
+		AiGatewayAddr:   "",
+		AiGatewaySecret: "",
 	}
 	err = project_dao.ProjectInfoDao.Insert(ctx, projectItem)
 	if err != nil {

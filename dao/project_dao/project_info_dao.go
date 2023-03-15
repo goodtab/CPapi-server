@@ -48,6 +48,8 @@ type ProjectInfoDbItem struct {
 	MinAppFsId        string                 `bson:"minAppFsId"`
 	RequireMentFsId   string                 `bson:"requireMentFsId"`
 	Setting           SettingDbItem          `bson:"setting"`
+	AiGatewayAddr     string                 `bson:"aiGatewayAddr"`
+	AiGatewaySecret   string                 `bson:"aiGatewaySecret"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -83,6 +85,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableExtEvent:       item.Setting.DisableExtEvent,
 			DisableAppStore:       item.Setting.DisableAppStore,
 		},
+		AiGatewayAddr: item.AiGatewayAddr,
 	}
 }
 
@@ -225,6 +228,13 @@ func (db *_ProjectInfoDao) UpdateCloseFlag(ctx context.Context, projectId string
 
 func (db *_ProjectInfoDao) UpdateProject(ctx context.Context, dbItem *ProjectInfoDbItem) error {
 	_, err := db.mc.UpdateByID(ctx, dbItem.ProjectId, bson.M{"$set": dbItem})
+	return err
+}
+
+func (db *_ProjectInfoDao) UpdateAiGateway(ctx context.Context, projectId, aiGatewayAddr, aiGatewaySecret string) error {
+	nowTime := time.Now().UnixNano() / 1e6
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId},
+		bson.M{"$set": bson.M{"aiGatewayAddr": aiGatewayAddr, "aiGatewaySecret": aiGatewaySecret, "updateTime": nowTime}})
 	return err
 }
 
