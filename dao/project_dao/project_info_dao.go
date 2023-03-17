@@ -47,6 +47,7 @@ type ProjectInfoDbItem struct {
 	TestCaseFsId      string                 `bson:"testCaseFsId"`
 	MinAppFsId        string                 `bson:"minAppFsId"`
 	RequireMentFsId   string                 `bson:"requireMentFsId"`
+	IdeaFsId          string                 `bson:"ideaFsId"`
 	Setting           SettingDbItem          `bson:"setting"`
 	AiGatewayAddr     string                 `bson:"aiGatewayAddr"`
 	AiGatewaySecret   string                 `bson:"aiGatewaySecret"`
@@ -75,6 +76,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		TestCaseFsId:      item.TestCaseFsId,
 		MinAppFsId:        item.MinAppFsId,
 		RequireMentFsId:   item.RequireMentFsId,
+		IdeaFsId:          item.IdeaFsId,
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
 			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
