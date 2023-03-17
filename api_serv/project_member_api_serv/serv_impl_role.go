@@ -247,7 +247,7 @@ func (apiImpl *ProjectMemberApiImpl) ListRole(ctx context.Context, req *project_
 		}, nil
 	}
 	//检测权限
-	projectItem, _, userRoleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_member_api.ListRoleResponse{
 			Code:   project_member_api.ListRoleResponse_CODE_NO_PROJECT,
@@ -261,12 +261,7 @@ func (apiImpl *ProjectMemberApiImpl) ListRole(ctx context.Context, req *project_
 	} else if err != nil {
 		return nil, err
 	}
-	if !(sessionItem.UserId == projectItem.OwnerUserId || userRoleItem.BasicInfo.Admin) {
-		return &project_member_api.ListRoleResponse{
-			Code:   project_member_api.ListRoleResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
+
 	roleItemList, err := project_dao.MemberRoleDao.ListByProjectId(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err

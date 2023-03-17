@@ -265,3 +265,69 @@ func (apiImpl *ProjectMemberApiImpl) ListGoal(ctx context.Context, req *project_
 		GoalList:   goalList,
 	}, nil
 }
+
+// 只能删除自己创建的目标，并且时间控制在七天内。最新一个目标不能删除。
+func (apiImpl *ProjectMemberApiImpl) RemoveGoal(ctx context.Context, req *project_member_api.RemoveGoalRequest) (*project_member_api.RemoveGoalResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	_, memberItem, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	if memberItem.LastGoalId == req.GoalId {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_NOT_ALLOW,
+			ErrMsg: "只能删除历史目标",
+		}, nil
+	}
+	golaItem, err := project_dao.GoalInfoDao.Get(ctx, req.ProjectId, req.GoalId)
+	if err != nil {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_NO_GOAL,
+			ErrMsg: "目标不存在",
+		}, nil
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	if nowTime-golaItem.CreateTime > 7*24*3600*1000 {
+		return &project_member_api.RemoveGoalResponse{
+			Code:   project_member_api.RemoveGoalResponse_CODE_NOT_ALLOW,
+			ErrMsg: "不能删除七天前的历史目标",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_dao.GoalInfoDao.Remove(sessCtx, req.ProjectId, req.GoalId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_member_api.RemoveGoalResponse{
+			Code: project_member_api.RemoveGoalResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_member_api.RemoveGoalResponse), nil
+}

@@ -93,6 +93,11 @@ func (db *_GoalInfoDao) Get(ctx context.Context, projectId, goalId string) (*Goa
 	return retItem, err
 }
 
+func (db *_GoalInfoDao) Remove(ctx context.Context, projectId, goalId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": goalId, "projectId": projectId})
+	return err
+}
+
 func (db *_GoalInfoDao) ListById(ctx context.Context, projectId string, goalIdList []string) ([]*GoalInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": goalIdList}, "projectId": projectId})
 	if err != nil {
