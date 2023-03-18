@@ -97,7 +97,8 @@ func (apiImpl *ProjectIdeaApiImpl) SetAppraise(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addSetAppraiseEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.SetAppraiseResponse), nil
 }
 
@@ -143,7 +144,7 @@ func (apiImpl *ProjectIdeaApiImpl) CancelAppraise(ctx context.Context, req *proj
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	_, err = idea_dao.AppraiseDao.Get(ctx, req.IdeaId, sessionItem.UserId)
+	appraiseItem, err := idea_dao.AppraiseDao.Get(ctx, req.IdeaId, sessionItem.UserId)
 	if err != nil { //投票不存在
 		return &project_idea_api.CancelAppraiseResponse{
 			Code: project_idea_api.CancelAppraiseResponse_CODE_OK,
@@ -180,7 +181,8 @@ func (apiImpl *ProjectIdeaApiImpl) CancelAppraise(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCancelAppraiseEvent(sessionItem, projectItem, ideaItem, appraiseItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_idea_api.CancelAppraiseResponse), nil
 }
 

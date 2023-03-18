@@ -74,7 +74,8 @@ func (apiImpl *ProjectIdeaApiImpl) CreateTag(ctx context.Context, req *project_i
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateTagEvent(sessionItem, req, projectItem, tagId, nowTime)
 	return ret.(*project_idea_api.CreateTagResponse), nil
 }
 
@@ -143,7 +144,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateTag(ctx context.Context, req *project_i
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateTagEvent(sessionItem, req, projectItem, tagItem, nowTime)
 	return ret.(*project_idea_api.UpdateTagResponse), nil
 }
 
@@ -227,7 +229,8 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveTag(ctx context.Context, req *project_i
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveTagEvent(sessionItem, projectItem, tagItem, nowTime)
 	return ret.(*project_idea_api.RemoveTagResponse), nil
 }
 

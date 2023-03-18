@@ -43,16 +43,17 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		}, nil
 	}
 	//检查标签是否存在
-	tagCount, err := idea_dao.IdeaTagDao.CountById(ctx, req.ProjectId, req.BasicInfo.TagIdList)
+	tagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, req.BasicInfo.TagIdList)
 	if err != nil {
 		return nil, err
 	}
-	if tagCount != uint32(len(req.BasicInfo.TagIdList)) {
+	if len(tagItemList) != len(req.BasicInfo.TagIdList) {
 		return &project_idea_api.CreateIdeaResponse{
 			Code:   project_idea_api.CreateIdeaResponse_CODE_NO_TAG,
 			ErrMsg: "部分标签不存在",
 		}, nil
 	}
+
 	//计算keyword变化
 	existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, req.BasicInfo.KeywordList)
 	if err != nil {
@@ -110,7 +111,8 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagItemList, ideaId, nowTime)
 	if len(newKeywordList) != 0 {
 		//TODO 发送keyword变化的通知
 	}
@@ -181,7 +183,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaContent(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpateIdeaContentEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaContentResponse), nil
 }
 
@@ -230,11 +233,15 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 		}, nil
 	}
 	//检查标签是否存在
-	tagCount, err := idea_dao.IdeaTagDao.CountById(ctx, req.ProjectId, req.TagIdList)
+	oldTagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, ideaItem.BasicInfo.TagIdList)
 	if err != nil {
 		return nil, err
 	}
-	if tagCount != uint32(len(req.TagIdList)) {
+	newTagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, req.TagIdList)
+	if err != nil {
+		return nil, err
+	}
+	if len(newTagItemList) != len(req.TagIdList) {
 		return &project_idea_api.UpdateIdeaTagResponse{
 			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_TAG,
 			ErrMsg: "部分标签不存在",
@@ -259,7 +266,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagItemList, newTagItemList, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaTagResponse), nil
 
 }
@@ -364,7 +372,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateIdeaKeywordEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	if len(newKeywordList) != 0 || len(removeKeywordList) != 0 {
 		//TODO 发送keyword变化的通知
 	}
@@ -675,7 +684,8 @@ func (apiImpl *ProjectIdeaApiImpl) LockIdea(ctx context.Context, req *project_id
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录行为
+	//记录行为
+	apiImpl.addLockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.LockIdeaResponse), nil
 }
 
@@ -749,7 +759,8 @@ func (apiImpl *ProjectIdeaApiImpl) UnlockIdea(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录行为
+	//记录行为
+	apiImpl.addUnlockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.UnlockIdeaResponse), nil
 }
 
@@ -845,7 +856,8 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, time.Now().UnixNano()/1e6)
 	if len(removeKeywordList) != 0 {
 		//TODO 发送keyword变化通知
 	}
