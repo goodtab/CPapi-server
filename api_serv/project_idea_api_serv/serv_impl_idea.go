@@ -6,7 +6,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_idea"
 	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -114,7 +116,12 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 	//记录事件
 	apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagItemList, ideaId, nowTime)
 	if len(newKeywordList) != 0 {
-		//TODO 发送keyword变化的通知
+		//发送keyword变化的通知
+		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+			ProjectId:         req.ProjectId,
+			AddKeywordList:    newKeywordList,
+			RemoveKeywordList: []string{},
+		})
 	}
 	return ret.(*project_idea_api.CreateIdeaResponse), nil
 }
@@ -375,7 +382,12 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 	//记录事件
 	apiImpl.addUpdateIdeaKeywordEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	if len(newKeywordList) != 0 || len(removeKeywordList) != 0 {
-		//TODO 发送keyword变化的通知
+		//发送keyword变化的通知
+		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+			ProjectId:         req.ProjectId,
+			AddKeywordList:    newKeywordList,
+			RemoveKeywordList: removeKeywordList,
+		})
 	}
 	return ret.(*project_idea_api.UpdateIdeaKeywordResponse), nil
 }
@@ -859,7 +871,12 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 	//记录事件
 	apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, time.Now().UnixNano()/1e6)
 	if len(removeKeywordList) != 0 {
-		//TODO 发送keyword变化通知
+		//发送keyword变化通知
+		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+			ProjectId:         req.ProjectId,
+			AddKeywordList:    []string{},
+			RemoveKeywordList: removeKeywordList,
+		})
 	}
 	return ret.(*project_idea_api.RemoveIdeaResponse), nil
 }
