@@ -496,8 +496,113 @@ func (apiImpl *ProjectIdeaApiImpl) listSimpleTag(ctx context.Context, projectId 
 }
 
 func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_idea_api.ListIdeaRequest) (*project_idea_api.ListIdeaResponse, error) {
-	//TODO
-	return nil, nil
+	emptyList := []*project_idea_api.Idea{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_idea_api.ListIdeaResponse{
+			Code:     project_idea_api.ListIdeaResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			IdeaList: emptyList,
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_idea_api.ListIdeaResponse{
+			Code:     project_idea_api.ListIdeaResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			IdeaList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_idea_api.ListIdeaResponse{
+			Code:     project_idea_api.ListIdeaResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			IdeaList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	count, err := idea_dao.IdeaDao.Count(ctx, req.ProjectId, req.ListParam)
+	if err != nil {
+		return nil, err
+	}
+	ideaItemList, err := idea_dao.IdeaDao.List(ctx, req.ProjectId, req.ListParam, req.SortType, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+	//补充用户信息
+	userIdList := []string{}
+	for _, ideaItem := range ideaItemList {
+		userIdList = append(userIdList, ideaItem.CreateUserId)
+		userIdList = append(userIdList, ideaItem.UpdateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//补充tag信息
+	tagIdList := []string{}
+	for _, ideaItem := range ideaItemList {
+		tagIdList = append(tagIdList, ideaItem.BasicInfo.TagIdList...)
+	}
+	tagList, err := apiImpl.listSimpleTag(ctx, req.ProjectId, tagIdList)
+	if err != nil {
+		return nil, err
+	}
+	tagMap := map[string]*project_idea_api.SimpleIdeaTag{}
+	for _, tag := range tagList {
+		tagMap[tag.TagId] = tag
+	}
+	//获取我的点赞信息
+	ideaIdList := []string{}
+	for _, ideaItem := range ideaItemList {
+		ideaIdList = append(ideaIdList, ideaItem.IdeaId)
+	}
+	appraiseItemList, err := idea_dao.AppraiseDao.ListByMember(ctx, ideaIdList, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	appraiseMap := map[string]project_idea_api.APPRAISE_TYPE{}
+	for _, appraiseItem := range appraiseItemList {
+		appraiseMap[appraiseItem.IdeaId] = project_idea_api.APPRAISE_TYPE(appraiseItem.AppraiseType)
+	}
+	//生成结果
+	ideaInfoList := []*project_idea_api.Idea{}
+	for _, ideaItem := range ideaItemList {
+		ideaInfo := ideaItem.ToIdea()
+		ideaInfo.TagList = []*project_idea_api.SimpleIdeaTag{}
+		for _, tagId := range ideaItem.BasicInfo.TagIdList {
+			tag, ok := tagMap[tagId]
+			if ok {
+				ideaInfo.TagList = append(ideaInfo.TagList, tag)
+			}
+		}
+		myAppraiseType, ok := appraiseMap[ideaItem.IdeaId]
+		ideaInfo.HasMyAppraise = ok
+		ideaInfo.MyAppraiseType = myAppraiseType
+		ideaInfo.UserPerm = apiImpl.calcUserPerm(projectItem, roleItem, sessionItem.UserId, ideaItem)
+		createUser, ok := userItemMap[ideaItem.CreateUserId]
+		if ok {
+			ideaInfo.CreateDisplayName = createUser.BasicInfo.DisplayName
+			ideaInfo.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		updateUser, ok := userItemMap[ideaItem.UpdateUserId]
+		if ok {
+			ideaInfo.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+			ideaInfo.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		ideaInfoList = append(ideaInfoList, ideaInfo)
+	}
+	return &project_idea_api.ListIdeaResponse{
+		Code:       project_idea_api.ListIdeaResponse_CODE_OK,
+		TotalCount: count,
+		IdeaList:   ideaInfoList,
+	}, nil
 }
 
 func (apiImpl *ProjectIdeaApiImpl) LockIdea(ctx context.Context, req *project_idea_api.LockIdeaRequest) (*project_idea_api.LockIdeaResponse, error) {
