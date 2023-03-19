@@ -132,12 +132,12 @@ func (db *_IdeaDao) Count(ctx context.Context, projectId string, listParam *proj
 }
 
 func (db *_IdeaDao) List(ctx context.Context, projectId string, listParam *project_idea_api.ListIdeaParam,
-	sortType project_idea_api.IDEAT_SORT_TYPE, offset, limit int64) ([]*IdeaDbItem, error) {
+	sortType project_idea_api.IDEA_SORT_TYPE, offset, limit int64) ([]*IdeaDbItem, error) {
 	query := db.genListQuery(projectId, listParam)
 	sortParam := bson.D{}
-	if sortType == project_idea_api.IDEAT_SORT_TYPE_IDEAT_SORT_UPDATE_TIME {
+	if sortType == project_idea_api.IDEA_SORT_TYPE_IDEA_SORT_UPDATE_TIME {
 		sortParam = bson.D{{"updateTime", -1}}
-	} else if sortType == project_idea_api.IDEAT_SORT_TYPE_IDEAT_SORT_APPRAISE {
+	} else if sortType == project_idea_api.IDEA_SORT_TYPE_IDEA_SORT_APPRAISE {
 		sortParam = bson.D{{"agreeValue", -1}, {"updateTime", -1}}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(sortParam))

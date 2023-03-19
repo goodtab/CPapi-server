@@ -201,7 +201,7 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveTag(ctx context.Context, req *project_i
 
 	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//处理idea里面的tag
-		ideaItemList, err := idea_dao.IdeaDao.List(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{}, project_idea_api.IDEAT_SORT_TYPE_IDEAT_SORT_UPDATE_TIME, 0, math.MaxInt64)
+		ideaItemList, err := idea_dao.IdeaDao.List(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{}, project_idea_api.IDEA_SORT_TYPE_IDEA_SORT_UPDATE_TIME, 0, math.MaxInt64)
 		if err != nil {
 			return nil, err
 		}
