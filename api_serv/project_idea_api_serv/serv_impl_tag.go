@@ -7,7 +7,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_idea"
 	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -76,6 +78,10 @@ func (apiImpl *ProjectIdeaApiImpl) CreateTag(ctx context.Context, req *project_i
 	}
 	//记录事件
 	apiImpl.addCreateTagEvent(sessionItem, req, projectItem, tagId, nowTime)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.CreateTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     tagId,
+	})
 	return ret.(*project_idea_api.CreateTagResponse), nil
 }
 
@@ -146,6 +152,10 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateTag(ctx context.Context, req *project_i
 	}
 	//记录事件
 	apiImpl.addUpdateTagEvent(sessionItem, req, projectItem, tagItem, nowTime)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.UpdateTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     req.TagId,
+	})
 	return ret.(*project_idea_api.UpdateTagResponse), nil
 }
 
@@ -231,7 +241,65 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveTag(ctx context.Context, req *project_i
 	}
 	//记录事件
 	apiImpl.addRemoveTagEvent(sessionItem, projectItem, tagItem, nowTime)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.RemoveTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     req.TagId,
+	})
 	return ret.(*project_idea_api.RemoveTagResponse), nil
+}
+
+func (apiImpl *ProjectIdeaApiImpl) GetTag(ctx context.Context, req *project_idea_api.GetTagRequest) (*project_idea_api.GetTagResponse, error) {
+	emptyTag := &project_idea_api.IdeaTag{
+		BasicInfo: &project_idea_api.BasicIdeaTag{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_idea_api.GetTagResponse{
+			Code:   project_idea_api.GetTagResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Tag:    emptyTag,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_idea_api.GetTagResponse{
+			Code:   project_idea_api.GetTagResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Tag:    emptyTag,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_idea_api.GetTagResponse{
+			Code:   project_idea_api.GetTagResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Tag:    emptyTag,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	tagItem, err := idea_dao.IdeaTagDao.Get(ctx, req.ProjectId, req.TagId)
+	if err != nil {
+		return &project_idea_api.GetTagResponse{
+			Code:   project_idea_api.GetTagResponse_CODE_NO_TAG,
+			ErrMsg: "标签不存在",
+			Tag:    emptyTag,
+		}, nil
+	}
+	//补充成员信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{tagItem.CreateUserId})
+	if err != nil {
+		return nil, err
+	}
+	tagInfo := tagItem.ToIdeaTag()
+	if len(userItemList) == 1 {
+		tagInfo.CreateDisplayName = userItemList[0].BasicInfo.DisplayName
+		tagInfo.CreateLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+	return &project_idea_api.GetTagResponse{
+		Code: project_idea_api.GetTagResponse_CODE_OK,
+		Tag:  tagInfo,
+	}, nil
 }
 
 func (apiImpl *ProjectIdeaApiImpl) ListTag(ctx context.Context, req *project_idea_api.ListTagRequest) (*project_idea_api.ListTagResponse, error) {
