@@ -814,9 +814,10 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		}, nil
 	}
 	//检查idea是否是锁定状态
-	if !ideaItem.Locked {
+	if ideaItem.Locked {
 		return &project_idea_api.RemoveIdeaResponse{
-			Code: project_idea_api.RemoveIdeaResponse_CODE_OK,
+			Code:   project_idea_api.RemoveIdeaResponse_CODE_NO_PERMISSION,
+			ErrMsg: "知识点处于锁定状态",
 		}, nil
 	}
 
