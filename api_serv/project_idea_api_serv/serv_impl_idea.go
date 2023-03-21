@@ -497,6 +497,7 @@ func (apiImpl *ProjectIdeaApiImpl) calcUserPerm(projectItem *project_dao.Project
 		retPerm.CanRemove = true
 	}
 	retPerm.CanUpdate = true
+	retPerm.CanAppraise = true
 	return retPerm
 }
 
