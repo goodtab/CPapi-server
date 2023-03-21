@@ -155,7 +155,11 @@ func (db *_IdeaDao) genListQuery(projectId string, listParam *project_idea_api.L
 		query["basicInfo.tagIdList"] = bson.M{"$in": listParam.TagIdList}
 	}
 	if listParam.FilterByKeyword {
-		query["basicInfo.keywordList"] = bson.M{"$in": listParam.KeywordList}
+		if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_AND {
+			query["basicInfo.keywordList"] = bson.M{"$all": listParam.KeywordList}
+		} else if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_OR {
+			query["basicInfo.keywordList"] = bson.M{"$in": listParam.KeywordList}
+		}
 	}
 	return query
 }
