@@ -2,6 +2,7 @@ package project_idea_api_serv
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,7 +17,22 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
+func (apiImpl *ProjectIdeaApiImpl) adjustKeyword(keywordList []string) []string {
+	retList := []string{}
+	tmpMap := map[string]bool{}
+	for _, keyword := range keywordList {
+		keyword = strings.ToLower(keyword)
+		if tmpMap[keyword] {
+			continue
+		}
+		retList = append(retList, keyword)
+		tmpMap[keyword] = true
+	}
+	return retList
+}
+
 func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_idea_api.CreateIdeaRequest) (*project_idea_api.CreateIdeaResponse, error) {
+	req.BasicInfo.KeywordList = apiImpl.adjustKeyword(req.BasicInfo.KeywordList)
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_idea_api.CreateIdeaResponse{
@@ -280,6 +296,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 }
 
 func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *project_idea_api.UpdateIdeaKeywordRequest) (*project_idea_api.UpdateIdeaKeywordResponse, error) {
+	req.KeywordList = apiImpl.adjustKeyword(req.KeywordList)
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_idea_api.UpdateIdeaKeywordResponse{
