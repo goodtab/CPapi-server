@@ -7,6 +7,7 @@ var RemoveChannelInfoDao *_RemoveChannelInfoDao
 var ChannelStateDao *_ChannelStateDao
 var ChannelMemberInfoDao *_ChannelMemberInfoDao
 var MsgDao *_MsgDao
+var WatchInfoDao *_WatchInfoDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ChannelInfoDao, err = newChannelInfoDao(mgoDb)
@@ -26,6 +27,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	MsgDao, err = newMsgDao(mgoDb)
+	if err != nil {
+		return
+	}
+	WatchInfoDao, err = newWatchInfoDao((mgoDb))
 	if err != nil {
 		return
 	}

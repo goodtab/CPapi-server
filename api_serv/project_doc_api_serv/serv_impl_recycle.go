@@ -13,7 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//列出回收站文件
+// 列出回收站文件
 func (apiImpl *ProjectDocApiImpl) ListDocKeyInRecycle(ctx context.Context, req *project_doc_api.ListDocKeyInRecycleRequest) (*project_doc_api.ListDocKeyInRecycleResponse, error) {
 	emptyList := []*project_doc_api.DocKey{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -182,7 +182,7 @@ func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *p
 	}, nil
 }
 
-//从回收站读取文件
+// 从回收站读取文件
 func (apiImpl *ProjectDocApiImpl) GetDocInRecycle(ctx context.Context, req *project_doc_api.GetDocInRecycleRequest) (*project_doc_api.GetDocInRecycleResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
@@ -261,7 +261,7 @@ func (apiImpl *ProjectDocApiImpl) GetDocInRecycle(ctx context.Context, req *proj
 	}, nil
 }
 
-//从回收站删除文件
+// 从回收站删除文件
 func (apiImpl *ProjectDocApiImpl) RemoveDocInRecycle(ctx context.Context, req *project_doc_api.RemoveDocInRecycleRequest) (*project_doc_api.RemoveDocInRecycleResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -317,6 +317,10 @@ func (apiImpl *ProjectDocApiImpl) RemoveDocInRecycle(ctx context.Context, req *p
 		if err != nil {
 			return nil, err
 		}
+		err = project_doc_dao.WatchInfoDao.RemoveByDoc(sessCtx, req.ProjectId, req.DocId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_doc_api.RemoveDocInRecycleResponse{
 			Code: project_doc_api.RemoveDocInRecycleResponse_CODE_OK,
 		}, nil
@@ -335,7 +339,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDocInRecycle(ctx context.Context, req *p
 	return ret.(*project_doc_api.RemoveDocInRecycleResponse), nil
 }
 
-//从回收站恢复文件
+// 从回收站恢复文件
 func (apiImpl *ProjectDocApiImpl) RecoverDocInRecycle(ctx context.Context, req *project_doc_api.RecoverDocInRecycleRequest) (*project_doc_api.RecoverDocInRecycleResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
