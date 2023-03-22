@@ -8,6 +8,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -245,6 +246,16 @@ func ListMemberInfo(ctx context.Context, projectId string, filterLeave, leaveFla
 func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId string) error {
 	//所有频道删除用户
 	err := channel_dao.ChannelMemberInfoDao.RemoveByMember(ctx, projectId, memberUserId)
+	if err != nil {
+		return err
+	}
+	//取消所有频道关注
+	err = channel_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
+	if err != nil {
+		return err
+	}
+	//取消所有文档关注
+	err = project_doc_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
 	if err != nil {
 		return err
 	}

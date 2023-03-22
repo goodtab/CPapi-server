@@ -193,7 +193,12 @@ func (apiImpl *ProjectChannelApiImpl) RemoveMember(ctx context.Context, req *pro
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//删除频道成员
-		err := channel_dao.ChannelMemberInfoDao.Remove(sessCtx, req.ProjectId, req.ChannelId, req.MemberUserId)
+		err = channel_dao.ChannelMemberInfoDao.Remove(sessCtx, req.ProjectId, req.ChannelId, req.MemberUserId)
+		if err != nil {
+			return nil, err
+		}
+		//取消关注
+		err = channel_dao.WatchInfoDao.Remove(sessCtx, req.MemberUserId, req.ProjectId, req.ChannelId)
 		if err != nil {
 			return nil, err
 		}
@@ -332,6 +337,10 @@ func (apiImpl *ProjectChannelApiImpl) Leave(ctx context.Context, req *project_ch
 		if err != nil {
 			return nil, err
 		}
+		err = channel_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.ChannelId)
+		if err != nil {
+			return nil, err
+		}
 		curMemberUserIdList, err := channel_dao.ChannelMemberInfoDao.ListMemberId(sessCtx, req.ProjectId, req.ChannelId)
 		if err != nil {
 			return nil, err
@@ -350,4 +359,142 @@ func (apiImpl *ProjectChannelApiImpl) Leave(ctx context.Context, req *project_ch
 		return nil, err
 	}
 	return ret.(*project_channel_api.LeaveResponse), nil
+}
+
+func (apiImpl *ProjectChannelApiImpl) Watch(ctx context.Context, req *project_channel_api.WatchRequest) (*project_channel_api.WatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_channel_api.WatchResponse{
+			Code:   project_channel_api.WatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, err := project_dao.ProjectInfoDao.Get(ctx, req.ProjectId)
+	if err != nil {
+		return &project_channel_api.WatchResponse{
+			Code:   project_channel_api.WatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	}
+	chanItem, err := channel_dao.ChannelInfoDao.Get(ctx, req.ProjectId, req.ChannelId)
+	if err != nil {
+		return &project_channel_api.WatchResponse{
+			Code:   project_channel_api.WatchResponse_CODE_NO_CHANNEL,
+			ErrMsg: "频道不存在",
+		}, nil
+	}
+	//检测是否在频道中
+	exist, err := channel_dao.ChannelMemberInfoDao.Exist(ctx, req.ProjectId, req.ChannelId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_channel_api.WatchResponse{
+			Code:   project_channel_api.WatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//是否已经关注
+	exist, err = channel_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.ChannelId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &project_channel_api.WatchResponse{
+			Code: project_channel_api.WatchResponse_CODE_OK,
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = channel_dao.WatchInfoDao.Insert(sessCtx, &channel_dao.WatchInfoDbItem{
+			UserId:    sessionItem.UserId,
+			ProjectId: req.ProjectId,
+			ChannelId: req.ChannelId,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_channel_api.WatchResponse{
+			Code: project_channel_api.WatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addWatchChannelEvent(sessionItem, projectItem, chanItem)
+	return ret.(*project_channel_api.WatchResponse), nil
+}
+
+func (apiImpl *ProjectChannelApiImpl) UnWatch(ctx context.Context, req *project_channel_api.UnWatchRequest) (*project_channel_api.UnWatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_channel_api.UnWatchResponse{
+			Code:   project_channel_api.UnWatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, err := project_dao.ProjectInfoDao.Get(ctx, req.ProjectId)
+	if err != nil {
+		return &project_channel_api.UnWatchResponse{
+			Code:   project_channel_api.UnWatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	}
+	chanItem, err := channel_dao.ChannelInfoDao.Get(ctx, req.ProjectId, req.ChannelId)
+	if err != nil {
+		return &project_channel_api.UnWatchResponse{
+			Code:   project_channel_api.UnWatchResponse_CODE_NO_CHANNEL,
+			ErrMsg: "频道不存在",
+		}, nil
+	}
+	//检测是否在频道中
+	exist, err := channel_dao.ChannelMemberInfoDao.Exist(ctx, req.ProjectId, req.ChannelId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_channel_api.UnWatchResponse{
+			Code:   project_channel_api.UnWatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//是否已经关注
+	exist, err = channel_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.ChannelId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_channel_api.UnWatchResponse{
+			Code: project_channel_api.UnWatchResponse_CODE_OK,
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = channel_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.ChannelId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_channel_api.UnWatchResponse{
+			Code: project_channel_api.UnWatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUnWatchChannelEvent(sessionItem, projectItem, chanItem)
+	return ret.(*project_channel_api.UnWatchResponse), nil
 }

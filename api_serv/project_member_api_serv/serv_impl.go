@@ -191,7 +191,7 @@ func (apiImpl *ProjectMemberApiImpl) Leave(ctx context.Context, req *project_mem
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.RemoveMember(sessCtx, req.ProjectId, sessionItem.UserId, projectItem.DefaultRoleId)
+		err = api_common.RemoveMember(sessCtx, req.ProjectId, sessionItem.UserId, projectItem.DefaultRoleId)
 		if err != nil {
 			return nil, err
 		}

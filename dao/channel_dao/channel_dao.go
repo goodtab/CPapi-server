@@ -30,7 +30,7 @@ type ChannelInfoDbItem struct {
 	Orphan        bool                   `bson:"orphan"` //表示频道没有成员
 }
 
-func (item *ChannelInfoDbItem) ToChannelInfo(userChannelPerm *project_channel_api.UserChannelPerm) *project_channel_api.ChannelInfo {
+func (item *ChannelInfoDbItem) ToChannelInfo(userChannelPerm *project_channel_api.UserChannelPerm, myWatch bool) *project_channel_api.ChannelInfo {
 	return &project_channel_api.ChannelInfo{
 		ChannelId: item.ChannelId,
 		BasicInfo: &project_channel_api.BasicChannelInfo{
@@ -46,6 +46,7 @@ func (item *ChannelInfoDbItem) ToChannelInfo(userChannelPerm *project_channel_ap
 		Readonly:        item.ReadOnly,
 		UserChannelPerm: userChannelPerm,
 		TopWeight:       item.TopWeight,
+		MyWatch:         myWatch,
 	}
 }
 
