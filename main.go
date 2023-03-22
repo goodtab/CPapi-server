@@ -39,6 +39,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/proto-gen-go/project_expert_qa_api"
+	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
@@ -77,6 +78,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_expert_qa_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_idea_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_issue_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_requirement_api_serv"
@@ -161,6 +163,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
 	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
+	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))

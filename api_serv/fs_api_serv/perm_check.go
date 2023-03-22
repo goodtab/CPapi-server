@@ -99,6 +99,8 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 			return false, nil
 		}
 		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, fileItem.OwnerId)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_IDEA) {
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	}
 	return false, nil
 }
@@ -177,6 +179,8 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return project_app_dao.AppDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {
 		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, ownerId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_IDEA {
+		//TODO check idea exist
 	}
 	return false, nil
 }
