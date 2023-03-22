@@ -512,5 +512,35 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		return true, nil
 	}
 
+	watchChannelEvent := &events_project.WatchChannelEvent{}
+	if event.EventData.MessageIs(watchChannelEvent) {
+		err = event.EventData.UnmarshalTo(watchChannelEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 关注频道 %s。", event.UserDisplayName, event.ProjectName, watchChannelEvent.ChannelName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.WatchChannel {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	unWatchChannelEvent := &events_project.UnWatchChannelEvent{}
+	if event.EventData.MessageIs(unWatchChannelEvent) {
+		err = event.EventData.UnmarshalTo(unWatchChannelEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 取消关注频道 %s 。", event.UserDisplayName, event.ProjectName, unWatchChannelEvent.ChannelName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.UnWatchChannel {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	return false, nil
 }
