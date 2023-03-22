@@ -374,7 +374,7 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 			return nil, err
 		}
 		//计算移除的keyword
-		existKeywordList, err = idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
+		existKeywordList, err = idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
 		if err != nil {
 			return nil, err
 		}
@@ -865,7 +865,7 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 			return nil, err
 		}
 		//计算移除的keyword
-		existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
+		existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
 		if err != nil {
 			return nil, err
 		}
