@@ -97,7 +97,7 @@ func (apiImpl *ProjectChannelApiImpl) ListByAdmin(ctx context.Context, req *proj
 	infoList := []*project_channel_api.ChannelInfo{}
 	for _, chItem := range retChItemList {
 		userChannelPerm := apiImpl.calcUserChannelPerm(projectItem, chItem, sessionItem.UserId, roleItem, myChanIdMap)
-		infoList = append(infoList, chItem.ToChannelInfo(userChannelPerm))
+		infoList = append(infoList, chItem.ToChannelInfo(userChannelPerm, false))
 	}
 	return &project_channel_api.ListByAdminResponse{
 		Code:     project_channel_api.ListByAdminResponse_CODE_OK,
@@ -246,6 +246,10 @@ func (apiImpl *ProjectChannelApiImpl) RemoveByAdmin(ctx context.Context, req *pr
 			return nil, err
 		}
 		err = channel_dao.ChannelInfoDao.Remove(sessCtx, req.ProjectId, req.ChannelId)
+		if err != nil {
+			return nil, err
+		}
+		err = channel_dao.WatchInfoDao.RemoveByChannel(sessCtx, req.ProjectId, req.ChannelId)
 		if err != nil {
 			return nil, err
 		}

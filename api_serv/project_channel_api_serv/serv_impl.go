@@ -407,8 +407,12 @@ func (apiImpl *ProjectChannelApiImpl) Get(ctx context.Context, req *project_chan
 	if exist {
 		myChanIdMap[req.ChannelId] = true
 	}
+	exist, err = channel_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.ChannelId)
+	if err != nil {
+		return nil, err
+	}
 	userChannelPerm := apiImpl.calcUserChannelPerm(projectItem, chanItem, sessionItem.UserId, roleItem, myChanIdMap)
-	info := chanItem.ToChannelInfo(userChannelPerm)
+	info := chanItem.ToChannelInfo(userChannelPerm, exist)
 	return &project_channel_api.GetResponse{
 		Code: project_channel_api.GetResponse_CODE_OK,
 		Info: info,
@@ -475,13 +479,22 @@ func (apiImpl *ProjectChannelApiImpl) List(ctx context.Context, req *project_cha
 	if err != nil {
 		return nil, err
 	}
+	//获取我的关注信息
+	watchItemList, err := channel_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	watchMap := map[string]bool{}
+	for _, watchItem := range watchItemList {
+		watchMap[watchItem.ChannelId] = true
+	}
 
 	retChItemList := []*channel_dao.ChannelInfoDbItem{defaultItem, reminderItem}
 	retChItemList = append(retChItemList, chItemList...)
 	infoList := []*project_channel_api.ChannelInfo{}
 	for _, chItem := range retChItemList {
 		userChannelPerm := apiImpl.calcUserChannelPerm(projectItem, chItem, sessionItem.UserId, roleItem, myChIdMap)
-		infoList = append(infoList, chItem.ToChannelInfo(userChannelPerm))
+		infoList = append(infoList, chItem.ToChannelInfo(userChannelPerm, watchMap[chItem.ChannelId]))
 	}
 
 	return &project_channel_api.ListResponse{

@@ -63,22 +63,23 @@ func (db *_WatchInfoDao) Remove(ctx context.Context, userId, projectId, docSpace
 	return err
 }
 
+func (db *_WatchInfoDao) RemoveByUser(ctx context.Context, userId, projectId string) error {
+	query := bson.M{"userId": userId, "projectId": projectId}
+	_, err := db.mc.DeleteMany(ctx, query)
+	return err
+}
+
+func (db *_WatchInfoDao) RemoveByDoc(ctx context.Context, projectId, docId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"docId": docId, "projectId": projectId})
+	return err
+}
+
 func (db *_WatchInfoDao) ListByUser(ctx context.Context, userId, projectId string, filterByDocSpaceId bool, docSpaceId string) ([]*WatchInfoDbItem, error) {
 	query := bson.M{"userId": userId, "projectId": projectId}
 	if filterByDocSpaceId {
 		query["docSpaceId"] = docSpaceId
 	}
 	cursor, err := db.mc.Find(ctx, query)
-	if err != nil {
-		return nil, err
-	}
-	retList := []*WatchInfoDbItem{}
-	err = cursor.All(ctx, &retList)
-	return retList, err
-}
-
-func (db *_WatchInfoDao) ListByDoc(ctx context.Context, projectId, docSpaceId, docId string) ([]*WatchInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"docId": docId, "projectId": projectId, "docSpaceId": docSpaceId})
 	if err != nil {
 		return nil, err
 	}
