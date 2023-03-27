@@ -94,6 +94,11 @@ func (apiImpl *ProjectRequirementApiImpl) SetKanoInfo(ctx context.Context, req *
 func (apiImpl *ProjectRequirementApiImpl) GetKanoInfo(ctx context.Context, req *project_requirement_api.GetKanoInfoRequest) (*project_requirement_api.GetKanoInfoResponse, error) {
 	emptyInfo := &project_requirement_api.KanoInfo{
 		RequirementId: req.RequirementId,
+		LikeVsRow:     &project_requirement_api.KanoRow{},
+		ExpectVsRow:   &project_requirement_api.KanoRow{},
+		NeutralVsRow:  &project_requirement_api.KanoRow{},
+		TolerateVsRow: &project_requirement_api.KanoRow{},
+		DislikeVsRow:  &project_requirement_api.KanoRow{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
