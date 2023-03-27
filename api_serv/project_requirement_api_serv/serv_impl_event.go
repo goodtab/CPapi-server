@@ -308,6 +308,162 @@ func (apiImpl *ProjectRequirementApiImpl) addRemoveRequirementEvent(
 	})
 }
 
+func (apiImpl *ProjectRequirementApiImpl) addCloseRequirementEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_requirement.CloseRequirementEvent{
+		RequirementId: reqItem.RequirementId,
+		Title:         reqItem.BaseInfo.Title,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_REQUIRE_MENT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REQUIRE_MENT,
+			RefId:           reqItem.RequirementId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectRequirementApiImpl) addOpenRequirementEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_requirement.OpenRequirementEvent{
+		RequirementId: reqItem.RequirementId,
+		Title:         reqItem.BaseInfo.Title,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_REQUIRE_MENT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REQUIRE_MENT,
+			RefId:           reqItem.RequirementId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectRequirementApiImpl) addSetKanoInfoEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_requirement.SetKanoInfoEvent{
+		RequirementId: reqItem.RequirementId,
+		Title:         reqItem.BaseInfo.Title,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_REQUIRE_MENT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REQUIRE_MENT,
+			RefId:           reqItem.RequirementId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectRequirementApiImpl) addSetFourQInfoEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_requirement.SetFourQInfoEvent{
+		RequirementId: reqItem.RequirementId,
+		Title:         reqItem.BaseInfo.Title,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_REQUIRE_MENT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REQUIRE_MENT,
+			RefId:           reqItem.RequirementId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
 func (apiImpl *ProjectRequirementApiImpl) addLinkIssueEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,

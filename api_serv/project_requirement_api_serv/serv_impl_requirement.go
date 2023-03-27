@@ -78,12 +78,17 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 				Title:   req.BaseInfo.Title,
 				Content: req.BaseInfo.Content,
 			},
-			IssueLinkCount: 0,
-			CommentCount:   0,
-			CreateUserId:   sessionItem.UserId,
-			CreateTime:     nowTime,
-			UpdateUserId:   sessionItem.UserId,
-			UpdateTime:     nowTime,
+			IssueLinkCount:      0,
+			CommentCount:        0,
+			CreateUserId:        sessionItem.UserId,
+			CreateTime:          nowTime,
+			UpdateUserId:        sessionItem.UserId,
+			UpdateTime:          nowTime,
+			Closed:              false,
+			FourQUrgencyValue:   0.0,
+			FourQImportantValue: 0.0,
+			KanoStat:            requirement_dao.KanoStatDbItem{},
+			KanoBetter:          0.0,
 		})
 		if err != nil {
 			return nil, err
@@ -168,13 +173,15 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		Keyword:              req.Keyword,
 		FilterByHasLinkIssue: req.FilterByHasLinkIssue,
 		HasLinkIssue:         req.HasLinkIssue,
+		FilterByClosed:       req.FilterByClosed,
+		Closed:               req.Closed,
 	}
 
 	count, err := requirement_dao.RequirementInfoDao.Count(ctx, listParam)
 	if err != nil {
 		return nil, err
 	}
-	reqItemList, err := requirement_dao.RequirementInfoDao.List(ctx, listParam, int64(req.Offset), int64(req.Limit))
+	reqItemList, err := requirement_dao.RequirementInfoDao.List(ctx, listParam, int64(req.Offset), int64(req.Limit), req.SortType)
 	if err != nil {
 		return nil, err
 	}
@@ -653,6 +660,14 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 				return nil, err
 			}
 		}
+		err = requirement_dao.KanoInfoDao.Remove(sessCtx, req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		err = requirement_dao.FourQInfoDao.Remove(sessCtx, req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_requirement_api.RemoveRequirementResponse{
 			Code: project_requirement_api.RemoveRequirementResponse_CODE_OK,
 		}, nil
@@ -663,4 +678,138 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 	//记录时事件
 	apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, cateItem, reqItem, nowTime)
 	return ret.(*project_requirement_api.RemoveRequirementResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) CloseRequirement(ctx context.Context, req *project_requirement_api.CloseRequirementRequest) (*project_requirement_api.CloseRequirementResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code:   project_requirement_api.CloseRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code:   project_requirement_api.CloseRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code:   project_requirement_api.CloseRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	//检查需求是否存在
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code:   project_requirement_api.CloseRequirementResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if reqItem.Closed {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code: project_requirement_api.CloseRequirementResponse_CODE_OK,
+		}, nil
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.CloseRequirementResponse{
+			Code:   project_requirement_api.CloseRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.UpdateClosed(sessCtx, req.ProjectId, req.RequirementId, true, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.CloseRequirementResponse{
+			Code: project_requirement_api.CloseRequirementResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addCloseRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	return ret.(*project_requirement_api.CloseRequirementResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) OpenRequirement(ctx context.Context, req *project_requirement_api.OpenRequirementRequest) (*project_requirement_api.OpenRequirementResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code:   project_requirement_api.OpenRequirementResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code:   project_requirement_api.OpenRequirementResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code:   project_requirement_api.OpenRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	//检查需求是否存在
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code:   project_requirement_api.OpenRequirementResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if !reqItem.Closed {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code: project_requirement_api.OpenRequirementResponse_CODE_OK,
+		}, nil
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.OpenRequirementResponse{
+			Code:   project_requirement_api.OpenRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.UpdateClosed(sessCtx, req.ProjectId, req.RequirementId, false, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.OpenRequirementResponse{
+			Code: project_requirement_api.OpenRequirementResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	return ret.(*project_requirement_api.OpenRequirementResponse), nil
 }

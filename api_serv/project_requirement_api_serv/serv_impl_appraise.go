@@ -1,0 +1,278 @@
+package project_requirement_api_serv
+
+import (
+	"context"
+	"time"
+
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
+	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"jihulab.com/linksaas/server/api-server/utils"
+)
+
+func (apiImpl *ProjectRequirementApiImpl) SetKanoInfo(ctx context.Context, req *project_requirement_api.SetKanoInfoRequest) (*project_requirement_api.SetKanoInfoResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code:   project_requirement_api.SetKanoInfoResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code:   project_requirement_api.SetKanoInfoResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code:   project_requirement_api.SetKanoInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查需求是否存在
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code:   project_requirement_api.SetKanoInfoResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code:   project_requirement_api.SetKanoInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.KanoInfoDao.Set(sessCtx, &requirement_dao.KanoInfoDbItem{
+			RequirementId:    req.RequirementId,
+			LikePositive:     req.KanoInfo.LikePositive,
+			ExpectPositive:   req.KanoInfo.ExpectPositive,
+			NeutralPositive:  req.KanoInfo.NeutralPositive,
+			ToleratePositive: req.KanoInfo.ToleratePositive,
+			DislikePositive:  req.KanoInfo.DislikePositive,
+			LikeNegative:     req.KanoInfo.LikeNegative,
+			ExpectNegative:   req.KanoInfo.ExpectNegative,
+			NeutralNegative:  req.KanoInfo.NeutralNegative,
+			TolerateNegative: req.KanoInfo.TolerateNegative,
+			DislikeNegative:  req.KanoInfo.DislikeNegative,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = requirement_dao.RequirementInfoDao.UpdateKanoState(sessCtx, req.ProjectId, req.RequirementId,
+			&requirement_dao.KanoStatDbItem{
+				Excite:   req.KanoExciteValue,
+				Expect:   req.KanoExpectValue,
+				Basic:    req.KanoBasicValue,
+				Nodiff:   req.KanoNodiffValue,
+				Reverse:  req.KanoReverseValue,
+				Dubiouse: req.KanoDubiouseValue,
+			})
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.SetKanoInfoResponse{
+			Code: project_requirement_api.SetKanoInfoResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addSetKanoInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
+	return ret.(*project_requirement_api.SetKanoInfoResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) GetKanoInfo(ctx context.Context, req *project_requirement_api.GetKanoInfoRequest) (*project_requirement_api.GetKanoInfoResponse, error) {
+	emptyInfo := &project_requirement_api.KanoInfo{
+		RequirementId: req.RequirementId,
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.GetKanoInfoResponse{
+			Code:     project_requirement_api.GetKanoInfoResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			KanoInfo: emptyInfo,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.GetKanoInfoResponse{
+			Code:     project_requirement_api.GetKanoInfoResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			KanoInfo: emptyInfo,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.GetKanoInfoResponse{
+			Code:     project_requirement_api.GetKanoInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			KanoInfo: emptyInfo,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := requirement_dao.RequirementInfoDao.Exist(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_requirement_api.GetKanoInfoResponse{
+			Code:     project_requirement_api.GetKanoInfoResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg:   "需求不存在",
+			KanoInfo: emptyInfo,
+		}, nil
+	}
+
+	kanoItem, err := requirement_dao.KanoInfoDao.Get(ctx, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.GetKanoInfoResponse{
+			Code:     project_requirement_api.GetKanoInfoResponse_CODE_OK,
+			KanoInfo: emptyInfo,
+		}, nil
+	}
+	return &project_requirement_api.GetKanoInfoResponse{
+		Code:     project_requirement_api.GetKanoInfoResponse_CODE_OK,
+		KanoInfo: kanoItem.ToKanoInfo(),
+	}, nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) SetFourQInfo(ctx context.Context, req *project_requirement_api.SetFourQInfoRequest) (*project_requirement_api.SetFourQInfoResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code:   project_requirement_api.SetFourQInfoResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code:   project_requirement_api.SetFourQInfoResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code:   project_requirement_api.SetFourQInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查需求是否存在
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code:   project_requirement_api.SetFourQInfoResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code:   project_requirement_api.SetFourQInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.FourQInfoDao.Set(sessCtx, &requirement_dao.FourQInfoDbItem{
+			RequirementId:     req.RequirementId,
+			UrgentValue:       req.FourQInfo.UrgentValue,
+			NotUrgentValue:    req.FourQInfo.NotUrgentValue,
+			ImportantValue:    req.FourQInfo.ImportantValue,
+			NotImportantValue: req.FourQInfo.NotImportantValue,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = requirement_dao.RequirementInfoDao.UpdateFourQState(sessCtx, req.ProjectId, req.RequirementId, req.FourQUrgencyValue, req.FourQImportantValue)
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.SetFourQInfoResponse{
+			Code: project_requirement_api.SetFourQInfoResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addSetFourQInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
+	return ret.(*project_requirement_api.SetFourQInfoResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) GetFourQInfo(ctx context.Context, req *project_requirement_api.GetFourQInfoRequest) (*project_requirement_api.GetFourQInfoResponse, error) {
+	emptyInfo := &project_requirement_api.FourQInfo{
+		RequirementId: req.RequirementId,
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.GetFourQInfoResponse{
+			Code:      project_requirement_api.GetFourQInfoResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			FourQInfo: emptyInfo,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.GetFourQInfoResponse{
+			Code:      project_requirement_api.GetFourQInfoResponse_CODE_NO_PROJECT,
+			ErrMsg:    "项目不存在",
+			FourQInfo: emptyInfo,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.GetFourQInfoResponse{
+			Code:      project_requirement_api.GetFourQInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			FourQInfo: emptyInfo,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := requirement_dao.RequirementInfoDao.Exist(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_requirement_api.GetFourQInfoResponse{
+			Code:      project_requirement_api.GetFourQInfoResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg:    "需求不存在",
+			FourQInfo: emptyInfo,
+		}, nil
+	}
+
+	fourQItem, err := requirement_dao.FourQInfoDao.Get(ctx, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.GetFourQInfoResponse{
+			Code:      project_requirement_api.GetFourQInfoResponse_CODE_OK,
+			FourQInfo: emptyInfo,
+		}, nil
+	}
+	return &project_requirement_api.GetFourQInfoResponse{
+		Code:      project_requirement_api.GetFourQInfoResponse_CODE_OK,
+		FourQInfo: fourQItem.ToFourQInfo(),
+	}, nil
+}
