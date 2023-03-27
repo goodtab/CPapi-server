@@ -10,33 +10,51 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
+type KanoRowDbItem struct {
+	Like     uint32 `bson:"like"`
+	Expect   uint32 `bson:"expect"`
+	Neutral  uint32 `bson:"neutral"`
+	Tolerate uint32 `bson:"tolerate"`
+	Dislike  uint32 `bson:"dislike"`
+}
+
+func ConvertKanoRow(row *project_requirement_api.KanoRow) KanoRowDbItem {
+	return KanoRowDbItem{
+		Like:     row.Like,
+		Expect:   row.Expect,
+		Neutral:  row.Neutral,
+		Tolerate: row.Tolerate,
+		Dislike:  row.Dislike,
+	}
+}
+
+func (item *KanoRowDbItem) ToKanoRow() *project_requirement_api.KanoRow {
+	return &project_requirement_api.KanoRow{
+		Like:     item.Like,
+		Expect:   item.Expect,
+		Neutral:  item.Neutral,
+		Tolerate: item.Tolerate,
+		Dislike:  item.Dislike,
+	}
+}
+
 type KanoInfoDbItem struct {
-	RequirementId    string `bson:"_id"`
-	LikePositive     uint32 `bson:"likePositive"`
-	ExpectPositive   uint32 `bson:"expectPositive"`
-	NeutralPositive  uint32 `bson:"neutralPositive"`
-	ToleratePositive uint32 `bson:"toleratePositive"`
-	DislikePositive  uint32 `bson:"dislikePositive"`
-	LikeNegative     uint32 `bson:"likeNegative"`
-	ExpectNegative   uint32 `bson:"expectNegative"`
-	NeutralNegative  uint32 `bson:"neutralNegative"`
-	TolerateNegative uint32 `bson:"tolerateNegative"`
-	DislikeNegative  uint32 `bson:"dislikeNegative"`
+	RequirementId string        `bson:"_id"`
+	LikeVsRow     KanoRowDbItem `bson:"likeVsRow"`
+	ExpectVsRow   KanoRowDbItem `bson:"expectVsRow"`
+	NeutralVsRow  KanoRowDbItem `bson:"neutralVsRow"`
+	TolerateVsRow KanoRowDbItem `bson:"tolerateVsRow"`
+	DislikeVsRow  KanoRowDbItem `bson:"dislikeVsRow"`
 }
 
 func (item *KanoInfoDbItem) ToKanoInfo() *project_requirement_api.KanoInfo {
 	return &project_requirement_api.KanoInfo{
-		RequirementId:    item.RequirementId,
-		LikePositive:     item.LikePositive,
-		ExpectPositive:   item.ExpectPositive,
-		NeutralPositive:  item.NeutralPositive,
-		ToleratePositive: item.ToleratePositive,
-		DislikePositive:  item.DislikePositive,
-		LikeNegative:     item.LikeNegative,
-		ExpectNegative:   item.ExpectNegative,
-		NeutralNegative:  item.NeutralNegative,
-		TolerateNegative: item.TolerateNegative,
-		DislikeNegative:  item.DislikeNegative,
+		RequirementId: item.RequirementId,
+		LikeVsRow:     item.LikeVsRow.ToKanoRow(),
+		ExpectVsRow:   item.ExpectVsRow.ToKanoRow(),
+		NeutralVsRow:  item.NeutralVsRow.ToKanoRow(),
+		TolerateVsRow: item.TolerateVsRow.ToKanoRow(),
+		DislikeVsRow:  item.DislikeVsRow.ToKanoRow(),
 	}
 }
 

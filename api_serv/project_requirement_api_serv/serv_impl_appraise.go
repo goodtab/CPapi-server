@@ -57,17 +57,12 @@ func (apiImpl *ProjectRequirementApiImpl) SetKanoInfo(ctx context.Context, req *
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = requirement_dao.KanoInfoDao.Set(sessCtx, &requirement_dao.KanoInfoDbItem{
-			RequirementId:    req.RequirementId,
-			LikePositive:     req.KanoInfo.LikePositive,
-			ExpectPositive:   req.KanoInfo.ExpectPositive,
-			NeutralPositive:  req.KanoInfo.NeutralPositive,
-			ToleratePositive: req.KanoInfo.ToleratePositive,
-			DislikePositive:  req.KanoInfo.DislikePositive,
-			LikeNegative:     req.KanoInfo.LikeNegative,
-			ExpectNegative:   req.KanoInfo.ExpectNegative,
-			NeutralNegative:  req.KanoInfo.NeutralNegative,
-			TolerateNegative: req.KanoInfo.TolerateNegative,
-			DislikeNegative:  req.KanoInfo.DislikeNegative,
+			RequirementId: req.RequirementId,
+			LikeVsRow:     requirement_dao.ConvertKanoRow(req.KanoInfo.LikeVsRow),
+			ExpectVsRow:   requirement_dao.ConvertKanoRow(req.KanoInfo.ExpectVsRow),
+			NeutralVsRow:  requirement_dao.ConvertKanoRow(req.KanoInfo.NeutralVsRow),
+			TolerateVsRow: requirement_dao.ConvertKanoRow(req.KanoInfo.TolerateVsRow),
+			DislikeVsRow:  requirement_dao.ConvertKanoRow(req.KanoInfo.DislikeVsRow),
 		})
 		if err != nil {
 			return nil, err
