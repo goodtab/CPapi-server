@@ -6,6 +6,8 @@ var CateInfoDao *_CateInfoDao
 var RequirementInfoDao *_RequirementInfoDao
 var LinkIssueInfoDao *_LinkIssueInfoDao
 var CommentDao *_CommentDao
+var KanoInfoDao *_KanoInfoDao
+var FourQInfoDao *_FourQInfoDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateInfoDao, err = newCateInfoDao(mgoDb)
@@ -21,6 +23,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return err
 	}
 	CommentDao, err = newCommentDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	KanoInfoDao, err = newKanoInfoDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	FourQInfoDao, err = newFourQInfoDao(mgoDb)
 	if err != nil {
 		return err
 	}

@@ -155,5 +155,69 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 		return true, nil
 	}
 
+	closeRequirementEvent := &events_requirement.CloseRequirementEvent{}
+	if event.EventData.MessageIs(closeRequirementEvent) {
+		err = event.EventData.UnmarshalTo(closeRequirementEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 关闭需求 %s。", event.UserDisplayName, event.ProjectName,
+			closeRequirementEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementEvCfg.CloseRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	openRequirementEvent := &events_requirement.OpenRequirementEvent{}
+	if event.EventData.MessageIs(openRequirementEvent) {
+		err = event.EventData.UnmarshalTo(openRequirementEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 打开需求 %s。", event.UserDisplayName, event.ProjectName,
+			openRequirementEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementEvCfg.OpenRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	setKanoInfoEvent := &events_requirement.SetKanoInfoEvent{}
+	if event.EventData.MessageIs(setKanoInfoEvent) {
+		err = event.EventData.UnmarshalTo(setKanoInfoEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新需求 %s kano分析。", event.UserDisplayName, event.ProjectName,
+			setKanoInfoEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementEvCfg.SetKanoInfo {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	setFourQInfoEvent := &events_requirement.SetFourQInfoEvent{}
+	if event.EventData.MessageIs(setFourQInfoEvent) {
+		err = event.EventData.UnmarshalTo(setFourQInfoEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新需求 %s 四象限分析。", event.UserDisplayName, event.ProjectName,
+			setFourQInfoEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementEvCfg.SetFourQInfo {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	return false, nil
 }
