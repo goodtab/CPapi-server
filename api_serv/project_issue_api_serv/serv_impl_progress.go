@@ -546,3 +546,13 @@ func (apiImpl *ProjectIssueApiImpl) CancelRemainMinutes(ctx context.Context, req
 	})
 	return ret.(*project_issue_api.CancelRemainMinutesResponse), nil
 }
+
+func (apiImpl *ProjectIssueApiImpl) SetDeadLineTime(ctx context.Context, req *project_issue_api.SetDeadLineTimeRequest) (*project_issue_api.SetDeadLineTimeResponse, error) {
+	//TODO
+	return nil, nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) CancelDeadLineTime(ctx context.Context, req *project_issue_api.CancelDeadLineTimeRequest) (*project_issue_api.CancelDeadLineTimeResponse, error) {
+	//TODO
+	return nil, nil
+}
