@@ -197,11 +197,11 @@ func (apiImpl *ProjectRequirementApiImpl) SetFourQInfo(ctx context.Context, req 
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = requirement_dao.FourQInfoDao.Set(sessCtx, &requirement_dao.FourQInfoDbItem{
-			RequirementId:     req.RequirementId,
-			UrgentValue:       req.FourQInfo.UrgentValue,
-			NotUrgentValue:    req.FourQInfo.NotUrgentValue,
-			ImportantValue:    req.FourQInfo.ImportantValue,
-			NotImportantValue: req.FourQInfo.NotImportantValue,
+			RequirementId:            req.RequirementId,
+			UrgentAndImportant:       req.FourQInfo.UrgentAndImportant,
+			UrgentAndNotImportant:    req.FourQInfo.UrgentAndNotImportant,
+			NotUrgentAndNotImportant: req.FourQInfo.NotUrgentAndNotImportant,
+			NotUrgentAndImportant:    req.FourQInfo.NotUrgentAndImportant,
 		})
 		if err != nil {
 			return nil, err

@@ -11,20 +11,20 @@ import (
 )
 
 type FourQInfoDbItem struct {
-	RequirementId     string `bson:"_id"`
-	UrgentValue       uint32 `bson:"urgentValue"`
-	NotUrgentValue    uint32 `bson:"notUrgentValue"`
-	ImportantValue    uint32 `bson:"importantValue"`
-	NotImportantValue uint32 `bson:"notImportantValue"`
+	RequirementId            string `bson:"_id"`
+	UrgentAndImportant       uint32 `bson:"urgentAndImportant"`
+	UrgentAndNotImportant    uint32 `bson:"urgentAndNotImportant"`
+	NotUrgentAndNotImportant uint32 `bson:"notUrgentAndNotImportant"`
+	NotUrgentAndImportant    uint32 `bson:"notUrgentAndImportant"`
 }
 
 func (item *FourQInfoDbItem) ToFourQInfo() *project_requirement_api.FourQInfo {
 	return &project_requirement_api.FourQInfo{
-		RequirementId:     item.RequirementId,
-		UrgentValue:       item.UrgentValue,
-		NotUrgentValue:    item.NotUrgentValue,
-		ImportantValue:    item.ImportantValue,
-		NotImportantValue: item.NotImportantValue,
+		RequirementId:            item.RequirementId,
+		UrgentAndImportant:       item.UrgentAndImportant,
+		UrgentAndNotImportant:    item.UrgentAndNotImportant,
+		NotUrgentAndNotImportant: item.NotUrgentAndNotImportant,
+		NotUrgentAndImportant:    item.NotUrgentAndImportant,
 	}
 }
 
