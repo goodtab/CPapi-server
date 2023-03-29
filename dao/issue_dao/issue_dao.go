@@ -52,6 +52,10 @@ type IssueInfoDbItem struct {
 	RemainMinutes      uint32               `bson:"remainMinutes"`
 	ExecAwardPoint     uint32               `bson:"execAwardPoint"`
 	CheckAwardPoint    uint32               `bson:"checkAwardPoint"`
+	DependMeCount      uint32               `bson:"dependMeCount"`
+	ReOpenCount        uint32               `bson:"reOpenCount"`
+	HasDeadLineTime    bool                 `bson:"hasDeadLineTime"`
+	DeadLineTime       int64                `bson:"deadLineTime"`
 	ExtraTaskInfo      *ExtraTaskInfoDbItem `bson:"extraTaskInfo"`
 	ExtraBugInfo       *ExtraBugInfoDbItem  `bson:"extraBugInfo"`
 }
@@ -86,6 +90,10 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		UserIssuePerm:      userPerm,
 		ExecAwardPoint:     item.ExecAwardPoint,
 		CheckAwardPoint:    item.CheckAwardPoint,
+		HasDeadLineTime:    item.HasDeadLineTime,
+		DeadLineTime:       item.DeadLineTime,
+		DependMeCount:      item.DependMeCount,
+		ReOpenCount:        item.ReOpenCount,
 	}
 	if item.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) && item.ExtraTaskInfo != nil {
 		ret.ExtraInfo = &project_issue_api.IssueInfo_ExtraTaskInfo{
@@ -560,5 +568,38 @@ func (db *_IssueDao) ClearSprit(ctx context.Context, projectId string, spritId s
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId, "spritId": spritId},
 		bson.M{"$set": bson.M{"spritId": "", "updateTime": nowTime}})
+	return err
+}
+
+func (db *_IssueDao) FixMissFieldData(ctx context.Context) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{}, bson.M{"$set": bson.M{
+		"dependMeCount":   0,
+		"reOpenCount":     0,
+		"hasDeadLineTime": false,
+		"deadLineTime":    0,
+	}})
+	return err
+}
+
+func (db *_IssueDao) UpdateDependMeCount(ctx context.Context, projectId, issueId string, count int) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
+		bson.M{"$set": bson.M{"dependMeCount": count}})
+	return err
+}
+
+func (db *_IssueDao) IncReOpenCount(ctx context.Context, projectId, issueId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId}, bson.M{"$inc": bson.M{"reOpenCount": 1}})
+	return err
+}
+
+func (db *_IssueDao) SetDeadLineTime(ctx context.Context, projectId, issueId string, deadLineTime, nowTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
+		bson.M{"$set": bson.M{"hasDeadLineTime": true, "deadLineTime": deadLineTime, "updateTime": nowTime}})
+	return err
+}
+
+func (db *_IssueDao) UnsetDeadLineTime(ctx context.Context, projectId, issueId string, nowTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
+		bson.M{"$set": bson.M{"hasDeadLineTime": false, "deadLineTime": 0, "updateTime": nowTime}})
 	return err
 }

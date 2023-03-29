@@ -708,7 +708,7 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 		if err != nil {
 			return nil, err
 		}
-
+		//TODO 计算reopen
 		return &project_issue_api.ChangeStateResponse{
 			Code: project_issue_api.ChangeStateResponse_CODE_OK,
 		}, nil
@@ -723,6 +723,7 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 		ExecUserId:  issueItem.ExecUserId,
 		CheckUserId: issueItem.CheckUserId,
 	})
+	//TODO 检查是否触发reopen告警
 	return ret.(*project_issue_api.ChangeStateResponse), nil
 }
 
