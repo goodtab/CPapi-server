@@ -173,7 +173,7 @@ func (apiImpl *ProjectAlarmApiImpl) adjustTasks(oldCfg *alarm_dao.ConfigDbItem, 
 					return err
 				}
 				if issueItem.HasDeadLineTime {
-					err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, issueItem.DeadLineTime+int64(newCfg.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
+					err = dao.BgTaskDao.Insert(context.Background(), alertTaskId, nowTime, issueItem.DeadLineTime+int64(newCfg.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
 						ProjectId: issueItem.ProjectId,
 						IssueId:   issueItem.IssueId,
 						AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT),
