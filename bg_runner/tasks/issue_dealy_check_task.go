@@ -8,8 +8,10 @@ import (
 
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -28,6 +30,10 @@ func (t *IssueDelayCheck) TaskType() string {
 }
 
 func (t *IssueDelayCheck) Execute(logger *zap.Logger) error {
+	defer api_common.SendNoticeToProjectScope(context.Background(), t.ProjectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: t.ProjectId,
+	})
+
 	alarmId := fmt.Sprintf("%s:%d", t.IssueId, t.AlarmType)
 	configItem, err := alarm_dao.ConfigDao.Get(context.Background(), t.ProjectId)
 	if err != nil {

@@ -9,7 +9,9 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
@@ -27,6 +29,10 @@ func (t *ProjectIssueDependCheck) TaskType() string {
 }
 
 func (t *ProjectIssueDependCheck) Execute(logger *zap.Logger) error {
+	defer api_common.SendNoticeToProjectScope(context.Background(), t.ProjectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: t.ProjectId,
+	})
+
 	configItem, err := alarm_dao.ConfigDao.Get(context.Background(), t.ProjectId)
 	if err != nil {
 		return t.removeAlarm(context.Background())

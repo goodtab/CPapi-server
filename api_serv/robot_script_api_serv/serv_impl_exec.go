@@ -8,10 +8,14 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"google.golang.org/protobuf/proto"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_script"
+	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/script_dao"
@@ -938,7 +942,55 @@ func (apiImpl *RobotScriptApiImpl) SendExecStat(ctx context.Context, req *robot_
 	if req.ExecState == robot_script_api.EXEC_STATE_EXEC_STATE_FAIL || req.ExecState == robot_script_api.EXEC_STATE_EXEC_STATE_SUCCESS {
 		script_dao.WatchDao.RemoveByExec(ctx, req.ExecId) //skip error check
 	}
+
+	if req.ExecState == robot_script_api.EXEC_STATE_EXEC_STATE_FAIL {
+		go apiImpl.addAlarm(req.ProjectId, req.ScriptSuiteId, req.ExecId)
+	}
 	return &robot_script_api.SendExecStatResponse{
 		Code: robot_script_api.SendExecStatResponse_CODE_OK,
 	}, nil
+}
+
+func (apiImpl *RobotScriptApiImpl) addAlarm(projectId, scriptSuiteId, execId string) error {
+	cfgItem, err := alarm_dao.ConfigDao.Get(context.Background(), projectId)
+	if err != nil {
+		return nil //配置不存在
+	}
+
+	if !cfgItem.EnableScriptErrorCheck {
+		return nil
+	}
+
+	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: projectId,
+	})
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	alarm := &project_alarm_api.Alarm{
+		AlarmId:   execId,
+		ProjectId: projectId,
+		TimeStamp: nowTime,
+		AlarmType: project_alarm_api.ALARM_TYPE_ALARM_TYPE_SCRIPT_ERROR_HIT,
+		Title:     "",
+		Content: &project_alarm_api.Alarm_ScriptErrorHitInfo{
+			ScriptErrorHitInfo: &project_alarm_api.ScriptErrorHitInfo{
+				ScriptSuiteId: scriptSuiteId,
+				ExecId:        execId,
+			},
+		},
+	}
+
+	content, err := proto.Marshal(alarm)
+	if err != nil {
+		return nil
+	}
+	return alarm_dao.AlarmDao.Insert(context.Background(), &alarm_dao.AlarmDbItem{
+		AlarmId:    execId,
+		ProjectId:  projectId,
+		TimeStamp:  nowTime,
+		AlarmType:  uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_SCRIPT_ERROR_HIT),
+		AlarmLevel: alarm_dao.ALARM_LEVEL_HIT,
+		Content:    content,
+	})
 }

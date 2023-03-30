@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
@@ -59,6 +61,11 @@ func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, reOpe
 	if err != nil {
 		return nil //配置不存在
 	}
+
+	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: projectId,
+	})
+
 	nowTime := time.Now().UnixNano() / 1e6
 
 	hitAlarmId := fmt.Sprintf("%s:%d", issueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_REOPEN_HIT))
@@ -134,6 +141,11 @@ func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, dep
 	if err != nil {
 		return nil //配置不存在
 	}
+
+	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: projectId,
+	})
+
 	nowTime := time.Now().UnixNano() / 1e6
 
 	hitAlarmId := fmt.Sprintf("%s:%d", issueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DEPEND_HIT))
