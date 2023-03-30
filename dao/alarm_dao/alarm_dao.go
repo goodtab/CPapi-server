@@ -81,8 +81,12 @@ func (db *_AlarmDao) Count(ctx context.Context, projectId string, filterByLevel 
 	return uint32(count), err
 }
 
-func (db *_AlarmDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*AlarmDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId},
+func (db *_AlarmDao) List(ctx context.Context, projectId string, filterByLevel bool, alarmLevel uint32, offset, limit int64) ([]*AlarmDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByLevel {
+		query["alarmLevel"] = alarmLevel
+	}
+	cursor, err := db.mc.Find(ctx, query,
 		options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {
 		return nil, err

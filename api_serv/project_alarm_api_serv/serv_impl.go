@@ -343,11 +343,23 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 		return nil, err
 	}
 
-	count, err := alarm_dao.AlarmDao.Count(ctx, req.ProjectId, false, 0)
+	filterLevel := true
+	level := alarm_dao.ALARM_LEVEL_HIT
+	if req.IncludeHit && !req.IncludeAlert {
+		filterLevel = true
+		level = alarm_dao.ALARM_LEVEL_HIT
+	} else if !req.IncludeHit && req.IncludeAlert {
+		filterLevel = true
+		level = alarm_dao.ALARM_LEVEL_ALERT
+	} else {
+		filterLevel = false
+	}
+
+	count, err := alarm_dao.AlarmDao.Count(ctx, req.ProjectId, filterLevel, uint32(level))
 	if err != nil {
 		return nil, err
 	}
-	alarmItemList, err := alarm_dao.AlarmDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+	alarmItemList, err := alarm_dao.AlarmDao.List(ctx, req.ProjectId, filterLevel, uint32(level), int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
