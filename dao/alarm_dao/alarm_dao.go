@@ -20,6 +20,7 @@ type AlarmDbItem struct {
 	AlarmId    string `bson:"_id"`
 	ProjectId  string `bson:"projectId"`
 	TimeStamp  int64  `bson:"timeStamp"`
+	AlarmType  uint32 `bson:"alarmType"`
 	AlarmLevel uint32 `bson:"alarmLevel"`
 	Content    []byte `bson:"content"`
 }
@@ -55,8 +56,8 @@ func (db *_AlarmDao) Remove(ctx context.Context, projectId, alarmId string) erro
 	return err
 }
 
-func (db *_AlarmDao) RemoveByProject(ctx context.Context, projectId string) error {
-	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId})
+func (db *_AlarmDao) RemoveByProject(ctx context.Context, projectId string, alarmType uint32) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "alarmType": alarmType})
 	return err
 }
 

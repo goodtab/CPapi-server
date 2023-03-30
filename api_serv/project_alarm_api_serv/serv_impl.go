@@ -2,11 +2,19 @@ package project_alarm_api_serv
 
 import (
 	"context"
+	"fmt"
+	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
+	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
+	"jihulab.com/linksaas/server/api-server/dao/earthly_dao"
+	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/script_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -74,7 +82,11 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 			}, nil
 		}
 	}
-	//TODO 获取老的配置参数
+	//获取老的配置参数
+	oldConfigItem, err := alarm_dao.ConfigDao.Get(ctx, req.ProjectId)
+	if err != nil {
+		oldConfigItem = &alarm_dao.ConfigDbItem{}
+	}
 
 	// nowTime := time.Now().UnixNano() / 1e6
 
@@ -109,10 +121,116 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 		return nil, err
 	}
 	//TODO 记录事件
-	go func() {
-		//TODO 调整task任务
-	}()
+	go apiImpl.adjustTasks(oldConfigItem, req.Config)
 	return ret.(*project_alarm_api.SetConfigResponse), nil
+}
+
+func (apiImpl *ProjectAlarmApiImpl) adjustTasks(oldCfg *alarm_dao.ConfigDbItem, newCfg *project_alarm_api.Config) error {
+	nowTime := time.Now().UnixNano() / 1e6
+
+	if oldCfg.EnableIssueDelayCheck != newCfg.EnableIssueDelayCheck || oldCfg.IssueDelayHitValue != newCfg.IssueDelayHitValue || oldCfg.IssueDelayAlertValue != newCfg.IssueDelayAlertValue {
+		//删除现有警告
+		err := alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT))
+		if err != nil {
+			return err
+		}
+		err = alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT))
+		if err != nil {
+			return err
+		}
+		if newCfg.EnableIssueDelayCheck {
+			//列出所有过期的issue，并重新生成任务
+			issueItemList, err := issue_dao.IssueDao.ListByDeadLineTime(context.Background(), oldCfg.ProjectId)
+			if err != nil {
+				return err
+			}
+			for _, issueItem := range issueItemList {
+				hitTaskId := fmt.Sprintf("%s:%d", issueItem.IssueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT))
+				err = dao.BgTaskDao.RemoveTask(context.Background(), hitTaskId)
+				if err != nil {
+					return err
+				}
+				err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, nowTime+int64(newCfg.IssueDelayHitValue)*24*3600*1000, &tasks.IssueDelayCheck{
+					ProjectId: issueItem.ProjectId,
+					IssueId:   issueItem.IssueId,
+					AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT),
+				})
+				if err != nil {
+					return err
+				}
+				alertTaskId := fmt.Sprintf("%s:%d", issueItem.IssueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT))
+				err = dao.BgTaskDao.RemoveTask(context.Background(), alertTaskId)
+				if err != nil {
+					return err
+				}
+				err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, nowTime+int64(newCfg.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
+					ProjectId: issueItem.ProjectId,
+					IssueId:   issueItem.IssueId,
+					AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT),
+				})
+				if err != nil {
+					return err
+				}
+			}
+		}
+	}
+	if oldCfg.EnableIssueDependCheck != newCfg.EnableIssueDependCheck || oldCfg.IssueDependHitValue != newCfg.IssueDependHitValue || oldCfg.IssueDependAlertValue != newCfg.IssueDependAlertValue {
+		taskId := fmt.Sprintf("%s:checkIssueDepend", oldCfg.ProjectId)
+		//删除现有警告
+		err := alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DEPEND_HIT))
+		if err != nil {
+			return err
+		}
+		err = alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DEPEND_ALERT))
+		if err != nil {
+			return err
+		}
+		//删除现有任务
+		err = dao.BgTaskDao.RemoveTask(context.Background(), taskId)
+		if err != nil {
+			return err
+		}
+		if newCfg.EnableIssueDependCheck {
+			//新增任务
+			err = dao.BgTaskDao.Insert(context.Background(), taskId, nowTime, nowTime, &tasks.ProjectIssueDependCheck{
+				ProjectId: oldCfg.ProjectId,
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if oldCfg.EnableIssueReOpenCheck != newCfg.EnableIssueReOpenCheck || oldCfg.IssueReOpenHitValue != newCfg.IssueReOpenHitValue || oldCfg.IssueReOpenAlertValue != newCfg.IssueReOpenAlertValue {
+		taskId := fmt.Sprintf("%s:checkIssueReOpen", oldCfg.ProjectId)
+		//删除现有警告
+		err := alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_REOPEN_HIT))
+		if err != nil {
+			return err
+		}
+		err = alarm_dao.AlarmDao.RemoveByProject(context.Background(), oldCfg.ProjectId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_REOPEN_ALERT))
+		if err != nil {
+			return err
+		}
+		//删除现有任务
+		err = dao.BgTaskDao.RemoveTask(context.Background(), taskId)
+		if err != nil {
+			return err
+		}
+		if newCfg.EnableIssueReOpenCheck {
+			//新增任务
+			err = dao.BgTaskDao.Insert(context.Background(), taskId, nowTime, nowTime, &tasks.ProjectIssueReOpenCheck{
+				ProjectId: oldCfg.ProjectId,
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	//发送警告变动通知
+	api_common.SendNoticeToProjectScope(context.Background(), oldCfg.ProjectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: oldCfg.ProjectId,
+	})
+	return nil
 }
 
 func (apiImpl *ProjectAlarmApiImpl) GetConfig(ctx context.Context, req *project_alarm_api.GetConfigRequest) (*project_alarm_api.GetConfigResponse, error) {
@@ -232,6 +350,7 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
+
 	alarmList := []*project_alarm_api.Alarm{}
 	for _, alarmItem := range alarmItemList {
 		alarm, err := alarmItem.ToAlarm()
@@ -240,6 +359,114 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 		}
 		alarmList = append(alarmList, alarm)
 	}
+
+	//获取title
+	issueIdList := []string{}
+	scriptSuiteIdList := []string{}
+	earthlyActionIdList := []string{}
+	for _, alarm := range alarmList {
+		issueDependHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependHitInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueDependHitInfo.IssueDependHitInfo.IssueId)
+		}
+		issueDependAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependAlertInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueDependAlertInfo.IssueDependAlertInfo.IssueId)
+		}
+		issueDelayHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayHitInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueDelayHitInfo.IssueDelayHitInfo.IssueId)
+		}
+		issueDelayAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayAlertInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueDelayAlertInfo.IssueDelayAlertInfo.IssueId)
+		}
+		issueReOpenHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenHitInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueReOpenHitInfo.IssueReOpenHitInfo.IssueId)
+		}
+		issueReOpenAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenAlertInfo)
+		if ok {
+			issueIdList = append(issueIdList, issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId)
+		}
+		scriptErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_ScriptErrorHitInfo)
+		if ok {
+			scriptSuiteIdList = append(scriptSuiteIdList, scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId)
+		}
+		earthlyErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_EarthlyErrorHitInfo)
+		if ok {
+			earthlyActionIdList = append(earthlyActionIdList, earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId)
+		}
+	}
+	issueTitleMap := map[string]string{}
+	issueItemList, err := issue_dao.IssueDao.ListById(ctx, req.ProjectId, issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	for _, issueItem := range issueItemList {
+		issueTitleMap[issueItem.IssueId] = issueItem.BasicInfo.Title
+	}
+	scriptSuiteTitleMap := map[string]string{}
+	scriptSuiteKeyItemList, err := script_dao.ScriptSuiteKeyDao.ListById(ctx, req.ProjectId, scriptSuiteIdList)
+	if err != nil {
+		return nil, err
+	}
+	for _, scriptSuiteKeyItem := range scriptSuiteKeyItemList {
+		scriptSuiteTitleMap[scriptSuiteKeyItem.ScriptSuiteId] = scriptSuiteKeyItem.ScriptSuiteName
+	}
+	earthlyActionTitleMap := map[string]string{}
+	actionItemList, err := earthly_dao.ActionDao.ListById(ctx, req.ProjectId, earthlyActionIdList)
+	if err != nil {
+		return nil, err
+	}
+	for _, actionItem := range actionItemList {
+		earthlyActionTitleMap[actionItem.ActionId] = actionItem.BasicInfo.ActionName
+	}
+	//补充title
+	for _, alarm := range alarmList {
+		issueDependHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependHitInfo)
+		if ok {
+			title := issueTitleMap[issueDependHitInfo.IssueDependHitInfo.IssueId]
+			alarm.Title = title + " 被依赖数量超过阈值"
+		}
+		issueDependAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependAlertInfo)
+		if ok {
+			title := issueTitleMap[issueDependAlertInfo.IssueDependAlertInfo.IssueId]
+			alarm.Title = title + " 被依赖数量超过阈值"
+		}
+		issueDelayHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayHitInfo)
+		if ok {
+			title := issueTitleMap[issueDelayHitInfo.IssueDelayHitInfo.IssueId]
+			alarm.Title = title + " 超时未完成"
+		}
+		issueDelayAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayAlertInfo)
+		if ok {
+			title := issueTitleMap[issueDelayAlertInfo.IssueDelayAlertInfo.IssueId]
+			alarm.Title = title + " 超时未完成"
+		}
+		issueReOpenHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenHitInfo)
+		if ok {
+			title := issueTitleMap[issueReOpenHitInfo.IssueReOpenHitInfo.IssueId]
+			alarm.Title = title + " 重新打开次数超过阈值"
+		}
+		issueReOpenAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenAlertInfo)
+		if ok {
+			title := issueTitleMap[issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId]
+			alarm.Title = title + " 重新打开次数超过阈值"
+		}
+		scriptErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_ScriptErrorHitInfo)
+		if ok {
+			title := scriptSuiteTitleMap[scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId]
+			alarm.Title = title + " 执行失败"
+		}
+		earthlyErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_EarthlyErrorHitInfo)
+		if ok {
+			earthlyActionIdList = append(earthlyActionIdList, earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId)
+			title := earthlyActionTitleMap[earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId]
+			alarm.Title = title + " 执行失败"
+		}
+	}
+
 	return &project_alarm_api.ListAlarmResponse{
 		Code:       project_alarm_api.ListAlarmResponse_CODE_OK,
 		TotalCount: count,

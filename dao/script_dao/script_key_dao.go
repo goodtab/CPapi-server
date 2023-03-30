@@ -71,6 +71,19 @@ func (db *_ScriptSuiteKeyDao) List(ctx context.Context, projectId string, offset
 	return retList, err
 }
 
+func (db *_ScriptSuiteKeyDao) ListById(ctx context.Context, projectId string, scriptSuiteIdList []string) ([]*ScriptSuiteKeyDbItem, error) {
+	if len(scriptSuiteIdList) == 0 {
+		return []*ScriptSuiteKeyDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": scriptSuiteIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ScriptSuiteKeyDbItem{}
+	cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_ScriptSuiteKeyDao) Exist(ctx context.Context, projectId, scriptSuiteId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": scriptSuiteId, "projectId": projectId})
 	return count > 0, err

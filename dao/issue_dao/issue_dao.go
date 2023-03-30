@@ -238,6 +238,51 @@ func (db *_IssueDao) List(ctx context.Context, projectId string, listParam *proj
 	return retList, err
 }
 
+// 列出未关闭的，并且dependCount>0的issue
+func (db *_IssueDao) ListByDependMe(ctx context.Context, projectId string) ([]*IssueInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{
+		"projectId":     projectId,
+		"dependMeCount": bson.M{"$gt": 0},
+		"state":         bson.M{"$ne": uint32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)},
+	})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*IssueInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+// 列出未关闭的, 并且设置了deadLineTime的issue
+func (db *_IssueDao) ListByDeadLineTime(ctx context.Context, projectId string) ([]*IssueInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{
+		"projectId":       projectId,
+		"hasDeadLineTime": true,
+		"state":           bson.M{"$ne": uint32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)},
+	})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*IssueInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+// 列出未关闭的，并且reopenCount>0的issue
+func (db *_IssueDao) ListByReOpen(ctx context.Context, projectId string) ([]*IssueInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{
+		"projectId":   projectId,
+		"reOpenCount": bson.M{"$gt": 0},
+		"state":       bson.M{"$ne": uint32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)},
+	})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*IssueInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 type IssueIdDbItem struct {
 	IssueId string `bson:"_id"`
 }

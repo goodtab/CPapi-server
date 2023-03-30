@@ -73,6 +73,9 @@ func init() {
 	_taskTypeMap = map[string]bg_runner_core.BackGroundTask{}
 	taskClsList := []bg_runner_core.BackGroundTask{
 		&tasks.SetSourceUserMapping{},
+		&tasks.IssueDelayCheck{},
+		&tasks.ProjectIssueDependCheck{},
+		&tasks.ProjectIssueReOpenCheck{},
 	}
 	for _, taskCls := range taskClsList {
 		_taskTypeMap[taskCls.TaskType()] = taskCls

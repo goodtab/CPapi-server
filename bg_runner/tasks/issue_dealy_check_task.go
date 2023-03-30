@@ -1,0 +1,99 @@
+package tasks
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"go.uber.org/zap"
+	"google.golang.org/protobuf/proto"
+	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
+	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
+	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
+	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
+	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+)
+
+//单个issue警告级别的告警任务
+
+type IssueDelayCheck struct {
+	ProjectId string `json:"projectId"`
+	IssueId   string `json:"issueId"`
+	AlarmType uint32 `json:"alarmType"`
+}
+
+func (t *IssueDelayCheck) TaskType() string {
+	return "IssueDelayCheck"
+}
+
+func (t *IssueDelayCheck) Execute(logger *zap.Logger) error {
+	alarmId := fmt.Sprintf("%s:%d", t.IssueId, t.AlarmType)
+	configItem, err := alarm_dao.ConfigDao.Get(context.Background(), t.ProjectId)
+	if err != nil {
+		return alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+	}
+	if !configItem.EnableIssueDelayCheck {
+		return alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+	}
+	exist, err := issue_dao.IssueDao.Exist(context.Background(), t.ProjectId, t.IssueId)
+	if err != nil {
+		return err
+	}
+	if !exist {
+		return alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	issueItem, err := issue_dao.IssueDao.Get(context.Background(), t.ProjectId, t.IssueId)
+	if err != nil {
+		return err
+	}
+	if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
+		return alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+	}
+	if issueItem.HasDeadLineTime && issueItem.DeadLineTime < nowTime {
+		err = alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+		if err != nil {
+			return err
+		}
+		alarm := &project_alarm_api.Alarm{
+			AlarmId:   alarmId,
+			ProjectId: t.ProjectId,
+			TimeStamp: nowTime,
+			AlarmType: project_alarm_api.ALARM_TYPE(t.AlarmType),
+			Title:     "",
+			Content: &project_alarm_api.Alarm_IssueDelayAlertInfo{
+				IssueDelayAlertInfo: &project_alarm_api.IssueDelayAlertInfo{
+					IssueId: t.IssueId,
+				},
+			},
+		}
+		content, err := proto.Marshal(alarm)
+		if err != nil {
+			return err
+		}
+		alarmLevel := uint32(alarm_dao.ALARM_LEVEL_ALERT)
+		if t.AlarmType == uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT) {
+			alarmLevel = alarm_dao.ALARM_LEVEL_HIT
+		}
+		return alarm_dao.AlarmDao.Insert(context.Background(), &alarm_dao.AlarmDbItem{
+			AlarmId:    alarmId,
+			ProjectId:  t.ProjectId,
+			TimeStamp:  nowTime,
+			AlarmType:  t.AlarmType,
+			AlarmLevel: alarmLevel,
+			Content:    content,
+		})
+	} else {
+		return alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, alarmId)
+	}
+}
+
+func (t *IssueDelayCheck) NewInstance(jsonData []byte) (bg_runner_core.BackGroundTask, error) {
+	obj := &IssueDelayCheck{}
+	err := json.Unmarshal(jsonData, obj)
+	if err != nil {
+		return nil, err
+	}
+	return obj, nil
+}
