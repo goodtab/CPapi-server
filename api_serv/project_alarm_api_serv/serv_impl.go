@@ -151,26 +151,31 @@ func (apiImpl *ProjectAlarmApiImpl) adjustTasks(oldCfg *alarm_dao.ConfigDbItem, 
 				if err != nil {
 					return err
 				}
-				err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, nowTime+int64(newCfg.IssueDelayHitValue)*24*3600*1000, &tasks.IssueDelayCheck{
-					ProjectId: issueItem.ProjectId,
-					IssueId:   issueItem.IssueId,
-					AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT),
-				})
-				if err != nil {
-					return err
+				if issueItem.HasDeadLineTime {
+					err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, issueItem.DeadLineTime+int64(newCfg.IssueDelayHitValue)*24*3600*1000, &tasks.IssueDelayCheck{
+						ProjectId: issueItem.ProjectId,
+						IssueId:   issueItem.IssueId,
+						AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT),
+					})
+					if err != nil {
+						return err
+					}
 				}
+
 				alertTaskId := fmt.Sprintf("%s:%d", issueItem.IssueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT))
 				err = dao.BgTaskDao.RemoveTask(context.Background(), alertTaskId)
 				if err != nil {
 					return err
 				}
-				err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, nowTime+int64(newCfg.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
-					ProjectId: issueItem.ProjectId,
-					IssueId:   issueItem.IssueId,
-					AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT),
-				})
-				if err != nil {
-					return err
+				if issueItem.HasDeadLineTime {
+					err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, issueItem.DeadLineTime+int64(newCfg.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
+						ProjectId: issueItem.ProjectId,
+						IssueId:   issueItem.IssueId,
+						AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT),
+					})
+					if err != nil {
+						return err
+					}
 				}
 			}
 		}
