@@ -88,7 +88,7 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 		oldConfigItem = &alarm_dao.ConfigDbItem{}
 	}
 
-	// nowTime := time.Now().UnixNano() / 1e6
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -120,7 +120,8 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addSetConfigEvent(sessionItem, projectItem, nowTime)
 	go apiImpl.adjustTasks(oldConfigItem, req.Config)
 	return ret.(*project_alarm_api.SetConfigResponse), nil
 }

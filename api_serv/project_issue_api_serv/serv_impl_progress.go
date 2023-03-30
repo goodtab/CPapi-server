@@ -608,7 +608,8 @@ func (apiImpl *ProjectIssueApiImpl) SetDeadLineTime(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addSetDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
@@ -678,7 +679,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelDeadLineTime(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCancelDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
