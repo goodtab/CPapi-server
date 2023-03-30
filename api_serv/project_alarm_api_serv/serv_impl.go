@@ -122,7 +122,12 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 	}
 	//记录事件
 	apiImpl.addSetConfigEvent(sessionItem, projectItem, nowTime)
-	go apiImpl.adjustTasks(oldConfigItem, req.Config)
+	go func() {
+		err = apiImpl.adjustTasks(oldConfigItem, req.Config)
+		if err != nil {
+			fmt.Println(err)
+		}
+	}()
 	return ret.(*project_alarm_api.SetConfigResponse), nil
 }
 

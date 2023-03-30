@@ -65,6 +65,8 @@ func runExector(taskChan <-chan *_TaskChanItem, logger *zap.Logger, exitChan cha
 		err := taskChanItem.bgTask.Execute(logger)
 		if err == nil {
 			dao.BgTaskDao.RemoveTask(context.Background(), taskChanItem.bgTaskId)
+		} else {
+			logger.Error("exec task failed", zap.String("taskType", taskChanItem.bgTask.TaskType()), zap.Error(err))
 		}
 	}
 }
