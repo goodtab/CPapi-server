@@ -399,5 +399,37 @@ func processIssueEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		return true, nil
 	}
 
+	setDeadLineTimeEvent := &events_issue.SetDeadLineTimeEvent{}
+	if event.EventData.MessageIs(setDeadLineTimeEvent) {
+		err = event.EventData.UnmarshalTo(setDeadLineTimeEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 设置 %s %s 底线时间 %s。", event.UserDisplayName, event.ProjectName,
+			getIssueTypeStr(setDeadLineTimeEvent.IssueType), setDeadLineTimeEvent.Title, time.Unix(setDeadLineTimeEvent.DeadLineTime/1000, 0).Format("2006-01-02"))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.IssueEvCfg.SetDeadLineTime {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	cancelDeadLineTimeEvent := &events_issue.CancelDeadLineTimeEvent{}
+	if event.EventData.MessageIs(cancelDeadLineTimeEvent) {
+		err = event.EventData.UnmarshalTo(cancelDeadLineTimeEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 取消 %s %s 底线时间。", event.UserDisplayName, event.ProjectName,
+			getIssueTypeStr(cancelDeadLineTimeEvent.IssueType), cancelDeadLineTimeEvent.Title)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.IssueEvCfg.CancelDeadLineTime {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	return false, nil
 }
