@@ -91,13 +91,15 @@ func (t *ProjectIssueReOpenCheck) addAlarm(ctx context.Context, issueItem *issue
 	if alarmType == project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_REOPEN_HIT {
 		alarm.Content = &project_alarm_api.Alarm_IssueReOpenHitInfo{
 			IssueReOpenHitInfo: &project_alarm_api.IssueReOpenHitInfo{
-				IssueId: issueItem.IssueId,
+				IssueId:   issueItem.IssueId,
+				IssueType: uint32(issueItem.IssueType),
 			},
 		}
 	} else if alarmType == project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_REOPEN_ALERT {
 		alarm.Content = &project_alarm_api.Alarm_IssueReOpenAlertInfo{
 			IssueReOpenAlertInfo: &project_alarm_api.IssueReOpenAlertInfo{
-				IssueId: issueItem.IssueId,
+				IssueId:   issueItem.IssueId,
+				IssueType: uint32(issueItem.IssueType),
 			},
 		}
 	}

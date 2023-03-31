@@ -449,44 +449,35 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 	for _, alarm := range alarmList {
 		issueDependHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependHitInfo)
 		if ok {
-			title := issueTitleMap[issueDependHitInfo.IssueDependHitInfo.IssueId]
-			alarm.Title = title + " 被依赖数量超过阈值"
+			alarm.Title = issueTitleMap[issueDependHitInfo.IssueDependHitInfo.IssueId]
 		}
 		issueDependAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependAlertInfo)
 		if ok {
-			title := issueTitleMap[issueDependAlertInfo.IssueDependAlertInfo.IssueId]
-			alarm.Title = title + " 被依赖数量超过阈值"
+			alarm.Title = issueTitleMap[issueDependAlertInfo.IssueDependAlertInfo.IssueId]
 		}
 		issueDelayHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayHitInfo)
 		if ok {
-			title := issueTitleMap[issueDelayHitInfo.IssueDelayHitInfo.IssueId]
-			alarm.Title = title + " 超时未完成"
+			alarm.Title = issueTitleMap[issueDelayHitInfo.IssueDelayHitInfo.IssueId]
 		}
 		issueDelayAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDelayAlertInfo)
 		if ok {
-			title := issueTitleMap[issueDelayAlertInfo.IssueDelayAlertInfo.IssueId]
-			alarm.Title = title + " 超时未完成"
+			alarm.Title = issueTitleMap[issueDelayAlertInfo.IssueDelayAlertInfo.IssueId]
 		}
 		issueReOpenHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenHitInfo)
 		if ok {
-			title := issueTitleMap[issueReOpenHitInfo.IssueReOpenHitInfo.IssueId]
-			alarm.Title = title + " 重新打开次数超过阈值"
+			alarm.Title = issueTitleMap[issueReOpenHitInfo.IssueReOpenHitInfo.IssueId]
 		}
 		issueReOpenAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenAlertInfo)
 		if ok {
-			title := issueTitleMap[issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId]
-			alarm.Title = title + " 重新打开次数超过阈值"
+			alarm.Title = issueTitleMap[issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId]
 		}
 		scriptErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_ScriptErrorHitInfo)
 		if ok {
-			title := scriptSuiteTitleMap[scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId]
-			alarm.Title = title + " 执行失败"
+			alarm.Title = scriptSuiteTitleMap[scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId]
 		}
 		earthlyErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_EarthlyErrorHitInfo)
 		if ok {
-			earthlyActionIdList = append(earthlyActionIdList, earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId)
-			title := earthlyActionTitleMap[earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId]
-			alarm.Title = title + " 执行失败"
+			alarm.Title = earthlyActionTitleMap[earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId]
 		}
 	}
 

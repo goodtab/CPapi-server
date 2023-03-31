@@ -56,7 +56,7 @@ func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId stri
 	return nil
 }
 
-func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, reOpenCount uint32) error {
+func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, issueType, reOpenCount uint32) error {
 	cfgItem, err := alarm_dao.ConfigDao.Get(context.Background(), projectId)
 	if err != nil {
 		return nil //配置不存在
@@ -90,7 +90,8 @@ func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, reOpe
 			Title:     "",
 			Content: &project_alarm_api.Alarm_IssueReOpenAlertInfo{
 				IssueReOpenAlertInfo: &project_alarm_api.IssueReOpenAlertInfo{
-					IssueId: issueId,
+					IssueId:   issueId,
+					IssueType: issueType,
 				},
 			},
 		}
@@ -116,7 +117,8 @@ func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, reOpe
 			Title:     "",
 			Content: &project_alarm_api.Alarm_IssueReOpenHitInfo{
 				IssueReOpenHitInfo: &project_alarm_api.IssueReOpenHitInfo{
-					IssueId: issueId,
+					IssueId:   issueId,
+					IssueType: issueType,
 				},
 			},
 		}
@@ -136,7 +138,7 @@ func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, reOpe
 	return nil
 }
 
-func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, dependMeCount uint32) error {
+func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, issueType, dependMeCount uint32) error {
 	cfgItem, err := alarm_dao.ConfigDao.Get(context.Background(), projectId)
 	if err != nil {
 		return nil //配置不存在
@@ -170,7 +172,8 @@ func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, dep
 			Title:     "",
 			Content: &project_alarm_api.Alarm_IssueDependAlertInfo{
 				IssueDependAlertInfo: &project_alarm_api.IssueDependAlertInfo{
-					IssueId: issueId,
+					IssueId:   issueId,
+					IssueType: issueType,
 				},
 			},
 		}
@@ -196,7 +199,8 @@ func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, dep
 			Title:     "",
 			Content: &project_alarm_api.Alarm_IssueDependHitInfo{
 				IssueDependHitInfo: &project_alarm_api.IssueDependHitInfo{
-					IssueId: issueId,
+					IssueId:   issueId,
+					IssueType: issueType,
 				},
 			},
 		}

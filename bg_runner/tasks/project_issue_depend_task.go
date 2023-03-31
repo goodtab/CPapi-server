@@ -99,13 +99,15 @@ func (t *ProjectIssueDependCheck) addAlarm(ctx context.Context, issueItem *issue
 	if alarmType == project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DEPEND_HIT {
 		alarm.Content = &project_alarm_api.Alarm_IssueDependHitInfo{
 			IssueDependHitInfo: &project_alarm_api.IssueDependHitInfo{
-				IssueId: issueItem.IssueId,
+				IssueId:   issueItem.IssueId,
+				IssueType: uint32(issueItem.IssueType),
 			},
 		}
 	} else if alarmType == project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DEPEND_ALERT {
 		alarm.Content = &project_alarm_api.Alarm_IssueDependAlertInfo{
 			IssueDependAlertInfo: &project_alarm_api.IssueDependAlertInfo{
-				IssueId: issueItem.IssueId,
+				IssueId:   issueItem.IssueId,
+				IssueType: uint32(issueItem.IssueType),
 			},
 		}
 	}

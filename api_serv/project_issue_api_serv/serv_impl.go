@@ -733,7 +733,7 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	})
 	//检查是否触发reopen告警
 	if reOpen {
-		go apiImpl.checkReOpen(req.ProjectId, req.IssueId, issueItem.ReOpenCount+1)
+		go apiImpl.checkReOpen(req.ProjectId, req.IssueId, uint32(issueItem.IssueType), issueItem.ReOpenCount+1)
 	}
 	return ret.(*project_issue_api.ChangeStateResponse), nil
 }

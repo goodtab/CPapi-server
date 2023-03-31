@@ -62,17 +62,34 @@ func (t *IssueDelayCheck) Execute(logger *zap.Logger) error {
 		if err != nil {
 			return err
 		}
+		if t.AlarmType == uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT) {
+			hitAlarmId := fmt.Sprintf("%s:%d", t.IssueId, project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT)
+			err = alarm_dao.AlarmDao.Remove(context.Background(), t.ProjectId, hitAlarmId)
+			if err != nil {
+				return err
+			}
+		}
 		alarm := &project_alarm_api.Alarm{
 			AlarmId:   alarmId,
 			ProjectId: t.ProjectId,
 			TimeStamp: nowTime,
 			AlarmType: project_alarm_api.ALARM_TYPE(t.AlarmType),
 			Title:     "",
-			Content: &project_alarm_api.Alarm_IssueDelayAlertInfo{
-				IssueDelayAlertInfo: &project_alarm_api.IssueDelayAlertInfo{
-					IssueId: t.IssueId,
+		}
+		if t.AlarmType == uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT) {
+			alarm.Content = &project_alarm_api.Alarm_IssueDelayHitInfo{
+				IssueDelayHitInfo: &project_alarm_api.IssueDelayHitInfo{
+					IssueId:   t.IssueId,
+					IssueType: uint32(issueItem.IssueType),
 				},
-			},
+			}
+		} else {
+			alarm.Content = &project_alarm_api.Alarm_IssueDelayAlertInfo{
+				IssueDelayAlertInfo: &project_alarm_api.IssueDelayAlertInfo{
+					IssueId:   t.IssueId,
+					IssueType: uint32(issueItem.IssueType),
+				},
+			}
 		}
 		content, err := proto.Marshal(alarm)
 		if err != nil {
