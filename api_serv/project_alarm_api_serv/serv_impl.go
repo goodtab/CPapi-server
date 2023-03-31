@@ -552,5 +552,8 @@ func (apiImpl *ProjectAlarmApiImpl) RemoveAlarm(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: req.ProjectId,
+	})
 	return ret.(*project_alarm_api.RemoveAlarmResponse), nil
 }
