@@ -1064,3 +1064,96 @@ func (apiImpl *ProjectIssueApiImpl) addRemoveDependenceEvent(
 		return nil, err
 	})
 }
+
+func (apiImpl *ProjectIssueApiImpl) addSetDeadLineTimeEvent(
+	sessionItem *dao.SessionDbItem,
+	req *project_issue_api.SetDeadLineTimeRequest,
+	projectItem *project_dao.ProjectInfoDbItem,
+	issueItem *issue_dao.IssueInfoDbItem) {
+	eventData, err := anypb.New(&events_issue.SetDeadLineTimeEvent{
+		IssueId:      req.IssueId,
+		IssueType:    issueItem.IssueType,
+		Title:        issueItem.BasicInfo.Title,
+		DeadLineTime: req.DeadLineTime,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	eventType := events_api.EVENT_TYPE_EVENT_TYPE_TASK
+	refType := events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_TASK
+	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+		eventType = events_api.EVENT_TYPE_EVENT_TYPE_BUG
+		refType = events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_BUG
+	}
+	eventTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       req.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       eventType,
+			EventTime:       eventTime,
+			RefType:         refType,
+			RefId:           req.IssueId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectIssueApiImpl) addCancelDeadLineTimeEvent(
+	sessionItem *dao.SessionDbItem,
+	req *project_issue_api.CancelDeadLineTimeRequest,
+	projectItem *project_dao.ProjectInfoDbItem,
+	issueItem *issue_dao.IssueInfoDbItem) {
+	eventData, err := anypb.New(&events_issue.CancelDeadLineTimeEvent{
+		IssueId:   req.IssueId,
+		IssueType: issueItem.IssueType,
+		Title:     issueItem.BasicInfo.Title,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	eventType := events_api.EVENT_TYPE_EVENT_TYPE_TASK
+	refType := events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_TASK
+	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+		eventType = events_api.EVENT_TYPE_EVENT_TYPE_BUG
+		refType = events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_BUG
+	}
+	eventTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       req.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       eventType,
+			EventTime:       eventTime,
+			RefType:         refType,
+			RefId:           req.IssueId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}

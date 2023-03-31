@@ -546,3 +546,145 @@ func (apiImpl *ProjectIssueApiImpl) CancelRemainMinutes(ctx context.Context, req
 	})
 	return ret.(*project_issue_api.CancelRemainMinutesResponse), nil
 }
+
+func (apiImpl *ProjectIssueApiImpl) SetDeadLineTime(ctx context.Context, req *project_issue_api.SetDeadLineTimeRequest) (*project_issue_api.SetDeadLineTimeResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	if err != nil {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_NO_ISSUE,
+			ErrMsg: "工单不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin) {
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code:   project_issue_api.SetDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.IssueDao.SetDeadLineTime(sessCtx, req.ProjectId, req.IssueId, req.DeadLineTime, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_issue_api.SetDeadLineTimeResponse{
+			Code: project_issue_api.SetDeadLineTimeResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addSetDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
+	go apiImpl.adjustDelayCheckTask(req.ProjectId, req.IssueId, issueItem.State, true, req.DeadLineTime)
+	return ret.(*project_issue_api.SetDeadLineTimeResponse), nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) CancelDeadLineTime(ctx context.Context, req *project_issue_api.CancelDeadLineTimeRequest) (*project_issue_api.CancelDeadLineTimeResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	if err != nil {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_NO_ISSUE,
+			ErrMsg: "工单不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin) {
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code:   project_issue_api.CancelDeadLineTimeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.IssueDao.UnsetDeadLineTime(sessCtx, req.ProjectId, req.IssueId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_issue_api.CancelDeadLineTimeResponse{
+			Code: project_issue_api.CancelDeadLineTimeResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addCancelDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
+	go apiImpl.adjustDelayCheckTask(req.ProjectId, req.IssueId, issueItem.State, false, 0)
+	return ret.(*project_issue_api.CancelDeadLineTimeResponse), nil
+}

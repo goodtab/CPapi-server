@@ -108,6 +108,20 @@ func (db *_ActionDao) List(ctx context.Context, projectId, repoId string) ([]*Ac
 	return retList, err
 }
 
+func (db *_ActionDao) ListById(ctx context.Context, projectId string, actionIdList []string) ([]*ActionInfoDbItem, error) {
+	if len(actionIdList) == 0 {
+		return []*ActionInfoDbItem{}, nil
+	}
+	query := bson.M{"projectId": projectId, "_id": bson.M{"$in": actionIdList}}
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ActionInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_ActionDao) Remove(ctx context.Context, projectId, repoId, actionId string, updateUserId string, updateTime int64) (bool, error) {
 	result, err := db.mc.DeleteOne(ctx, bson.M{"_id": actionId, "repoId": repoId, "projectId": projectId})
 	if err != nil {

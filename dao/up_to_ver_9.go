@@ -1,0 +1,45 @@
+package dao
+
+import (
+	"context"
+	"math"
+
+	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+)
+
+type UpToVer9 struct{}
+
+func (up *UpToVer9) Exec(ctx context.Context) error {
+	//补全缺失的字段
+	err := issue_dao.IssueDao.FixMissFieldData(ctx)
+	if err != nil {
+		return err
+	}
+	projectItemList, err := project_dao.ProjectInfoDao.ListAll(ctx, 0, math.MaxInt64)
+	if err != nil {
+		return err
+	}
+	for _, projectItem := range projectItemList {
+		err = up.fixDependMeCount(ctx, projectItem.ProjectId)
+		if err != nil {
+			return err
+		}
+	}
+	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 9)
+}
+
+func (up *UpToVer9) fixDependMeCount(ctx context.Context, projectId string) error {
+	dependIssueIdList, err := issue_dao.DependDao.DistinctAllDependIssueId(ctx, projectId)
+	if err != nil {
+		return err
+	}
+	for _, dependIssueId := range dependIssueIdList {
+		issueIdList, err := issue_dao.DependDao.DistinctByDependIssue(ctx, projectId, dependIssueId)
+		if err != nil {
+			return err
+		}
+		issue_dao.IssueDao.UpdateDependMeCount(ctx, projectId, dependIssueId, len(issueIdList))
+	}
+	return nil
+}

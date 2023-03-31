@@ -542,5 +542,20 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		return true, nil
 	}
 
+	setAlarmConfigEvent := &events_project.SetAlarmConfigEvent{}
+	if event.EventData.MessageIs(setAlarmConfigEvent) {
+		err = event.EventData.UnmarshalTo(setAlarmConfigEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新预警配置 。", event.UserDisplayName, event.ProjectName)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.SetAlarmConfig {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	return false, nil
 }
