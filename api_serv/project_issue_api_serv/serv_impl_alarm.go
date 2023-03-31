@@ -43,7 +43,7 @@ func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId stri
 		return err
 	}
 	if cfgItem.EnableIssueDelayCheck && hasDeadLineTime {
-		err = dao.BgTaskDao.Insert(context.Background(), hitTaskId, nowTime, deadLineTime+int64(cfgItem.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
+		err = dao.BgTaskDao.Insert(context.Background(), alertTaskId, nowTime, deadLineTime+int64(cfgItem.IssueDelayAlertValue)*24*3600*1000, &tasks.IssueDelayCheck{
 			ProjectId: projectId,
 			IssueId:   issueId,
 			AlarmType: uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT),
