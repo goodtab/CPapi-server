@@ -19,10 +19,19 @@ func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId stri
 	if err != nil {
 		return nil //配置不存在
 	}
+
+	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+		ProjectId: projectId,
+	})
+
 	nowTime := time.Now().UnixNano() / 1e6
 
 	hitTaskId := fmt.Sprintf("%s:%d", issueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_HIT))
 	err = dao.BgTaskDao.RemoveTask(context.Background(), hitTaskId)
+	if err != nil {
+		return err
+	}
+	err = alarm_dao.AlarmDao.Remove(context.Background(), projectId, hitTaskId) //任务ID和告警ID相同
 	if err != nil {
 		return err
 	}
@@ -39,6 +48,10 @@ func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId stri
 
 	alertTaskId := fmt.Sprintf("%s:%d", issueId, uint32(project_alarm_api.ALARM_TYPE_ALARM_TYPE_ISSUE_DELAY_ALERT))
 	err = dao.BgTaskDao.RemoveTask(context.Background(), alertTaskId)
+	if err != nil {
+		return err
+	}
+	err = alarm_dao.AlarmDao.Remove(context.Background(), projectId, alertTaskId) //任务ID和告警ID相同
 	if err != nil {
 		return err
 	}

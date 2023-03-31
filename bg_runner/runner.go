@@ -30,16 +30,21 @@ func runProducer(taskChan chan<- *_TaskChanItem, exitChan chan<- error) {
 	for {
 		bgTaskItem, err := dao.BgTaskDao.GetNextTask(context.Background())
 		if err != nil {
-			time.Sleep(10 * time.Second)
+			time.Sleep(30 * time.Second)
 		} else {
-			bgTask, ok := convertBgTask(bgTaskItem.BgTaskType, []byte(bgTaskItem.BgTaskData))
-			if ok {
-				taskChan <- &_TaskChanItem{
-					bgTaskId: bgTaskItem.BgTaskId,
-					bgTask:   bgTask,
-				}
-			} else {
+			if bgTaskItem.VisibleTimeStamp-bgTaskItem.TimeStamp > 24*3600*1000 {
+				//重试1天没有成功
 				dao.BgTaskDao.RemoveTask(context.Background(), bgTaskItem.BgTaskId)
+			} else {
+				bgTask, ok := convertBgTask(bgTaskItem.BgTaskType, []byte(bgTaskItem.BgTaskData))
+				if ok {
+					taskChan <- &_TaskChanItem{
+						bgTaskId: bgTaskItem.BgTaskId,
+						bgTask:   bgTask,
+					}
+				} else {
+					dao.BgTaskDao.RemoveTask(context.Background(), bgTaskItem.BgTaskId)
+				}
 			}
 		}
 
