@@ -670,11 +670,14 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
+	reOpen := issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) && req.State != project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN) && req.State == project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS {
 			err := issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId, int32(req.State), nowTime)
@@ -708,7 +711,12 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 		if err != nil {
 			return nil, err
 		}
-
+		if reOpen {
+			err = issue_dao.IssueDao.IncReOpenCount(sessCtx, req.ProjectId, req.IssueId)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &project_issue_api.ChangeStateResponse{
 			Code: project_issue_api.ChangeStateResponse_CODE_OK,
 		}, nil
@@ -723,6 +731,10 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 		ExecUserId:  issueItem.ExecUserId,
 		CheckUserId: issueItem.CheckUserId,
 	})
+	//检查是否触发reopen告警
+	if reOpen {
+		go apiImpl.checkReOpen(req.ProjectId, req.IssueId, uint32(issueItem.IssueType), issueItem.ReOpenCount+1)
+	}
 	return ret.(*project_issue_api.ChangeStateResponse), nil
 }
 

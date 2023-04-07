@@ -34,18 +34,17 @@ func newBgTaskDao(db *mongo.Database) (*_BgTaskDao, error) {
 	return &_BgTaskDao{mc: mc}, nil
 }
 
-func (db *_BgTaskDao) Insert(ctx context.Context, bgTaskId string, task bg_runner_core.BackGroundTask) error {
+func (db *_BgTaskDao) Insert(ctx context.Context, bgTaskId string, nowTime, visibleTime int64, task bg_runner_core.BackGroundTask) error {
 	taskData, err := json.Marshal(task)
 	if err != nil {
 		return err
 	}
-	nowTime := time.Now().UnixNano() / 1e6
 	dbItem := &BgTaskDbItem{
 		BgTaskId:         bgTaskId,
 		BgTaskType:       task.TaskType(),
 		BgTaskData:       string(taskData),
 		TimeStamp:        nowTime,
-		VisibleTimeStamp: nowTime,
+		VisibleTimeStamp: visibleTime,
 	}
 	_, err = db.mc.InsertOne(ctx, dbItem)
 	return err

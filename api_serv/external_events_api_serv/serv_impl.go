@@ -592,11 +592,15 @@ func (apiImpl *ExternalEventsApiImpl) SetSourceUserPolicy(ctx context.Context, r
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err := event_dao.SourceUserDao.SetPolicy(sessCtx, req.ProjectId, req.EventSourceId, req.SourceUserName, int32(req.UserPolicy), req.MapUserId)
 		if err != nil {
@@ -608,7 +612,7 @@ func (apiImpl *ExternalEventsApiImpl) SetSourceUserPolicy(ctx context.Context, r
 		}
 		apiImpl.addSetSourceUserPolicyEvent(sessionItem, req, projectItem, eventSourceItem, sourceUserItem, mapUserDisplayName)
 		if req.UserPolicy == external_events_api.SOURCE_USER_POLICY_SOURCE_USER_POLICY_MAPPING && req.MapUserId != "" {
-			err = dao.BgTaskDao.Insert(sessCtx, uuid.NewString(), &tasks.SetSourceUserMapping{
+			err = dao.BgTaskDao.Insert(sessCtx, uuid.NewString(), nowTime, nowTime, &tasks.SetSourceUserMapping{
 				ProjectId:      req.ProjectId,
 				EventSourceId:  req.EventSourceId,
 				SourceUserName: req.SourceUserName,

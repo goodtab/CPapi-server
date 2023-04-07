@@ -30,16 +30,21 @@ func runProducer(taskChan chan<- *_TaskChanItem, exitChan chan<- error) {
 	for {
 		bgTaskItem, err := dao.BgTaskDao.GetNextTask(context.Background())
 		if err != nil {
-			time.Sleep(10 * time.Second)
+			time.Sleep(30 * time.Second)
 		} else {
-			bgTask, ok := convertBgTask(bgTaskItem.BgTaskType, []byte(bgTaskItem.BgTaskData))
-			if ok {
-				taskChan <- &_TaskChanItem{
-					bgTaskId: bgTaskItem.BgTaskId,
-					bgTask:   bgTask,
-				}
-			} else {
+			if bgTaskItem.VisibleTimeStamp-bgTaskItem.TimeStamp > 24*3600*1000 {
+				//重试1天没有成功
 				dao.BgTaskDao.RemoveTask(context.Background(), bgTaskItem.BgTaskId)
+			} else {
+				bgTask, ok := convertBgTask(bgTaskItem.BgTaskType, []byte(bgTaskItem.BgTaskData))
+				if ok {
+					taskChan <- &_TaskChanItem{
+						bgTaskId: bgTaskItem.BgTaskId,
+						bgTask:   bgTask,
+					}
+				} else {
+					dao.BgTaskDao.RemoveTask(context.Background(), bgTaskItem.BgTaskId)
+				}
 			}
 		}
 
@@ -65,6 +70,8 @@ func runExector(taskChan <-chan *_TaskChanItem, logger *zap.Logger, exitChan cha
 		err := taskChanItem.bgTask.Execute(logger)
 		if err == nil {
 			dao.BgTaskDao.RemoveTask(context.Background(), taskChanItem.bgTaskId)
+		} else {
+			logger.Error("exec task failed", zap.String("taskType", taskChanItem.bgTask.TaskType()), zap.Error(err))
 		}
 	}
 }
@@ -73,6 +80,9 @@ func init() {
 	_taskTypeMap = map[string]bg_runner_core.BackGroundTask{}
 	taskClsList := []bg_runner_core.BackGroundTask{
 		&tasks.SetSourceUserMapping{},
+		&tasks.IssueDelayCheck{},
+		&tasks.ProjectIssueDependCheck{},
+		&tasks.ProjectIssueReOpenCheck{},
 	}
 	for _, taskCls := range taskClsList {
 		_taskTypeMap[taskCls.TaskType()] = taskCls

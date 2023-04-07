@@ -10,7 +10,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//增加依赖
+// 增加依赖
 func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *project_issue_api.AddDependenceRequest) (*project_issue_api.AddDependenceResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -69,6 +69,8 @@ func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *proj
 		}, nil
 	}
 
+	newDependMeCount := uint32(0)
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -84,6 +86,15 @@ func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
+		dependMeIdList, err := issue_dao.DependDao.DistinctByDependIssue(sessCtx, req.ProjectId, req.DependIssueId)
+		if err != nil {
+			return nil, err
+		}
+		err = issue_dao.IssueDao.UpdateDependMeCount(sessCtx, req.ProjectId, req.DependIssueId, len(dependMeIdList))
+		if err != nil {
+			return nil, err
+		}
+		newDependMeCount = uint32(len(dependMeIdList))
 		return &project_issue_api.AddDependenceResponse{
 			Code: project_issue_api.AddDependenceResponse_CODE_OK,
 		}, nil
@@ -93,10 +104,11 @@ func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *proj
 	}
 	//记录事件
 	apiImpl.addAddDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.checkDependMe(req.ProjectId, req.DependIssueId, uint32(issueItem.IssueType), newDependMeCount)
 	return ret.(*project_issue_api.AddDependenceResponse), nil
 }
 
-//删除依赖
+// 删除依赖
 func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *project_issue_api.RemoveDependenceRequest) (*project_issue_api.RemoveDependenceResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -149,6 +161,8 @@ func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *p
 		}, nil
 	}
 
+	newDependMeCount := uint32(0)
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -160,6 +174,15 @@ func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *p
 		if err != nil {
 			return nil, err
 		}
+		dependMeIdList, err := issue_dao.DependDao.DistinctByDependIssue(sessCtx, req.ProjectId, req.DependIssueId)
+		if err != nil {
+			return nil, err
+		}
+		err = issue_dao.IssueDao.UpdateDependMeCount(sessCtx, req.ProjectId, req.DependIssueId, len(dependMeIdList))
+		if err != nil {
+			return nil, err
+		}
+		newDependMeCount = uint32(len(dependMeIdList))
 		return &project_issue_api.RemoveDependenceResponse{
 			Code: project_issue_api.RemoveDependenceResponse_CODE_OK,
 		}, nil
@@ -169,6 +192,7 @@ func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *p
 	}
 	//记录事件
 	apiImpl.addRemoveDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.checkDependMe(req.ProjectId, req.DependIssueId, uint32(issueItem.IssueType), newDependMeCount)
 	return ret.(*project_issue_api.RemoveDependenceResponse), nil
 }
 
