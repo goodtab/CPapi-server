@@ -8,7 +8,6 @@ var MemberRoleDao *_MemberRoleDao
 var MemberStateDao *_MemberStateDao
 var ProjectCounterDao *_ProjectCounterDao
 var ProjectInviteDao *_ProjectInviteDao
-var LocalTokenDao *_LocalTokenDao
 var LocalPermDao *_LocalPermDao
 var GoalInfoDao *_GoalInfoDao
 
@@ -34,10 +33,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ProjectInviteDao, err = newProjectInviteDao(mgoDb)
-	if err != nil {
-		return
-	}
-	LocalTokenDao, err = newLocalTokenDao(mgoDb)
 	if err != nil {
 		return
 	}
