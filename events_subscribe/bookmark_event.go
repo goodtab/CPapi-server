@@ -19,7 +19,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 创建书签分类 %s。", event.UserDisplayName, event.ProjectName, createCateEvent.CateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.CreateCate {
+			if cfgItem.eventCfg.BookMarkEvCfg.CreateCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -34,7 +34,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 更新书签分类(原分类 %s,新分类 %s)。", event.UserDisplayName, event.ProjectName, updateCateEvent.OldCateName, updateCateEvent.NewCatename)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.UpdateCate {
+			if cfgItem.eventCfg.BookMarkEvCfg.UpdateCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -49,7 +49,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 删除书签分类 %s。", event.UserDisplayName, event.ProjectName, removeCateEvent.CateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.RemoveCate {
+			if cfgItem.eventCfg.BookMarkEvCfg.RemoveCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -64,7 +64,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 在书签分类 %s 中创建书签 %s。", event.UserDisplayName, event.ProjectName, createBookMarkEvent.CateName, createBookMarkEvent.Title)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.CreateBookMark {
+			if cfgItem.eventCfg.BookMarkEvCfg.CreateBookMark {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -79,7 +79,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 在书签分类 %s 中删除书签 %s。", event.UserDisplayName, event.ProjectName, removeBookMarkEvent.CateName, removeBookMarkEvent.Title)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.RemoveBookMark {
+			if cfgItem.eventCfg.BookMarkEvCfg.RemoveBookMark {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
@@ -94,7 +94,7 @@ func processBookMarkEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 变更书签 %s 分类(原分类 %s,新分类 %s)。", event.UserDisplayName, event.ProjectName, setBookMarkCateEvent.Title, setBookMarkCateEvent.OldCateName, setBookMarkCateEvent.NewCateName)
 		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.BookMarkCfg.SetBookMarkCate {
+			if cfgItem.eventCfg.BookMarkEvCfg.SetBookMarkCate {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
