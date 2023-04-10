@@ -149,5 +149,13 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 
+	ok, err = processBookMarkEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
 	return nil
 }
