@@ -8,6 +8,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_bookmark_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/bookmark_dao"
+	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -124,7 +125,14 @@ func (apiImpl *ProjectBookMarkApiImpl) CreateBookMark(ctx context.Context, req *
 	}
 	//记录事件
 	apiImpl.addCreateBookMarkEvent(sessionItem, req, projectItem, cateItem, bookMarkId, nowTime)
-	//TODO 更新search index
+	//更新search index
+	go search_dao.BookMarkIndexDao.Update(bookMarkId, &search_dao.BookMarkIndexDbItem{
+		ProjectId: req.ProjectId,
+		TimeStamp: nowTime,
+		Title:     req.Title,
+		Content:   req.Content,
+		CateId:    req.CateId,
+	})
 	return ret.(*project_bookmark_api.CreateBookMarkResponse), nil
 }
 
@@ -382,7 +390,8 @@ func (apiImpl *ProjectBookMarkApiImpl) RemoveBookMark(ctx context.Context, req *
 	}
 	//记录事件
 	apiImpl.addRemoveBookMarkEvent(sessionItem, projectItem, bookMarkItem, cateItem, req.BookMarkId, time.Now().UnixNano()/1e6)
-	//TODO 更新search index
+	//更新search index
+	go search_dao.BookMarkIndexDao.Remove(req.BookMarkId)
 	return ret.(*project_bookmark_api.RemoveBookMarkResponse), nil
 }
 
@@ -425,6 +434,13 @@ func (apiImpl *ProjectBookMarkApiImpl) SetBookMarkCate(ctx context.Context, req 
 	}
 
 	bookMarkItem, err := bookmark_dao.BookMarkInfoDao.Get(ctx, req.ProjectId, req.BookMarkId)
+	if err != nil {
+		return &project_bookmark_api.SetBookMarkCateResponse{
+			Code:   project_bookmark_api.SetBookMarkCateResponse_CODE_NO_BOOKMARK,
+			ErrMsg: "书签不存在",
+		}, nil
+	}
+	contentItem, err := bookmark_dao.BookMarkContentDao.Get(ctx, req.BookMarkId)
 	if err != nil {
 		return &project_bookmark_api.SetBookMarkCateResponse{
 			Code:   project_bookmark_api.SetBookMarkCateResponse_CODE_NO_BOOKMARK,
@@ -499,5 +515,13 @@ func (apiImpl *ProjectBookMarkApiImpl) SetBookMarkCate(ctx context.Context, req 
 	}
 	//记录事件
 	apiImpl.addSetBookMarkCateEvent(sessionItem, projectItem, bookMarkItem, oldCateItem, newCateItem, req.BookMarkId, time.Now().UnixNano()/1e6)
+	//更新search index
+	go search_dao.BookMarkIndexDao.Update(req.BookMarkId, &search_dao.BookMarkIndexDbItem{
+		ProjectId: req.ProjectId,
+		TimeStamp: bookMarkItem.CreateTime,
+		Title:     bookMarkItem.Title,
+		Content:   contentItem.Content,
+		CateId:    req.CateId,
+	})
 	return ret.(*project_bookmark_api.SetBookMarkCateResponse), nil
 }
