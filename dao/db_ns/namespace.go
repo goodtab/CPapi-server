@@ -29,4 +29,5 @@ const (
 	DB_NS_PROJECT_CODE         = "prjcode_"
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
+	DB_NS_PROJECT_BOOKMARK     = "prjbm_"
 )

@@ -193,6 +193,9 @@ func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api
 	if evCfg.IdeaEvCfg == nil {
 		evCfg.IdeaEvCfg = &events_subscribe_api.IdeaEvCfg{}
 	}
+	if evCfg.BookMarkEvCfg == nil {
+		evCfg.BookMarkEvCfg = &events_subscribe_api.BookMarkEvCfg{}
+	}
 	return evCfg
 }
 

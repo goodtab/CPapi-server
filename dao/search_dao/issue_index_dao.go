@@ -69,7 +69,7 @@ func newIssueIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (*_Iss
 	}
 	defer existRes.Body.Close()
 	if existRes.StatusCode == 200 {
-		return &_IssueIndexDao{esClient: esClient, logger: logger}, nil
+		return &_IssueIndexDao{esClient: esClient, logger: logger, enableSearch: true}, nil
 	}
 	//创建index
 	createIndex := esClient.Indices.Create
