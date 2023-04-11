@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 
 	"github.com/elastic/go-elasticsearch/v7"
 	"go.uber.org/zap"
@@ -23,7 +22,6 @@ func setIndexDoc(docId, indexName string, esClient *elasticsearch.Client, logger
 	if err != nil {
 		return err
 	}
-	fmt.Println("update index", docId, indexName, content)
 	res, err := esClient.Update(indexName, docId, bytes.NewReader(content))
 	if err != nil {
 		return err
