@@ -69,7 +69,7 @@ func newBookMarkIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (*_
 	}
 	defer existRes.Body.Close()
 	if existRes.StatusCode == 200 {
-		return &_BookMarkIndexDao{esClient: esClient, logger: logger}, nil
+		return &_BookMarkIndexDao{esClient: esClient, logger: logger, enableSearch: true}, nil
 	}
 	//创建index
 	createIndex := esClient.Indices.Create
