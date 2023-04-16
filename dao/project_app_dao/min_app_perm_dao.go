@@ -38,6 +38,7 @@ type MinAppFsPermDbItem struct {
 
 type MinAppExtraPermDbItem struct {
 	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+	OpenBrowser         bool `bson:"openBrowser"`
 }
 
 type MinAppPermDbItem struct {
@@ -75,6 +76,7 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 		},
 		ExtraPerm: &project_app_api.MinAppExtraPerm{
 			CrossOriginIsolated: item.ExtraPerm.CrossOriginIsolated,
+			OpenBrowser:         item.ExtraPerm.OpenBrowser,
 		},
 	}
 }

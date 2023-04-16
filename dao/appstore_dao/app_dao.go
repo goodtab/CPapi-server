@@ -45,6 +45,7 @@ type AppFsPermDbItem struct {
 
 type AppExtraPermDbItem struct {
 	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+	OpenBrowser         bool `bson:"openBrowser"`
 }
 
 type AppPermDbItem struct {
@@ -114,6 +115,7 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 			},
 			ExtraPerm: &appstore_api.AppExtraPerm{
 				CrossOriginIsolated: item.AppPerm.ExtraPerm.CrossOriginIsolated,
+				OpenBrowser:         item.AppPerm.ExtraPerm.OpenBrowser,
 			},
 		},
 		FileId:     item.FileId,
