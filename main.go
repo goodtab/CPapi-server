@@ -36,6 +36,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
 	"jihulab.com/linksaas/proto-gen-go/project_award_api"
 	"jihulab.com/linksaas/proto-gen-go/project_book_shelf_api"
+	"jihulab.com/linksaas/proto-gen-go/project_bookmark_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
@@ -76,6 +77,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_award_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_book_shelf_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_bookmark_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_channel_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
@@ -167,6 +169,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 	project_alarm_api.RegisterProjectAlarmApiServer(grpcServer, &project_alarm_api_serv.ProjectAlarmApiImpl{})
+	project_bookmark_api.RegisterProjectBookMarkApiServer(grpcServer, &project_bookmark_api_serv.ProjectBookMarkApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))

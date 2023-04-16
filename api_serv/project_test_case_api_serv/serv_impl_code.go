@@ -5,7 +5,6 @@ import (
 
 	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_test_code_api"
@@ -113,12 +112,6 @@ func (apiImpl *ProjectTestCaseApiImpl) GenTestCode(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	//获得访问令牌
-	accessToken := ""
-	tokenItem, err := project_dao.LocalTokenDao.Get(ctx, req.ProjectId)
-	if err == nil {
-		accessToken = tokenItem.Token
-	}
 
 	if apiImpl.remoteAddr == "" {
 		return &project_test_case_api.GenTestCodeResponse{
@@ -155,7 +148,6 @@ func (apiImpl *ProjectTestCaseApiImpl) GenTestCode(ctx context.Context, req *pro
 		RuleList:      ruleList,
 		MetricList:    metricList,
 		ProjectId:     req.ProjectId,
-		AccessToken:   accessToken,
 		Lang:          req.Lang,
 		FrameWork:     req.FrameWork,
 	})

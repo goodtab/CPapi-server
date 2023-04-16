@@ -68,7 +68,7 @@ func newChannelMsgIndexDao(esClient *elasticsearch.Client, logger *zap.Logger) (
 	}
 	defer existRes.Body.Close()
 	if existRes.StatusCode == 200 {
-		return &_ChannelMsgIndexDao{esClient: esClient, logger: logger}, nil
+		return &_ChannelMsgIndexDao{esClient: esClient, logger: logger, enableSearch: true}, nil
 	}
 	//创建index
 	createIndex := esClient.Indices.Create
