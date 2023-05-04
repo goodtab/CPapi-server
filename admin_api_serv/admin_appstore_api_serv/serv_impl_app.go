@@ -136,6 +136,7 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 				},
 				ExtraPerm: appstore_dao.AppExtraPermDbItem{
 					CrossOriginIsolated: req.AppPerm.ExtraPerm.CrossOriginIsolated,
+					OpenBrowser:         req.AppPerm.ExtraPerm.OpenBrowser,
 				},
 			},
 			FileId:     req.FileId,
@@ -516,6 +517,7 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 			},
 			ExtraPerm: appstore_dao.AppExtraPermDbItem{
 				CrossOriginIsolated: req.AppPerm.ExtraPerm.CrossOriginIsolated,
+				OpenBrowser:         req.AppPerm.ExtraPerm.OpenBrowser,
 			},
 		})
 		if err != nil {

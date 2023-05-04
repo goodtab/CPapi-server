@@ -21,6 +21,7 @@ type UserAppFsPermDbItem struct {
 
 type UserAppExtraPermDbItem struct {
 	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
+	OpenBrowser         bool `bson:"openBrowser"`
 }
 
 type UserAppPermDbItem struct {
@@ -41,6 +42,7 @@ func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
 		},
 		ExtraPerm: &user_app_api.UserAppExtraPerm{
 			CrossOriginIsolated: item.ExtraPerm.CrossOriginIsolated,
+			OpenBrowser:         item.ExtraPerm.OpenBrowser,
 		},
 	}
 }

@@ -146,6 +146,7 @@ func (apiImpl *UserAppApiImpl) SetUserAppPerm(ctx context.Context, req *user_app
 		},
 		ExtraPerm: user_app_dao.UserAppExtraPermDbItem{
 			CrossOriginIsolated: req.Perm.ExtraPerm.CrossOriginIsolated,
+			OpenBrowser:         req.Perm.ExtraPerm.OpenBrowser,
 		},
 	})
 	if err != nil {
