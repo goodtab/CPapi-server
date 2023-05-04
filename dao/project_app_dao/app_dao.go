@@ -90,3 +90,19 @@ func (db *_AppDao) Remove(ctx context.Context, projectId string, appId string) e
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": appId, "basicInfo.projectId": projectId})
 	return err
 }
+
+func (db *_AppDao) ListInstallProject(ctx context.Context, projectIdList []string, appIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "basicInfo.projectId",
+		bson.M{
+			"basicInfo.projectId":   bson.M{"$in": projectIdList},
+			"basicInfo.appOpenType": project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE,
+			"basicInfo.appUrl":      appIdInStore})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}
