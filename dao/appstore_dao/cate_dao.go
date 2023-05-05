@@ -5,6 +5,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -48,7 +49,7 @@ func (db *_CateDao) Count(ctx context.Context, parentCateId string, level uint32
 }
 
 func (db *_CateDao) List(ctx context.Context, parentCateId string, level uint32) ([]*CateDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"parentCateId": parentCateId, "level": level})
+	cursor, err := db.mc.Find(ctx, bson.M{"parentCateId": parentCateId, "level": level}, options.Find().SetSort(bson.M{"_id": 1}))
 	if err != nil {
 		return nil, err
 	}
