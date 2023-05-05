@@ -41,6 +41,28 @@ func (apiImpl *UserAppApiImpl) List(ctx context.Context, req *user_app_api.ListR
 	}, nil
 }
 
+func (apiImpl *UserAppApiImpl) QueryInStore(ctx context.Context, req *user_app_api.QueryInStoreRequest) (*user_app_api.QueryInStoreResponse, error) {
+	emptyList := []string{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_app_api.QueryInStoreResponse{
+			Code:      user_app_api.QueryInStoreResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			AppIdList: emptyList,
+		}, nil
+	}
+
+	appIdList, err := user_app_dao.AppDao.QueryAppInStore(ctx, sessionItem.UserId, req.AppIdInStore)
+	if err != nil {
+		return nil, err
+	}
+	return &user_app_api.QueryInStoreResponse{
+		Code:      user_app_api.QueryInStoreResponse_CODE_OK,
+		AppIdList: appIdList,
+	}, nil
+}
+
 func (apiImpl *UserAppApiImpl) Add(ctx context.Context, req *user_app_api.AddRequest) (*user_app_api.AddResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

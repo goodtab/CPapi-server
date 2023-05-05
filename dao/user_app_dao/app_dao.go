@@ -85,3 +85,21 @@ func (db *_AppDao) Remove(ctx context.Context, userId string, appId string) erro
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": appId, "userId": userId})
 	return err
 }
+
+func (db *_AppDao) ExistAppIdInStore(ctx context.Context, userId, appIdInStore string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId, "basicInfo.appIdInStore": appIdInStore})
+	return count > 0, err
+}
+
+func (db *_AppDao) QueryAppInStore(ctx context.Context, userId, appIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "_id",
+		bson.M{"userId": userId, "basicInfo.appIdInStore": appIdInStore})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}
