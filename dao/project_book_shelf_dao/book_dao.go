@@ -89,3 +89,32 @@ func (db *_BookDao) Remove(ctx context.Context, projectId, bookId string) error 
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": bookId, "projectId": projectId})
 	return err
 }
+
+func (db *_BookDao) QueryByStoreFileId(ctx context.Context, projectId, fileIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId, "inStore": true, "fileLocId": fileIdInStore})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}
+
+func (db *_BookDao) ListInstallProject(ctx context.Context, projectIdList []string, fileIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "projectId",
+		bson.M{
+			"projectId": bson.M{"$in": projectIdList},
+			"inStore":   true,
+			"fileLocId": fileIdInStore,
+		})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}

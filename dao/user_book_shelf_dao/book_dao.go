@@ -91,7 +91,7 @@ func (db *_BookDao) Remove(ctx context.Context, userId, bookId string) error {
 }
 
 func (db *_BookDao) QueryByStoreFileId(ctx context.Context, userId, fileIdInStore string) ([]string, error) {
-	idList, err := db.mc.Distinct(ctx, "_id", bson.M{"userId": userId, "fileLocId": fileIdInStore})
+	idList, err := db.mc.Distinct(ctx, "_id", bson.M{"userId": userId, "inStore": true, "fileLocId": fileIdInStore})
 	if err != nil {
 		return nil, err
 	}

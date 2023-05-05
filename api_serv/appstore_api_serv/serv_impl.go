@@ -257,7 +257,7 @@ func (apiImpl *AppstoreApiImpl) GetInstallInfo(ctx context.Context, req *appstor
 	if !exist {
 		return &appstore_api.GetInstallInfoResponse{
 			Code:        appstore_api.GetInstallInfoResponse_CODE_NO_APP,
-			ErrMsg:      "会话不存在",
+			ErrMsg:      "应用不存在",
 			InstallInfo: emptyInfo,
 		}, nil
 	}

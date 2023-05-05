@@ -243,6 +243,46 @@ func (apiImpl *ProjectBookShelfApiImpl) ListBook(ctx context.Context, req *proje
 	}, nil
 }
 
+func (apiImpl *ProjectBookShelfApiImpl) QueryByFileId(ctx context.Context, req *project_book_shelf_api.QueryByFileIdRequest) (*project_book_shelf_api.QueryByFileIdResponse, error) {
+	emptyList := []string{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_book_shelf_api.QueryByFileIdResponse{
+			Code:       project_book_shelf_api.QueryByFileIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			BookIdList: emptyList,
+		}, nil
+	}
+	//检测权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_book_shelf_api.QueryByFileIdResponse{
+			Code:       project_book_shelf_api.QueryByFileIdResponse_CODE_NO_PROJECT,
+			ErrMsg:     "项目不存在",
+			BookIdList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_book_shelf_api.QueryByFileIdResponse{
+			Code:       project_book_shelf_api.QueryByFileIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			BookIdList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	bookIdList, err := project_book_shelf_dao.BookDao.QueryByStoreFileId(ctx, req.ProjectId, req.FileIdInStore)
+	if err != nil {
+		return nil, err
+	}
+
+	return &project_book_shelf_api.QueryByFileIdResponse{
+		Code:       project_book_shelf_api.QueryByFileIdResponse_CODE_OK,
+		BookIdList: bookIdList,
+	}, nil
+}
+
 func (apiImpl *ProjectBookShelfApiImpl) GetBook(ctx context.Context, req *project_book_shelf_api.GetBookRequest) (*project_book_shelf_api.GetBookResponse, error) {
 	emptyInfo := &project_book_shelf_api.BookInfo{}
 
