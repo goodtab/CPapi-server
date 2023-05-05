@@ -45,7 +45,7 @@ func (apiImpl *ProjectBookShelfApiImpl) SetReadLoc(ctx context.Context, req *pro
 	if !exist {
 		return &project_book_shelf_api.SetReadLocResponse{
 			Code:   project_book_shelf_api.SetReadLocResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 		}, nil
 	}
 	dbSess, err := dao.StartSession()
@@ -105,7 +105,7 @@ func (apiImpl *ProjectBookShelfApiImpl) GetReadLoc(ctx context.Context, req *pro
 	if !exist {
 		return &project_book_shelf_api.GetReadLocResponse{
 			Code:   project_book_shelf_api.GetReadLocResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 		}, nil
 	}
 

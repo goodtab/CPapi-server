@@ -51,14 +51,21 @@ func (apiImpl *ProjectBookShelfApiImpl) AddBook(ctx context.Context, req *projec
 		}, nil
 	}
 	//检查对应文件是否存在
-	exist, err := fs_dao.FsFileDao.Exist(ctx, projectItem.EbookFsId, req.FileId)
+	fsId := projectItem.EbookFsId
+	if req.InStore {
+		fsId, err = fs_dao.GlobalFsDao.GetBookStoreFs(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
+	exist, err := fs_dao.FsFileDao.Exist(ctx, fsId, req.FileId)
 	if err != nil {
 		return nil, err
 	}
 	if !exist {
 		return &project_book_shelf_api.AddBookResponse{
 			Code:   project_book_shelf_api.AddBookResponse_CODE_NO_BOOK_FILE,
-			ErrMsg: "书本文件不存在",
+			ErrMsg: "书籍文件不存在",
 		}, nil
 	}
 
@@ -79,6 +86,7 @@ func (apiImpl *ProjectBookShelfApiImpl) AddBook(ctx context.Context, req *projec
 			FileLocId:    req.FileId,
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
+			InStore:      req.InStore,
 		})
 		if err != nil {
 			return nil, err
@@ -133,14 +141,17 @@ func (apiImpl *ProjectBookShelfApiImpl) UpdateBook(ctx context.Context, req *pro
 		}, nil
 	}
 
-	exist, err := project_book_shelf_dao.BookDao.Exist(ctx, req.ProjectId, req.BookId)
+	bookItem, err := project_book_shelf_dao.BookDao.Get(ctx, req.ProjectId, req.BookId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_book_shelf_api.UpdateBookResponse{
 			Code:   project_book_shelf_api.UpdateBookResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
+		}, nil
+	}
+	if bookItem.InStore {
+		return &project_book_shelf_api.UpdateBookResponse{
+			Code:   project_book_shelf_api.UpdateBookResponse_CODE_NOT_ALLOW,
+			ErrMsg: "不允许修改书籍标题",
 		}, nil
 	}
 
@@ -265,7 +276,7 @@ func (apiImpl *ProjectBookShelfApiImpl) GetBook(ctx context.Context, req *projec
 	if err != nil {
 		return &project_book_shelf_api.GetBookResponse{
 			Code:   project_book_shelf_api.GetBookResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 			Info:   emptyInfo,
 		}, nil
 	}
@@ -327,7 +338,7 @@ func (apiImpl *ProjectBookShelfApiImpl) RemoveBook(ctx context.Context, req *pro
 	if err != nil {
 		return &project_book_shelf_api.RemoveBookResponse{
 			Code:   project_book_shelf_api.RemoveBookResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 		}, nil
 	}
 

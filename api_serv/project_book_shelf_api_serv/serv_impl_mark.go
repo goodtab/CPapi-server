@@ -44,7 +44,7 @@ func (apiImpl *ProjectBookShelfApiImpl) AddMark(ctx context.Context, req *projec
 	if !exist {
 		return &project_book_shelf_api.AddMarkResponse{
 			Code:   project_book_shelf_api.AddMarkResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 		}, nil
 	}
 
@@ -116,7 +116,7 @@ func (apiImpl *ProjectBookShelfApiImpl) ListMark(ctx context.Context, req *proje
 	if !exist {
 		return &project_book_shelf_api.ListMarkResponse{
 			Code:     project_book_shelf_api.ListMarkResponse_CODE_NO_BOOK,
-			ErrMsg:   "书本不存在",
+			ErrMsg:   "书籍不存在",
 			InfoList: emptyList,
 		}, nil
 	}
@@ -190,7 +190,7 @@ func (apiImpl *ProjectBookShelfApiImpl) GetMark(ctx context.Context, req *projec
 	if !exist {
 		return &project_book_shelf_api.GetMarkResponse{
 			Code:   project_book_shelf_api.GetMarkResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 			Info:   emptyInfo,
 		}, nil
 	}
@@ -249,7 +249,7 @@ func (apiImpl *ProjectBookShelfApiImpl) RemoveMark(ctx context.Context, req *pro
 	if !exist {
 		return &project_book_shelf_api.RemoveMarkResponse{
 			Code:   project_book_shelf_api.RemoveMarkResponse_CODE_NO_BOOK,
-			ErrMsg: "书本不存在",
+			ErrMsg: "书籍不存在",
 		}, nil
 	}
 	markItem, err := project_book_shelf_dao.MarkDao.Get(ctx, req.ProjectId, req.BookId, req.MarkId)

@@ -17,6 +17,7 @@ type BookInfoDbItem struct {
 	FileLocId    string `bson:"fileLocId"`
 	CreateUserId string `bson:"createUserId"`
 	CreateTime   int64  `bson:"createTime"`
+	InStore      bool   `bson:"inStore"`
 }
 
 func (item *BookInfoDbItem) ToBookInfo() *project_book_shelf_api.BookInfo {
@@ -26,6 +27,7 @@ func (item *BookInfoDbItem) ToBookInfo() *project_book_shelf_api.BookInfo {
 		FileLocId:    item.FileLocId,
 		CreateUserId: item.CreateUserId,
 		CreateTime:   item.CreateTime,
+		InStore:      item.InStore,
 	}
 }
 
