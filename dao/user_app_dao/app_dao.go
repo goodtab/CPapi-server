@@ -90,3 +90,16 @@ func (db *_AppDao) ExistAppIdInStore(ctx context.Context, userId, appIdInStore s
 	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId, "basicInfo.appIdInStore": appIdInStore})
 	return count > 0, err
 }
+
+func (db *_AppDao) QueryAppInStore(ctx context.Context, userId, appIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "_id",
+		bson.M{"userId": userId, "basicInfo.appIdInStore": appIdInStore})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}

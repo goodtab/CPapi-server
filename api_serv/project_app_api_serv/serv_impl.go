@@ -69,6 +69,45 @@ func (apiImpl *ProjectAppApiImpl) List(ctx context.Context, req *project_app_api
 	}, nil
 }
 
+func (apiImpl *ProjectAppApiImpl) QueryInStore(ctx context.Context, req *project_app_api.QueryInStoreRequest) (*project_app_api.QueryInStoreResponse, error) {
+	emptyList := []string{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_app_api.QueryInStoreResponse{
+			Code:      project_app_api.QueryInStoreResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			AppIdList: emptyList,
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_app_api.QueryInStoreResponse{
+			Code:      project_app_api.QueryInStoreResponse_CODE_NO_PROJECT,
+			ErrMsg:    "项目不存在",
+			AppIdList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_app_api.QueryInStoreResponse{
+			Code:      project_app_api.QueryInStoreResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			AppIdList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	appIdList, err := project_app_dao.AppDao.QueryAppInStore(ctx, req.ProjectId, req.AppIdInStore)
+	if err != nil {
+		return nil, err
+	}
+	return &project_app_api.QueryInStoreResponse{
+		Code:      project_app_api.QueryInStoreResponse_CODE_OK,
+		AppIdList: appIdList,
+	}, nil
+}
+
 func (apiImpl *ProjectAppApiImpl) Add(ctx context.Context, req *project_app_api.AddRequest) (*project_app_api.AddResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

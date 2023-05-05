@@ -95,7 +95,23 @@ func (db *_AppDao) ListInstallProject(ctx context.Context, projectIdList []strin
 	idList, err := db.mc.Distinct(ctx, "basicInfo.projectId",
 		bson.M{
 			"basicInfo.projectId":   bson.M{"$in": projectIdList},
-			"basicInfo.appOpenType": project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE,
+			"basicInfo.appOpenType": int32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE),
+			"basicInfo.appUrl":      appIdInStore})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}
+
+func (db *_AppDao) QueryAppInStore(ctx context.Context, projectId, appIdInStore string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "_id",
+		bson.M{
+			"basicInfo.projectId":   projectId,
+			"basicInfo.appOpenType": int32(project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE),
 			"basicInfo.appUrl":      appIdInStore})
 	if err != nil {
 		return nil, err
