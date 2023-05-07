@@ -78,12 +78,13 @@ func (apiImpl *BookstoreAdminImpl) AddBook(ctx context.Context, req *bookstore_a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = bookstore_dao.BookDao.Insert(sessCtx, &bookstore_dao.BookInfoDbItem{
-			BookId:     bookId,
-			BookTitle:  req.BookTitle,
-			CateId:     req.CateId,
-			FileId:     req.FileId,
-			CreateTime: nowTime,
-			UpdateTime: nowTime,
+			BookId:      bookId,
+			BookTitle:   req.BookTitle,
+			CateId:      req.CateId,
+			FileId:      req.FileId,
+			CoverFileId: req.CoverFileId,
+			CreateTime:  nowTime,
+			UpdateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -201,6 +202,63 @@ func (apiImpl *BookstoreAdminImpl) UpdateBook(ctx context.Context, req *bookstor
 	return ret.(*bookstore_api.AdminUpdateBookResponse), nil
 }
 
+func (apiImpl *BookstoreAdminImpl) SetBookExtra(ctx context.Context, req *bookstore_api.AdminSetBookExtraRequest) (*bookstore_api.AdminSetBookExtraResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &bookstore_api.AdminSetBookExtraResponse{
+			Code:   bookstore_api.AdminSetBookExtraResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &bookstore_api.AdminSetBookExtraResponse{
+			Code:   bookstore_api.AdminSetBookExtraResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !(adminUserCfg.Perm.BookStore.AddBook || adminUserCfg.Perm.BookStore.UpdateBook) {
+		return &bookstore_api.AdminSetBookExtraResponse{
+			Code:   bookstore_api.AdminSetBookExtraResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		tocList := []bookstore_dao.TocValueDbItem{}
+		for _, toc := range req.TocList {
+			tocList = append(tocList, bookstore_dao.TocValueDbItem{
+				Level: toc.Level,
+				Value: toc.Value,
+			})
+		}
+		err = bookstore_dao.BookExtraDao.Set(sessCtx, &bookstore_dao.BookExtraInfoDBItem{
+			BookId:  req.BookId,
+			TocList: tocList,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &bookstore_api.AdminSetBookExtraResponse{
+			Code: bookstore_api.AdminSetBookExtraResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*bookstore_api.AdminSetBookExtraResponse), nil
+}
+
 func (apiImpl *BookstoreAdminImpl) RemoveBook(ctx context.Context, req *bookstore_api.AdminRemoveBookRequest) (*bookstore_api.AdminRemoveBookResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
@@ -241,6 +299,10 @@ func (apiImpl *BookstoreAdminImpl) RemoveBook(ctx context.Context, req *bookstor
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = bookstore_dao.BookDao.Remove(sessCtx, req.BookId)
+		if err != nil {
+			return nil, err
+		}
+		err = bookstore_dao.BookExtraDao.Remove(sessCtx, req.BookId)
 		if err != nil {
 			return nil, err
 		}

@@ -12,23 +12,25 @@ import (
 )
 
 type BookInfoDbItem struct {
-	BookId     string `bson:"_id"`
-	BookTitle  string `bson:"bookTitle"`
-	CateId     string `bson:"cateId"`
-	FileId     string `bson:"fileId"`
-	CreateTime int64  `bson:"createTime"`
-	UpdateTime int64  `bson:"updateTime"`
+	BookId      string `bson:"_id"`
+	BookTitle   string `bson:"bookTitle"`
+	CateId      string `bson:"cateId"`
+	FileId      string `bson:"fileId"`
+	CoverFileId string `bson:"coverFileId"`
+	CreateTime  int64  `bson:"createTime"`
+	UpdateTime  int64  `bson:"updateTime"`
 }
 
 func (item *BookInfoDbItem) ToBookInfo(cateName string) *bookstore_api.BookInfo {
 	return &bookstore_api.BookInfo{
-		BookId:     item.BookId,
-		BookTitle:  item.BookTitle,
-		CateId:     item.CateId,
-		CateName:   cateName,
-		FileId:     item.FileId,
-		CreateTime: item.CreateTime,
-		UpdateTime: item.UpdateTime,
+		BookId:      item.BookId,
+		BookTitle:   item.BookTitle,
+		CateId:      item.CateId,
+		CateName:    cateName,
+		FileId:      item.FileId,
+		CreateTime:  item.CreateTime,
+		UpdateTime:  item.UpdateTime,
+		CoverFileId: item.CoverFileId,
 	}
 }
 

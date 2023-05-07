@@ -61,6 +61,35 @@ func (apiImpl *BookstoreApiImpl) ListBook(ctx context.Context, req *bookstore_ap
 	}, nil
 }
 
+func (apiImpl *BookstoreApiImpl) GetBookExtra(ctx context.Context, req *bookstore_api.GetBookExtraRequest) (*bookstore_api.GetBookExtraResponse, error) {
+	emptyInfo := &bookstore_api.BookExtraInfo{
+		TocList: []*bookstore_api.TocValue{},
+	}
+	exist, err := bookstore_dao.BookDao.Exist(ctx, req.BookId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &bookstore_api.GetBookExtraResponse{
+			Code:      bookstore_api.GetBookExtraResponse_CODE_NO_BOOK,
+			ErrMsg:    "书籍不存在",
+			ExtraInfo: emptyInfo,
+		}, nil
+	}
+	extraItem, err := bookstore_dao.BookExtraDao.Get(ctx, req.BookId)
+	if err != nil {
+		return &bookstore_api.GetBookExtraResponse{
+			Code:      bookstore_api.GetBookExtraResponse_CODE_OK,
+			ExtraInfo: emptyInfo,
+		}, nil
+	} else {
+		return &bookstore_api.GetBookExtraResponse{
+			Code:      bookstore_api.GetBookExtraResponse_CODE_OK,
+			ExtraInfo: extraItem.ToBookExtra(),
+		}, nil
+	}
+}
+
 func (apiImpl *BookstoreApiImpl) GetInstallInfo(ctx context.Context, req *bookstore_api.GetInstallInfoRequest) (*bookstore_api.GetInstallInfoResponse, error) {
 	emptyInfo := &bookstore_api.InstallInfo{
 		ProjectList: []*bookstore_api.ProjectInstallInfo{},
