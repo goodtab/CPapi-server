@@ -23,6 +23,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
+	"jihulab.com/linksaas/proto-gen-go/bookstore_api"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
@@ -55,9 +56,11 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_app_api"
+	"jihulab.com/linksaas/proto-gen-go/user_book_shelf_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
@@ -65,6 +68,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/appstore_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
@@ -96,6 +100,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_app_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/user_book_shelf_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_kb_api_serv"
 	"jihulab.com/linksaas/server/api-server/bg_runner"
 	"jihulab.com/linksaas/server/api-server/config"
@@ -161,10 +166,12 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	robot_earthly_api.RegisterRobotEarthlyApiServer(grpcServer, robot_earthly_api_serv.NewRobotEarthlyApiImpl(servCfg.WebAddr))
 	robot_script_api.RegisterRobotScriptApiServer(grpcServer, robot_script_api_serv.NewRobotScriptApiImpl())
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
+	user_book_shelf_api.RegisterUserBookShelfApiServer(grpcServer, &user_book_shelf_api_serv.UserBookShelfApiImpl{})
 	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
+	bookstore_api.RegisterBookstoreApiServer(grpcServer, &bookstore_api_serv.BookstoreApiImpl{})
 	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
@@ -180,6 +187,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		client_cfg_api.RegisterClientCfgAdminApiServer(grpcServer, admin_client_cfg_api_serv.NewClientCfgAdminApiImpl(servCfg.Admin.UserFile))
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
+		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

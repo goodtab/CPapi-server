@@ -42,7 +42,8 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, adItem := range adItemList {
 		adList = append(adList, adItem.ToAdItem())
 	}
-	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx) //skip error check
+	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)   //skip error check
+	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx) //skip error check
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -60,10 +61,11 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectAward:     true,
 			ProjectSetting:   true,
 		},
-		CanInvite:    apiImpl.canInvite,
-		CanRegister:  apiImpl.canRegister,
-		EnableAdmin:  apiImpl.enableAdmin,
-		EnableSearch: apiImpl.enableSearch,
-		AppStoreFsId: appStoreFsId,
+		CanInvite:     apiImpl.canInvite,
+		CanRegister:   apiImpl.canRegister,
+		EnableAdmin:   apiImpl.enableAdmin,
+		EnableSearch:  apiImpl.enableSearch,
+		AppStoreFsId:  appStoreFsId,
+		BookStoreFsId: bookStoreFsId,
 	}, nil
 }
