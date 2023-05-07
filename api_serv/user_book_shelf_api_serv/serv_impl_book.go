@@ -57,6 +57,7 @@ func (apiImpl *UserBookShelfApiImpl) AddBook(ctx context.Context, req *user_book
 			UserId:       sessionItem.UserId,
 			BookTitle:    req.BookTitle,
 			FileLocId:    req.FileId,
+			CoverFileId:  req.CoverFileId,
 			CreateTime:   nowTime,
 			LastReadTime: nowTime,
 			InStore:      req.InStore,

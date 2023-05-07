@@ -84,6 +84,7 @@ func (apiImpl *ProjectBookShelfApiImpl) AddBook(ctx context.Context, req *projec
 			ProjectId:    req.ProjectId,
 			BookTitle:    req.BookTitle,
 			FileLocId:    req.FileId,
+			CoverFileId:  req.CoverFileId,
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
 			InStore:      req.InStore,
