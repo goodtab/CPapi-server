@@ -136,7 +136,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	)
-	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.ClientCfg.CanInvite, servCfg.ClientCfg.CanRegister, servCfg.Admin.Enable, len(servCfg.DataBase.Es.Addrs) > 0))
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.Admin.Enable, len(servCfg.DataBase.Es.Addrs) > 0, &servCfg.ClientCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
 	project_api.RegisterProjectApiServer(grpcServer, project_api_serv.NewProjectApiImpl(&servCfg.Restrict))
 	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})

@@ -37,6 +37,8 @@ clientCfg:
   serverAddr: "your_server_host:5000"
   canInvite: false
   canRegister: true
+  enablePubAppStore: true
+  enablePubBookStore: false
 admin:
   enable: true
   userFile: "admin_user.yaml"
