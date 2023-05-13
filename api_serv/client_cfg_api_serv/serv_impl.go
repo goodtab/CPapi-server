@@ -4,24 +4,23 @@ import (
 	"context"
 
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
+	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	canInvite    bool
-	canRegister  bool
 	enableAdmin  bool
 	enableSearch bool
+	clientCfg    *config.ClientCfg
 }
 
-func NewClientCfgApiImpl(canInvite, canRegister, enableAdmin, enableSearch bool) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(enableAdmin, enableSearch bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
 	return &ClientCfgApiImpl{
-		canInvite:    canInvite,
-		canRegister:  canRegister,
 		enableAdmin:  enableAdmin,
 		enableSearch: enableSearch,
+		clientCfg:    clientCfg,
 	}
 }
 
@@ -61,11 +60,13 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectAward:     true,
 			ProjectSetting:   true,
 		},
-		CanInvite:     apiImpl.canInvite,
-		CanRegister:   apiImpl.canRegister,
-		EnableAdmin:   apiImpl.enableAdmin,
-		EnableSearch:  apiImpl.enableSearch,
-		AppStoreFsId:  appStoreFsId,
-		BookStoreFsId: bookStoreFsId,
+		CanInvite:          apiImpl.clientCfg.CanInvite,
+		CanRegister:        apiImpl.clientCfg.CanRegister,
+		EnableAdmin:        apiImpl.enableAdmin,
+		EnableSearch:       apiImpl.enableSearch,
+		EnablePubAppStore:  apiImpl.clientCfg.EnablePubAppStore,
+		EnablePubBookStore: apiImpl.clientCfg.EnablePubBookStore,
+		AppStoreFsId:       appStoreFsId,
+		BookStoreFsId:      bookStoreFsId,
 	}, nil
 }

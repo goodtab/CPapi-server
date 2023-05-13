@@ -167,10 +167,12 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	BrokerAddr  string `yaml:"brokerAddr"`
-	ServerAddr  string `yaml:"serverAddr"`
-	CanInvite   bool   `yaml:"canInvite"`
-	CanRegister bool   `yaml:"canRegister"`
+	BrokerAddr         string `yaml:"brokerAddr"`
+	ServerAddr         string `yaml:"serverAddr"`
+	CanInvite          bool   `yaml:"canInvite"`
+	CanRegister        bool   `yaml:"canRegister"`
+	EnablePubAppStore  bool   `yaml:"enablePubAppStore"`
+	EnablePubBookStore bool   `yaml:"enablePubBookStore"`
 }
 
 type LoggingCfg struct {
