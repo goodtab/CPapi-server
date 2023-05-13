@@ -178,6 +178,9 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableServerAgent:    req.Setting.DisableServerAgent,
 			DisableExtEvent:       req.Setting.DisableExtEvent,
 			DisableAppStore:       req.Setting.DisableAppStore,
+			DisableChat:           req.Setting.DisableChat,
+			DisableKb:             req.Setting.DisableKb,
+			DisableWorkPlan:       req.Setting.DisableWorkPlan,
 		})
 		if err != nil {
 			return nil, err
