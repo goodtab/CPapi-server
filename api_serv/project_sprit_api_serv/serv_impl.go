@@ -208,6 +208,9 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	}
 	//获取状态信息
 	stateItemList, err := apiImpl.listState(ctx, req.ProjectId, spritIdList)
+	if err != nil {
+		return nil, err
+	}
 	stateItemMap := map[string]*issue_dao.SpritStateDbItem{}
 	for _, stateItem := range stateItemList {
 		stateItemMap[stateItem.SpritId] = stateItem
@@ -220,6 +223,15 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	channelItemMap := map[string]*channel_dao.ChannelInfoDbItem{}
 	for _, channelItem := range channelItemList {
 		channelItemMap[channelItem.ChannelId] = channelItem
+	}
+	//列出关注的迭代
+	watchItemList, err := issue_dao.WatchSpritInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	watchMap := map[string]bool{}
+	for _, watchItem := range watchItemList {
+		watchMap[watchItem.SpritId] = true
 	}
 	//补充成员信息
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
@@ -255,6 +267,7 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 			info.UpdateDisplayName = updateMember.DisplayName
 			info.UpdateLogoUri = updateMember.LogoUri
 		}
+		info.MyWatch = watchMap[spritItem.SpritId]
 		infoList = append(infoList, info)
 	}
 	return &project_sprit_api.ListResponse{
@@ -417,6 +430,12 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 	} else if err != nil {
 		return nil, err
 	}
+	if projectItem.Closed {
+		return &project_sprit_api.RemoveResponse{
+			Code:   project_sprit_api.RemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_sprit_api.RemoveResponse{
 			Code:   project_sprit_api.RemoveResponse_CODE_NO_PERMISSION,
@@ -456,6 +475,10 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 		if err != nil {
 			return nil, err
 		}
+		err = issue_dao.WatchSpritInfoDao.RemoveBySprit(sessCtx, req.ProjectId, req.SpritId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_sprit_api.RemoveResponse{
 			Code: project_sprit_api.RemoveResponse_CODE_OK,
 		}, nil
@@ -466,4 +489,148 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 	//记录事件
 	apiImpl.addRemoveEvent(sessionItem, projectItem, spritItem)
 	return ret.(*project_sprit_api.RemoveResponse), nil
+}
+
+func (apiImpl *ProjectSpritApiImpl) Watch(ctx context.Context, req *project_sprit_api.WatchRequest) (*project_sprit_api.WatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_sprit_api.WatchResponse{
+			Code:   project_sprit_api.WatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_sprit_api.WatchResponse{
+			Code:   project_sprit_api.WatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_sprit_api.WatchResponse{
+			Code:   project_sprit_api.WatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_sprit_api.WatchResponse{
+			Code:   project_sprit_api.WatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查迭代是否存在
+	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
+	if err != nil {
+		return &project_sprit_api.WatchResponse{
+			Code:   project_sprit_api.WatchResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	//检查是否已经关注
+	exist, err := issue_dao.WatchSpritInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.SpritId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &project_sprit_api.WatchResponse{
+			Code: project_sprit_api.WatchResponse_CODE_OK,
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.WatchSpritInfoDao.Insert(sessCtx, &issue_dao.WatchSpritInfoDbItem{
+			UserId:    sessionItem.UserId,
+			ProjectId: req.ProjectId,
+			SpritId:   req.SpritId,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_sprit_api.WatchResponse{
+			Code: project_sprit_api.WatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录日志
+	apiImpl.addWatchEvent(sessionItem, projectItem, spritItem)
+	return ret.(*project_sprit_api.WatchResponse), nil
+}
+
+func (apiImpl *ProjectSpritApiImpl) UnWatch(ctx context.Context, req *project_sprit_api.UnWatchRequest) (*project_sprit_api.UnWatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_sprit_api.UnWatchResponse{
+			Code:   project_sprit_api.UnWatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_sprit_api.UnWatchResponse{
+			Code:   project_sprit_api.UnWatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_sprit_api.UnWatchResponse{
+			Code:   project_sprit_api.UnWatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_sprit_api.UnWatchResponse{
+			Code:   project_sprit_api.UnWatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查迭代是否存在
+	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
+	if err != nil {
+		return &project_sprit_api.UnWatchResponse{
+			Code:   project_sprit_api.UnWatchResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	//检查是否已经关注
+	exist, err := issue_dao.WatchSpritInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.SpritId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_sprit_api.UnWatchResponse{
+			Code: project_sprit_api.UnWatchResponse_CODE_OK,
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.WatchSpritInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.SpritId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_sprit_api.UnWatchResponse{
+			Code: project_sprit_api.UnWatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUnWatchEvent(sessionItem, projectItem, spritItem)
+	return ret.(*project_sprit_api.UnWatchResponse), nil
 }
