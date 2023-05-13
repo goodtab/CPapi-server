@@ -191,10 +191,41 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	if err != nil {
 		return nil, err
 	}
-	spritItemList, err := issue_dao.SpritDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+	//列出关注的迭代
+	watchItemList, err := issue_dao.WatchSpritInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
+	tmpSpritIdList := []string{}
+	watchMap := map[string]bool{}
+	for _, watchItem := range watchItemList {
+		watchMap[watchItem.SpritId] = true
+		tmpSpritIdList = append(tmpSpritIdList, watchItem.SpritId)
+	}
+
+	var spritItemList []*issue_dao.SpritInfoDbItem
+	if req.FilterByWatch {
+		count = uint32(len(tmpSpritIdList))
+		start := req.Offset
+		if start >= count {
+			start = count - 1
+		}
+		end := start + req.Limit
+		if end > count {
+			end = count
+		}
+		tmpSpritIdList = tmpSpritIdList[start:end]
+		spritItemList, err = issue_dao.SpritDao.ListById(ctx, req.ProjectId, tmpSpritIdList)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		spritItemList, err = issue_dao.SpritDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	spritIdList := []string{}
 	memberUserIdList := []string{}
 	channelIdList := []string{}
@@ -224,15 +255,7 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	for _, channelItem := range channelItemList {
 		channelItemMap[channelItem.ChannelId] = channelItem
 	}
-	//列出关注的迭代
-	watchItemList, err := issue_dao.WatchSpritInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	watchMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchMap[watchItem.SpritId] = true
-	}
+
 	//补充成员信息
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
 	if err != nil {
