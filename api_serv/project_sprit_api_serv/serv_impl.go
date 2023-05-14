@@ -206,18 +206,22 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	var spritItemList []*issue_dao.SpritInfoDbItem
 	if req.FilterByWatch {
 		count = uint32(len(tmpSpritIdList))
-		start := req.Offset
-		if start >= count {
-			start = count - 1
-		}
-		end := start + req.Limit
-		if end > count {
-			end = count
-		}
-		tmpSpritIdList = tmpSpritIdList[start:end]
-		spritItemList, err = issue_dao.SpritDao.ListById(ctx, req.ProjectId, tmpSpritIdList)
-		if err != nil {
-			return nil, err
+		if count == 0 {
+			spritItemList = []*issue_dao.SpritInfoDbItem{}
+		} else {
+			start := req.Offset
+			if start >= count {
+				start = count - 1
+			}
+			end := start + req.Limit
+			if end > count {
+				end = count
+			}
+			tmpSpritIdList = tmpSpritIdList[start:end]
+			spritItemList, err = issue_dao.SpritDao.ListById(ctx, req.ProjectId, tmpSpritIdList)
+			if err != nil {
+				return nil, err
+			}
 		}
 	} else {
 		spritItemList, err = issue_dao.SpritDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
