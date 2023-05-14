@@ -417,6 +417,12 @@ func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_
 			chanTitle = chanItemList[0].BasicInfo.ChannelName
 		}
 	}
+
+	myWatch, err := issue_dao.WatchSpritInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.SpritId)
+	if err != nil {
+		return nil, err
+	}
+
 	info := spritItem.ToSpritInfo(taskCount, bugCount, chanTitle)
 	createMember, ok := memberInfoMap[spritItem.CreateUserId]
 	if ok {
@@ -428,6 +434,7 @@ func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_
 		info.UpdateDisplayName = updateMember.DisplayName
 		info.UpdateLogoUri = updateMember.LogoUri
 	}
+	info.MyWatch = myWatch
 
 	return &project_sprit_api.GetResponse{
 		Code: project_sprit_api.GetResponse_CODE_OK,
