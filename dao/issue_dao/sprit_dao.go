@@ -102,9 +102,20 @@ func (db *_SpritDao) Count(ctx context.Context, projectId string) (uint32, error
 	count, err := db.mc.CountDocuments(ctx, bson.M{"projectId": projectId})
 	return uint32(count), err
 }
+
 func (db *_SpritDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*SpritInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId},
 		options.Find().SetSort(bson.M{"updateTime": -1}).SetSkip(offset).SetLimit(limit))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*SpritInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_SpritDao) ListById(ctx context.Context, projectId string, sprintIdList []string) ([]*SpritInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": sprintIdList}})
 	if err != nil {
 		return nil, err
 	}

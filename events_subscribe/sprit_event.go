@@ -62,6 +62,38 @@ func processSpritEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		return true, nil
 	}
 
+	watchEvent := &events_sprit.WatchEvent{}
+	if event.EventData.MessageIs(watchEvent) {
+		err = event.EventData.UnmarshalTo(watchEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 关注迭代 %s(%s至%s)。", event.UserDisplayName, event.ProjectName, watchEvent.Title,
+			time.Unix(watchEvent.StartTime/1000, 0).Format("2006-01-02"), time.Unix(watchEvent.EndTime/1000, 0).Format("2006-01-02"))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.SpritEvCfg.Watch {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	unWatchEvent := &events_sprit.UnWatchEvent{}
+	if event.EventData.MessageIs(unWatchEvent) {
+		err = event.EventData.UnmarshalTo(unWatchEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 取消关注迭代 %s(%s至%s)。", event.UserDisplayName, event.ProjectName, unWatchEvent.Title,
+			time.Unix(unWatchEvent.StartTime/1000, 0).Format("2006-01-02"), time.Unix(unWatchEvent.EndTime/1000, 0).Format("2006-01-02"))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.SpritEvCfg.UnWatch {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	linkDocEvent := &events_sprit.LinkDocEvent{}
 	if event.EventData.MessageIs(linkDocEvent) {
 		err = event.EventData.UnmarshalTo(linkDocEvent)
