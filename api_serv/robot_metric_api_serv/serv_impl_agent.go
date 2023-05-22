@@ -21,7 +21,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//上传监控目标
+// 上传监控目标
 func (apiImpl *RobotMetricApiImpl) UploadMetric(ctx context.Context, req *robot_metric_api.UploadMetricRequest) (*robot_metric_api.UploadMetricResponse, error) {
 	nowTime := time.Now().UnixNano() / 1e6
 	if math.Abs(float64(nowTime)-float64(req.TimeStamp)) > (60.0 * 1000.0) { //时间相差一分钟以上
@@ -135,7 +135,7 @@ func (apiImpl *RobotMetricApiImpl) UploadMetric(ctx context.Context, req *robot_
 	return ret.(*robot_metric_api.UploadMetricResponse), nil
 }
 
-//发送监控目标数据
+// 发送监控目标数据
 func (apiImpl *RobotMetricApiImpl) SendMetricData(ctx context.Context, req *robot_metric_api.SendMetricDataRequest) (*robot_metric_api.SendMetricDataResponse, error) {
 	nowTime := time.Now().UnixNano() / 1e6
 	if math.Abs(float64(nowTime)-float64(req.TimeStamp)) > (60.0 * 1000.0) { //时间相差一分钟以上
@@ -220,7 +220,7 @@ func (apiImpl *RobotMetricApiImpl) SendMetricData(ctx context.Context, req *robo
 	}, nil
 }
 
-//发送告警
+// 发送告警
 func (apiImpl *RobotMetricApiImpl) SendAlarm(ctx context.Context, req *robot_metric_api.SendAlarmRequest) (*robot_metric_api.SendAlarmResponse, error) {
 	nowTime := time.Now().UnixNano() / 1e6
 	if math.Abs(float64(nowTime)-float64(req.TimeStamp)) > (60.0 * 1000.0) { //时间相差一分钟以上
@@ -349,7 +349,6 @@ func (apiImpl *RobotMetricApiImpl) SendAlarm(ctx context.Context, req *robot_met
 				ChannelId: memberItem.ReminderChannelId,
 				ProjectId: req.ProjectId,
 				BasicMsg: channel_dao.BasicMsgDbItem{
-					RefMsgId: "",
 					RemindInfo: channel_dao.MsgReminderInfoDbItem{
 						ReminderAll:       false,
 						ExtraReminderList: []string{},

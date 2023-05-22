@@ -25,7 +25,6 @@ func (item MsgReminderInfoDbItem) ToRemindInfo() *project_channel_api.MsgReminde
 }
 
 type BasicMsgDbItem struct {
-	RefMsgId   string                `bson:"refMsgId"`
 	RemindInfo MsgReminderInfoDbItem `bson:"remindInfo"`
 	LinkType   int32                 `bson:"linkType"`
 	LinkDestId string                `bson:"linkDestId"`
@@ -42,6 +41,7 @@ type MsgDbItem struct {
 	SendTime      int64          `bson:"sendTime"`
 	HasUpdateTime bool           `bson:"hasUpdateTime"`
 	UpdateTime    int64          `bson:"updateTime"`
+	ReplyCount    uint32         `bson:"replyCount"`
 }
 
 func (item *MsgDbItem) ToMsg(msgContent, logoUri, displayName string) *project_channel_api.Msg {
@@ -51,7 +51,6 @@ func (item *MsgDbItem) ToMsg(msgContent, logoUri, displayName string) *project_c
 		ChannelId: item.ChannelId,
 		BasicMsg: &project_channel_api.BasicMsg{
 			MsgData:    msgContent,
-			RefMsgId:   item.BasicMsg.RefMsgId,
 			RemindInfo: item.BasicMsg.RemindInfo.ToRemindInfo(),
 			LinkType:   project_channel_api.MSG_LINK_TYPE(item.BasicMsg.LinkType),
 			LinkDestId: item.BasicMsg.LinkDestId,
@@ -63,6 +62,7 @@ func (item *MsgDbItem) ToMsg(msgContent, logoUri, displayName string) *project_c
 		SenderDisplayName: displayName,
 		HasUpdateTime:     item.HasUpdateTime,
 		UpdateTime:        item.UpdateTime,
+		ReplyCount:        item.ReplyCount,
 	}
 }
 
@@ -105,6 +105,14 @@ func (db *_MsgDao) Update(ctx context.Context, projectId, channelId, msgId strin
 	_, err := db.mc.UpdateOne(ctx,
 		bson.M{"_id": msgItemId, "projectId": projectId, "channelId": channelId},
 		bson.M{"$set": bson.M{"basicInfo": dbItem, "hasUpdateTime": true, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_MsgDao) UpdateReplyCount(ctx context.Context, projectId, channelId, msgId string, replyCount uint32) error {
+	msgItemId := db.genMsgItemId(channelId, msgId)
+	_, err := db.mc.UpdateOne(ctx,
+		bson.M{"_id": msgItemId, "projectId": projectId, "channelId": channelId},
+		bson.M{"$set": bson.M{"replyCount": replyCount}})
 	return err
 }
 

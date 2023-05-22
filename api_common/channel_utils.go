@@ -102,7 +102,6 @@ func AddReminderMsg(ctx context.Context, msgId, sendUserId string,
 			ChannelId: memberInfo.ReminderChannelId,
 			ProjectId: memberInfo.ProjectId,
 			BasicMsg: channel_dao.BasicMsgDbItem{
-				RefMsgId:   "",
 				RemindInfo: remindInfo,
 				LinkType:   int32(linkType),
 				LinkDestId: linkDestId,

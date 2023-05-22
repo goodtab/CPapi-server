@@ -41,7 +41,6 @@ func (apiImpl *ProjectChannelApiImpl) insertMsg(ctx context.Context, projectId, 
 		ProjectId: projectId,
 		ChannelId: chanItem.ChannelId,
 		BasicMsg: channel_dao.BasicMsgDbItem{
-			RefMsgId:   basicMsg.RefMsgId,
 			RemindInfo: reminderInfo,
 			LinkType:   int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_NONE),
 			LinkDestId: "",
@@ -123,18 +122,6 @@ func (apiImpl *ProjectChannelApiImpl) SendMsg(ctx context.Context, req *project_
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if req.Msg.RefMsgId != "" {
-		exist, err = channel_dao.MsgDao.Exist(ctx, req.ProjectId, req.ChannelId, req.Msg.RefMsgId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_channel_api.SendMsgResponse{
-				Code:   project_channel_api.SendMsgResponse_CODE_NO_REF_MSG,
-				ErrMsg: "引用消息不存在",
-			}, nil
-		}
-	}
 
 	nowTime := time.Now().UnixNano() / 1e6
 	msgId := uuid.NewString()
@@ -198,7 +185,6 @@ func (apiImpl *ProjectChannelApiImpl) updateMsg(ctx context.Context, projectId, 
 		ExtraReminderList: basicMsg.RemindInfo.ExtraReminderList,
 	}
 	err = channel_dao.MsgDao.Update(ctx, projectId, chanItem.ChannelId, msgId, &channel_dao.BasicMsgDbItem{
-		RefMsgId:   basicMsg.RefMsgId,
 		RemindInfo: reminderInfo,
 		LinkType:   int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_NONE),
 		LinkDestId: "",
@@ -266,18 +252,6 @@ func (apiImpl *ProjectChannelApiImpl) UpdateMsg(ctx context.Context, req *projec
 			Code:   project_channel_api.UpdateMsgResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
-	}
-	if req.Msg.RefMsgId != "" {
-		exist, err = channel_dao.MsgDao.Exist(ctx, req.ProjectId, req.ChannelId, req.Msg.RefMsgId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_channel_api.UpdateMsgResponse{
-				Code:   project_channel_api.UpdateMsgResponse_CODE_NO_REF_MSG,
-				ErrMsg: "引用消息不存在",
-			}, nil
-		}
 	}
 	//检查消息是否存在
 	msgItem, err := channel_dao.MsgDao.GetMsg(ctx, req.ProjectId, req.ChannelId, req.MsgId)
@@ -516,9 +490,6 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 	linkRobotIdList := []string{}
 	for _, msgItem := range msgItemList {
 		msgIdList = append(msgIdList, msgItem.MsgId)
-		if msgItem.BasicMsg.RefMsgId != "" {
-			msgIdList = append(msgIdList, msgItem.BasicMsg.RefMsgId)
-		}
 		if msgItem.BasicMsg.LinkDestId == "" {
 			continue
 		}
@@ -581,18 +552,7 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 			displayName = memberInfo.DisplayName
 		}
 		msgInfo := msgItem.ToMsg(msgContent, logoUri, displayName)
-		//补充ref相关内容
-		if msgItem.BasicMsg.RefMsgId != "" {
-			refMsgDataItem, ok := tmpMap[msgItem.BasicMsg.RefMsgId]
-			if ok {
-				msgInfo.RefMsgData = refMsgDataItem.Content
-				memberInfo, ok = memberInfoMap[refMsgDataItem.CreateUserId]
-				if ok {
-					msgInfo.RefUserLogoUri = memberInfo.LogoUri
-					msgInfo.RefUserDisplayName = memberInfo.DisplayName
-				}
-			}
-		}
+
 		if msgItem.BasicMsg.LinkType == int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_TASK) || msgItem.BasicMsg.LinkType == int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_BUG) {
 			destIssueItem, ok := issueItemMap[msgItem.BasicMsg.LinkDestId]
 			if ok {

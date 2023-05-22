@@ -30,6 +30,11 @@ type SettingDbItem struct {
 	DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
 	DisableWorkPlan bool `bson:"disableWorkPlan"`
+
+	//沟通相关配置
+	MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
+	DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
+	AllowReplyInDays     uint32 `bson:"allowReplyInDays"`
 }
 
 type ProjectInfoDbItem struct {
@@ -93,6 +98,9 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableChat:           item.Setting.DisableChat,
 			DisableKb:             item.Setting.DisableKb,
 			DisableWorkPlan:       item.Setting.DisableWorkPlan,
+			MinPureTextLenInChat:  item.Setting.MinPureTextLenInChat,
+			DisableWidgetInChat:   item.Setting.DisableWidgetInChat,
+			AllowReplyInDays:      item.Setting.AllowReplyInDays,
 		},
 		AiGatewayAddr: item.AiGatewayAddr,
 	}

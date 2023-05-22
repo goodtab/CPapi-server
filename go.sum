@@ -1034,6 +1034,16 @@ jihulab.com/linksaas/proto-gen-go v0.0.0-20230513082816-e0ffb99bba19 h1:P2xkWiAF
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230513082816-e0ffb99bba19/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230514092129-b24cc827a36e h1:kbna58ykk6x6roJCD3WijoluXqbNNPZMRLH/8UJoNvY=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230514092129-b24cc827a36e/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519055402-4eec5902a2eb h1:pDCxfCs190+gQKB42RG1lhmGhzPjSHBPMR9FxkAaSZg=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519055402-4eec5902a2eb/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519061523-20768f0650d9 h1:V0tM+WSmhFeC4H7lFeGNuWY/WZhGFEMmmMWSNdkTbe4=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519061523-20768f0650d9/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519065718-ee141de7aea3 h1:0mPG2eZjT2i5uqvs9zXhuMXMpNpNfCnTDP1otKa8i10=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519065718-ee141de7aea3/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519065916-3515bb17adca h1:2o7ImbcGqUo1XM2Y9V65V65OlPxIhzsDUah/TRf0KaY=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230519065916-3515bb17adca/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230522053922-6a19af070495 h1:cB7iWRTiaPPejNxhwBu7hgUr+NGjNTNCCN/tpxhDnMs=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230522053922-6a19af070495/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221211051928-6ced63f76306 h1:od++LPtnpYdUq6SPkOlgU7gogIIIiyXshcMlZHeSzis=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221211051928-6ced63f76306/go.mod h1:dN+PtduQ3WNSyB6RlbdiWpKLm0ROqGPJ4T07f8wRqqE=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221218124557-93bfc1b397f0 h1:F1dX9NhvJ5sZee2e2u3cT3hQmYtw4KQ6BDQyi2jMaMI=
