@@ -60,9 +60,14 @@ type ProjectInfoDbItem struct {
 	Setting           SettingDbItem          `bson:"setting"`
 	AiGatewayAddr     string                 `bson:"aiGatewayAddr"`
 	AiGatewaySecret   string                 `bson:"aiGatewaySecret"`
+	TipList           []string               `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
+	tipList := []string{}
+	if item.TipList != nil {
+		tipList = item.TipList
+	}
 	return &project_api.ProjectInfo{
 		ProjectId: item.ProjectId,
 		BasicInfo: &project_api.BasicProjectInfo{
@@ -103,6 +108,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			AllowReplyInDays:      item.Setting.AllowReplyInDays,
 		},
 		AiGatewayAddr: item.AiGatewayAddr,
+		TipList:       tipList,
 	}
 }
 
@@ -184,6 +190,11 @@ func (db *_ProjectInfoDao) UpdateBasicInfo(ctx context.Context, projectId string
 
 func (db *_ProjectInfoDao) UpdateSetting(ctx context.Context, projectId string, setting *SettingDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"setting": setting, "updateTime": time.Now().UnixNano() / 1e6}})
+	return err
+}
+
+func (db *_ProjectInfoDao) UpdateTipList(ctx context.Context, projectId string, tipList []string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": projectId}, bson.M{"$set": bson.M{"tipList": tipList, "updateTime": time.Now().UnixNano() / 1e6}})
 	return err
 }
 
