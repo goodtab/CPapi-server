@@ -439,8 +439,7 @@ func (apiImpl *ProjectBulletinApiImpl) Get(ctx context.Context, req *project_bul
 		info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
 	return &project_bulletin_api.GetResponse{
-		Code:    project_bulletin_api.GetResponse_CODE_NO_BULLETIN,
-		ErrMsg:  "公告不存在",
+		Code:    project_bulletin_api.GetResponse_CODE_OK,
 		KeyInfo: info,
 		Content: contentItem.Content,
 	}, nil
