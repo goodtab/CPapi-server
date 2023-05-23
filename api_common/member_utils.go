@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
+	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -271,6 +272,11 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 	}
 	//删除相关机器人权限
 	err = robot_dao.AccessPermDao.RemoveByMember(ctx, projectId, memberUserId)
+	if err != nil {
+		return err
+	}
+	//删除公告相关数据
+	err = bulletin_dao.UnReadInfoDao.RemoveByMember(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}
