@@ -22,8 +22,9 @@ type KanoStatDbItem struct {
 }
 
 type BaseRequirementInfoDbItem struct {
-	Title   string `bson:"title"`
-	Content string `bson:"content"`
+	Title     string   `bson:"title"`
+	Content   string   `bson:"content"`
+	TagIdList []string `bson:"tagIdList"`
 }
 
 type RequirementInfoDbItem struct {
@@ -45,13 +46,18 @@ type RequirementInfoDbItem struct {
 }
 
 func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.RequirementInfo {
+	tagIdList := []string{}
+	if item.BaseInfo.TagIdList != nil {
+		tagIdList = item.BaseInfo.TagIdList
+	}
 	return &project_requirement_api.RequirementInfo{
 		RequirementId: item.RequirementId,
 		CateId:        item.CateId,
 		ProjectId:     item.ProjectId,
 		BaseInfo: &project_requirement_api.BaseRequirementInfo{
-			Title:   item.BaseInfo.Title,
-			Content: item.BaseInfo.Content,
+			Title:     item.BaseInfo.Title,
+			Content:   item.BaseInfo.Content,
+			TagIdList: tagIdList,
 		},
 		IssueLinkCount:      item.IssueLinkCount,
 		CommentCount:        item.CommentCount,
@@ -68,6 +74,7 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 		KanoDubiouseValue:   item.KanoStat.Dubiouse,
 		FourQUrgencyValue:   item.FourQUrgencyValue,
 		FourQImportantValue: item.FourQImportantValue,
+		TagInfoList:         []*project_requirement_api.RequirementTag{},
 	}
 }
 
@@ -81,6 +88,8 @@ type LinkRequirementParam struct {
 	HasLinkIssue         bool
 	FilterByClosed       bool
 	Closed               bool
+	FilterByTagIdList    bool
+	TagIdList            []string
 }
 
 func (param *LinkRequirementParam) genQuery() bson.M {
@@ -103,6 +112,9 @@ func (param *LinkRequirementParam) genQuery() bson.M {
 	}
 	if param.FilterByClosed {
 		query["closed"] = param.Closed
+	}
+	if param.FilterByTagIdList {
+		query["baseInfo.tagIdList"] = bson.M{"$in": param.TagIdList}
 	}
 	return query
 }

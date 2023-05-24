@@ -7,14 +7,19 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context, req *project_requirement_api.CreateRequirementRequest) (*project_requirement_api.CreateRequirementResponse, error) {
+	if req.BaseInfo.TagIdList == nil {
+		req.BaseInfo.TagIdList = []string{}
+	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_requirement_api.CreateRequirementResponse{
@@ -60,6 +65,25 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		}
 	}
 
+	//检查标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.BaseInfo.TagIdList {
+		_, ok = tagItemMap[tagId]
+		if !ok {
+			return &project_requirement_api.CreateRequirementResponse{
+				Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
 	requireId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -75,8 +99,9 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 			CateId:        req.CateId,
 			ProjectId:     req.ProjectId,
 			BaseInfo: requirement_dao.BaseRequirementInfoDbItem{
-				Title:   req.BaseInfo.Title,
-				Content: req.BaseInfo.Content,
+				Title:     req.BaseInfo.Title,
+				Content:   req.BaseInfo.Content,
+				TagIdList: req.BaseInfo.TagIdList,
 			},
 			IssueLinkCount:      0,
 			CommentCount:        0,
@@ -175,6 +200,8 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		HasLinkIssue:         req.HasLinkIssue,
 		FilterByClosed:       req.FilterByClosed,
 		Closed:               req.Closed,
+		FilterByTagIdList:    req.FilterByTagIdList,
+		TagIdList:            req.TagIdList,
 	}
 
 	count, err := requirement_dao.RequirementInfoDao.Count(ctx, listParam)
@@ -199,6 +226,15 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 	//生成结果
 	infoList := []*project_requirement_api.RequirementInfo{}
 	for _, reqItem := range reqItemList {
@@ -213,6 +249,18 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 			info.UpdateDisplayName = updateMember.DisplayName
 			info.UpdateLogoUri = updateMember.LogoUri
 		}
+		tagInfoList := []*project_requirement_api.RequirementTag{}
+		for _, tagId := range reqItem.BaseInfo.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				tagInfoList = append(tagInfoList, &project_requirement_api.RequirementTag{
+					TagId:   tagId,
+					TagName: tagItem.TagName,
+					BgColor: tagItem.BgColor,
+				})
+			}
+		}
+		info.TagInfoList = tagInfoList
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementResponse{
@@ -267,6 +315,15 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 	//生成结果
 	infoList := []*project_requirement_api.RequirementInfo{}
 	for _, reqItem := range reqItemList {
@@ -281,6 +338,18 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 			info.UpdateDisplayName = updateMember.DisplayName
 			info.UpdateLogoUri = updateMember.LogoUri
 		}
+		tagInfoList := []*project_requirement_api.RequirementTag{}
+		for _, tagId := range reqItem.BaseInfo.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				tagInfoList = append(tagInfoList, &project_requirement_api.RequirementTag{
+					TagId:   tagId,
+					TagName: tagItem.TagName,
+					BgColor: tagItem.BgColor,
+				})
+			}
+		}
+		info.TagInfoList = tagInfoList
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementByIdResponse{
@@ -336,6 +405,15 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 	//生成结果
 	info := reqItem.ToRequirementInfo()
 	createMember, ok := memberInfoMap[reqItem.CreateUserId]
@@ -348,6 +426,18 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 		info.UpdateDisplayName = updateMember.DisplayName
 		info.UpdateLogoUri = updateMember.LogoUri
 	}
+	tagInfoList := []*project_requirement_api.RequirementTag{}
+	for _, tagId := range reqItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagInfoList = append(tagInfoList, &project_requirement_api.RequirementTag{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	info.TagInfoList = tagInfoList
 
 	return &project_requirement_api.GetRequirementResponse{
 		Code:        project_requirement_api.GetRequirementResponse_CODE_OK,
@@ -356,6 +446,9 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 }
 
 func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context, req *project_requirement_api.UpdateRequirementRequest) (*project_requirement_api.UpdateRequirementResponse, error) {
+	if req.BaseInfo.TagIdList == nil {
+		req.BaseInfo.TagIdList = []string{}
+	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_requirement_api.UpdateRequirementResponse{
@@ -405,6 +498,24 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 			return nil, err
 		}
 	}
+	//获取标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.BaseInfo.TagIdList {
+		_, ok = tagItemMap[tagId]
+		if !ok {
+			return &project_requirement_api.UpdateRequirementResponse{
+				Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
 
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -417,8 +528,9 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = requirement_dao.RequirementInfoDao.UpdateBaseInfo(sessCtx, req.ProjectId,
 			req.RequirementId, &requirement_dao.BaseRequirementInfoDbItem{
-				Title:   req.BaseInfo.Title,
-				Content: req.BaseInfo.Content,
+				Title:     req.BaseInfo.Title,
+				Content:   req.BaseInfo.Content,
+				TagIdList: req.BaseInfo.TagIdList,
 			}, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
