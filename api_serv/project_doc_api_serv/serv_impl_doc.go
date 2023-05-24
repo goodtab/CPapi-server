@@ -18,7 +18,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//创建文档
+// 创建文档
 func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_doc_api.CreateDocRequest) (*project_doc_api.CreateDocResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -114,8 +114,8 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 		err = project_doc_dao.DocDao.Insert(sessCtx, &project_doc_dao.DocDbItem{
 			DocId: docId,
 			BaseInfo: project_doc_dao.BaseDocDbItem{
-				Title:   req.BaseInfo.Title,
-				TagList: req.BaseInfo.TagList,
+				Title: req.BaseInfo.Title,
+				// TagList: req.BaseInfo.TagList, //TODO
 				DocPerm: project_doc_dao.DocPermDbItem{
 					ReadForAll:           req.BaseInfo.DocPerm.ReadForAll,
 					ExtraReadUserIdList:  req.BaseInfo.DocPerm.ExtraReadUserIdList,
@@ -198,7 +198,7 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 	return ret.(*project_doc_api.CreateDocResponse), nil
 }
 
-//更新文档权限
+// 更新文档权限
 func (apiImpl *ProjectDocApiImpl) UpdateDocPerm(ctx context.Context, req *project_doc_api.UpdateDocPermRequest) (*project_doc_api.UpdateDocPermResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -344,7 +344,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocPerm(ctx context.Context, req *projec
 	return ret.(*project_doc_api.UpdateDocPermResponse), nil
 }
 
-//更新文档内容
+// 更新文档内容
 func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *project_doc_api.UpdateDocContentRequest) (*project_doc_api.UpdateDocContentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -508,160 +508,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 	return ret.(*project_doc_api.UpdateDocContentResponse), nil
 }
 
-//更新文档标签
-func (apiImpl *ProjectDocApiImpl) UpdateDocTags(ctx context.Context, req *project_doc_api.UpdateDocTagsRequest) (*project_doc_api.UpdateDocTagsResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	exist, err := project_doc_dao.DocSpaceDao.Exist(ctx, req.ProjectId, req.DocSpaceId, true, false)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_DOC_SPACE,
-			ErrMsg: "文档空间不存在",
-		}, nil
-	}
-	docItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, req.DocSpaceId, req.DocId)
-	if err != nil {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_DOC,
-			ErrMsg: "文档不存在",
-		}, nil
-	}
-	hasWritePerm := false
-	for _, userId := range docItem.BaseInfo.DocPerm.ExtraWriteUserIdList {
-		if userId == sessionItem.UserId {
-			hasWritePerm = true
-			break
-		}
-	}
-	if docItem.BaseInfo.DocPerm.WriteForAll {
-		hasWritePerm = true
-	}
-	if !(hasWritePerm || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code:   project_doc_api.UpdateDocTagsResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_doc_dao.DocDao.UpdateDocTags(sessCtx, req.ProjectId, req.DocSpaceId, req.DocId, sessionItem.UserId, req.TagList)
-		if err != nil {
-			return nil, err
-		}
-		return &project_doc_api.UpdateDocTagsResponse{
-			Code: project_doc_api.UpdateDocTagsResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	notice := &notices_doc.UpdateDocNotice{
-		ProjectId:  req.ProjectId,
-		DocSpaceId: req.DocSpaceId,
-		DocId:      req.DocId,
-	}
-	if docItem.BaseInfo.DocPerm.ReadForAll {
-		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, notice)
-	} else {
-		for _, userId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
-			api_common.SendNoticeToUser(ctx, userId, notice)
-		}
-	}
-
-	return ret.(*project_doc_api.UpdateDocTagsResponse), nil
-}
-
-//列出所有文档标签
-func (apiImpl *ProjectDocApiImpl) ListDocTags(ctx context.Context, req *project_doc_api.ListDocTagsRequest) (*project_doc_api.ListDocTagsResponse, error) {
-	emptyList := []string{}
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_doc_api.ListDocTagsResponse{
-			Code:    project_doc_api.ListDocTagsResponse_CODE_WRONG_SESSION,
-			ErrMsg:  "会话不存在",
-			TagList: emptyList,
-		}, nil
-	}
-	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_doc_api.ListDocTagsResponse{
-			Code:    project_doc_api.ListDocTagsResponse_CODE_NO_PROJECT,
-			ErrMsg:  "项目不存在",
-			TagList: emptyList,
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_doc_api.ListDocTagsResponse{
-			Code:    project_doc_api.ListDocTagsResponse_CODE_NO_PERMISSION,
-			ErrMsg:  "没有权限",
-			TagList: emptyList,
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	skipCheckPerm := false
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-		skipCheckPerm = true
-	}
-	tagList, err := project_doc_dao.DocDao.ListTag(ctx, &project_doc_dao.ListDocParam{
-		ProjectId:          req.ProjectId,
-		FilterByDocSpaceId: req.FilterByDocSpaceId,
-		DocSpaceId:         req.DocSpaceId,
-		CurUserId:          sessionItem.UserId,
-		SkipPermCheck:      skipCheckPerm,
-		FilterByTag:        false,
-		TagList:            []string{},
-		FilterByWatch:      false,
-		Watch:              false,
-		WatchDocIdList:     []string{},
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	return &project_doc_api.ListDocTagsResponse{
-		Code:    project_doc_api.ListDocTagsResponse_CODE_OK,
-		TagList: tagList,
-	}, nil
-}
-
-//列出文档key
+// 列出文档key
 func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_doc_api.ListDocKeyRequest) (*project_doc_api.ListDocKeyResponse, error) {
 	emptyList := []*project_doc_api.DocKey{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -711,11 +558,11 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 		DocSpaceId:         req.DocSpaceId,
 		CurUserId:          sessionItem.UserId,
 		SkipPermCheck:      skipCheckPerm,
-		FilterByTag:        req.ListParam.FilterByTag,
-		TagList:            req.ListParam.TagList,
-		FilterByWatch:      req.ListParam.FilterByWatch,
-		Watch:              req.ListParam.Watch,
-		WatchDocIdList:     watchDocIdList,
+		// FilterByTag:        req.ListParam.FilterByTag,
+		// TagList:            req.ListParam.TagList,
+		FilterByWatch:  req.ListParam.FilterByWatch,
+		Watch:          req.ListParam.Watch,
+		WatchDocIdList: watchDocIdList,
 	}
 	count, err := project_doc_dao.DocDao.Count(ctx, listParam)
 	if err != nil {
@@ -775,7 +622,7 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 
 func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_doc_api.GetDocKeyRequest) (*project_doc_api.GetDocKeyResponse, error) {
 	emptyDocKey := &project_doc_api.DocKey{
-		TagList:  []string{},
+		// TagList:  []string{},
 		UserPerm: &project_doc_api.UserPerm{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -902,11 +749,11 @@ func (apiImpl *ProjectDocApiImpl) calcUserPerm(userId string, projectItem *proje
 	return retItem
 }
 
-//获取文档
+// 获取文档
 func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_api.GetDocRequest) (*project_doc_api.GetDocResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
-			TagList: []string{},
+			// TagList: []string{},
 			DocPerm: &project_doc_api.DocPerm{
 				ExtraReadUserIdList:  []string{},
 				ExtraWriteUserIdList: []string{},
@@ -1049,7 +896,7 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 	}, nil
 }
 
-//移动文档
+// 移动文档
 func (apiImpl *ProjectDocApiImpl) MoveDoc(ctx context.Context, req *project_doc_api.MoveDocRequest) (*project_doc_api.MoveDocResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -1175,7 +1022,7 @@ func (apiImpl *ProjectDocApiImpl) MoveDoc(ctx context.Context, req *project_doc_
 	return ret.(*project_doc_api.MoveDocResponse), nil
 }
 
-//删除文档
+// 删除文档
 func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_doc_api.RemoveDocRequest) (*project_doc_api.RemoveDocResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -1291,7 +1138,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 	return ret.(*project_doc_api.RemoveDocResponse), nil
 }
 
-//开始更新文档内容
+// 开始更新文档内容
 func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *project_doc_api.StartUpdateDocRequest) (*project_doc_api.StartUpdateDocResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -1380,7 +1227,7 @@ func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *proje
 	}, nil
 }
 
-//持续更新文档内容(心跳)
+// 持续更新文档内容(心跳)
 func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *project_doc_api.KeepUpdateDocRequest) (*project_doc_api.KeepUpdateDocResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

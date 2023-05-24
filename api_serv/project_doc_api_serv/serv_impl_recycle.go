@@ -98,7 +98,7 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyInRecycle(ctx context.Context, req *
 
 func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *project_doc_api.GetDocKeyInRecycleRequest) (*project_doc_api.GetDocKeyInRecycleResponse, error) {
 	emptyDocKey := &project_doc_api.DocKey{
-		TagList: []string{},
+		// TagList: []string{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -186,7 +186,7 @@ func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *p
 func (apiImpl *ProjectDocApiImpl) GetDocInRecycle(ctx context.Context, req *project_doc_api.GetDocInRecycleRequest) (*project_doc_api.GetDocInRecycleResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
-			TagList: []string{},
+			// TagList: []string{},
 			DocPerm: &project_doc_api.DocPerm{
 				ExtraReadUserIdList:  []string{},
 				ExtraWriteUserIdList: []string{},
