@@ -1,0 +1,18 @@
+package bulletin_dao
+
+import "go.mongodb.org/mongo-driver/mongo"
+
+var BulletinInfoDao *_BulletinInfoDao
+var UnReadInfoDao *_UnReadInfoDao
+
+func InitDao(mgoDb *mongo.Database) (err error) {
+	BulletinInfoDao, err = newBulletinInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	UnReadInfoDao, err = newUnReadInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	return
+}

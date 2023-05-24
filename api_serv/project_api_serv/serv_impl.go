@@ -202,6 +202,65 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 	return ret.(*project_api.UpdateSettingResponse), nil
 }
 
+func (apiImpl *ProjectApiImpl) UpdateTipList(ctx context.Context, req *project_api.UpdateTipListRequest) (*project_api.UpdateTipListResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_api.UpdateTipListResponse{
+			Code:   project_api.UpdateTipListResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_api.UpdateTipListResponse{
+			Code:   project_api.UpdateTipListResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_api.UpdateTipListResponse{
+			Code:   project_api.UpdateTipListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if projectItem.Closed {
+		return &project_api.UpdateTipListResponse{
+			Code:   project_api.UpdateTipListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_api.UpdateTipListResponse{
+			Code:   project_api.UpdateTipListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	//更新信息
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_dao.ProjectInfoDao.UpdateTipList(sessCtx, req.ProjectId, req.TipList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_api.UpdateTipListResponse{
+			Code: project_api.UpdateTipListResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+		ProjectId: req.ProjectId,
+	})
+	return ret.(*project_api.UpdateTipListResponse), nil
+}
+
 func (apiImpl *ProjectApiImpl) Get(ctx context.Context, req *project_api.GetRequest) (*project_api.GetResponse, error) {
 	emptyInfo := &project_api.ProjectInfo{
 		BasicInfo:       &project_api.BasicProjectInfo{},

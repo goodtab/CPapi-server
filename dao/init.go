@@ -15,6 +15,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/award_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bookmark_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bookstore_dao"
+	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
@@ -202,6 +203,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	}
 
 	err = user_book_shelf_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = bulletin_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
