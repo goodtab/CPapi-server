@@ -37,12 +37,16 @@ type DocDbItem struct {
 }
 
 func (item *DocDbItem) ToDoc(content string, userPerm *project_doc_api.UserPerm) *project_doc_api.Doc {
+	tagIdList := []string{}
+	if item.BaseInfo.TagIdList != nil {
+		tagIdList = item.BaseInfo.TagIdList
+	}
 	return &project_doc_api.Doc{
 		DocId: item.DocId,
 		BaseInfo: &project_doc_api.BaseDoc{
 			Title:     item.BaseInfo.Title,
 			Content:   content,
-			TagIdList: item.BaseInfo.TagIdList,
+			TagIdList: tagIdList,
 			DocPerm: &project_doc_api.DocPerm{
 				ReadForAll:           item.BaseInfo.DocPerm.ReadForAll,
 				ExtraReadUserIdList:  item.BaseInfo.DocPerm.ExtraReadUserIdList,

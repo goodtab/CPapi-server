@@ -101,6 +101,24 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 		}
 		req.BaseInfo.DocPerm.ExtraWriteUserIdList = newUserIdList
 	}
+	//检查标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.BaseInfo.TagIdList {
+		_, ok = tagItemMap[tagId]
+		if !ok {
+			return &project_doc_api.CreateDocResponse{
+				Code:   project_doc_api.CreateDocResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
 
 	docId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
