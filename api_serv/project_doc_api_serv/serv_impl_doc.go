@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_doc"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -114,8 +115,8 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 		err = project_doc_dao.DocDao.Insert(sessCtx, &project_doc_dao.DocDbItem{
 			DocId: docId,
 			BaseInfo: project_doc_dao.BaseDocDbItem{
-				Title: req.BaseInfo.Title,
-				// TagList: req.BaseInfo.TagList, //TODO
+				Title:     req.BaseInfo.Title,
+				TagIdList: req.BaseInfo.TagIdList,
 				DocPerm: project_doc_dao.DocPermDbItem{
 					ReadForAll:           req.BaseInfo.DocPerm.ReadForAll,
 					ExtraReadUserIdList:  req.BaseInfo.DocPerm.ExtraReadUserIdList,
@@ -558,11 +559,11 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 		DocSpaceId:         req.DocSpaceId,
 		CurUserId:          sessionItem.UserId,
 		SkipPermCheck:      skipCheckPerm,
-		// FilterByTag:        req.ListParam.FilterByTag,
-		// TagList:            req.ListParam.TagList,
-		FilterByWatch:  req.ListParam.FilterByWatch,
-		Watch:          req.ListParam.Watch,
-		WatchDocIdList: watchDocIdList,
+		FilterByTagIdList:  req.ListParam.FilterByTagId,
+		TagIdList:          req.ListParam.TagIdList,
+		FilterByWatch:      req.ListParam.FilterByWatch,
+		Watch:              req.ListParam.Watch,
+		WatchDocIdList:     watchDocIdList,
 	}
 	count, err := project_doc_dao.DocDao.Count(ctx, listParam)
 	if err != nil {
@@ -595,6 +596,15 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 	for _, watchItem := range watchItemList {
 		watchDocIdMap[watchItem.DocId] = true
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 
 	docKeyList := []*project_doc_api.DocKey{}
 	for _, docItem := range docItemList {
@@ -611,6 +621,18 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 			docKey.UpdateLogoUri = updateMemberInfo.LogoUri
 		}
 		docKey.MyWatch = watchDocIdMap[docItem.DocId]
+		tagInfoList := []*project_doc_api.DocTag{}
+		for _, tagId := range docItem.BaseInfo.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+					TagId:   tagId,
+					TagName: tagItem.TagName,
+					BgColor: tagItem.BgColor,
+				})
+			}
+		}
+		docKey.TagInfoList = tagInfoList
 		docKeyList = append(docKeyList, docKey)
 	}
 	return &project_doc_api.ListDocKeyResponse{
@@ -622,8 +644,8 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 
 func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_doc_api.GetDocKeyRequest) (*project_doc_api.GetDocKeyResponse, error) {
 	emptyDocKey := &project_doc_api.DocKey{
-		// TagList:  []string{},
-		UserPerm: &project_doc_api.UserPerm{},
+		TagInfoList: []*project_doc_api.DocTag{},
+		UserPerm:    &project_doc_api.UserPerm{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -701,6 +723,15 @@ func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_do
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 
 	watchExist, err := project_doc_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, docItem.DocSpaceId, docItem.DocId)
 	if err != nil {
@@ -718,6 +749,18 @@ func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_do
 		docKey.UpdateDisplayName = updateMemberInfo.DisplayName
 		docKey.UpdateLogoUri = updateMemberInfo.LogoUri
 	}
+	tagInfoList := []*project_doc_api.DocTag{}
+	for _, tagId := range docItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	docKey.TagInfoList = tagInfoList
 	docKey.MyWatch = watchExist
 	return &project_doc_api.GetDocKeyResponse{
 		Code:   project_doc_api.GetDocKeyResponse_CODE_OK,
@@ -753,12 +796,14 @@ func (apiImpl *ProjectDocApiImpl) calcUserPerm(userId string, projectItem *proje
 func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_api.GetDocRequest) (*project_doc_api.GetDocResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
-			// TagList: []string{},
+			TagIdList: []string{},
 			DocPerm: &project_doc_api.DocPerm{
 				ExtraReadUserIdList:  []string{},
 				ExtraWriteUserIdList: []string{},
 			},
 		},
+		TagInfoList: []*project_doc_api.DocTag{},
+		UserPerm:    &project_doc_api.UserPerm{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -883,6 +928,27 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 		doc.UpdateDisplayName = updateMemberInfo.DisplayName
 		doc.UpdateLogoUri = updateMemberInfo.LogoUri
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	tagInfoList := []*project_doc_api.DocTag{}
+	for _, tagId := range docItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	doc.TagInfoList = tagInfoList
 	//设置关注信息
 	exist, err := project_doc_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, docItem.DocSpaceId, req.DocId)
 	if err != nil {
@@ -1255,4 +1321,109 @@ func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *projec
 		Code:       project_doc_api.KeepUpdateDocResponse_CODE_OK,
 		KeepUpdate: true,
 	}, nil
+}
+
+func (apiImpl *ProjectDocApiImpl) UpdateTagIdList(ctx context.Context, req *project_doc_api.UpdateTagIdListRequest) (*project_doc_api.UpdateTagIdListResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	exist, err := project_doc_dao.DocSpaceDao.Exist(ctx, req.ProjectId, req.DocSpaceId, true, false)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_DOC_SPACE,
+			ErrMsg: "文档空间不存在",
+		}, nil
+	}
+	docItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, req.DocSpaceId, req.DocId)
+	if err != nil {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_DOC,
+			ErrMsg: "文档不存在",
+		}, nil
+	}
+	userPerm := apiImpl.calcUserPerm(sessionItem.UserId, projectItem, roleItem, docItem)
+	if !userPerm.CanUpdate {
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查标签是否合法
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok := tagItemMap[tagId]
+		if !ok {
+			return &project_doc_api.UpdateTagIdListResponse{
+				Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_doc_dao.DocDao.UpdateTagIdList(sessCtx, req.ProjectId, req.DocSpaceId, req.DocId, sessionItem.UserId, req.TagIdList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_doc_api.UpdateTagIdListResponse{
+			Code: project_doc_api.UpdateTagIdListResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	notice := &notices_doc.UpdateDocNotice{
+		ProjectId:  req.ProjectId,
+		DocSpaceId: req.DocSpaceId,
+		DocId:      req.DocId,
+	}
+	if docItem.BaseInfo.DocPerm.ReadForAll {
+		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, notice)
+	} else {
+		for _, userId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
+			api_common.SendNoticeToUser(ctx, userId, notice)
+		}
+	}
+	return ret.(*project_doc_api.UpdateTagIdListResponse), nil
 }
