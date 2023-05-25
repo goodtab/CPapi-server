@@ -2,6 +2,7 @@ package events_subscribe
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
@@ -68,6 +69,30 @@ func processIssueEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 			getIssueTypeStr(updateEvent.IssueType), updateEvent.NewTitle, updateEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.IssueEvCfg.Update {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	updateTagEvent := &events_issue.UpdateTagEvent{}
+	if event.EventData.MessageIs(updateTagEvent) {
+		err = event.EventData.UnmarshalTo(updateTagEvent)
+		if err != nil {
+			return false, err
+		}
+		oldTagList := []string{}
+		newTagList := []string{}
+		for _, tag := range updateTagEvent.OldTagList {
+			oldTagList = append(oldTagList, tag.TagName)
+		}
+		for _, tag := range updateTagEvent.NewTagList {
+			newTagList = append(newTagList, tag.TagName)
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更新 %s %s 标签 %s (原标签 %s)。", event.UserDisplayName, event.ProjectName,
+			getIssueTypeStr(updateTagEvent.IssueType), updateTagEvent.Title, strings.Join(newTagList, ","), strings.Join(oldTagList, ","))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.IssueEvCfg.UpdateTag {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}

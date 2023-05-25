@@ -19,9 +19,9 @@ type DocPermDbItem struct {
 }
 
 type BaseDocDbItem struct {
-	Title   string        `bson:"title"`
-	TagList []string      `bson:"tagList"`
-	DocPerm DocPermDbItem `bson:"docPerm"`
+	Title     string        `bson:"title"`
+	TagIdList []string      `bson:"tagIdList"`
+	DocPerm   DocPermDbItem `bson:"docPerm"`
 }
 
 type DocDbItem struct {
@@ -37,12 +37,16 @@ type DocDbItem struct {
 }
 
 func (item *DocDbItem) ToDoc(content string, userPerm *project_doc_api.UserPerm) *project_doc_api.Doc {
+	tagIdList := []string{}
+	if item.BaseInfo.TagIdList != nil {
+		tagIdList = item.BaseInfo.TagIdList
+	}
 	return &project_doc_api.Doc{
 		DocId: item.DocId,
 		BaseInfo: &project_doc_api.BaseDoc{
-			Title:   item.BaseInfo.Title,
-			Content: content,
-			TagList: item.BaseInfo.TagList,
+			Title:     item.BaseInfo.Title,
+			Content:   content,
+			TagIdList: tagIdList,
 			DocPerm: &project_doc_api.DocPerm{
 				ReadForAll:           item.BaseInfo.DocPerm.ReadForAll,
 				ExtraReadUserIdList:  item.BaseInfo.DocPerm.ExtraReadUserIdList,
@@ -58,6 +62,7 @@ func (item *DocDbItem) ToDoc(content string, userPerm *project_doc_api.UserPerm)
 		UpdateUserId: item.UpdateUserId,
 		MsgCount:     item.MsgCount,
 		UserPerm:     userPerm,
+		TagInfoList:  []*project_doc_api.DocTag{},
 	}
 }
 
@@ -71,7 +76,7 @@ func (item *DocDbItem) ToDocKey(userPerm *project_doc_api.UserPerm) *project_doc
 		UpdateTime:   item.UpdateTime,
 		CreateUserId: item.CreateUserId,
 		UpdateUserId: item.UpdateUserId,
-		TagList:      item.BaseInfo.TagList,
+		TagInfoList:  []*project_doc_api.DocTag{},
 		MsgCount:     item.MsgCount,
 		UserPerm:     userPerm,
 	}
@@ -83,10 +88,10 @@ type ListDocParam struct {
 	DocSpaceId         string
 	CurUserId          string
 	SkipPermCheck      bool
-	FilterByTag        bool
-	TagList            []string
 	FilterByWatch      bool
 	Watch              bool
+	FilterByTagIdList  bool
+	TagIdList          []string
 	WatchDocIdList     []string
 }
 
@@ -104,8 +109,8 @@ func (param *ListDocParam) GenQuery() bson.M {
 			{"baseInfo.docPerm.readUserList": param.CurUserId},
 		}})
 	}
-	if param.FilterByTag {
-		andList = append(andList, bson.M{"baseInfo.tagList": bson.M{"$in": param.TagList}})
+	if param.FilterByTagIdList {
+		andList = append(andList, bson.M{"baseInfo.tagIdList": bson.M{"$in": param.TagIdList}})
 	}
 	if param.FilterByWatch {
 		if param.Watch {
@@ -126,9 +131,6 @@ func newDocDao(db *mongo.Database) (*_DocDao, error) {
 	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
 		{
 			Keys: bson.D{{"projectId", 1}, {"docSpaceId", 1}, {"baseInfo.docPerm.readForAll", 1}, {"baseInfo.docPerm.readUserList", 1}},
-		},
-		{
-			Keys: bson.D{{"projectId", 1}, {"docSpaceId", 1}, {"baseInfo.tagList", 1}},
 		},
 	})
 	if err != nil {
@@ -162,10 +164,10 @@ func (db *_DocDao) UpdateDocPerm(ctx context.Context, projectId, docSpaceId, doc
 	return err
 }
 
-func (db *_DocDao) UpdateDocTags(ctx context.Context, projectId, docSpaceId, docId, userId string, tagList []string) error {
+func (db *_DocDao) UpdateTagIdList(ctx context.Context, projectId, docSpaceId, docId, userId string, tagIdList []string) error {
 	query := bson.M{"_id": docId, "projectId": projectId, "docSpaceId": docSpaceId}
 	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, query, bson.M{"$set": bson.M{"baseInfo.tagList": tagList, "updateTime": nowTime, "updateUserId": userId}})
+	_, err := db.mc.UpdateOne(ctx, query, bson.M{"$set": bson.M{"baseInfo.tagIdList": tagIdList, "updateTime": nowTime, "updateUserId": userId}})
 	return err
 }
 
@@ -195,20 +197,6 @@ func (db *_DocDao) Remove(ctx context.Context, projectId, docSpaceId, docId stri
 		return 0, err
 	}
 	return uint32(result.DeletedCount), nil
-}
-
-func (db *_DocDao) ListTag(ctx context.Context, param *ListDocParam) ([]string, error) {
-	tmpList, err := db.mc.Distinct(ctx, "baseInfo.tagList", param.GenQuery())
-	if err != nil {
-		return nil, err
-	}
-	retList := []string{}
-	for _, tmpValue := range tmpList {
-		if tmpValue.(string) != "" {
-			retList = append(retList, tmpValue.(string))
-		}
-	}
-	return retList, nil
 }
 
 func (db *_DocDao) Count(ctx context.Context, param *ListDocParam) (uint32, error) {

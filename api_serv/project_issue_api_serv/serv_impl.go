@@ -7,7 +7,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -24,6 +26,10 @@ type ProjectIssueApiImpl struct {
 }
 
 func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_issue_api.CreateRequest) (*project_issue_api.CreateResponse, error) {
+	if req.BasicInfo.TagIdList == nil {
+		req.BasicInfo.TagIdList = []string{}
+	}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_issue_api.CreateResponse{
@@ -65,6 +71,30 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 			ErrMsg: "错误的工单类型",
 		}, nil
 	}
+	//检查标签
+	var tagScopeType project_api.TAG_SCOPE_TYPE
+	if req.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK
+	} else if req.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG
+	}
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, tagScopeType)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.BasicInfo.TagIdList {
+		_, ok = tagItemMap[tagId]
+		if !ok {
+			return &project_issue_api.CreateResponse{
+				Code:   project_issue_api.CreateResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
 
 	issueId := uuid.NewString()
 	timeNow := time.Now().UnixNano() / 1e6
@@ -85,8 +115,9 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 			IssueType:  int32(req.IssueType),
 			IssueIndex: int64(issueIndex),
 			BasicInfo: issue_dao.BasicIssueInfoDbItem{
-				Title:   req.BasicInfo.Title,
-				Content: req.BasicInfo.Content,
+				Title:     req.BasicInfo.Title,
+				Content:   req.BasicInfo.Content,
+				TagIdList: req.BasicInfo.TagIdList,
 			},
 			ProjectId:       req.ProjectId,
 			CreateTime:      timeNow,
@@ -151,7 +182,7 @@ func (apiImpl *ProjectIssueApiImpl) checkUpdate(ctx context.Context, sessionId, 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, projectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, projectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return nil, nil, nil, &project_issue_api.UpdateResponse{
 			Code:   project_issue_api.UpdateResponse_CODE_NO_PROJECT,
@@ -172,6 +203,20 @@ func (apiImpl *ProjectIssueApiImpl) checkUpdate(ctx context.Context, sessionId, 
 			ErrMsg: "工单不存在",
 		}, nil
 	}
+	if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
+		return nil, nil, nil, &project_issue_api.UpdateResponse{
+			Code:   project_issue_api.UpdateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || issueItem.CreateUserId == sessionItem.UserId) {
+		return nil, nil, nil, &project_issue_api.UpdateResponse{
+			Code:   project_issue_api.UpdateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	return sessionItem, projectItem, issueItem, nil, nil
 }
 
@@ -221,6 +266,9 @@ func (apiImpl *ProjectIssueApiImpl) afterUpdate(ctx context.Context, sessionItem
 }
 
 func (apiImpl *ProjectIssueApiImpl) Update(ctx context.Context, req *project_issue_api.UpdateRequest) (*project_issue_api.UpdateResponse, error) {
+	if req.BasicInfo.TagIdList == nil {
+		req.BasicInfo.TagIdList = []string{}
+	}
 	sessionItem, projectItem, issueItem, response, err := apiImpl.checkUpdate(ctx, req.SessionId, req.ProjectId, req.IssueId)
 	if response != nil || err != nil {
 		return response, err
@@ -232,6 +280,15 @@ func (apiImpl *ProjectIssueApiImpl) Update(ctx context.Context, req *project_iss
 	noChange := true
 	if issueItem.BasicInfo.Title != req.BasicInfo.Title || issueItem.BasicInfo.Content != req.BasicInfo.Content {
 		noChange = false
+	}
+	if len(issueItem.BasicInfo.TagIdList) != len(req.BasicInfo.TagIdList) {
+		noChange = false
+	} else {
+		for index, tagId := range req.BasicInfo.TagIdList {
+			if issueItem.BasicInfo.TagIdList[index] != tagId {
+				noChange = false
+			}
+		}
 	}
 	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) && req.ExtraInfo != nil && issueItem.ExtraBugInfo != nil {
 		extraInfo := req.ExtraInfo.(*project_issue_api.UpdateRequest_ExtraBugInfo)
@@ -250,6 +307,30 @@ func (apiImpl *ProjectIssueApiImpl) Update(ctx context.Context, req *project_iss
 		return &project_issue_api.UpdateResponse{
 			Code: project_issue_api.UpdateResponse_CODE_OK,
 		}, nil
+	}
+	//检查标签
+	var tagScopeType project_api.TAG_SCOPE_TYPE
+	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK
+	} else if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG
+	}
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, tagScopeType)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.BasicInfo.TagIdList {
+		_, ok := tagItemMap[tagId]
+		if !ok {
+			return &project_issue_api.UpdateResponse{
+				Code:   project_issue_api.UpdateResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
 	}
 
 	dbSess, err := dao.StartSession()
@@ -320,6 +401,85 @@ func (apiImpl *ProjectIssueApiImpl) UpdateTitle(ctx context.Context, req *projec
 		return nil, err
 	}
 	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, req.Title)
+	return ret.(*project_issue_api.UpdateResponse), nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) UpdateTagIdList(ctx context.Context, req *project_issue_api.UpdateTagIdListRequest) (*project_issue_api.UpdateResponse, error) {
+	sessionItem, projectItem, issueItem, response, err := apiImpl.checkUpdate(ctx, req.SessionId, req.ProjectId, req.IssueId)
+	if response != nil || err != nil {
+		return response, err
+	}
+
+	//检查标签
+	var tagScopeType project_api.TAG_SCOPE_TYPE
+	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK
+	} else if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG
+	}
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, tagScopeType)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok := tagItemMap[tagId]
+		if !ok {
+			return &project_issue_api.UpdateResponse{
+				Code:   project_issue_api.UpdateResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
+	oldTagList := []*events_issue.TagInfo{}
+	newTagList := []*events_issue.TagInfo{}
+	for _, tagId := range issueItem.BasicInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			oldTagList = append(oldTagList, &events_issue.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+	for _, tagId := range req.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			newTagList = append(newTagList, &events_issue.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.IssueDao.UpdateTagIdList(sessCtx, req.ProjectId, req.IssueId, req.TagIdList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_issue_api.UpdateResponse{
+			Code: project_issue_api.UpdateResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUpdateTagEvent(sessionItem, projectItem, issueItem, oldTagList, newTagList)
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   issueItem.IssueId,
+	})
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 
@@ -797,7 +957,7 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		}
 	}
 	spritIdList := []string{}
-	for sprintId, _ := range spritIdMap {
+	for sprintId := range spritIdMap {
 		spritIdList = append(spritIdList, sprintId)
 	}
 	spritItemMap, err := issue_dao.SpritDao.ListMapById(ctx, projectItem.ProjectId, spritIdList)
@@ -842,6 +1002,15 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	//获取标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, projectItem.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ALL)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 	//生成结果
 	for _, info := range infoList {
 		info.CreateDisplayName = displayNameMap[info.CreateUserId]
@@ -851,6 +1020,27 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		if info.CheckUserId != "" {
 			info.CheckDisplayName = displayNameMap[info.CheckUserId]
 		}
+		//补充标签信息
+		tagInfoList := []*project_issue_api.IssueTag{}
+		for _, tagId := range info.BasicInfo.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				if tagItem.UseInTask && info.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK {
+					tagInfoList = append(tagInfoList, &project_issue_api.IssueTag{
+						TagId:   tagId,
+						TagName: tagItem.TagName,
+						BgColor: tagItem.BgColor,
+					})
+				} else if tagItem.UseInBug && info.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG {
+					tagInfoList = append(tagInfoList, &project_issue_api.IssueTag{
+						TagId:   tagId,
+						TagName: tagItem.TagName,
+						BgColor: tagItem.BgColor,
+					})
+				}
+			}
+		}
+		info.TagInfoList = tagInfoList
 		//补充项目需求信息
 		linkItem, ok := linkItemMap[info.IssueId]
 		if ok {

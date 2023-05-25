@@ -14,8 +14,9 @@ import (
 )
 
 type BasicIssueInfoDbItem struct {
-	Title   string `bson:"title"`
-	Content string `bson:"content"`
+	Title     string   `bson:"title"`
+	Content   string   `bson:"content"`
+	TagIdList []string `bson:"tagIdList"`
 }
 
 type ExtraTaskInfoDbItem struct {
@@ -61,13 +62,18 @@ type IssueInfoDbItem struct {
 }
 
 func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_issue_api.UserIssuePerm) *project_issue_api.IssueInfo {
+	tagIdList := []string{}
+	if item.BasicInfo.TagIdList != nil {
+		tagIdList = item.BasicInfo.TagIdList
+	}
 	ret := &project_issue_api.IssueInfo{
 		IssueId:    item.IssueId,
 		IssueType:  project_issue_api.ISSUE_TYPE(item.IssueType),
 		IssueIndex: item.IssueIndex,
 		BasicInfo: &project_issue_api.BasicIssueInfo{
-			Title:   item.BasicInfo.Title,
-			Content: item.BasicInfo.Content,
+			Title:     item.BasicInfo.Title,
+			Content:   item.BasicInfo.Content,
+			TagIdList: tagIdList,
 		},
 		ProjectId:          item.ProjectId,
 		CreateTime:         item.CreateTime,
@@ -94,6 +100,7 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		DeadLineTime:       item.DeadLineTime,
 		DependMeCount:      item.DependMeCount,
 		ReOpenCount:        item.ReOpenCount,
+		TagInfoList:        []*project_issue_api.IssueTag{},
 	}
 	if item.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) && item.ExtraTaskInfo != nil {
 		ret.ExtraInfo = &project_issue_api.IssueInfo_ExtraTaskInfo{
@@ -178,6 +185,11 @@ func (db *_IssueDao) Update(ctx context.Context, projectId, issueId string,
 
 func (db *_IssueDao) UpdateTitle(ctx context.Context, projectId, issueId, title string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId}, bson.M{"$set": bson.M{"basicInfo.title": title}})
+	return err
+}
+
+func (db *_IssueDao) UpdateTagIdList(ctx context.Context, projectId, issueId string, tagIdList []string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId}, bson.M{"$set": bson.M{"basicInfo.tagIdList": tagIdList}})
 	return err
 }
 
@@ -467,6 +479,9 @@ func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam) bson.M
 			Pattern: regexp.QuoteMeta(listParam.TitleKeyword),
 			Options: "i",
 		}})
+	}
+	if listParam.FilterByTagIdList {
+		condList = append(condList, bson.M{"basicInfo.tagIdList": bson.M{"$in": listParam.TagIdList}})
 	}
 	if len(condList) > 0 {
 		return bson.M{"$and": condList}
