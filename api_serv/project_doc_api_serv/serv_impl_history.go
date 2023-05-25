@@ -14,7 +14,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//列出文档历史版本
+// 列出文档历史版本
 func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *project_doc_api.ListDocKeyHistoryRequest) (*project_doc_api.ListDocKeyHistoryResponse, error) {
 	emptyList := []*project_doc_api.DocKeyHistory{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -131,11 +131,11 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *pr
 	}, nil
 }
 
-//恢复文档到历史版本
+// 恢复文档到历史版本
 func (apiImpl *ProjectDocApiImpl) GetDocInHistory(ctx context.Context, req *project_doc_api.GetDocInHistoryRequest) (*project_doc_api.GetDocInHistoryResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
-			TagList: []string{},
+			// TagList: []string{},
 			DocPerm: &project_doc_api.DocPerm{
 				ExtraReadUserIdList:  []string{},
 				ExtraWriteUserIdList: []string{},

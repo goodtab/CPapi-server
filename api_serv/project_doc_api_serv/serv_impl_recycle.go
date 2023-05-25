@@ -5,9 +5,11 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_doc"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -71,6 +73,15 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyInRecycle(ctx context.Context, req *
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 
 	docKeyList := []*project_doc_api.DocKey{}
 	for _, docItem := range docItemList {
@@ -87,6 +98,18 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyInRecycle(ctx context.Context, req *
 			docKey.UpdateDisplayName = updateMemberInfo.DisplayName
 			docKey.UpdateLogoUri = updateMemberInfo.LogoUri
 		}
+		tagInfoList := []*project_doc_api.DocTag{}
+		for _, tagId := range docItem.BaseInfo.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+					TagId:   tagId,
+					TagName: tagItem.TagName,
+					BgColor: tagItem.BgColor,
+				})
+			}
+		}
+		docKey.TagInfoList = tagInfoList
 		docKeyList = append(docKeyList, docKey)
 	}
 	return &project_doc_api.ListDocKeyInRecycleResponse{
@@ -98,7 +121,8 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyInRecycle(ctx context.Context, req *
 
 func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *project_doc_api.GetDocKeyInRecycleRequest) (*project_doc_api.GetDocKeyInRecycleResponse, error) {
 	emptyDocKey := &project_doc_api.DocKey{
-		TagList: []string{},
+		TagInfoList: []*project_doc_api.DocTag{},
+		UserPerm:    &project_doc_api.UserPerm{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -161,6 +185,15 @@ func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *p
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 
 	docKey := docItem.ToDocKey(&project_doc_api.UserPerm{
 		CanRemove: true,
@@ -175,7 +208,18 @@ func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *p
 		docKey.UpdateDisplayName = updateMemberInfo.DisplayName
 		docKey.UpdateLogoUri = updateMemberInfo.LogoUri
 	}
-
+	tagInfoList := []*project_doc_api.DocTag{}
+	for _, tagId := range docItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	docKey.TagInfoList = tagInfoList
 	return &project_doc_api.GetDocKeyInRecycleResponse{
 		Code:   project_doc_api.GetDocKeyInRecycleResponse_CODE_OK,
 		DocKey: docKey,
@@ -186,12 +230,14 @@ func (apiImpl *ProjectDocApiImpl) GetDocKeyInRecycle(ctx context.Context, req *p
 func (apiImpl *ProjectDocApiImpl) GetDocInRecycle(ctx context.Context, req *project_doc_api.GetDocInRecycleRequest) (*project_doc_api.GetDocInRecycleResponse, error) {
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{
-			TagList: []string{},
+			TagIdList: []string{},
 			DocPerm: &project_doc_api.DocPerm{
 				ExtraReadUserIdList:  []string{},
 				ExtraWriteUserIdList: []string{},
 			},
 		},
+		TagInfoList: []*project_doc_api.DocTag{},
+		UserPerm:    &project_doc_api.UserPerm{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -255,9 +301,34 @@ func (apiImpl *ProjectDocApiImpl) GetDocInRecycle(ctx context.Context, req *proj
 			Doc:    emptyDoc,
 		}, nil
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+
+	doc := docItem.ToDoc(contentItem.Content, &project_doc_api.UserPerm{})
+
+	tagInfoList := []*project_doc_api.DocTag{}
+	for _, tagId := range docItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagInfoList = append(tagInfoList, &project_doc_api.DocTag{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	doc.TagInfoList = tagInfoList
+
 	return &project_doc_api.GetDocInRecycleResponse{
 		Code: project_doc_api.GetDocInRecycleResponse_CODE_OK,
-		Doc:  docItem.ToDoc(contentItem.Content, &project_doc_api.UserPerm{}),
+		Doc:  doc,
 	}, nil
 }
 

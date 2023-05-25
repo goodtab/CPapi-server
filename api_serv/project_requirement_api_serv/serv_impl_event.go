@@ -220,6 +220,51 @@ func (apiImpl *ProjectRequirementApiImpl) addUpdateRequirementEvent(
 	})
 }
 
+func (apiImpl *ProjectRequirementApiImpl) addUpdateTagEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	cateItem *requirement_dao.CateInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem,
+	nowTime int64,
+	oldTagList, newTagList []*events_requirement.TagInfo) {
+	eventData, err := anypb.New(&events_requirement.UpdateTagEvent{
+		RequirementId: reqItem.RequirementId,
+		Title:         reqItem.BaseInfo.Title,
+		CateId:        cateItem.CateId,
+		CateName:      cateItem.CateName,
+		OldTagList:    oldTagList,
+		NewTagList:    newTagList,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_REQUIRE_MENT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_REQUIRE_MENT,
+			RefId:           reqItem.RequirementId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
 func (apiImpl *ProjectRequirementApiImpl) addSetRequirementCateEvent(
 	sessionItem *dao.SessionDbItem,
 	req *project_requirement_api.SetRequirementCateRequest,

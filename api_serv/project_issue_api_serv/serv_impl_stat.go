@@ -21,6 +21,7 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 	canAssignExecUser := false
 	canAssignCheckUser := false
 	canRemove := false
+	canUpdate := false
 	nextStateList := []project_issue_api.ISSUE_STATE{}
 	if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN) {
 		canAssignExecUser = true
@@ -69,6 +70,13 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 	if (sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin) && issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
 		canSetAward = true
 	}
+
+	if issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
+		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+			canUpdate = true
+		}
+	}
+
 	return &project_issue_api.UserIssuePerm{
 		CanAssignExecUser:  canAssignExecUser,
 		CanAssignCheckUser: canAssignCheckUser,
@@ -77,6 +85,7 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		CanOptDependence:   canOptDependence,
 		CanOptSubIssue:     canOptSubIssue,
 		CanSetAward:        canSetAward,
+		CanUpdate:          canUpdate,
 	}
 }
 
