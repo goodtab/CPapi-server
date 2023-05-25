@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
@@ -400,6 +401,85 @@ func (apiImpl *ProjectIssueApiImpl) UpdateTitle(ctx context.Context, req *projec
 		return nil, err
 	}
 	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, req.Title)
+	return ret.(*project_issue_api.UpdateResponse), nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) UpdateTagIdList(ctx context.Context, req *project_issue_api.UpdateTagIdListRequest) (*project_issue_api.UpdateResponse, error) {
+	sessionItem, projectItem, issueItem, response, err := apiImpl.checkUpdate(ctx, req.SessionId, req.ProjectId, req.IssueId)
+	if response != nil || err != nil {
+		return response, err
+	}
+
+	//检查标签
+	var tagScopeType project_api.TAG_SCOPE_TYPE
+	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK
+	} else if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+		tagScopeType = project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG
+	}
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, tagScopeType)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok := tagItemMap[tagId]
+		if !ok {
+			return &project_issue_api.UpdateResponse{
+				Code:   project_issue_api.UpdateResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
+	oldTagList := []*events_issue.TagInfo{}
+	newTagList := []*events_issue.TagInfo{}
+	for _, tagId := range issueItem.BasicInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			oldTagList = append(oldTagList, &events_issue.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+	for _, tagId := range req.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			newTagList = append(newTagList, &events_issue.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.IssueDao.UpdateTagIdList(sessCtx, req.ProjectId, req.IssueId, req.TagIdList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_issue_api.UpdateResponse{
+			Code: project_issue_api.UpdateResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUpdateTagEvent(sessionItem, projectItem, issueItem, oldTagList, newTagList)
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   issueItem.IssueId,
+	})
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 

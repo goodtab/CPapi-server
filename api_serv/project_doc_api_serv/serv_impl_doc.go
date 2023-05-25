@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/events/events_doc"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_doc"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
@@ -1370,11 +1371,8 @@ func (apiImpl *ProjectDocApiImpl) UpdateTagIdList(ctx context.Context, req *proj
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	exist, err := project_doc_dao.DocSpaceDao.Exist(ctx, req.ProjectId, req.DocSpaceId, true, false)
+	docSpaceItem, err := project_doc_dao.DocSpaceDao.Get(ctx, req.ProjectId, req.DocSpaceId, true, false)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_doc_api.UpdateTagIdListResponse{
 			Code:   project_doc_api.UpdateTagIdListResponse_CODE_NO_DOC_SPACE,
 			ErrMsg: "文档空间不存在",
@@ -1413,6 +1411,28 @@ func (apiImpl *ProjectDocApiImpl) UpdateTagIdList(ctx context.Context, req *proj
 		}
 	}
 
+	oldTagList := []*events_doc.TagInfo{}
+	newTagList := []*events_doc.TagInfo{}
+
+	for _, tagId := range docItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			oldTagList = append(oldTagList, &events_doc.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+	for _, tagId := range req.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			newTagList = append(newTagList, &events_doc.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -1431,6 +1451,9 @@ func (apiImpl *ProjectDocApiImpl) UpdateTagIdList(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addUpdateTagEvent(sessionItem, projectItem, docSpaceItem, docItem, oldTagList, newTagList)
+	//发送通知
 	notice := &notices_doc.UpdateDocNotice{
 		ProjectId:  req.ProjectId,
 		DocSpaceId: req.DocSpaceId,

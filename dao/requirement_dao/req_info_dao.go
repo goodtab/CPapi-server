@@ -201,6 +201,12 @@ func (db *_RequirementInfoDao) UpdateBaseInfo(ctx context.Context, projectId, re
 	return err
 }
 
+func (db *_RequirementInfoDao) UpdateTagIdList(ctx context.Context, projectId, requirementId string, tagIdList []string, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
+		bson.M{"$set": bson.M{"baseInfo.tagIdList": tagIdList, "updateUserId": updateUserId, "updateTime": updateTime}})
+	return err
+}
+
 func (db *_RequirementInfoDao) UpdateCateId(ctx context.Context, projectId, requirementId, cateId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
 		bson.M{"$set": bson.M{"cateId": cateId, "updateUserId": updateUserId, "updateTime": updateTime}})

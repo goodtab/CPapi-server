@@ -2,6 +2,7 @@ package events_subscribe
 
 import (
 	"fmt"
+	"strings"
 
 	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
@@ -85,6 +86,30 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 			updateRequirementEvent.CateName, updateRequirementEvent.NewTitle, updateRequirementEvent.OldTitle)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.RequirementEvCfg.UpdateRequirement {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	updateTagEvent := &events_requirement.UpdateTagEvent{}
+	if event.EventData.MessageIs(updateTagEvent) {
+		err = event.EventData.UnmarshalTo(updateTagEvent)
+		if err != nil {
+			return false, err
+		}
+		oldTagList := []string{}
+		newTagList := []string{}
+		for _, tag := range updateTagEvent.OldTagList {
+			oldTagList = append(oldTagList, tag.TagName)
+		}
+		for _, tag := range updateTagEvent.NewTagList {
+			newTagList = append(newTagList, tag.TagName)
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 在需求分类 %s 修改需求 %s 标签 %s (原标签 %s)。", event.UserDisplayName, event.ProjectName,
+			updateTagEvent.CateName, updateTagEvent.Title, strings.Join(newTagList, ","), strings.Join(oldTagList, ","))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.RequirementEvCfg.UpdateTag {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}

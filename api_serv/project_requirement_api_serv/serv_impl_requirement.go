@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
@@ -545,6 +546,114 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 	//记录事件
 	apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, cateItem, reqItem, nowTime)
 	return ret.(*project_requirement_api.UpdateRequirementResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, req *project_requirement_api.UpdateTagIdListRequest) (*project_requirement_api.UpdateTagIdListResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
+	if err != nil {
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_REQUIRE_MENT,
+			ErrMsg: "需求不存在",
+		}, nil
+	}
+
+	cateItem := &requirement_dao.CateInfoDbItem{
+		CateId:    "",
+		ProjectId: req.ProjectId,
+		CateName:  "未分类需求",
+	}
+	if reqItem.CateId != "" {
+		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	//检查标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok = tagItemMap[tagId]
+		if !ok {
+			return &project_requirement_api.UpdateTagIdListResponse{
+				Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
+	oldTagList := []*events_requirement.TagInfo{}
+	newTagList := []*events_requirement.TagInfo{}
+
+	for _, tagId := range reqItem.BaseInfo.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			oldTagList = append(oldTagList, &events_requirement.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+	for _, tagId := range req.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			newTagList = append(newTagList, &events_requirement.TagInfo{
+				TagId:   tagId,
+				TagName: tagItem.TagName,
+			})
+		}
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = requirement_dao.RequirementInfoDao.UpdateTagIdList(sessCtx, req.ProjectId, req.RequirementId, req.TagIdList, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code: project_requirement_api.UpdateTagIdListResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	apiImpl.addUpdateTagEvent(sessionItem, projectItem, cateItem, reqItem, nowTime, oldTagList, newTagList)
+	return ret.(*project_requirement_api.UpdateTagIdListResponse), nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context, req *project_requirement_api.SetRequirementCateRequest) (*project_requirement_api.SetRequirementCateResponse, error) {

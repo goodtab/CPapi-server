@@ -229,6 +229,53 @@ func (apiImpl *ProjectDocApiImpl) addUpdateDocEvent(
 	})
 }
 
+func (apiImpl *ProjectDocApiImpl) addUpdateTagEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	docSpaceItem *project_doc_dao.DocSpaceDbItem,
+	docItem *project_doc_dao.DocDbItem,
+	oldTagList, newTagList []*events_doc.TagInfo,
+) {
+	eventData, err := anypb.New(&events_doc.UpdateTagEvent{
+		DocSpaceId:   docSpaceItem.DocSpaceId,
+		DocSpaceName: docSpaceItem.BaseInfo.Title,
+		DocId:        docItem.DocId,
+		Title:        docItem.BaseInfo.Title,
+		OldTagList:   oldTagList,
+		NewTagList:   newTagList,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_DOC,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_DOC,
+			RefId:           docItem.DocId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
 func (apiImpl *ProjectDocApiImpl) addMoveDocToRecycleEvent(
 	sessionItem *dao.SessionDbItem,
 	req *project_doc_api.RemoveDocRequest,

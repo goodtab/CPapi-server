@@ -188,6 +188,11 @@ func (db *_IssueDao) UpdateTitle(ctx context.Context, projectId, issueId, title 
 	return err
 }
 
+func (db *_IssueDao) UpdateTagIdList(ctx context.Context, projectId, issueId string, tagIdList []string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId}, bson.M{"$set": bson.M{"basicInfo.tagIdList": tagIdList}})
+	return err
+}
+
 func (db *_IssueDao) UpdateContent(ctx context.Context, projectId, issueId, content string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId}, bson.M{"$set": bson.M{"basicInfo.content": content}})
 	return err
