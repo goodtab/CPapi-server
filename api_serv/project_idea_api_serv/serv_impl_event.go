@@ -16,137 +16,17 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
 
-func (apiImpl *ProjectIdeaApiImpl) addCreateTagEvent(
-	sessionItem *dao.SessionDbItem,
-	req *project_idea_api.CreateTagRequest,
-	projectItem *project_dao.ProjectInfoDbItem,
-	tagId string, nowTime int64) {
-	eventData, err := anypb.New(&events_idea.CreateTagEvent{
-		TagId:   tagId,
-		TagName: req.BasicInfo.TagName,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       req.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_IDEA,
-			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           req.ProjectId,
-			EventData:       eventData,
-		}, false, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
-func (apiImpl *ProjectIdeaApiImpl) addUpdateTagEvent(
-	sessionItem *dao.SessionDbItem,
-	req *project_idea_api.UpdateTagRequest,
-	projectItem *project_dao.ProjectInfoDbItem,
-	tagItem *idea_dao.IdeaTagDbItem, nowTime int64) {
-	eventData, err := anypb.New(&events_idea.UpdateTagEvent{
-		TagId:      req.TagId,
-		OldTagName: tagItem.BasicInfo.TagName,
-		NewTagName: req.BasicInfo.TagName,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       req.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_IDEA,
-			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           req.ProjectId,
-			EventData:       eventData,
-		}, false, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
-func (apiImpl *ProjectIdeaApiImpl) addRemoveTagEvent(
-	sessionItem *dao.SessionDbItem,
-	projectItem *project_dao.ProjectInfoDbItem,
-	tagItem *idea_dao.IdeaTagDbItem, nowTime int64) {
-	eventData, err := anypb.New(&events_idea.RemoveTagEvent{
-		TagId:   tagItem.TagId,
-		TagName: tagItem.BasicInfo.TagName,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       projectItem.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_IDEA,
-			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
-			RefId:           projectItem.ProjectId,
-			EventData:       eventData,
-		}, false, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
 func (apiImpl *ProjectIdeaApiImpl) addCreateIdeaEvent(
 	sessionItem *dao.SessionDbItem,
 	req *project_idea_api.CreateIdeaRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	tagItemList []*idea_dao.IdeaTagDbItem,
+	tagInfoList []*project_idea_api.IdeaTag,
 	ideaId string, nowTime int64) {
 	tagList := []*events_idea.IdeaTag{}
-	for _, tagItem := range tagItemList {
+	for _, tagInfo := range tagInfoList {
 		tagList = append(tagList, &events_idea.IdeaTag{
-			TagId:   tagItem.TagId,
-			TagName: tagItem.BasicInfo.TagName,
+			TagId:   tagInfo.TagId,
+			TagName: tagInfo.TagName,
 		})
 	}
 	eventData, err := anypb.New(&events_idea.CreateIdeaEvent{
@@ -232,21 +112,21 @@ func (apiImpl *ProjectIdeaApiImpl) addUpateIdeaContentEvent(
 func (apiImpl *ProjectIdeaApiImpl) addUpdateIdeaTagEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,
-	oldTagItemList []*idea_dao.IdeaTagDbItem,
-	newTagItemList []*idea_dao.IdeaTagDbItem,
+	oldTagInfoList []*project_idea_api.IdeaTag,
+	newTagInfoList []*project_idea_api.IdeaTag,
 	ideaItem *idea_dao.IdeaDbItem, nowTime int64) {
 	oldTagList := []*events_idea.IdeaTag{}
-	for _, tagItem := range oldTagItemList {
+	for _, tagInfo := range oldTagInfoList {
 		oldTagList = append(oldTagList, &events_idea.IdeaTag{
-			TagId:   tagItem.TagId,
-			TagName: tagItem.BasicInfo.TagName,
+			TagId:   tagInfo.TagId,
+			TagName: tagInfo.TagName,
 		})
 	}
 	newTagList := []*events_idea.IdeaTag{}
-	for _, tagItem := range newTagItemList {
+	for _, tagInfo := range newTagInfoList {
 		newTagList = append(newTagList, &events_idea.IdeaTag{
-			TagId:   tagItem.TagId,
-			TagName: tagItem.BasicInfo.TagName,
+			TagId:   tagInfo.TagId,
+			TagName: tagInfo.TagName,
 		})
 	}
 	eventData, err := anypb.New(&events_idea.UpdateIdeaTagEvent{
