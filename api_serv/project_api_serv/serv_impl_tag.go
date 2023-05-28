@@ -6,7 +6,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -77,7 +79,11 @@ func (apiImpl *ProjectApiImpl) AddTag(ctx context.Context, req *project_api.AddT
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.AddTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     tagId,
+	})
 	return ret.(*project_api.AddTagResponse), nil
 }
 
@@ -155,7 +161,11 @@ func (apiImpl *ProjectApiImpl) UpdateTag(ctx context.Context, req *project_api.U
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     req.TagId,
+	})
 	return ret.(*project_api.UpdateTagResponse), nil
 }
 
@@ -220,7 +230,11 @@ func (apiImpl *ProjectApiImpl) RemoveTag(ctx context.Context, req *project_api.R
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.RemoveTagNotice{
+		ProjectId: req.ProjectId,
+		TagId:     req.TagId,
+	})
 	return ret.(*project_api.RemoveTagResponse), nil
 }
 
