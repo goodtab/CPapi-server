@@ -7,10 +7,12 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -130,6 +132,23 @@ func (apiImpl *ProjectSpritApiImpl) AddSummaryItem(ctx context.Context, req *pro
 		}, nil
 	}
 
+	//检查标签
+	if req.TagId != "" {
+		tagItem, err := project_dao.TagInfoDao.Get(ctx, req.ProjectId, req.TagId)
+		if err != nil {
+			return &project_sprit_api.AddSummaryItemResponse{
+				Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+		if !tagItem.UseInSpritSummary {
+			return &project_sprit_api.AddSummaryItemResponse{
+				Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
 	summaryItemId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
@@ -146,6 +165,7 @@ func (apiImpl *ProjectSpritApiImpl) AddSummaryItem(ctx context.Context, req *pro
 			CreateUserId:  sessionItem.UserId,
 			CreateTime:    nowTime,
 			GroupId:       summaryItemId,
+			TagId:         req.TagId,
 		})
 		if err != nil {
 			return nil, err
@@ -216,6 +236,23 @@ func (apiImpl *ProjectSpritApiImpl) UpdateSummaryItem(ctx context.Context, req *
 		}, nil
 	}
 
+	//检查标签
+	if req.TagId != "" {
+		tagItem, err := project_dao.TagInfoDao.Get(ctx, req.ProjectId, req.TagId)
+		if err != nil {
+			return &project_sprit_api.UpdateSummaryItemResponse{
+				Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+		if !tagItem.UseInSpritSummary {
+			return &project_sprit_api.UpdateSummaryItemResponse{
+				Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_TAG,
+				ErrMsg: "标签不存在",
+			}, nil
+		}
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -223,7 +260,7 @@ func (apiImpl *ProjectSpritApiImpl) UpdateSummaryItem(ctx context.Context, req *
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.SummaryItemDao.UpdateContent(sessCtx, req.SpritId, req.SummaryItemId, req.Content)
+		err = issue_dao.SummaryItemDao.UpdateTagAndContent(sessCtx, req.SpritId, req.SummaryItemId, req.TagId, req.Content)
 		if err != nil {
 			return nil, err
 		}
@@ -290,6 +327,15 @@ func (apiImpl *ProjectSpritApiImpl) ListSummaryItem(ctx context.Context, req *pr
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_SPRIT_SUMMARY)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
 	//生成结果
 	infoList := []*project_sprit_api.SummaryItemInfo{}
 	for _, item := range itemList {
@@ -298,6 +344,17 @@ func (apiImpl *ProjectSpritApiImpl) ListSummaryItem(ctx context.Context, req *pr
 		if ok {
 			info.CreateDisplayName = userItem.BasicInfo.DisplayName
 			info.CreateLogoUri = userItem.BasicInfo.LogoUri
+		}
+		//设置标签
+		tagItem, ok := tagItemMap[item.TagId]
+		if ok {
+			info.TagInfo = &project_sprit_api.SummaryTag{
+				TagId:   tagItem.TagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			}
+		} else {
+			info.TagInfo = &project_sprit_api.SummaryTag{}
 		}
 		infoList = append(infoList, info)
 	}

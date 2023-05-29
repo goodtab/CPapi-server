@@ -13,6 +13,7 @@ import (
 type SummaryItemInfoDbItem struct {
 	SummaryItemId string `bson:"_id"`
 	SpritId       string `bson:"spritId"`
+	TagId         string `bson:"tagId"`
 	Content       string `bson:"content"`
 	CreateUserId  string `bson:"createUserId"`
 	CreateTime    int64  `bson:"createTime"`
@@ -26,6 +27,9 @@ func (item *SummaryItemInfoDbItem) ToSummaryItem() *project_sprit_api.SummaryIte
 		CreateUserId:  item.CreateUserId,
 		CreateTime:    item.CreateTime,
 		GroupId:       item.GroupId,
+		TagInfo: &project_sprit_api.SummaryTag{
+			TagId: item.TagId,
+		},
 	}
 }
 
@@ -70,8 +74,8 @@ func (db *_SummaryItemDao) Get(ctx context.Context, spritId, summaryItemId strin
 	return retItem, err
 }
 
-func (db *_SummaryItemDao) UpdateContent(ctx context.Context, spritId, summaryItemId, content string) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": summaryItemId, "spritId": spritId}, bson.M{"$set": bson.M{"content": content}})
+func (db *_SummaryItemDao) UpdateTagAndContent(ctx context.Context, spritId, summaryItemId, tagId, content string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": summaryItemId, "spritId": spritId}, bson.M{"$set": bson.M{"tagId": tagId, "content": content}})
 	return err
 }
 

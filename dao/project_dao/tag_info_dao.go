@@ -74,6 +74,12 @@ func (db *_TagInfoDao) Exist(ctx context.Context, projectId, tagId string) (bool
 	return count > 0, err
 }
 
+func (db *_TagInfoDao) Get(ctx context.Context, projectId, tagId string) (*TagInfoDbItem, error) {
+	retItem := &TagInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": tagId, "projectId": projectId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType project_api.TAG_SCOPE_TYPE) ([]*TagInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
 	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC {
