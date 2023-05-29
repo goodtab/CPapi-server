@@ -27,6 +27,7 @@ type SpritInfoDbItem struct {
 	CreateUserId  string               `bson:"createUserId"`
 	UpdateUserId  string               `bson:"updateUserId"`
 	LinkChannelId string               `bson:"linkChannelId"`
+	SummaryState  uint32               `bson:"summaryState"`
 }
 
 func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitle string) *project_sprit_api.SpritInfo {
@@ -47,6 +48,7 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitl
 		BugCount:         bugCount,
 		LinkChannelId:    item.LinkChannelId,
 		LinkChannelTitle: channelTitle,
+		SummaryState:     project_sprit_api.SUMMARY_STATE(item.SummaryState),
 	}
 }
 
@@ -89,6 +91,12 @@ func (db *_SpritDao) Remove(ctx context.Context, projectId, spritId string) erro
 func (db *_SpritDao) Update(ctx context.Context, projectId, spritId string, basicItem *BasicSpritInfoDbItem, nowTime int64, updateUserId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spritId, "projectId": projectId},
 		bson.M{"$set": bson.M{"basicInfo": basicItem, "updateUserId": updateUserId, "updateTime": nowTime}})
+	return err
+}
+
+func (db *_SpritDao) UpdateSummaryState(ctx context.Context, projectId, spritId string, summaryState uint32, nowTime int64, updateUserId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spritId, "projectId": projectId},
+		bson.M{"$set": bson.M{"summaryState": summaryState, "updateUserId": updateUserId, "updateTime": nowTime}})
 	return err
 }
 
