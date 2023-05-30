@@ -58,15 +58,17 @@ func (apiImpl *ProjectApiImpl) AddTag(ctx context.Context, req *project_api.AddT
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.TagInfoDao.Insert(sessCtx, &project_dao.TagInfoDbItem{
-			TagId:      tagId,
-			ProjectId:  req.ProjectId,
-			TagName:    req.TagName,
-			CreateTime: nowTime,
-			BgColor:    req.BgColor,
-			UseInDoc:   req.UseInDoc,
-			UseInTask:  req.UseInTask,
-			UseInBug:   req.UseInBug,
-			UseInReq:   req.UseInReq,
+			TagId:             tagId,
+			ProjectId:         req.ProjectId,
+			TagName:           req.TagName,
+			CreateTime:        nowTime,
+			BgColor:           req.BgColor,
+			UseInDoc:          req.UseInDoc,
+			UseInTask:         req.UseInTask,
+			UseInBug:          req.UseInBug,
+			UseInReq:          req.UseInReq,
+			UseInIdea:         req.UseInIdea,
+			UseInSpritSummary: req.UseInSpritSummary,
 		})
 		if err != nil {
 			return nil, err
@@ -141,15 +143,17 @@ func (apiImpl *ProjectApiImpl) UpdateTag(ctx context.Context, req *project_api.U
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.TagInfoDao.Update(sessCtx, &project_dao.TagInfoDbItem{
-			TagId:      req.TagId,
-			ProjectId:  req.ProjectId,
-			TagName:    req.TagName,
-			CreateTime: nowTime,
-			BgColor:    req.BgColor,
-			UseInDoc:   req.UseInDoc,
-			UseInTask:  req.UseInTask,
-			UseInBug:   req.UseInBug,
-			UseInReq:   req.UseInReq,
+			TagId:             req.TagId,
+			ProjectId:         req.ProjectId,
+			TagName:           req.TagName,
+			CreateTime:        nowTime,
+			BgColor:           req.BgColor,
+			UseInDoc:          req.UseInDoc,
+			UseInTask:         req.UseInTask,
+			UseInBug:          req.UseInBug,
+			UseInReq:          req.UseInReq,
+			UseInIdea:         req.UseInIdea,
+			UseInSpritSummary: req.UseInSpritSummary,
 		})
 		if err != nil {
 			return nil, err

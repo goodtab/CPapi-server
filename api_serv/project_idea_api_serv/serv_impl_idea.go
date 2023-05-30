@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_idea"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -61,15 +62,20 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		}, nil
 	}
 	//检查标签是否存在
-	tagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, req.BasicInfo.TagIdList)
+	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
-	if len(tagItemList) != len(req.BasicInfo.TagIdList) {
-		return &project_idea_api.CreateIdeaResponse{
-			Code:   project_idea_api.CreateIdeaResponse_CODE_NO_TAG,
-			ErrMsg: "部分标签不存在",
-		}, nil
+	tagInfoList := []*project_idea_api.IdeaTag{}
+	for _, tagId := range req.BasicInfo.TagIdList {
+		tagInfo, ok := tagMap[tagId]
+		if !ok {
+			return &project_idea_api.CreateIdeaResponse{
+				Code:   project_idea_api.CreateIdeaResponse_CODE_NO_TAG,
+				ErrMsg: "部分标签不存在",
+			}, nil
+		}
+		tagInfoList = append(tagInfoList, tagInfo)
 	}
 
 	//计算keyword变化
@@ -130,7 +136,7 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagItemList, ideaId, nowTime)
+	apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagInfoList, ideaId, nowTime)
 	if len(newKeywordList) != 0 {
 		//发送keyword变化的通知
 		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
@@ -256,20 +262,30 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 		}, nil
 	}
 	//检查标签是否存在
-	oldTagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, ideaItem.BasicInfo.TagIdList)
+	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
-	newTagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, req.ProjectId, req.TagIdList)
-	if err != nil {
-		return nil, err
+	oldTagInfoList := []*project_idea_api.IdeaTag{}
+	for _, tagId := range ideaItem.BasicInfo.TagIdList {
+		tagInfo, ok := tagMap[tagId]
+		if ok {
+			oldTagInfoList = append(oldTagInfoList, tagInfo)
+		}
+
 	}
-	if len(newTagItemList) != len(req.TagIdList) {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_TAG,
-			ErrMsg: "部分标签不存在",
-		}, nil
+	newTagInfoList := []*project_idea_api.IdeaTag{}
+	for _, tagId := range req.TagIdList {
+		tagInfo, ok := tagMap[tagId]
+		if !ok {
+			return &project_idea_api.UpdateIdeaTagResponse{
+				Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_TAG,
+				ErrMsg: "部分标签不存在",
+			}, nil
+		}
+		newTagInfoList = append(newTagInfoList, tagInfo)
 	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -290,7 +306,7 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagItemList, newTagItemList, ideaItem, nowTime)
+	apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagInfoList, newTagInfoList, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaTagResponse), nil
 
 }
@@ -416,8 +432,8 @@ func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_ide
 			TagIdList:   []string{},
 			KeywordList: []string{},
 		},
-		TagList:  []*project_idea_api.SimpleIdeaTag{},
-		UserPerm: &project_idea_api.UserPerm{},
+		TagInfoList: []*project_idea_api.IdeaTag{},
+		UserPerm:    &project_idea_api.UserPerm{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -463,7 +479,7 @@ func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_ide
 		userItemMap[userItem.UserId] = userItem
 	}
 	//补充tag信息
-	tagList, err := apiImpl.listSimpleTag(ctx, req.ProjectId, ideaItem.BasicInfo.TagIdList)
+	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
@@ -477,7 +493,13 @@ func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_ide
 	}
 	//生成结果
 	ideaInfo := ideaItem.ToIdea()
-	ideaInfo.TagList = tagList
+	ideaInfo.TagInfoList = []*project_idea_api.IdeaTag{}
+	for _, tagId := range ideaItem.BasicInfo.TagIdList {
+		tagInfo, ok := tagMap[tagId]
+		if ok {
+			ideaInfo.TagInfoList = append(ideaInfo.TagInfoList, tagInfo)
+		}
+	}
 	ideaInfo.HasMyAppraise = hasMyAppraise
 	ideaInfo.MyAppraiseType = myAppraiseType
 	ideaInfo.UserPerm = apiImpl.calcUserPerm(projectItem, roleItem, sessionItem.UserId, ideaItem)
@@ -519,20 +541,21 @@ func (apiImpl *ProjectIdeaApiImpl) calcUserPerm(projectItem *project_dao.Project
 	return retPerm
 }
 
-func (apiImpl *ProjectIdeaApiImpl) listSimpleTag(ctx context.Context, projectId string, tagIdList []string) ([]*project_idea_api.SimpleIdeaTag, error) {
-	tagItemList, err := idea_dao.IdeaTagDao.ListById(ctx, projectId, tagIdList)
+func (apiImpl *ProjectIdeaApiImpl) getTagInfoMap(ctx context.Context, projectId string) (map[string]*project_idea_api.IdeaTag, error) {
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, projectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_IDEA)
 	if err != nil {
 		return nil, err
 	}
-	retList := []*project_idea_api.SimpleIdeaTag{}
+	retMap := map[string]*project_idea_api.IdeaTag{}
 	for _, tagItem := range tagItemList {
-		retList = append(retList, &project_idea_api.SimpleIdeaTag{
-			TagId:    tagItem.TagId,
-			TagName:  tagItem.BasicInfo.TagName,
-			TagColor: tagItem.BasicInfo.TagColor,
-		})
+		retMap[tagItem.TagId] = &project_idea_api.IdeaTag{
+			TagId:   tagItem.TagId,
+			TagName: tagItem.TagName,
+			BgColor: tagItem.BgColor,
+		}
+
 	}
-	return retList, nil
+	return retMap, nil
 }
 
 func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_idea_api.ListIdeaRequest) (*project_idea_api.ListIdeaResponse, error) {
@@ -586,17 +609,9 @@ func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_id
 		userItemMap[userItem.UserId] = userItem
 	}
 	//补充tag信息
-	tagIdList := []string{}
-	for _, ideaItem := range ideaItemList {
-		tagIdList = append(tagIdList, ideaItem.BasicInfo.TagIdList...)
-	}
-	tagList, err := apiImpl.listSimpleTag(ctx, req.ProjectId, tagIdList)
+	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
-	}
-	tagMap := map[string]*project_idea_api.SimpleIdeaTag{}
-	for _, tag := range tagList {
-		tagMap[tag.TagId] = tag
 	}
 	//获取我的点赞信息
 	ideaIdList := []string{}
@@ -615,11 +630,11 @@ func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_id
 	ideaInfoList := []*project_idea_api.Idea{}
 	for _, ideaItem := range ideaItemList {
 		ideaInfo := ideaItem.ToIdea()
-		ideaInfo.TagList = []*project_idea_api.SimpleIdeaTag{}
+		ideaInfo.TagInfoList = []*project_idea_api.IdeaTag{}
 		for _, tagId := range ideaItem.BasicInfo.TagIdList {
 			tag, ok := tagMap[tagId]
 			if ok {
-				ideaInfo.TagList = append(ideaInfo.TagList, tag)
+				ideaInfo.TagInfoList = append(ideaInfo.TagInfoList, tag)
 			}
 		}
 		myAppraiseType, ok := appraiseMap[ideaItem.IdeaId]
