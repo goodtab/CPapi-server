@@ -85,10 +85,13 @@ func (db *_SummaryItemDao) UpdateGroup(ctx context.Context, summaryItemIdList []
 	return err
 }
 
-func (db *_SummaryItemDao) List(ctx context.Context, spritId string, filterByUser bool, userId string) ([]*SummaryItemInfoDbItem, error) {
+func (db *_SummaryItemDao) List(ctx context.Context, spritId string, filterByUser bool, userId string, filterByTagId bool, tagId string) ([]*SummaryItemInfoDbItem, error) {
 	query := bson.M{"spritId": spritId}
 	if filterByUser {
 		query["createUserId"] = userId
+	}
+	if filterByTagId {
+		query["tagId"] = tagId
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {

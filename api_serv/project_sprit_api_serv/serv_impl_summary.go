@@ -310,7 +310,8 @@ func (apiImpl *ProjectSpritApiImpl) ListSummaryItem(ctx context.Context, req *pr
 			ItemList: emptyList,
 		}, nil
 	}
-	itemList, err := issue_dao.SummaryItemDao.List(ctx, req.SpritId, spritItem.SummaryState == uint32(project_sprit_api.SUMMARY_STATE_SUMMARY_COLLECT), sessionItem.UserId)
+	itemList, err := issue_dao.SummaryItemDao.List(ctx, req.SpritId, spritItem.SummaryState == uint32(project_sprit_api.SUMMARY_STATE_SUMMARY_COLLECT), sessionItem.UserId,
+		req.FilterByTagId, req.TagId)
 	if err != nil {
 		return nil, err
 	}
