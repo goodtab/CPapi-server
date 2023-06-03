@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
@@ -69,6 +70,7 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 			UpdateTime:   nowTime,
 			CreateUserId: sessionItem.UserId,
 			UpdateUserId: sessionItem.UserId,
+			SummaryState: uint32(project_sprit_api.SUMMARY_STATE_SUMMARY_COLLECT),
 		})
 		if err != nil {
 			return nil, err
@@ -156,6 +158,10 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 	if err != nil {
 		return nil, err
 	}
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateSpritNotice{
+		ProjectId: req.ProjectId,
+		SpritId:   req.SpritId,
+	})
 	apiImpl.addUpdateEvent(sessionItem, req, projectItem, spritItem, nowTime)
 	return ret.(*project_sprit_api.UpdateResponse), nil
 }
@@ -510,6 +516,10 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 			return nil, err
 		}
 		err = issue_dao.WatchSpritInfoDao.RemoveBySprit(sessCtx, req.ProjectId, req.SpritId)
+		if err != nil {
+			return nil, err
+		}
+		err = issue_dao.SummaryItemDao.RemoveBySprit(sessCtx, req.SpritId)
 		if err != nil {
 			return nil, err
 		}

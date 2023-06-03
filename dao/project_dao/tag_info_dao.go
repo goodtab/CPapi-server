@@ -11,27 +11,31 @@ import (
 )
 
 type TagInfoDbItem struct {
-	TagId      string `bson:"_id"`
-	ProjectId  string `bson:"projectId"`
-	TagName    string `bson:"tagName"`
-	CreateTime int64  `bson:"createTime"`
-	BgColor    string `bson:"bgColor"`
-	UseInDoc   bool   `bson:"useInDoc"`
-	UseInTask  bool   `bson:"useInTask"`
-	UseInBug   bool   `bson:"useInBug"`
-	UseInReq   bool   `bson:"useInReq"`
+	TagId             string `bson:"_id"`
+	ProjectId         string `bson:"projectId"`
+	TagName           string `bson:"tagName"`
+	CreateTime        int64  `bson:"createTime"`
+	BgColor           string `bson:"bgColor"`
+	UseInDoc          bool   `bson:"useInDoc"`
+	UseInTask         bool   `bson:"useInTask"`
+	UseInBug          bool   `bson:"useInBug"`
+	UseInReq          bool   `bson:"useInReq"`
+	UseInIdea         bool   `bson:"useInIdea"`
+	UseInSpritSummary bool   `bson:"useInSpritSummary"`
 }
 
 func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
 	return &project_api.TagInfo{
-		TagId:      item.TagId,
-		TagName:    item.TagName,
-		CreateTime: item.CreateTime,
-		BgColor:    item.BgColor,
-		UseInDoc:   item.UseInDoc,
-		UseInTask:  item.UseInTask,
-		UseInBug:   item.UseInBug,
-		UseInReq:   item.UseInReq,
+		TagId:             item.TagId,
+		TagName:           item.TagName,
+		CreateTime:        item.CreateTime,
+		BgColor:           item.BgColor,
+		UseInDoc:          item.UseInDoc,
+		UseInTask:         item.UseInTask,
+		UseInBug:          item.UseInBug,
+		UseInReq:          item.UseInReq,
+		UseInIdea:         item.UseInIdea,
+		UseInSpritSummary: item.UseInSpritSummary,
 	}
 }
 
@@ -70,6 +74,12 @@ func (db *_TagInfoDao) Exist(ctx context.Context, projectId, tagId string) (bool
 	return count > 0, err
 }
 
+func (db *_TagInfoDao) Get(ctx context.Context, projectId, tagId string) (*TagInfoDbItem, error) {
+	retItem := &TagInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": tagId, "projectId": projectId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType project_api.TAG_SCOPE_TYPE) ([]*TagInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
 	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC {
@@ -80,6 +90,10 @@ func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType 
 		query["useInBug"] = true
 	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ {
 		query["useInReq"] = true
+	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_IDEA {
+		query["useInIdea"] = true
+	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_SPRIT_SUMMARY {
+		query["useInSpritSummary"] = true
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {

@@ -13,51 +13,6 @@ func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, er
 	var err error
 	var msg string
 
-	createTagEvent := &events_idea.CreateTagEvent{}
-	if event.EventData.MessageIs(createTagEvent) {
-		err = event.EventData.UnmarshalTo(createTagEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建知识点标签 %s。", event.UserDisplayName, event.ProjectName, createTagEvent.TagName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.IdeaEvCfg.CreateTag {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	updateTagEvent := &events_idea.UpdateTagEvent{}
-	if event.EventData.MessageIs(updateTagEvent) {
-		err = event.EventData.UnmarshalTo(updateTagEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新知识点标签 %s (原标签 %s)。", event.UserDisplayName, event.ProjectName, updateTagEvent.NewTagName, updateTagEvent.OldTagName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.IdeaEvCfg.UpdateTag {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	removeTagEvent := &events_idea.RemoveTagEvent{}
-	if event.EventData.MessageIs(removeTagEvent) {
-		err = event.EventData.UnmarshalTo(removeTagEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除知识点标签 %s。", event.UserDisplayName, event.ProjectName, removeTagEvent.TagName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.IdeaEvCfg.RemoveTag {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	createIdeaEvent := &events_idea.CreateIdeaEvent{}
 	if event.EventData.MessageIs(createIdeaEvent) {
 		err = event.EventData.UnmarshalTo(createIdeaEvent)
