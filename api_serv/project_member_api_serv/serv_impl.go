@@ -464,6 +464,11 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 	roleItem, err := project_dao.MemberRoleDao.Get(ctx, req.ProjectId, memberItem.RoleId)
 	if err == nil {
 		member.RoleName = roleItem.BasicInfo.RoleName
+		member.CanAdmin = roleItem.BasicInfo.Admin
+		if member.MemberUserId == projectItem.OwnerUserId {
+			member.IsProjectOwner = true
+		}
+		member.IsCurUser = (sessionItem.UserId == req.MemberUserId)
 	}
 	return &project_member_api.GetMemberResponse{
 		Code:   project_member_api.GetMemberResponse_CODE_OK,
