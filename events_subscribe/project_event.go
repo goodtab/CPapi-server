@@ -2,6 +2,7 @@ package events_subscribe
 
 import (
 	"fmt"
+	"time"
 
 	"jihulab.com/linksaas/proto-gen-go/events/events_project"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
@@ -425,7 +426,8 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建了新目标。", event.UserDisplayName, event.ProjectName)
+		msg = fmt.Sprintf("%s 在项目 %s 创建了新目标(%s至%s)。", event.UserDisplayName, event.ProjectName,
+			time.Unix(createGoalEvent.FromTime/1000, 0).Format("2006-01-02"), time.Unix(createGoalEvent.ToTime/1000, 0).Format("2006-01-02"))
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CreateGoal {
 				sendChatMsg(msg, cfgItem.subItem)
@@ -440,9 +442,64 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if err != nil {
 			return false, err
 		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新了目标。", event.UserDisplayName, event.ProjectName)
+		msg = fmt.Sprintf("%s 在项目 %s 更新了目标(%s至%s)。", event.UserDisplayName, event.ProjectName,
+			time.Unix(updateGoalEvent.FromTime/1000, 0).Format("2006-01-02"), time.Unix(updateGoalEvent.ToTime/1000, 0).Format("2006-01-02"))
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.UpdateGoal {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	removeGoalEvent := &events_project.RemoveGoalEvent{}
+	if event.EventData.MessageIs(removeGoalEvent) {
+		err = event.EventData.UnmarshalTo(removeGoalEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 删除了目标(%s至%s)，目标用户%s。", event.UserDisplayName, event.ProjectName,
+			time.Unix(removeGoalEvent.FromTime/1000, 0).Format("2006-01-02"), time.Unix(removeGoalEvent.ToTime/1000, 0).Format("2006-01-02"),
+			removeGoalEvent.MemberDisplayName,
+		)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.RemoveGoal {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	lockGoalEvent := &events_project.LockGoalEvent{}
+	if event.EventData.MessageIs(lockGoalEvent) {
+		err = event.EventData.UnmarshalTo(lockGoalEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 锁定了目标(%s至%s)，目标用户%s。", event.UserDisplayName, event.ProjectName,
+			time.Unix(lockGoalEvent.FromTime/1000, 0).Format("2006-01-02"), time.Unix(lockGoalEvent.ToTime/1000, 0).Format("2006-01-02"),
+			lockGoalEvent.MemberDisplayName,
+		)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.LockGoal {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	unlockGoalEvent := &events_project.UnlockGoalEvent{}
+	if event.EventData.MessageIs(unlockGoalEvent) {
+		err = event.EventData.UnmarshalTo(unlockGoalEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 解锁了目标(%s至%s)，目标用户%s。", event.UserDisplayName, event.ProjectName,
+			time.Unix(unlockGoalEvent.FromTime/1000, 0).Format("2006-01-02"), time.Unix(unlockGoalEvent.ToTime/1000, 0).Format("2006-01-02"),
+			unlockGoalEvent.MemberDisplayName,
+		)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.UnlockGoal {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}

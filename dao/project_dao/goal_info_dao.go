@@ -43,6 +43,7 @@ type GoalInfoDbItem struct {
 	BasicInfo    BasicGoalInfoDbItem `bson:"basicInfo"`
 	CreateTime   int64               `bson:"createTime"`
 	UpdateTime   int64               `bson:"updateTime"`
+	Lock         bool                `bson:"lock"`
 }
 
 func (item *GoalInfoDbItem) ToGoalInfo() *project_member_api.GoalInfo {
@@ -53,6 +54,7 @@ func (item *GoalInfoDbItem) ToGoalInfo() *project_member_api.GoalInfo {
 		BasicInfo:    item.BasicInfo.ToBasicGoalInfo(),
 		CreateTime:   item.CreateTime,
 		UpdateTime:   item.UpdateTime,
+		Lock:         item.Lock,
 	}
 }
 
@@ -79,6 +81,11 @@ func (db *_GoalInfoDao) Insert(ctx context.Context, dbItem *GoalInfoDbItem) erro
 func (db *_GoalInfoDao) UpdateBasicInfo(ctx context.Context, projectId, memberUserId, goalId string, basicDbItem *BasicGoalInfoDbItem, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": goalId, "projectId": projectId, "memberUserId": memberUserId},
 		bson.M{"$set": bson.M{"basicInfo": basicDbItem, "updateTime": updateTime}})
+	return err
+}
+func (db *_GoalInfoDao) UpdateLock(ctx context.Context, projectId, memberUserId, goalId string, lock bool, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": goalId, "projectId": projectId, "memberUserId": memberUserId},
+		bson.M{"$set": bson.M{"lock": lock, "updateTime": updateTime}})
 	return err
 }
 
