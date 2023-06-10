@@ -330,9 +330,12 @@ func (apiImpl *ProjectMemberApiImpl) addSetMemberRoleEvent(
 func (apiImpl *ProjectMemberApiImpl) addCreateGoalEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,
+	req *project_member_api.CreateGoalRequest,
 	goalId string, nowTime int64) {
 	eventData, err := anypb.New(&events_project.CreateGoalEvent{
-		GoalId: goalId,
+		GoalId:   goalId,
+		FromTime: req.BasicInfo.FromTime,
+		ToTime:   req.BasicInfo.ToTime,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -366,9 +369,133 @@ func (apiImpl *ProjectMemberApiImpl) addCreateGoalEvent(
 func (apiImpl *ProjectMemberApiImpl) addUpdateGoalEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,
-	goalId string, nowTime int64) {
+	req *project_member_api.UpdateGoalRequest, nowTime int64) {
 	eventData, err := anypb.New(&events_project.UpdateGoalEvent{
-		GoalId: goalId,
+		GoalId:   req.GoalId,
+		FromTime: req.BasicInfo.FromTime,
+		ToTime:   req.BasicInfo.ToTime,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_PROJECT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectMemberApiImpl) addRemoveGoalEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	goalItem *project_dao.GoalInfoDbItem, nowTime int64) {
+	eventData, err := anypb.New(&events_project.RemoveGoalEvent{
+		GoalId:   goalItem.GoalId,
+		FromTime: goalItem.BasicInfo.FromTime,
+		ToTime:   goalItem.BasicInfo.ToTime,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_PROJECT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectMemberApiImpl) addLockGoalEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	goalItem *project_dao.GoalInfoDbItem,
+	userItem *user_dao.UserInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_project.LockGoalEvent{
+		GoalId:            goalItem.GoalId,
+		FromTime:          goalItem.BasicInfo.FromTime,
+		ToTime:            goalItem.BasicInfo.ToTime,
+		MemberUserId:      userItem.UserId,
+		MemberDisplayName: userItem.BasicInfo.DisplayName,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_PROJECT,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
+
+func (apiImpl *ProjectMemberApiImpl) addUnlockGoalEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	goalItem *project_dao.GoalInfoDbItem,
+	userItem *user_dao.UserInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_project.UnlockGoalEvent{
+		GoalId:            goalItem.GoalId,
+		FromTime:          goalItem.BasicInfo.FromTime,
+		ToTime:            goalItem.BasicInfo.ToTime,
+		MemberUserId:      userItem.UserId,
+		MemberDisplayName: userItem.BasicInfo.DisplayName,
 	})
 	if err != nil {
 		fmt.Println(err)
