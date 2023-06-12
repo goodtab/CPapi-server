@@ -161,6 +161,9 @@ func (apiImpl *UserAppApiImpl) SetUserAppPerm(ctx context.Context, req *user_app
 		AppId: req.AppId,
 		NetPerm: user_app_dao.UserAppNetPermDbItem{
 			CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
+			ProxyRedis:      req.Perm.NetPerm.ProxyRedis,
+			ProxyMysql:      req.Perm.NetPerm.ProxyMysql,
+			ProxyMongo:      req.Perm.NetPerm.ProxyMongo,
 		},
 		FsPerm: user_app_dao.UserAppFsPermDbItem{
 			ReadFile:  req.Perm.FsPerm.ReadFile,
