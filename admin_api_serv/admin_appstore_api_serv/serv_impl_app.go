@@ -115,6 +115,9 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 			AppPerm: appstore_dao.AppPermDbItem{
 				NetPerm: appstore_dao.AppNetPermDbItem{
 					CrossDomainHttp: req.AppPerm.NetPerm.CrossDomainHttp,
+					ProxyRedis:      req.AppPerm.NetPerm.ProxyRedis,
+					ProxyMysql:      req.AppPerm.NetPerm.ProxyMysql,
+					ProxyMongo:      req.AppPerm.NetPerm.ProxyMongo,
 				},
 				MemberPerm: appstore_dao.AppMemberPermDbItem{
 					ListMember:      req.AppPerm.MemberPerm.ListMember,
@@ -496,6 +499,9 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 		err = appstore_dao.AppDao.UpdateAppPerm(sessCtx, req.AppId, &appstore_dao.AppPermDbItem{
 			NetPerm: appstore_dao.AppNetPermDbItem{
 				CrossDomainHttp: req.AppPerm.NetPerm.CrossDomainHttp,
+				ProxyRedis:      req.AppPerm.NetPerm.ProxyRedis,
+				ProxyMysql:      req.AppPerm.NetPerm.ProxyMysql,
+				ProxyMongo:      req.AppPerm.NetPerm.ProxyMongo,
 			},
 			MemberPerm: appstore_dao.AppMemberPermDbItem{
 				ListMember:      req.AppPerm.MemberPerm.ListMember,

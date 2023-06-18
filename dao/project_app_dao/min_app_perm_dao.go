@@ -12,6 +12,9 @@ import (
 
 type MinAppNetPermDbItem struct {
 	CrossDomainHttp bool `bson:"crossDomainHttp"`
+	ProxyRedis      bool `bson:"proxyRedis"`
+	ProxyMysql      bool `bson:"proxyMysql"`
+	ProxyMongo      bool `bson:"proxyMongo"`
 }
 
 type MinAppMemberPermDbItem struct {
@@ -55,6 +58,9 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 	return &project_app_api.MinAppPerm{
 		NetPerm: &project_app_api.MinAppNetPerm{
 			CrossDomainHttp: item.NetPerm.CrossDomainHttp,
+			ProxyRedis:      item.NetPerm.ProxyRedis,
+			ProxyMysql:      item.NetPerm.ProxyMysql,
+			ProxyMongo:      item.NetPerm.ProxyMongo,
 		},
 		MemberPerm: &project_app_api.MinAppMemberPerm{
 			ListMember:      item.MemberPerm.ListMember,

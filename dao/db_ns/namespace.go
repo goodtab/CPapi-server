@@ -30,7 +30,7 @@ const (
 	DB_NS_PROJECT_CODE         = "prjcode_"
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
-	DB_NS_PROJECT_BOOKMARK     = "prjbm_"
-	DB_NS_USER_BOOK_SHELF      = "userbookshelf_"
-	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
+	// DB_NS_PROJECT_BOOKMARK     = "prjbm_"
+	DB_NS_USER_BOOK_SHELF  = "userbookshelf_"
+	DB_NS_PROJECT_BULLETIN = "prjbulletin_"
 )

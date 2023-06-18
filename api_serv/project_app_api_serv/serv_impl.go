@@ -357,6 +357,9 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 			AppId: req.AppId,
 			NetPerm: project_app_dao.MinAppNetPermDbItem{
 				CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
+				ProxyRedis:      req.Perm.NetPerm.ProxyRedis,
+				ProxyMysql:      req.Perm.NetPerm.ProxyMysql,
+				ProxyMongo:      req.Perm.NetPerm.ProxyMongo,
 			},
 			MemberPerm: project_app_dao.MinAppMemberPermDbItem{
 				ListMember:      req.Perm.MemberPerm.ListMember,

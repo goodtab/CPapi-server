@@ -12,6 +12,9 @@ import (
 
 type UserAppNetPermDbItem struct {
 	CrossDomainHttp bool `bson:"crossDomainHttp"`
+	ProxyRedis      bool `bson:"proxyRedis"`
+	ProxyMysql      bool `bson:"proxyMysql"`
+	ProxyMongo      bool `bson:"proxyMongo"`
 }
 
 type UserAppFsPermDbItem struct {
@@ -35,6 +38,9 @@ func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
 	return &user_app_api.UserAppPerm{
 		NetPerm: &user_app_api.UserAppNetPerm{
 			CrossDomainHttp: item.NetPerm.CrossDomainHttp,
+			ProxyRedis:      item.NetPerm.ProxyRedis,
+			ProxyMysql:      item.NetPerm.ProxyMysql,
+			ProxyMongo:      item.NetPerm.ProxyMongo,
 		},
 		FsPerm: &user_app_api.UserAppFsPerm{
 			ReadFile:  item.FsPerm.ReadFile,
