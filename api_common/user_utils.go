@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
@@ -69,6 +70,15 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 	}
 	//设置密码
 	err = user_dao.UserPasswdDao.Set(ctx, userId, passwd)
+	if err != nil {
+		return err
+	}
+	//设置secret
+	secret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	err = user_dao.UserSecretDao.Insert(ctx, &user_dao.UserSecretDbItem{
+		UserId: userId,
+		Secret: secret,
+	})
 	if err != nil {
 		return err
 	}
