@@ -235,6 +235,10 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 	if !ok {
 		return nil, errors.New("get sub key failed")
 	}
+	secretItem, err := user_dao.UserSecretDao.Get(ctx, userInfoItem.UserId)
+	if err != nil {
+		secretItem = &user_dao.UserSecretDbItem{}
+	}
 	//创建会话
 	sessionId := ""
 	for {
@@ -255,11 +259,12 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 
 	sendOnlineNotice(userInfoItem.UserId)
 	return &user_api.LoginResponse{
-		Code:      user_api.LoginResponse_CODE_OK,
-		SessionId: sessionId,
-		UserInfo:  userInfoItem.ToUserInfo(),
-		NoticeUrl: apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
-		NoticeKey: noticeKey,
+		Code:       user_api.LoginResponse_CODE_OK,
+		SessionId:  sessionId,
+		UserInfo:   userInfoItem.ToUserInfo(),
+		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
+		NoticeKey:  noticeKey,
+		UserSecret: secretItem.Secret,
 	}, nil
 }
 

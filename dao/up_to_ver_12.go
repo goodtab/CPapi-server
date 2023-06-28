@@ -1,0 +1,35 @@
+package dao
+
+import (
+	"context"
+	"math"
+
+	"github.com/dchest/uniuri"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+)
+
+type UpToVer12 struct{}
+
+func (up *UpToVer12) Exec(ctx context.Context) error {
+	userItemList, err := user_dao.UserInfoDao.ListAll(ctx, false, 0, 0, math.MaxInt64)
+	if err != nil {
+		return err
+	}
+	for _, userItem := range userItemList {
+		exist, err := user_dao.UserSecretDao.Exist(ctx, userItem.UserId)
+		if err != nil {
+			return err
+		}
+		if !exist {
+			secret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+			err = user_dao.UserSecretDao.Insert(ctx, &user_dao.UserSecretDbItem{
+				UserId: userItem.UserId,
+				Secret: secret,
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 12)
+}

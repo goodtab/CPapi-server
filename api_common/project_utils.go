@@ -225,9 +225,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableWidgetInChat:   false,
 			AllowReplyInDays:      0,
 		},
-		AiGatewayAddr:   "",
-		AiGatewaySecret: "",
-		TipList:         []string{},
+		TipList: []string{},
 	}
 	err = project_dao.ProjectInfoDao.Insert(ctx, projectItem)
 	if err != nil {
