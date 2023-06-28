@@ -361,6 +361,7 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 				ProxyMysql:      req.Perm.NetPerm.ProxyMysql,
 				ProxyMongo:      req.Perm.NetPerm.ProxyMongo,
 				ProxySsh:        req.Perm.NetPerm.ProxySsh,
+				NetUtil:         req.Perm.NetPerm.NetUtil,
 			},
 			MemberPerm: project_app_dao.MinAppMemberPermDbItem{
 				ListMember:      req.Perm.MemberPerm.ListMember,
