@@ -7,14 +7,12 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
-	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/restrict_dao"
 )
 
-func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64, restrictCfg *config.RestrictCfg) error {
+func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64) error {
 	//init counter
 	err := project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_ISSUE_ID)
 	if err != nil {
@@ -244,75 +242,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		}, []string{})
 	if err != nil {
 		return err
-	}
-	//设置限制
-	if restrictCfg != nil {
-		if restrictCfg.Project != nil {
-			err = restrict_dao.ProjectRestrictDao.Set(ctx, &restrict_dao.ProjectRestrictDbItem{
-				ProjectId:        projectId,
-				MaxOpenChannel:   restrictCfg.Project.MaxOpenChannel,
-				MaxMemberCount:   restrictCfg.Project.MaxMemberCount,
-				MaxDocSpaceCount: restrictCfg.Project.MaxDocSpaceCount,
-				MaxDocCount:      restrictCfg.Project.MaxDocCount,
-			})
-			if err != nil {
-				return err
-			}
-		}
-		if restrictCfg.ProjectFs != nil {
-			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
-				FsId:              projectFsId,
-				HasTtl:            restrictCfg.ProjectFs.HasTtl,
-				Ttl:               restrictCfg.ProjectFs.TtlValue,
-				MaxFileSize:       restrictCfg.ProjectFs.MaxFileSize,
-				TotalSize:         restrictCfg.ProjectFs.TotalSize,
-				AutoRemoveOldFile: restrictCfg.ProjectFs.AutoRemoveOldFile,
-			})
-			if err != nil {
-				return err
-			}
-		}
-
-		if restrictCfg.ChannelFs != nil {
-			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
-				FsId:              channelFsId,
-				HasTtl:            restrictCfg.ChannelFs.HasTtl,
-				Ttl:               restrictCfg.ChannelFs.TtlValue,
-				MaxFileSize:       restrictCfg.ChannelFs.MaxFileSize,
-				TotalSize:         restrictCfg.ChannelFs.TotalSize,
-				AutoRemoveOldFile: restrictCfg.ChannelFs.AutoRemoveOldFile,
-			})
-			if err != nil {
-				return err
-			}
-		}
-
-		if restrictCfg.IssueFs != nil {
-			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
-				FsId:              issueFsId,
-				HasTtl:            restrictCfg.IssueFs.HasTtl,
-				Ttl:               restrictCfg.IssueFs.TtlValue,
-				MaxFileSize:       restrictCfg.IssueFs.MaxFileSize,
-				TotalSize:         restrictCfg.IssueFs.TotalSize,
-				AutoRemoveOldFile: restrictCfg.IssueFs.AutoRemoveOldFile,
-			})
-			if err != nil {
-				return err
-			}
-		}
-		if restrictCfg.DocFs != nil {
-			err = restrict_dao.FsRestrictDao.Set(ctx, &restrict_dao.FsRestrictDbItem{
-				FsId:              docFsId,
-				HasTtl:            restrictCfg.DocFs.HasTtl,
-				Ttl:               restrictCfg.DocFs.TtlValue,
-				MaxFileSize:       restrictCfg.DocFs.MaxFileSize,
-				TotalSize:         restrictCfg.DocFs.TotalSize,
-				AutoRemoveOldFile: restrictCfg.DocFs.AutoRemoveOldFile,
-			})
-			if err != nil {
-				return err
-			}
-		}
 	}
 	return nil
 }

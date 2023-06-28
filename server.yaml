@@ -42,30 +42,3 @@ clientCfg:
 admin:
   enable: true
   userFile: "admin_user.yaml"
-restrict:
-  project:
-    maxOpenChannel: 200
-    maxMemberCount: 10
-    maxDocSpaceCount: 10
-    maxDocCount: 1000
-  projectFs:
-    hasTtl: false
-    maxFileSize: 1M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  channelFs:
-    hasTtl: true
-    ttl: 3d
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  issueFs:
-    hasTtl: false
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  docFs:
-    hasTtl: false
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true

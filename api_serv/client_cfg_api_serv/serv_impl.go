@@ -50,7 +50,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectDoc:       true,
 			ExpertQa:         true,
 			Sprit:            true,
-			Restrict:         true,
 			Search:           true,
 			Appraise:         true,
 			Issue:            true,
