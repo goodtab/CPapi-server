@@ -359,6 +359,7 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 				CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
 				ProxyRedis:      req.Perm.NetPerm.ProxyRedis,
 				ProxyMysql:      req.Perm.NetPerm.ProxyMysql,
+				ProxyPostGres:   req.Perm.NetPerm.ProxyPostGres,
 				ProxyMongo:      req.Perm.NetPerm.ProxyMongo,
 				ProxySsh:        req.Perm.NetPerm.ProxySsh,
 				NetUtil:         req.Perm.NetPerm.NetUtil,
