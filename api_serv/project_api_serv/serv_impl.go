@@ -10,7 +10,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -19,11 +18,6 @@ import (
 
 type ProjectApiImpl struct {
 	project_api.UnimplementedProjectApiServer
-	restrictCfg *config.RestrictCfg
-}
-
-func NewProjectApiImpl(restrictCfg *config.RestrictCfg) *ProjectApiImpl {
-	return &ProjectApiImpl{restrictCfg: restrictCfg}
 }
 
 func (apiImpl *ProjectApiImpl) Create(ctx context.Context, req *project_api.CreateRequest) (*project_api.CreateResponse, error) {
@@ -43,7 +37,7 @@ func (apiImpl *ProjectApiImpl) Create(ctx context.Context, req *project_api.Crea
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, sessionItem.UserId, nowTime, apiImpl.restrictCfg)
+		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}

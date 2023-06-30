@@ -10,7 +10,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
 	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -19,11 +18,10 @@ import (
 type ProjectAdminApiImpl struct {
 	project_api.UnimplementedProjectAdminApiServer
 	adminCfgPath string
-	restrictCfg  *config.RestrictCfg
 }
 
-func NewProjectAdminApiImpl(adminCfgPath string, restrictCfg *config.RestrictCfg) *ProjectAdminApiImpl {
-	return &ProjectAdminApiImpl{adminCfgPath: adminCfgPath, restrictCfg: restrictCfg}
+func NewProjectAdminApiImpl(adminCfgPath string) *ProjectAdminApiImpl {
+	return &ProjectAdminApiImpl{adminCfgPath: adminCfgPath}
 }
 
 func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.AdminListRequest) (*project_api.AdminListResponse, error) {
@@ -223,7 +221,7 @@ func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime, apiImpl.restrictCfg)
+		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime)
 		if err != nil {
 			return nil, err
 		}

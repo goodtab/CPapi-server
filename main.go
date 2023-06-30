@@ -138,7 +138,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	)
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.Admin.Enable, len(servCfg.DataBase.Es.Addrs) > 0, &servCfg.ClientCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
-	project_api.RegisterProjectApiServer(grpcServer, project_api_serv.NewProjectApiImpl(&servCfg.Restrict))
+	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	var err error
@@ -181,7 +181,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
 		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(servCfg.Admin.UserFile))
-		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(servCfg.Admin.UserFile, &servCfg.Restrict))
+		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(servCfg.Admin.UserFile))
 		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(servCfg.Admin.UserFile))
 		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(servCfg.Admin.UserFile))
 		client_cfg_api.RegisterClientCfgAdminApiServer(grpcServer, admin_client_cfg_api_serv.NewClientCfgAdminApiImpl(servCfg.Admin.UserFile))

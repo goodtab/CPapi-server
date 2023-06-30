@@ -16,6 +16,7 @@ type MinAppNetPermDbItem struct {
 	ProxyMysql      bool `bson:"proxyMysql"`
 	ProxyMongo      bool `bson:"proxyMongo"`
 	ProxySsh        bool `bson:"proxySsh"`
+	NetUtil         bool `bson:"netUtil"`
 }
 
 type MinAppMemberPermDbItem struct {
@@ -63,6 +64,7 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 			ProxyMysql:      item.NetPerm.ProxyMysql,
 			ProxyMongo:      item.NetPerm.ProxyMongo,
 			ProxySsh:        item.NetPerm.ProxySsh,
+			NetUtil:         item.NetPerm.NetUtil,
 		},
 		MemberPerm: &project_app_api.MinAppMemberPerm{
 			ListMember:      item.MemberPerm.ListMember,

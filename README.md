@@ -160,33 +160,6 @@ clientCfg:
 admin:
   enable: true
   secret: your_admin_secret
-restrict:
-  project:
-    maxOpenChannel: 200
-    maxMemberCount: 10
-    maxDocSpaceCount: 10
-    maxDocCount: 1000
-  projectFs:
-    hasTtl: false
-    maxFileSize: 1M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  channelFs:
-    hasTtl: true
-    ttl: 3d
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  issueFs:
-    hasTtl: false
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true
-  docFs:
-    hasTtl: false
-    maxFileSize: 20M
-    totalSize: 1G
-    autoRemoveOldFile: true
 ```
 
 | 配置                          | 说明                                             |
@@ -229,7 +202,6 @@ restrict:
 | admin                         | 管理功能配置                                     |
 | admin.enable                  | 是否打开管理接口，关闭管理接口后管理工具讲不可用 |
 | admin.secret                  | 管理接口密钥，需要32位长度                       |
-| restrict                      | 项目资源限制，目前未实现，可直接照抄配置即可     |
 
 # 命令行工具
 

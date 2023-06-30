@@ -16,6 +16,7 @@ type UserAppNetPermDbItem struct {
 	ProxyMysql      bool `bson:"proxyMysql"`
 	ProxyMongo      bool `bson:"proxyMongo"`
 	ProxySsh        bool `bson:"proxySsh"`
+	NetUtil         bool `bson:"netUtil"`
 }
 
 type UserAppFsPermDbItem struct {
@@ -43,6 +44,7 @@ func (item *UserAppPermDbItem) ToUserAppPerm() *user_app_api.UserAppPerm {
 			ProxyMysql:      item.NetPerm.ProxyMysql,
 			ProxyMongo:      item.NetPerm.ProxyMongo,
 			ProxySsh:        item.NetPerm.ProxySsh,
+			NetUtil:         item.NetPerm.NetUtil,
 		},
 		FsPerm: &user_app_api.UserAppFsPerm{
 			ReadFile:  item.FsPerm.ReadFile,

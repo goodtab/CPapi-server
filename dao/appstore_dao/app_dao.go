@@ -23,6 +23,7 @@ type AppNetPermDbItem struct {
 	ProxyMysql      bool `bson:"proxyMysql"`
 	ProxyMongo      bool `bson:"proxyMongo"`
 	ProxySsh        bool `bson:"proxySsh"`
+	NetUtil         bool `bson:"netUtil"`
 }
 
 type AppMemberPermDbItem struct {
@@ -102,6 +103,7 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 				ProxyMysql:      item.AppPerm.NetPerm.ProxyMysql,
 				ProxyMongo:      item.AppPerm.NetPerm.ProxyMongo,
 				ProxySsh:        item.AppPerm.NetPerm.ProxySsh,
+				NetUtil:         item.AppPerm.NetPerm.NetUtil,
 			},
 			MemberPerm: &appstore_api.AppMemberPerm{
 				ListMember:      item.AppPerm.MemberPerm.ListMember,

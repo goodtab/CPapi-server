@@ -12,7 +12,6 @@ const (
 	DB_NS_USER_KB              = "userkb_"
 	DB_NS_PROJECT_DOC          = "prjdoc_"
 	DB_NS_PROJECT_EXPERT_QA    = "prjeq_"
-	DB_NS_RESTRICT             = "restrict_"
 	DB_NS_CLIENT_CFG           = "clientcfg_"
 	DB_NS_PROJECT_APP          = "prjapp_"
 	DB_NS_USER_APP             = "userapp_"
@@ -30,7 +29,6 @@ const (
 	DB_NS_PROJECT_CODE         = "prjcode_"
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
-	// DB_NS_PROJECT_BOOKMARK     = "prjbm_"
-	DB_NS_USER_BOOK_SHELF  = "userbookshelf_"
-	DB_NS_PROJECT_BULLETIN = "prjbulletin_"
+	DB_NS_USER_BOOK_SHELF      = "userbookshelf_"
+	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
 )
