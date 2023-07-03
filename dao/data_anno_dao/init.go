@@ -1,0 +1,19 @@
+package data_anno_dao
+
+import "go.mongodb.org/mongo-driver/mongo"
+
+var AnnoProjectDao *_AnnoProjectDao
+var ResourceDao *_ResourceDao
+
+func InitDao(mgoDb *mongo.Database) (err error) {
+	AnnoProjectDao, err = newAnnoProjectDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	ResourceDao, err = newResourceDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	//TODO
+	return nil
+}

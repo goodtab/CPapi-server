@@ -18,6 +18,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
+	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/earthly_dao"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
@@ -197,6 +198,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	}
 
 	err = bulletin_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = data_anno_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

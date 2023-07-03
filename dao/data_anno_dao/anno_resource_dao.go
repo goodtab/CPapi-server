@@ -1,0 +1,73 @@
+package data_anno_dao
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
+	"jihulab.com/linksaas/server/api-server/dao/db_ns"
+)
+
+type ResourceInfoDbItem struct {
+	ResourceId    string `bson:"_id"`
+	AnnoProjectId string `bson:"annoProjectId"`
+	Content       string `bson:"content"`
+	StoreAsFile   bool   `bson:"storeAsFile"`
+	TimeStamp     int64  `bson:"timeStamp"`
+}
+
+func (item *ResourceInfoDbItem) ToResourceInfo() *data_anno_project_api.ResourceInfo {
+	return &data_anno_project_api.ResourceInfo{
+		ResourceId:    item.ResourceId,
+		AnnoProjectId: item.AnnoProjectId,
+		Content:       item.Content,
+		StoreAsFile:   item.StoreAsFile,
+	}
+}
+
+type _ResourceDao struct {
+	mc *mongo.Collection
+}
+
+func newResourceDao(db *mongo.Database) (*_ResourceDao, error) {
+	mc := db.Collection(db_ns.DB_NS_DATA_ANNO + "resource")
+	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.D{{"annoProjectId", 1}, {"timeStamp", 1}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &_ResourceDao{mc: mc}, nil
+}
+
+func (db *_ResourceDao) Insert(ctx context.Context, dbItem *ResourceInfoDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_ResourceDao) Remove(ctx context.Context, resourceId, annoProjectId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": resourceId, "annoProjectId": annoProjectId})
+	return err
+}
+
+func (db *_ResourceDao) Exist(ctx context.Context, resourceId, annoProjectId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": resourceId, "annoProjectId": annoProjectId})
+	return count > 0, err
+}
+
+func (db *_ResourceDao) Count(ctx context.Context, annoProjectId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"annoProjectId": annoProjectId})
+	return uint32(count), err
+}
+
+func (db *_ResourceDao) List(ctx context.Context, annoProjectId string, offset, limit int64) ([]*ResourceInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"annoProjectId": annoProjectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ResourceInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, nil
+}

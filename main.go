@@ -25,6 +25,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
 	"jihulab.com/linksaas/proto-gen-go/bookstore_api"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
+	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
@@ -70,6 +71,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
@@ -177,6 +179,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 	project_alarm_api.RegisterProjectAlarmApiServer(grpcServer, &project_alarm_api_serv.ProjectAlarmApiImpl{})
 	project_bulletin_api.RegisterProjectBulletinApiServer(grpcServer, &project_bulletin_api_serv.ProjectBulletinApiImpl{})
+	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))

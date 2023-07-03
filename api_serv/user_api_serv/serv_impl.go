@@ -397,7 +397,7 @@ func (apiImpl *UserApiImpl) PreResetPassword(ctx context.Context, req *user_api.
 
 	accountType := getAccountType(req.UserName)
 	if accountType == ACCOUNT_EMAIL {
-		if apiImpl.mailAddr != "" {
+		if apiImpl.mailAddr == "" {
 			return &user_api.PreResetPasswordResponse{
 				Code:   user_api.PreResetPasswordResponse_CODE_NO_MAIL_SERVER,
 				ErrMsg: "未配置邮件发送服务",
@@ -408,7 +408,7 @@ func (apiImpl *UserApiImpl) PreResetPassword(ctx context.Context, req *user_api.
 			return nil, err
 		}
 	} else if accountType == ACCOUNT_PHONE {
-		if apiImpl.smsAddr != "" {
+		if apiImpl.smsAddr == "" {
 			return &user_api.PreResetPasswordResponse{
 				Code:   user_api.PreResetPasswordResponse_CODE_NO_SMS_SERVER,
 				ErrMsg: "未配置短信发送服务",
