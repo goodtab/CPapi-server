@@ -6,6 +6,7 @@ var AnnoProjectDao *_AnnoProjectDao
 var ResourceDao *_ResourceDao
 var AnnoMemberDao *_AnnoMemberDao
 var AnnoTaskDao *_AnnoTaskDao
+var AnnoResultDao *_AnnoResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	AnnoProjectDao, err = newAnnoProjectDao(mgoDb)
@@ -24,6 +25,9 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return err
 	}
-	//TODO
+	AnnoResultDao, err = newAnnoResultDao(mgoDb)
+	if err != nil {
+		return err
+	}
 	return nil
 }

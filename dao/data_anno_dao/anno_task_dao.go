@@ -59,6 +59,12 @@ func (db *_AnnoTaskDao) genTaskId(annoProjectId, memberUserId, resourceId string
 	return fmt.Sprintf("%s:%s:%s", annoProjectId, memberUserId, resourceId)
 }
 
+func (db *_AnnoTaskDao) Exist(ctx context.Context, annoProjectId, memberUserId, resourceId string) (bool, error) {
+	taskId := db.genTaskId(annoProjectId, memberUserId, resourceId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": taskId, "annoProjectId": annoProjectId})
+	return count > 0, err
+}
+
 func (db *_AnnoTaskDao) CountByAnnoProject(ctx context.Context, annoProjectId string, filterByDone, done bool) (uint32, error) {
 	query := bson.M{"annoProjectId": annoProjectId}
 	if filterByDone {

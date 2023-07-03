@@ -70,6 +70,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 			ProjectId:     req.ProjectId,
 			BaseInfo: data_anno_dao.BaseAnnoProjectInfoDbItem{
 				Name:       req.BaseInfo.Name,
+				AnnoType:   uint32(req.BaseInfo.Config.AnnoType),
 				ConfigData: configData,
 			},
 			ResourceCount: 0,
@@ -168,6 +169,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 		err = data_anno_dao.AnnoProjectDao.Update(sessCtx, req.ProjectId, req.AnnoProjectId,
 			&data_anno_dao.BaseAnnoProjectInfoDbItem{
 				Name:       req.BaseInfo.Name,
+				AnnoType:   uint32(req.BaseInfo.Config.AnnoType),
 				ConfigData: configData,
 			}, sessionItem.UserId, nowTime)
 		if err != nil {

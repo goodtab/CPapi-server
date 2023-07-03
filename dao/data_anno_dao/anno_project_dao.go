@@ -13,6 +13,7 @@ import (
 
 type BaseAnnoProjectInfoDbItem struct {
 	Name       string `bson:"name"`
+	AnnoType   uint32 `bson:"annoType"`
 	ConfigData []byte `bson:"configData"`
 }
 
