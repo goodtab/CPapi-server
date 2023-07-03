@@ -4,6 +4,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 
 var AnnoProjectDao *_AnnoProjectDao
 var ResourceDao *_ResourceDao
+var AnnoMemberDao *_AnnoMemberDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	AnnoProjectDao, err = newAnnoProjectDao(mgoDb)
@@ -11,6 +12,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return err
 	}
 	ResourceDao, err = newResourceDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	AnnoMemberDao, err = newAnnoMemberDao(mgoDb)
 	if err != nil {
 		return err
 	}
