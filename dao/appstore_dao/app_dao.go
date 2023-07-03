@@ -21,6 +21,7 @@ type AppNetPermDbItem struct {
 	CrossDomainHttp bool `bson:"crossDomainHttp"`
 	ProxyRedis      bool `bson:"proxyRedis"`
 	ProxyMysql      bool `bson:"proxyMysql"`
+	ProxyPostGres   bool `bson:"proxyPostGres"`
 	ProxyMongo      bool `bson:"proxyMongo"`
 	ProxySsh        bool `bson:"proxySsh"`
 	NetUtil         bool `bson:"netUtil"`
@@ -101,6 +102,7 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 				CrossDomainHttp: item.AppPerm.NetPerm.CrossDomainHttp,
 				ProxyRedis:      item.AppPerm.NetPerm.ProxyRedis,
 				ProxyMysql:      item.AppPerm.NetPerm.ProxyMysql,
+				ProxyPostGres:   item.AppPerm.NetPerm.ProxyPostGres,
 				ProxyMongo:      item.AppPerm.NetPerm.ProxyMongo,
 				ProxySsh:        item.AppPerm.NetPerm.ProxySsh,
 				NetUtil:         item.AppPerm.NetPerm.NetUtil,

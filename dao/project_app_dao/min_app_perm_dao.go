@@ -14,6 +14,7 @@ type MinAppNetPermDbItem struct {
 	CrossDomainHttp bool `bson:"crossDomainHttp"`
 	ProxyRedis      bool `bson:"proxyRedis"`
 	ProxyMysql      bool `bson:"proxyMysql"`
+	ProxyPostGres   bool `bson:"proxyPostGres"`
 	ProxyMongo      bool `bson:"proxyMongo"`
 	ProxySsh        bool `bson:"proxySsh"`
 	NetUtil         bool `bson:"netUtil"`
@@ -62,6 +63,7 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 			CrossDomainHttp: item.NetPerm.CrossDomainHttp,
 			ProxyRedis:      item.NetPerm.ProxyRedis,
 			ProxyMysql:      item.NetPerm.ProxyMysql,
+			ProxyPostGres:   item.NetPerm.ProxyPostGres,
 			ProxyMongo:      item.NetPerm.ProxyMongo,
 			ProxySsh:        item.NetPerm.ProxySsh,
 			NetUtil:         item.NetPerm.NetUtil,
