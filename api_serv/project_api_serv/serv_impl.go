@@ -172,6 +172,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableServerAgent:    req.Setting.DisableServerAgent,
 			DisableExtEvent:       req.Setting.DisableExtEvent,
 			DisableAppStore:       req.Setting.DisableAppStore,
+			DisableDataAnno:       req.Setting.DisableDataAnno,
 			DisableChat:           req.Setting.DisableChat,
 			DisableKb:             req.Setting.DisableKb,
 			DisableWorkPlan:       req.Setting.DisableWorkPlan,

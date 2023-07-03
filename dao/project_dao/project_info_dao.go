@@ -26,6 +26,7 @@ type SettingDbItem struct {
 	DisableServerAgent    bool   `bson:"disableServerAgent"`
 	DisableExtEvent       bool   `bson:"disableExtEvent"`
 	DisableAppStore       bool   `bson:"disableAppStore"`
+	DisableDataAnno       bool   `bson:"disableDataAnno"`
 
 	DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
@@ -102,6 +103,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableServerAgent:    item.Setting.DisableServerAgent,
 			DisableExtEvent:       item.Setting.DisableExtEvent,
 			DisableAppStore:       item.Setting.DisableAppStore,
+			DisableDataAnno:       item.Setting.DisableDataAnno,
 			DisableChat:           item.Setting.DisableChat,
 			DisableKb:             item.Setting.DisableKb,
 			DisableWorkPlan:       item.Setting.DisableWorkPlan,

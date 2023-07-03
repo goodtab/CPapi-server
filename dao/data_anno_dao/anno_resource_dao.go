@@ -15,6 +15,7 @@ type ResourceInfoDbItem struct {
 	AnnoProjectId string `bson:"annoProjectId"`
 	Content       string `bson:"content"`
 	StoreAsFile   bool   `bson:"storeAsFile"`
+	TaskCount     uint32 `bson:"taskCount"`
 	TimeStamp     int64  `bson:"timeStamp"`
 }
 
@@ -24,6 +25,7 @@ func (item *ResourceInfoDbItem) ToResourceInfo() *data_anno_project_api.Resource
 		AnnoProjectId: item.AnnoProjectId,
 		Content:       item.Content,
 		StoreAsFile:   item.StoreAsFile,
+		TaskCount:     item.TaskCount,
 	}
 }
 
@@ -69,5 +71,33 @@ func (db *_ResourceDao) List(ctx context.Context, annoProjectId string, offset, 
 	}
 	retList := []*ResourceInfoDbItem{}
 	err = cursor.All(ctx, &retList)
-	return retList, nil
+	return retList, err
+}
+
+func (db *_ResourceDao) ListByTaskCount(ctx context.Context, annoProjectId string) ([]*ResourceInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"annoProjectId": annoProjectId}, options.Find().SetSort(bson.M{"taskCount": 1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ResourceInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ResourceDao) UpdateTaskCount(ctx context.Context, resourceId, annoProjectId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": resourceId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"taskCount": count}})
+	return err
+}
+
+func (db *_ResourceDao) ListById(ctx context.Context, annoProjectId string, resourceIdList []string) ([]*ResourceInfoDbItem, error) {
+	if len(resourceIdList) == 0 {
+		return []*ResourceInfoDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": resourceIdList}, "annoProjectId": annoProjectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ResourceInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
 }

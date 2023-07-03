@@ -89,6 +89,7 @@ func (apiImpl *DataAnnoProjectApiImpl) AddResource(ctx context.Context, req *dat
 			Content:       req.Content,
 			StoreAsFile:   req.StoreAsFile,
 			TimeStamp:     nowTime,
+			TaskCount:     0,
 		})
 		if err != nil {
 			return nil, err
