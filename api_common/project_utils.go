@@ -182,6 +182,17 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
+	dataAnnoFsId := uuid.NewString()
+	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+		FsId:      dataAnnoFsId,
+		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
+		OwnerId:   projectId,
+		Status:    fs_dao.FsStatusDbItem{},
+	})
+	if err != nil {
+		return err
+	}
+
 	//创建项目
 	channelId := uuid.NewString()
 	projectItem := &project_dao.ProjectInfoDbItem{
@@ -208,6 +219,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		RequireMentFsId:   requireMentFsId,
 		IdeaFsId:          ideaFsId,
 		BulletinFsId:      bulletinFsId,
+		DataAnnoFsId:      dataAnnoFsId,
 		Setting: project_dao.SettingDbItem{
 			LayoutType:            uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
 			DisableMemberAppraise: false,
