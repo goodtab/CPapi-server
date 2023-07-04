@@ -49,18 +49,15 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 		}, nil
 	}
 	//检查标注项目是否存在
-	exist, err := data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.AnnoProjectId)
+	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &data_anno_task_api.AddMemberResponse{
 			Code:   data_anno_task_api.AddMemberResponse_CODE_NO_ANNO_PROJECT,
 			ErrMsg: "标注项目不存在",
 		}, nil
 	}
 	//检查是否已经存在
-	exist, err = data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
+	exist, err := data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -79,6 +76,11 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 			Code:   data_anno_task_api.AddMemberResponse_CODE_NO_MEMBER,
 			ErrMsg: "项目成员不存在",
 		}, nil
+	}
+
+	userItem, err := user_dao.UserInfoDao.Get(ctx, req.MemberUserId)
+	if err != nil {
+		return nil, err
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -116,6 +118,8 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addAddAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
 	return ret.(*data_anno_task_api.AddMemberResponse), nil
 }
 
@@ -238,18 +242,15 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		}, nil
 	}
 	//检查标注项目是否存在
-	exist, err := data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.AnnoProjectId)
+	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &data_anno_task_api.RemoveMemberResponse{
 			Code:   data_anno_task_api.RemoveMemberResponse_CODE_NO_ANNO_PROJECT,
 			ErrMsg: "标注项目不存在",
 		}, nil
 	}
-	//检查是否已经存在
-	exist, err = data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
+	//检查成员是否已经存在
+	exist, err := data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -258,6 +259,10 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 			Code:   data_anno_task_api.RemoveMemberResponse_CODE_NO_MEMBER,
 			ErrMsg: "标注成员不存在",
 		}, nil
+	}
+	userItem, err := user_dao.UserInfoDao.Get(ctx, req.MemberUserId)
+	if err != nil {
+		return nil, err
 	}
 
 	dbSess, err := dao.StartSession()
@@ -329,5 +334,7 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addRemoveAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
 	return ret.(*data_anno_task_api.RemoveMemberResponse), nil
 }

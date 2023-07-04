@@ -89,12 +89,12 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 			Code:          data_anno_project_api.CreateResponse_CODE_OK,
 			AnnoProjectId: annProjectId,
 		}, nil
-		//TODO
 	})
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateAnnoProjectEvent(sessionItem, req, projectItem, annProjectId, nowTime)
 	return ret.(*data_anno_project_api.CreateResponse), nil
 }
 
@@ -182,7 +182,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
 	return ret.(*data_anno_project_api.UpdateResponse), nil
 }
 
@@ -260,7 +259,8 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveAnnoProjectEvent(sessionItem, projectItem, annoProjectItem)
 	return ret.(*data_anno_project_api.RemoveResponse), nil
 }
 
