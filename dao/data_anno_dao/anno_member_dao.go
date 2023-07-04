@@ -14,6 +14,7 @@ import (
 type MemberInfoDbItem struct {
 	MemberId      string `bson:"_id"`
 	AnnoProjectId string `bson:"annoProjectId"`
+	ProjectId     string `bson:"projectId"`
 	MemberUserId  string `bson:"memberUserId"`
 	TaskCount     uint32 `bson:"taskCount"`
 	DoneCount     uint32 `bson:"doneCount"`
@@ -34,8 +35,13 @@ type _AnnoMemberDao struct {
 
 func newAnnoMemberDao(db *mongo.Database) (*_AnnoMemberDao, error) {
 	mc := db.Collection(db_ns.DB_NS_DATA_ANNO + "member")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"annoProjectId", 1}, {"timeStamp", 1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"annoProjectId", 1}, {"timeStamp", 1}},
+		},
+		{
+			Keys: bson.D{{"projectId", 1}, {"memberUserId", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -90,4 +96,16 @@ func (db *_AnnoMemberDao) List(ctx context.Context, annoProjectId string) ([]*Me
 	retList := []*MemberInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_AnnoMemberDao) DistinctProjectByMember(ctx context.Context, projectId, memberUserId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "annoProjectId", bson.M{"projectId": projectId, "memberUserId": memberUserId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpItem := range tmpList {
+		retList = append(retList, tmpItem.(string))
+	}
+	return retList, nil
 }

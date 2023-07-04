@@ -91,6 +91,7 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = data_anno_dao.AnnoMemberDao.Insert(sessCtx, &data_anno_dao.MemberInfoDbItem{
+			ProjectId:     req.ProjectId,
 			AnnoProjectId: req.AnnoProjectId,
 			MemberUserId:  req.MemberUserId,
 			TaskCount:     0,
@@ -266,7 +267,6 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//TODO 清除任务和结果
 		err = data_anno_dao.AnnoMemberDao.Remove(sessCtx, req.AnnoProjectId, req.MemberUserId)
 		if err != nil {
 			return nil, err
@@ -279,7 +279,48 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		if err != nil {
 			return nil, err
 		}
-		//TODO 更新任务数量
+		//清除任务和结果
+		resourceIdList, err := data_anno_dao.AnnoTaskDao.DistinctResourceByMember(sessCtx, req.AnnoProjectId, req.MemberUserId)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoTaskDao.RemoveByMember(sessCtx, req.AnnoProjectId, req.MemberUserId)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoResultDao.RemoveByMember(sessCtx, req.AnnoProjectId, req.MemberUserId)
+		if err != nil {
+			return nil, err
+		}
+		//更新资源上的计数器
+		for _, resourceId := range resourceIdList {
+			count, err = data_anno_dao.AnnoTaskDao.CountByResource(sessCtx, req.AnnoProjectId, resourceId)
+			if err != nil {
+				return nil, err
+			}
+			err = data_anno_dao.ResourceDao.UpdateTaskCount(sessCtx, resourceId, req.AnnoProjectId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//更新项目任务数量
+		count, err = data_anno_dao.AnnoTaskDao.CountByAnnoProject(sessCtx, req.AnnoProjectId, false, false)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoProjectDao.UpdateAllTaskCount(sessCtx, req.ProjectId, req.AnnoProjectId, count)
+		if err != nil {
+			return nil, err
+		}
+		count, err = data_anno_dao.AnnoTaskDao.CountByAnnoProject(sessCtx, req.AnnoProjectId, true, true)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoProjectDao.UpdateDoneTaskCount(sessCtx, req.ProjectId, req.AnnoProjectId, count)
+		if err != nil {
+			return nil, err
+		}
+
 		return &data_anno_task_api.RemoveMemberResponse{
 			Code: data_anno_task_api.RemoveMemberResponse_CODE_OK,
 		}, nil

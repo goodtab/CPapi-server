@@ -89,6 +89,20 @@ func (db *_AnnoProjectDao) List(ctx context.Context, projectId string, offset, l
 	return retList, err
 }
 
+func (db *_AnnoProjectDao) ListById(ctx context.Context, projectId string, annoProjectIdList []string, offset, limit int64) ([]*AnnoProjectInfoDbItem, error) {
+	if len(annoProjectIdList) == 0 {
+		return []*AnnoProjectInfoDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": annoProjectIdList}},
+		options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AnnoProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_AnnoProjectDao) Get(ctx context.Context, projectId, annoProjectId string) (*AnnoProjectInfoDbItem, error) {
 	retItem := &AnnoProjectInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": annoProjectId, "projectId": projectId}).Decode(retItem)

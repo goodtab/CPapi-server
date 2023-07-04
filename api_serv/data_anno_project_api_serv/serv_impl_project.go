@@ -293,18 +293,27 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 		return nil, err
 	}
 
-	count, err := data_anno_dao.AnnoProjectDao.Count(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
+	count := uint32(0)
 	annoProjectItemList := []*data_anno_dao.AnnoProjectInfoDbItem{}
 	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		count, err = data_anno_dao.AnnoProjectDao.Count(ctx, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
 		annoProjectItemList, err = data_anno_dao.AnnoProjectDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
 		if err != nil {
 			return nil, err
 		}
 	} else {
-		//TODO
+		annoProjectIdList, err := data_anno_dao.AnnoMemberDao.DistinctProjectByMember(ctx, req.ProjectId, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		count = uint32(len(annoProjectIdList))
+		annoProjectItemList, err = data_anno_dao.AnnoProjectDao.ListById(ctx, req.ProjectId, annoProjectIdList, int64(req.Offset), int64(req.Limit))
+		if err != nil {
+			return nil, err
+		}
 	}
 	//补充用户信息
 	userIdList := []string{}

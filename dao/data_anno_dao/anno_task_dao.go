@@ -112,6 +112,18 @@ func (db *_AnnoTaskDao) DistinctResourceByMember(ctx context.Context, annoProjec
 	return resultList, nil
 }
 
+func (db *_AnnoTaskDao) DistinctMemberByResource(ctx context.Context, annoProjectId, resourceId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "memberUserId", bson.M{"annoProjectId": annoProjectId, "resourceId": resourceId})
+	if err != nil {
+		return nil, err
+	}
+	resultList := []string{}
+	for _, tmpItem := range tmpList {
+		resultList = append(resultList, tmpItem.(string))
+	}
+	return resultList, nil
+}
+
 func (db *_AnnoTaskDao) ListByMember(ctx context.Context, annoProjectId, memberUserId string, filterByDone, done bool) ([]*TaskInfoDbItem, error) {
 	query := bson.M{"annoProjectId": annoProjectId, "memberUserId": memberUserId}
 	if filterByDone {
