@@ -55,8 +55,22 @@ func (db *_ResourceDao) Remove(ctx context.Context, resourceId, annoProjectId st
 }
 
 func (db *_ResourceDao) Exist(ctx context.Context, resourceId, annoProjectId string) (bool, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": resourceId, "annoProjectId": annoProjectId})
+	query := bson.M{"_id": resourceId}
+	if annoProjectId != "" {
+		query["annoProjectId"] = annoProjectId
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return count > 0, err
+}
+
+func (db *_ResourceDao) Get(ctx context.Context, resourceId, annoProjectId string) (*ResourceInfoDbItem, error) {
+	query := bson.M{"_id": resourceId}
+	if annoProjectId != "" {
+		query["annoProjectId"] = annoProjectId
+	}
+	retItem := &ResourceInfoDbItem{}
+	err := db.mc.FindOne(ctx, query).Decode(retItem)
+	return retItem, err
 }
 
 func (db *_ResourceDao) Count(ctx context.Context, annoProjectId string) (uint32, error) {
