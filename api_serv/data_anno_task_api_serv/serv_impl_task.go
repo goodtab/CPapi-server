@@ -178,6 +178,9 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 			InfoList: emptyList,
 		}, nil
 	}
+	if req.MemberUserId == "" {
+		req.MemberUserId = sessionItem.UserId
+	}
 	//检查权限
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
@@ -195,6 +198,7 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 	} else if err != nil {
 		return nil, err
 	}
+
 	if sessionItem.UserId != req.MemberUserId {
 		if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 			return &data_anno_task_api.ListTaskResponse{
