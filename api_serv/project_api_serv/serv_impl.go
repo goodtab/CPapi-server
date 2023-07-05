@@ -675,6 +675,11 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 		}, nil
 	}
 
+	roleItemList, err := project_dao.MemberRoleDao.ListByProjectId(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -683,6 +688,16 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		//先转成管理员
+		for _, roleItem := range roleItemList {
+			if roleItem.BasicInfo.Admin {
+				err = project_dao.MemberInfoDao.UpdateRole(sessCtx, req.ProjectId, req.MemberUserId, roleItem.RoleId)
+				if err != nil {
+					return nil, err
+				}
+				break
+			}
+		}
 		err = project_dao.ProjectInfoDao.SetOwner(sessCtx, req.ProjectId, req.MemberUserId, nowTime)
 		if err != nil {
 			return nil, err
