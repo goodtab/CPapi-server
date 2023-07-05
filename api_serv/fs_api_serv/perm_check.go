@@ -206,6 +206,8 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return idea_dao.IdeaDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BULLETIN {
 		return bulletin_dao.BulletinInfoDao.Exist(ctx, ownerId, projectId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_DATA_ANNO {
+		return data_anno_dao.ResourceDao.Exist(ctx, ownerId, "")
 	}
 	return false, nil
 }
