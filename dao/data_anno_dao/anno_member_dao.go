@@ -42,6 +42,9 @@ func newAnnoMemberDao(db *mongo.Database) (*_AnnoMemberDao, error) {
 		{
 			Keys: bson.D{{"projectId", 1}, {"memberUserId", 1}},
 		},
+		{
+			Keys: bson.D{{"annoProjectId", 1}, {"memberUserId", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -71,6 +74,13 @@ func (db *_AnnoMemberDao) Exist(ctx context.Context, annoProjectId, memberUserId
 	return count > 0, err
 }
 
+func (db *_AnnoMemberDao) Get(ctx context.Context, annoProjectId, memberUserId string) (*MemberInfoDbItem, error) {
+	memberId := db.genMemberId(annoProjectId, memberUserId)
+	retItem := &MemberInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": memberId, "annoProjectId": annoProjectId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_AnnoMemberDao) UpdateTaskCount(ctx context.Context, annoProjectId, memberUserId string, count uint32) error {
 	memberId := db.genMemberId(annoProjectId, memberUserId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"taskCount": count}})
@@ -90,6 +100,16 @@ func (db *_AnnoMemberDao) Count(ctx context.Context, annoProjectId string) (uint
 
 func (db *_AnnoMemberDao) List(ctx context.Context, annoProjectId string) ([]*MemberInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"annoProjectId": annoProjectId}, options.Find().SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MemberInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AnnoMemberDao) ListByMember(ctx context.Context, annoProjectIdList []string, memberUserId string) ([]*MemberInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"annoProjectId": bson.M{"$in": annoProjectIdList}, "memberUserId": memberUserId})
 	if err != nil {
 		return nil, err
 	}

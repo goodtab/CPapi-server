@@ -315,6 +315,19 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 			return nil, err
 		}
 	}
+	//补充用户任务量
+	annoProjectIdList := []string{}
+	for _, annoProjectItem := range annoProjectItemList {
+		annoProjectIdList = append(annoProjectIdList, annoProjectItem.AnnoProjectId)
+	}
+	memberItemList, err := data_anno_dao.AnnoMemberDao.ListByMember(ctx, annoProjectIdList, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	memberItemMap := map[string]*data_anno_dao.MemberInfoDbItem{}
+	for _, memberItem := range memberItemList {
+		memberItemMap[memberItem.AnnoProjectId] = memberItem
+	}
 	//补充用户信息
 	userIdList := []string{}
 	for _, annoProjectItem := range annoProjectItemList {
@@ -329,7 +342,7 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
-	//生产结果
+	//生成结果
 	infoList := []*data_anno_project_api.AnnoProjectInfo{}
 	for _, annoProjectItem := range annoProjectItemList {
 		info, err := annoProjectItem.ToAnnoProjectInfo()
@@ -346,11 +359,107 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 			info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
+		memberItem, ok := memberItemMap[info.AnnoProjectId]
+		if ok {
+			info.MyTaskCount = memberItem.TaskCount
+			info.MyDoneCount = memberItem.DoneCount
+		}
 		infoList = append(infoList, info)
 	}
 	return &data_anno_project_api.ListResponse{
 		TotalCount: count,
 		Code:       data_anno_project_api.ListResponse_CODE_OK,
 		InfoList:   infoList,
+	}, nil
+}
+
+func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_project_api.GetRequest) (*data_anno_project_api.GetResponse, error) {
+	emptyItem := &data_anno_project_api.AnnoProjectInfo{
+		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{
+			Config: &data_anno_project_api.AnnoConfig{
+				Config: &data_anno_project_api.AnnoConfig_AudioEntityIdenti{
+					AudioEntityIdenti: &data_anno_project_api.AudioEntityIdentiConfig{
+						LabelList: []*data_anno_project_api.AnnoLabel{},
+					},
+				},
+			},
+		},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &data_anno_project_api.GetResponse{
+			Code:   data_anno_project_api.GetResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Info:   emptyItem,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &data_anno_project_api.GetResponse{
+			Code:   data_anno_project_api.GetResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Info:   emptyItem,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &data_anno_project_api.GetResponse{
+			Code:   data_anno_project_api.GetResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Info:   emptyItem,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	memberItem, _ := data_anno_dao.AnnoMemberDao.Get(ctx, req.AnnoProjectId, sessionItem.UserId)
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		if memberItem == nil {
+			return &data_anno_project_api.GetResponse{
+				Code:   data_anno_project_api.GetResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+				Info:   emptyItem,
+			}, nil
+		}
+	}
+	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
+	if err != nil {
+		return &data_anno_project_api.GetResponse{
+			Code:   data_anno_project_api.GetResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+			Info:   emptyItem,
+		}, nil
+	}
+	//补充用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{annoProjectItem.CreateUserId, annoProjectItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//生成结果
+	info, err := annoProjectItem.ToAnnoProjectInfo()
+	if err != nil {
+		return nil, err
+	}
+	createUser, ok := userItemMap[info.CreateUserId]
+	if ok {
+		info.CreateDisplayName = createUser.BasicInfo.DisplayName
+		info.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[info.UpdateUserId]
+	if ok {
+		info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+	if memberItem != nil {
+		info.MyTaskCount = memberItem.TaskCount
+		info.MyDoneCount = memberItem.DoneCount
+	}
+	return &data_anno_project_api.GetResponse{
+		Code: data_anno_project_api.GetResponse_CODE_OK,
+		Info: info,
 	}, nil
 }
