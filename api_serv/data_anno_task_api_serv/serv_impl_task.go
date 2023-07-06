@@ -2,12 +2,14 @@ package data_anno_task_api_serv
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -250,6 +252,24 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 	for _, resourceItem := range resourceItemList {
 		resourceItemMap[resourceItem.ResourceId] = resourceItem
 	}
+	//计算文件结尾
+	fileIdList := []string{}
+	for _, resourceItem := range resourceItemList {
+		if resourceItem.StoreAsFile {
+			fileIdList = append(fileIdList, resourceItem.Content)
+		}
+	}
+	fileItemList, err := fs_dao.FsFileDao.ListById(ctx, projectItem.DataAnnoFsId, fileIdList)
+	if err != nil {
+		return nil, err
+	}
+	fileExtMap := map[string]string{}
+	for _, fileItem := range fileItemList {
+		pos := strings.LastIndex(fileItem.FileName, ".")
+		if pos != -1 {
+			fileExtMap[fileItem.FileId] = fileItem.FileName[pos+1:]
+		}
+	}
 	//生产结果
 	infoList := []*data_anno_task_api.TaskInfo{}
 	for _, taskItem := range taskItemList {
@@ -258,6 +278,9 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 		if ok {
 			info.Content = resourceItem.Content
 			info.StoreAsFile = resourceItem.StoreAsFile
+			if resourceItem.StoreAsFile {
+				info.FileExt = fileExtMap[resourceItem.Content]
+			}
 			infoList = append(infoList, info)
 		}
 	}
