@@ -19,6 +19,9 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResult(ctx context.Context, req *data_ann
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+	if req.Result.MemberUserId == "" {
+		req.Result.MemberUserId = sessionItem.UserId
+	}
 	//检查权限
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
