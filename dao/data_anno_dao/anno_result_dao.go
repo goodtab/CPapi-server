@@ -6,7 +6,6 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
@@ -16,27 +15,20 @@ type AnnoResultDbItem struct {
 	AnnoProjectId string `bson:"annoProjectId"`
 	MemberUserId  string `bson:"memberUserId"`
 	ResourceId    string `bson:"resourceId"`
-	ResultType    uint32 `bson:"resultType"`
-	ResultData    []byte `bson:"resultData"`
+	Result        string `bson:"result"`
 	Done          bool   `bson:"done"`
 }
 
-func (item *AnnoResultDbItem) ToAnnoResult() (*data_anno_task_api.AnnoResult, error) {
-	res := &data_anno_task_api.BaseAnnoResult{}
-	err := proto.Unmarshal(item.ResultData, res)
-	if err != nil {
-		return nil, err
-	}
+func (item *AnnoResultDbItem) ToAnnoResult() *data_anno_task_api.AnnoResult {
 	return &data_anno_task_api.AnnoResult{
 		BaseInfo: &data_anno_task_api.BaseAnnoResult{
-			ResultType:    data_anno_task_api.ANNO_RESULT_TYPE(item.ResultType),
 			AnnoProjectId: item.AnnoProjectId,
 			MemberUserId:  item.AnnoProjectId,
 			ResourceId:    item.ResourceId,
-			Result:        res.Result,
+			Result:        item.Result,
 		},
 		Done: item.Done,
-	}, nil
+	}
 }
 
 type _AnnoResultDao struct {

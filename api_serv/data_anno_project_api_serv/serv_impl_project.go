@@ -6,7 +6,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
@@ -50,11 +49,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 		}, nil
 	}
 
-	configData, err := proto.Marshal(req.BaseInfo.Config)
-	if err != nil {
-		return nil, err
-	}
-
 	annProjectId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -69,9 +63,10 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 			AnnoProjectId: annProjectId,
 			ProjectId:     req.ProjectId,
 			BaseInfo: data_anno_dao.BaseAnnoProjectInfoDbItem{
-				Name:       req.BaseInfo.Name,
-				AnnoType:   uint32(req.BaseInfo.Config.AnnoType),
-				ConfigData: configData,
+				Name:     req.BaseInfo.Name,
+				AnnoType: uint32(req.BaseInfo.AnnoType),
+				Desc:     req.BaseInfo.Desc,
+				Config:   req.BaseInfo.Config,
 			},
 			ResourceCount: 0,
 			AllTaskCount:  0,
@@ -142,21 +137,15 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 			ErrMsg: "标注项目不存在",
 		}, nil
 	}
-	annoProject, err := annoProjectItem.ToAnnoProjectInfo()
-	if err != nil {
-		return nil, err
-	}
-	if annoProject.BaseInfo.Config.AnnoType != req.BaseInfo.Config.AnnoType {
+	annoProject := annoProjectItem.ToAnnoProjectInfo()
+
+	if annoProject.BaseInfo.AnnoType != req.BaseInfo.AnnoType {
 		return &data_anno_project_api.UpdateResponse{
 			Code:   data_anno_project_api.UpdateResponse_CODE_NOT_ALLOW,
 			ErrMsg: "不能修改标注类型",
 		}, nil
 	}
 
-	configData, err := proto.Marshal(req.BaseInfo.Config)
-	if err != nil {
-		return nil, err
-	}
 	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
@@ -168,9 +157,10 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = data_anno_dao.AnnoProjectDao.Update(sessCtx, req.ProjectId, req.AnnoProjectId,
 			&data_anno_dao.BaseAnnoProjectInfoDbItem{
-				Name:       req.BaseInfo.Name,
-				AnnoType:   uint32(req.BaseInfo.Config.AnnoType),
-				ConfigData: configData,
+				Name:     req.BaseInfo.Name,
+				AnnoType: uint32(req.BaseInfo.AnnoType),
+				Desc:     req.BaseInfo.Desc,
+				Config:   req.BaseInfo.Config,
 			}, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
@@ -345,10 +335,7 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 	//生成结果
 	infoList := []*data_anno_project_api.AnnoProjectInfo{}
 	for _, annoProjectItem := range annoProjectItemList {
-		info, err := annoProjectItem.ToAnnoProjectInfo()
-		if err != nil {
-			return nil, err
-		}
+		info := annoProjectItem.ToAnnoProjectInfo()
 		createUser, ok := userItemMap[info.CreateUserId]
 		if ok {
 			info.CreateDisplayName = createUser.BasicInfo.DisplayName
@@ -375,15 +362,7 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 
 func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_project_api.GetRequest) (*data_anno_project_api.GetResponse, error) {
 	emptyItem := &data_anno_project_api.AnnoProjectInfo{
-		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{
-			Config: &data_anno_project_api.AnnoConfig{
-				Config: &data_anno_project_api.AnnoConfig_AudioEntityIdenti{
-					AudioEntityIdenti: &data_anno_project_api.AudioEntityIdentiConfig{
-						LabelList: []*data_anno_project_api.AnnoLabel{},
-					},
-				},
-			},
-		},
+		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -440,7 +419,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 		userItemMap[userItem.UserId] = userItem
 	}
 	//生成结果
-	info, err := annoProjectItem.ToAnnoProjectInfo()
+	info := annoProjectItem.ToAnnoProjectInfo()
 	if err != nil {
 		return nil, err
 	}

@@ -109,8 +109,7 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResult(ctx context.Context, req *data_ann
 				AnnoProjectId: req.Result.AnnoProjectId,
 				MemberUserId:  req.Result.MemberUserId,
 				ResourceId:    req.Result.ResourceId,
-				ResultType:    uint32(req.Result.ResultType),
-				ResultData:    resultData,
+				Result:        req.Result.Result,
 			})
 			if err != nil {
 				return nil, err
@@ -225,11 +224,7 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResultState(ctx context.Context, req *dat
 func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_anno_task_api.GetResultRequest) (*data_anno_task_api.GetResultResponse, error) {
 	emptyResult := &data_anno_task_api.AnnoResult{
 		BaseInfo: &data_anno_task_api.BaseAnnoResult{
-			ResultType:    data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_AUDIO_TRANS,
-			AnnoProjectId: req.AnnoProjectId,
-			MemberUserId:  req.MemberUserId,
-			ResourceId:    req.ResourceId,
-			Result:        &data_anno_task_api.BaseAnnoResult_AudioTrans{},
+			Result: "[]",
 		},
 	}
 
@@ -279,8 +274,11 @@ func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_ann
 		}
 	}
 	//检查标注项目是否存在
-	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
+	exist, err := data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &data_anno_task_api.GetResultResponse{
 			Code:   data_anno_task_api.GetResultResponse_CODE_NO_ANNO_PROJECT,
 			ErrMsg: "标注项目不存在",
@@ -288,7 +286,7 @@ func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_ann
 		}, nil
 	}
 	//检查标注用户是否存在
-	exist, err := data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
+	exist, err = data_anno_dao.AnnoMemberDao.Exist(ctx, req.AnnoProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -317,79 +315,26 @@ func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_ann
 		return nil, err
 	}
 	if !exist {
-		annoType := data_anno_task_api.ANNO_RESULT_TYPE(annoProjectItem.BaseInfo.AnnoType)
-		result := &data_anno_task_api.AnnoResult{
-			BaseInfo: &data_anno_task_api.BaseAnnoResult{
-				ResultType:    data_anno_task_api.ANNO_RESULT_TYPE(annoProjectItem.BaseInfo.AnnoType), //任务类型和结果类型一一对应
-				AnnoProjectId: req.AnnoProjectId,
-				MemberUserId:  req.MemberUserId,
-				ResourceId:    req.ResourceId,
-			},
-		}
-		if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_AUDIO_ENTITY_IDENTI {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_AudioEntityIdenti{
-				AudioEntityIdenti: &data_anno_task_api.AudioEntityIdentiResult{
-					AudioEntityList: []*data_anno_task_api.AudioEntity{},
-				},
-			}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_AUDIO_TRANS {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_AudioTrans{}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_IMAGE_CLASSIFI {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_ImageClassifi{}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_IMAGE_LANDMARK {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_ImageLandmark{
-				ImageLandmark: &data_anno_task_api.ImageLandmarkResult{
-					LandMarkList: []*data_anno_task_api.LandMark{},
-				},
-			}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_IMAGE_PIXEL_SEG {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_ImagePixelSeg{
-				ImagePixelSeg: &data_anno_task_api.ImagePixelSegResult{
-					RectList:    []*data_anno_task_api.ShapeRect{},
-					PointList:   []*data_anno_task_api.ShapePoint{},
-					PolygonList: []*data_anno_task_api.ShapePolygon{},
-				},
-			}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_IMAGE_SEG {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_ImageSeg{
-				ImageSeg: &data_anno_task_api.ImageSegResult{
-					RectList:    []*data_anno_task_api.ShapeRect{},
-					PointList:   []*data_anno_task_api.ShapePoint{},
-					PolygonList: []*data_anno_task_api.ShapePolygon{},
-				},
-			}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_TEXT_CLASSIFI {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_TextClassifi{}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_TEXT_ENTITY_REC {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_TextEntityRec{
-				TextEntityRec: &data_anno_task_api.TextEntityRecResult{
-					EntityList: []*data_anno_task_api.TextEntity{},
-				},
-			}
-		} else if annoType == data_anno_task_api.ANNO_RESULT_TYPE_ANNO_RESULT_TEXT_ENTITY_REL {
-			result.BaseInfo.Result = &data_anno_task_api.BaseAnnoResult_TextEntityRel{
-				TextEntityRel: &data_anno_task_api.TextEntityRelResult{
-					EntityList: []*data_anno_task_api.TextEntity{},
-					RelList:    []*data_anno_task_api.TextEntityRel{},
-				},
-			}
-		}
 		return &data_anno_task_api.GetResultResponse{
-			Code:   data_anno_task_api.GetResultResponse_CODE_OK,
-			Result: result,
+			Code: data_anno_task_api.GetResultResponse_CODE_OK,
+			Result: &data_anno_task_api.AnnoResult{
+				BaseInfo: &data_anno_task_api.BaseAnnoResult{
+					AnnoProjectId: req.AnnoProjectId,
+					MemberUserId:  req.MemberUserId,
+					ResourceId:    req.ResourceId,
+					Result:        "[]",
+				},
+				Done: false,
+			},
 		}, nil
 	} else {
 		resultItem, err := data_anno_dao.AnnoResultDao.Get(ctx, req.AnnoProjectId, req.MemberUserId, req.ResourceId)
 		if err != nil {
 			return nil, err
 		}
-		result, err := resultItem.ToAnnoResult()
-		if err != nil {
-			return nil, err
-		}
 		return &data_anno_task_api.GetResultResponse{
 			Code:   data_anno_task_api.GetResultResponse_CODE_OK,
-			Result: result,
+			Result: resultItem.ToAnnoResult(),
 		}, nil
 	}
 }

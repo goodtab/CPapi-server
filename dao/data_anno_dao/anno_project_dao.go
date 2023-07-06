@@ -6,15 +6,15 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type BaseAnnoProjectInfoDbItem struct {
-	Name       string `bson:"name"`
-	AnnoType   uint32 `bson:"annoType"`
-	ConfigData []byte `bson:"configData"`
+	Name     string `bson:"name"`
+	AnnoType uint32 `bson:"annoType"`
+	Desc     string `bson:"desc"`
+	Config   string `bson:"configData"`
 }
 
 type AnnoProjectInfoDbItem struct {
@@ -31,17 +31,14 @@ type AnnoProjectInfoDbItem struct {
 	UpdateUserId  string                    `bson:"updateUserId"`
 }
 
-func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() (*data_anno_project_api.AnnoProjectInfo, error) {
-	config := &data_anno_project_api.AnnoConfig{}
-	err := proto.Unmarshal(item.BaseInfo.ConfigData, config)
-	if err != nil {
-		return nil, err
-	}
+func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.AnnoProjectInfo {
 	return &data_anno_project_api.AnnoProjectInfo{
 		AnnoProjectId: item.AnnoProjectId,
 		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{
-			Name:   item.BaseInfo.Name,
-			Config: config,
+			Name:     item.BaseInfo.Name,
+			AnnoType: data_anno_project_api.ANNO_PROJECT_TYPE(item.BaseInfo.AnnoType),
+			Desc:     item.BaseInfo.Desc,
+			Config:   item.BaseInfo.Config,
 		},
 		ResourceCount: item.ResourceCount,
 		AllTaskCount:  item.AllTaskCount,
@@ -51,7 +48,7 @@ func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() (*data_anno_project_api.A
 		CreateUserId:  item.CreateUserId,
 		UpdateTime:    item.UpdateTime,
 		UpdateUserId:  item.UpdateUserId,
-	}, nil
+	}
 }
 
 type _AnnoProjectDao struct {
