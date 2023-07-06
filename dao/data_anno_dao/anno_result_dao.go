@@ -67,9 +67,9 @@ func (db *_AnnoResultDao) Exist(ctx context.Context, annoProjectId, memberUserId
 	return count > 0, err
 }
 
-func (db *_AnnoResultDao) Update(ctx context.Context, annoProjectId, memberUserId, resourceId string, resultData []byte) error {
+func (db *_AnnoResultDao) Update(ctx context.Context, annoProjectId, memberUserId, resourceId, result string) error {
 	resultId := db.genResultId(annoProjectId, memberUserId, resourceId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": resultId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"resultData": resultData}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": resultId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"result": result}})
 	return err
 }
 func (db *_AnnoResultDao) UpdateDone(ctx context.Context, annoProjectId, memberUserId, resourceId string, done bool) error {

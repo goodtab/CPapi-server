@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"go.mongodb.org/mongo-driver/mongo"
-	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
@@ -86,11 +85,6 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResult(ctx context.Context, req *data_ann
 		}, nil
 	}
 
-	resultData, err := proto.Marshal(req.Result)
-	if err != nil {
-		return nil, err
-	}
-
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -103,7 +97,7 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResult(ctx context.Context, req *data_ann
 			return nil, err
 		}
 		if exist {
-			err = data_anno_dao.AnnoResultDao.Update(sessCtx, req.Result.AnnoProjectId, req.Result.MemberUserId, req.Result.ResourceId, resultData)
+			err = data_anno_dao.AnnoResultDao.Update(sessCtx, req.Result.AnnoProjectId, req.Result.MemberUserId, req.Result.ResourceId, req.Result.Result)
 			if err != nil {
 				return nil, err
 			}
