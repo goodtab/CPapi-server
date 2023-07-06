@@ -137,3 +137,9 @@ func (db *_AnnoTaskDao) ListByMember(ctx context.Context, annoProjectId, memberU
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_AnnoTaskDao) UpdateDone(ctx context.Context, annoProjectId, memberUserId, resourceId string, done bool) error {
+	taskId := db.genTaskId(annoProjectId, memberUserId, resourceId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": taskId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"done": done}})
+	return err
+}

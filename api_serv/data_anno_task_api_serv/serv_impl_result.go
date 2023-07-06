@@ -204,7 +204,25 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResultState(ctx context.Context, req *dat
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = data_anno_dao.AnnoResultDao.UpdateDone(sessCtx, req.AnnoProjectId, req.MemberUserId, req.ResourceId, req.Done)
+		err = data_anno_dao.AnnoTaskDao.UpdateDone(sessCtx, req.AnnoProjectId, req.MemberUserId, req.ResourceId, req.Done)
+		if err != nil {
+			return nil, err
+		}
+		//更新用户的done计数器
+		count, err := data_anno_dao.AnnoTaskDao.CountByMember(sessCtx, req.AnnoProjectId, req.MemberUserId, true, true)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoMemberDao.UpdateDoneCount(sessCtx, req.AnnoProjectId, req.MemberUserId, count)
+		if err != nil {
+			return nil, err
+		}
+		//更新项目的done计数器
+		count, err = data_anno_dao.AnnoTaskDao.CountByAnnoProject(sessCtx, req.AnnoProjectId, true, true)
+		if err != nil {
+			return nil, err
+		}
+		err = data_anno_dao.AnnoProjectDao.UpdateDoneTaskCount(sessCtx, req.ProjectId, req.AnnoProjectId, count)
 		if err != nil {
 			return nil, err
 		}
@@ -220,9 +238,10 @@ func (apiImpl *DataAnnoTaskApiImpl) SetResultState(ctx context.Context, req *dat
 
 func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_anno_task_api.GetResultRequest) (*data_anno_task_api.GetResultResponse, error) {
 	emptyResult := &data_anno_task_api.AnnoResult{
-		BaseInfo: &data_anno_task_api.BaseAnnoResult{
-			Result: "[]",
-		},
+		AnnoProjectId: req.AnnoProjectId,
+		MemberUserId:  req.MemberUserId,
+		ResourceId:    req.ResourceId,
+		Result:        "[]",
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -235,6 +254,7 @@ func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_ann
 	}
 	if req.MemberUserId == "" {
 		req.MemberUserId = sessionItem.UserId
+		emptyResult.MemberUserId = sessionItem.UserId
 	}
 	//检查权限
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
@@ -315,13 +335,10 @@ func (apiImpl *DataAnnoTaskApiImpl) GetResult(ctx context.Context, req *data_ann
 		return &data_anno_task_api.GetResultResponse{
 			Code: data_anno_task_api.GetResultResponse_CODE_OK,
 			Result: &data_anno_task_api.AnnoResult{
-				BaseInfo: &data_anno_task_api.BaseAnnoResult{
-					AnnoProjectId: req.AnnoProjectId,
-					MemberUserId:  req.MemberUserId,
-					ResourceId:    req.ResourceId,
-					Result:        "[]",
-				},
-				Done: false,
+				AnnoProjectId: req.AnnoProjectId,
+				MemberUserId:  req.MemberUserId,
+				ResourceId:    req.ResourceId,
+				Result:        "[]",
 			},
 		}, nil
 	} else {

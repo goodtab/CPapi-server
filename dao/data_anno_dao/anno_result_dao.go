@@ -16,18 +16,14 @@ type AnnoResultDbItem struct {
 	MemberUserId  string `bson:"memberUserId"`
 	ResourceId    string `bson:"resourceId"`
 	Result        string `bson:"result"`
-	Done          bool   `bson:"done"`
 }
 
 func (item *AnnoResultDbItem) ToAnnoResult() *data_anno_task_api.AnnoResult {
 	return &data_anno_task_api.AnnoResult{
-		BaseInfo: &data_anno_task_api.BaseAnnoResult{
-			AnnoProjectId: item.AnnoProjectId,
-			MemberUserId:  item.AnnoProjectId,
-			ResourceId:    item.ResourceId,
-			Result:        item.Result,
-		},
-		Done: item.Done,
+		AnnoProjectId: item.AnnoProjectId,
+		MemberUserId:  item.AnnoProjectId,
+		ResourceId:    item.ResourceId,
+		Result:        item.Result,
 	}
 }
 
@@ -70,11 +66,6 @@ func (db *_AnnoResultDao) Exist(ctx context.Context, annoProjectId, memberUserId
 func (db *_AnnoResultDao) Update(ctx context.Context, annoProjectId, memberUserId, resourceId, result string) error {
 	resultId := db.genResultId(annoProjectId, memberUserId, resourceId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": resultId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"result": result}})
-	return err
-}
-func (db *_AnnoResultDao) UpdateDone(ctx context.Context, annoProjectId, memberUserId, resourceId string, done bool) error {
-	resultId := db.genResultId(annoProjectId, memberUserId, resourceId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": resultId, "annoProjectId": annoProjectId}, bson.M{"$set": bson.M{"done": done}})
 	return err
 }
 
