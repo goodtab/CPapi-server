@@ -100,6 +100,11 @@ func (db *_AnnoTaskDao) RemoveByResource(ctx context.Context, annoProjectId, res
 	return err
 }
 
+func (db *_AnnoTaskDao) RemoveByAnnoProject(ctx context.Context, annoProjectId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"annoProjectId": annoProjectId})
+	return err
+}
+
 func (db *_AnnoTaskDao) DistinctResourceByMember(ctx context.Context, annoProjectId, memberUserId string) ([]string, error) {
 	tmpList, err := db.mc.Distinct(ctx, "resourceId", bson.M{"annoProjectId": annoProjectId, "memberUserId": memberUserId})
 	if err != nil {

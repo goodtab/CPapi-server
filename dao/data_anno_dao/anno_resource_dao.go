@@ -54,6 +54,11 @@ func (db *_ResourceDao) Remove(ctx context.Context, resourceId, annoProjectId st
 	return err
 }
 
+func (db *_ResourceDao) RemoveByAnnoProject(ctx context.Context, annoProjectId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"annoProjectId": annoProjectId})
+	return err
+}
+
 func (db *_ResourceDao) Exist(ctx context.Context, resourceId, annoProjectId string) (bool, error) {
 	query := bson.M{"_id": resourceId}
 	if annoProjectId != "" {

@@ -218,18 +218,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 			ErrMsg: "标注项目不存在",
 		}, nil
 	}
-	if annoProjectItem.ResourceCount > 0 {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_HAS_RESOURCE,
-			ErrMsg: "请先清空标注资源",
-		}, nil
-	}
-	if annoProjectItem.MemberCount > 0 {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_HAS_MEMBER,
-			ErrMsg: "请先清空标注成员",
-		}, nil
-	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -238,6 +226,27 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		//删除标注成员
+		err = data_anno_dao.AnnoMemberDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
+		//删除标注资源
+		err = data_anno_dao.ResourceDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
+		//删除任务
+		err = data_anno_dao.AnnoTaskDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
+		//删除结果
+		err = data_anno_dao.AnnoResultDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
+		//删除标注项目
 		err = data_anno_dao.AnnoProjectDao.Remove(sessCtx, req.ProjectId, req.AnnoProjectId)
 		if err != nil {
 			return nil, err

@@ -68,6 +68,11 @@ func (db *_AnnoMemberDao) Remove(ctx context.Context, annoProjectId, memberUserI
 	return err
 }
 
+func (db *_AnnoMemberDao) RemoveByAnnoProject(ctx context.Context, annoProjectId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"annoProjectId": annoProjectId})
+	return err
+}
+
 func (db *_AnnoMemberDao) Exist(ctx context.Context, annoProjectId, memberUserId string) (bool, error) {
 	memberId := db.genMemberId(annoProjectId, memberUserId)
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": memberId, "annoProjectId": annoProjectId})

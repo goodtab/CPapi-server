@@ -85,3 +85,8 @@ func (db *_AnnoResultDao) RemoveByResource(ctx context.Context, annoProjectId, r
 	_, err := db.mc.DeleteMany(ctx, bson.M{"annoProjectId": annoProjectId, "resourceId": resourceId})
 	return err
 }
+
+func (db *_AnnoResultDao) RemoveByAnnoProject(ctx context.Context, annoProjectId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"annoProjectId": annoProjectId})
+	return err
+}
