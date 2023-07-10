@@ -2,6 +2,7 @@ package data_anno_project_api_serv
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -318,9 +319,32 @@ func (apiImpl *DataAnnoProjectApiImpl) ListResource(ctx context.Context, req *da
 	if err != nil {
 		return nil, err
 	}
+	//计算文件结尾
+	fileIdList := []string{}
+	for _, resourceItem := range resourceItemList {
+		if resourceItem.StoreAsFile {
+			fileIdList = append(fileIdList, resourceItem.Content)
+		}
+	}
+	fileItemList, err := fs_dao.FsFileDao.ListById(ctx, projectItem.DataAnnoFsId, fileIdList)
+	if err != nil {
+		return nil, err
+	}
+	fileExtMap := map[string]string{}
+	for _, fileItem := range fileItemList {
+		pos := strings.LastIndex(fileItem.FileName, ".")
+		if pos != -1 {
+			fileExtMap[fileItem.FileId] = fileItem.FileName[pos+1:]
+		}
+	}
+
 	infoList := []*data_anno_project_api.ResourceInfo{}
 	for _, resourceItem := range resourceItemList {
-		infoList = append(infoList, resourceItem.ToResourceInfo())
+		info := resourceItem.ToResourceInfo()
+		if resourceItem.StoreAsFile {
+			info.FileExt = fileExtMap[resourceItem.Content]
+		}
+		infoList = append(infoList, info)
 	}
 	return &data_anno_project_api.ListResourceResponse{
 		Code:       data_anno_project_api.ListResourceResponse_CODE_OK,
