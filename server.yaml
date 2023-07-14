@@ -39,6 +39,7 @@ clientCfg:
   canRegister: true
   enablePubAppStore: true
   enablePubBookStore: false
+  enablePubDockerTemplate: true
 admin:
   enable: true
   userFile: "admin_user.yaml"
