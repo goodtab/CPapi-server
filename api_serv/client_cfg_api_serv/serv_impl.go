@@ -41,8 +41,9 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, adItem := range adItemList {
 		adList = append(adList, adItem.ToAdItem())
 	}
-	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)   //skip error check
-	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx) //skip error check
+	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
+	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx)           //skip error check
+	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -68,5 +69,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
 		AppStoreFsId:            appStoreFsId,
 		BookStoreFsId:           bookStoreFsId,
+		DockerTemplateFsId:      dockerTemplateFsId,
 	}, nil
 }
