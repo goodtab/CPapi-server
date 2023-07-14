@@ -2,9 +2,11 @@ package appstore_dao
 
 import (
 	"context"
+	"regexp"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
@@ -192,6 +194,12 @@ func (db *_AppDao) genQueryFromListParam(listParam *appstore_api.ListAppParam) b
 			query["osMac"] = true
 		} else if listParam.OsScope == appstore_api.OS_SCOPE_OS_SCOPE_LINUX {
 			query["osLinux"] = true
+		}
+	}
+	if listParam.FilterByKeyword {
+		query["baseInfo.appName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(listParam.Keyword),
+			Options: "i",
 		}
 	}
 	return query
