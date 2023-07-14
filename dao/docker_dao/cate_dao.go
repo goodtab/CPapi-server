@@ -64,6 +64,11 @@ func (db *_CateDao) Remove(ctx context.Context, cateId string) error {
 	return err
 }
 
+func (db *_CateDao) Update(ctx context.Context, cateId, cateName string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId}, bson.M{"$set": bson.M{"cateName": cateName}})
+	return err
+}
+
 func (db *_CateDao) UpdateAppCount(ctx context.Context, cateId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId}, bson.M{"$set": bson.M{"appCount": count}})
 	return err

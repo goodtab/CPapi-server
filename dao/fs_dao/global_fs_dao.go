@@ -10,6 +10,7 @@ import (
 
 const _GLOBAL_FS_APP_STORE = "appStore"
 const _GLOBAL_FS_BOOK_STORE = "bookStore"
+const _GLOBAL_FS_DOCKER_TEMPLATE = "dockerTemplate"
 
 type GlobalFsDbItem struct {
 	Key  string `bson:"_id"`
@@ -64,6 +65,28 @@ func (db *_GlobalFsDao) ExistBookStoreFs(ctx context.Context) (bool, error) {
 func (db *_GlobalFsDao) GetBookStoreFs(ctx context.Context) (string, error) {
 	dbItem := &GlobalFsDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_BOOK_STORE}).Decode(dbItem)
+	if err != nil {
+		return "", err
+	}
+	return dbItem.FsId, nil
+}
+
+func (db *_GlobalFsDao) InsertDockerTemplateFs(ctx context.Context, fsId string) error {
+	_, err := db.mc.InsertOne(ctx, &GlobalFsDbItem{
+		Key:  _GLOBAL_FS_DOCKER_TEMPLATE,
+		FsId: fsId,
+	})
+	return err
+}
+
+func (db *_GlobalFsDao) ExistDockerTemplateFs(ctx context.Context) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": _GLOBAL_FS_DOCKER_TEMPLATE})
+	return count > 0, err
+}
+
+func (db *_GlobalFsDao) GetDockerTemplateFs(ctx context.Context) (string, error) {
+	dbItem := &GlobalFsDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_DOCKER_TEMPLATE}).Decode(dbItem)
 	if err != nil {
 		return "", err
 	}

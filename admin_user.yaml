@@ -41,4 +41,14 @@
       removeCate: true
       addApp: true
       updateApp: true
-      removeApp: true   
+      removeApp: true
+    dockerTemplate:
+      read: true
+      createCate: true
+      updateCate: true
+      removeCate: true
+      createApp: true
+      updateApp: true
+      removeApp: true
+      createTemplate: true
+      removeTemplate: true

@@ -27,6 +27,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
+	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
@@ -64,6 +65,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_client_cfg_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
@@ -74,6 +76,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_task_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
@@ -183,6 +186,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	project_bulletin_api.RegisterProjectBulletinApiServer(grpcServer, &project_bulletin_api_serv.ProjectBulletinApiImpl{})
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
+	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
@@ -194,6 +198,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
+		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

@@ -72,15 +72,28 @@ type BookStoreConfig struct {
 	RemoveBook bool `yaml:"removeBook"`
 }
 
+type DockerTemplateConfig struct {
+	Read           bool `yaml:"read"`
+	CreateCate     bool `yaml:"createCate"`
+	UpdateCate     bool `yaml:"updateCate"`
+	RemoveCate     bool `yaml:"removeCate"`
+	CreateApp      bool `yaml:"createApp"`
+	UpdateApp      bool `yaml:"updateApp"`
+	RemoveApp      bool `yaml:"removeApp"`
+	CreateTemplate bool `yaml:"createTemplate"`
+	RemoveTemplate bool `yaml:"removeTemplate"`
+}
+
 type AdminPermConfig struct {
-	Org           OrgPermConfig       `yaml:"org"`
-	User          UserPermConfig      `yaml:"user"`
-	Project       ProjectPermConfig   `yaml:"project"`
-	ProjectMember ProjectMemberConfig `yaml:"projectMember"`
-	Menu          MenuConfig          `yaml:"menu"`
-	Ad            AdConfig            `yaml:"ad"`
-	AppStore      AppStoreConfig      `yaml:"appstore"`
-	BookStore     BookStoreConfig     `yaml:"bookstore"`
+	Org            OrgPermConfig        `yaml:"org"`
+	User           UserPermConfig       `yaml:"user"`
+	Project        ProjectPermConfig    `yaml:"project"`
+	ProjectMember  ProjectMemberConfig  `yaml:"projectMember"`
+	Menu           MenuConfig           `yaml:"menu"`
+	Ad             AdConfig             `yaml:"ad"`
+	AppStore       AppStoreConfig       `yaml:"appstore"`
+	BookStore      BookStoreConfig      `yaml:"bookstore"`
+	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -141,6 +154,17 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			AddBook:    perm.BookStore.AddBook,
 			UpdateBook: perm.BookStore.UpdateBook,
 			RemoveBook: perm.BookStore.RemoveBook,
+		},
+		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{
+			Read:           perm.DockerTemplate.Read,
+			CreateCate:     perm.DockerTemplate.CreateCate,
+			UpdateCate:     perm.DockerTemplate.UpdateCate,
+			RemoveCate:     perm.DockerTemplate.RemoveCate,
+			CreateApp:      perm.DockerTemplate.CreateApp,
+			UpdateApp:      perm.DockerTemplate.UpdateApp,
+			RemoveApp:      perm.DockerTemplate.RemoveApp,
+			CreateTemplate: perm.DockerTemplate.CreateTemplate,
+			RemoveTemplate: perm.DockerTemplate.RemoveTemplate,
 		},
 	}
 }
