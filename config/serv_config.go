@@ -45,12 +45,13 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	BrokerAddr         string `yaml:"brokerAddr"`
-	ServerAddr         string `yaml:"serverAddr"`
-	CanInvite          bool   `yaml:"canInvite"`
-	CanRegister        bool   `yaml:"canRegister"`
-	EnablePubAppStore  bool   `yaml:"enablePubAppStore"`
-	EnablePubBookStore bool   `yaml:"enablePubBookStore"`
+	BrokerAddr              string `yaml:"brokerAddr"`
+	ServerAddr              string `yaml:"serverAddr"`
+	CanInvite               bool   `yaml:"canInvite"`
+	CanRegister             bool   `yaml:"canRegister"`
+	EnablePubAppStore       bool   `yaml:"enablePubAppStore"`
+	EnablePubBookStore      bool   `yaml:"enablePubBookStore"`
+	EnablePubDockerTemplate bool   `yaml:"enablePubDockerTemplate"`
 }
 
 type LoggingCfg struct {

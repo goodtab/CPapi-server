@@ -70,10 +70,15 @@ func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_ap
 
 func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.AuthRequest) (*admin_auth_api.AuthResponse, error) {
 	emptyPermInfo := &admin_auth_api.AdminPermInfo{
-		OrgPerm:           &admin_auth_api.OrgPerm{},
-		UserPerm:          &admin_auth_api.UserPerm{},
-		ProjectPerm:       &admin_auth_api.ProjectPerm{},
-		ProjectMemberPerm: &admin_auth_api.ProjectMemberPerm{},
+		OrgPerm:            &admin_auth_api.OrgPerm{},
+		UserPerm:           &admin_auth_api.UserPerm{},
+		ProjectPerm:        &admin_auth_api.ProjectPerm{},
+		ProjectMemberPerm:  &admin_auth_api.ProjectMemberPerm{},
+		MenuPerm:           &admin_auth_api.MenuPerm{},
+		AdPerm:             &admin_auth_api.AdPerm{},
+		AppStorePerm:       &admin_auth_api.AppStorePerm{},
+		BookStorePerm:      &admin_auth_api.BookStorePerm{},
+		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
 	}
 	//检查会话
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
