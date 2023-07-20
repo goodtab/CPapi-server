@@ -27,11 +27,11 @@ func (apiImpl *DockerTemplateImpl) ListCate(ctx context.Context, req *docker_tem
 }
 
 func (apiImpl *DockerTemplateImpl) ListAppWithTemplate(ctx context.Context, req *docker_template_api.ListAppWithTemplateRequest) (*docker_template_api.ListAppWithTemplateResponse, error) {
-	count, err := docker_dao.AppDao.Count(ctx, req.FilterByCateId, req.CateId)
+	count, err := docker_dao.AppDao.Count(ctx, req.FilterByCateId, req.CateId, req.FilterByKeyword, req.Keyword)
 	if err != nil {
 		return nil, err
 	}
-	appItemList, err := docker_dao.AppDao.List(ctx, req.FilterByCateId, req.CateId, int64(req.Offset), int64(req.Limit))
+	appItemList, err := docker_dao.AppDao.List(ctx, req.FilterByCateId, req.CateId, req.FilterByKeyword, req.Keyword, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
