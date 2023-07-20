@@ -90,7 +90,7 @@ func (apiImpl *DockerTemplateAdminImpl) CreateApp(ctx context.Context, req *dock
 		if err != nil {
 			return nil, err
 		}
-		count, err := docker_dao.AppDao.Count(sessCtx, true, req.CateId)
+		count, err := docker_dao.AppDao.Count(sessCtx, true, req.CateId, false, "")
 		if err != nil {
 			return nil, err
 		}
@@ -180,12 +180,12 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateApp(ctx context.Context, req *dock
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = docker_dao.AppDao.Update(sessCtx, req.AppId, req.Name, req.Desc, req.IconFileId, req.CateId, nowTime)
+		err = docker_dao.AppDao.Update(sessCtx, req.AppId, req.Name, req.Desc, req.IconFileId, req.CateId, req.OfficialUrl, req.DocUrl, nowTime)
 		if err != nil {
 			return nil, err
 		}
 		if appItem.CateId != req.CateId {
-			count, err := docker_dao.AppDao.Count(sessCtx, true, appItem.CateId)
+			count, err := docker_dao.AppDao.Count(sessCtx, true, appItem.CateId, false, "")
 			if err != nil {
 				return nil, err
 			}
@@ -194,7 +194,7 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateApp(ctx context.Context, req *dock
 				return nil, err
 			}
 
-			count, err = docker_dao.AppDao.Count(sessCtx, true, req.CateId)
+			count, err = docker_dao.AppDao.Count(sessCtx, true, req.CateId, false, "")
 			if err != nil {
 				return nil, err
 			}
@@ -264,7 +264,7 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveApp(ctx context.Context, req *dock
 		if err != nil {
 			return nil, err
 		}
-		count, err := docker_dao.AppDao.Count(sessCtx, true, appItem.CateId)
+		count, err := docker_dao.AppDao.Count(sessCtx, true, appItem.CateId, false, "")
 		if err != nil {
 			return nil, err
 		}

@@ -2,8 +2,10 @@ package docker_dao
 
 import (
 	"context"
+	"regexp"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
@@ -16,6 +18,8 @@ type AppInfoDbItem struct {
 	Desc          string `bson:"desc"`
 	IconFileId    string `bson:"iconFileId"`
 	CateId        string `bson:"cateId"`
+	OfficialUrl   string `bson:"officialUrl"`
+	DocUrl        string `bson:"docUrl"`
 	TemplateCount uint32 `bson:"templateCount"`
 	CreateTime    int64  `bson:"createTime"`
 	UpdateTime    int64  `bson:"updateTime"`
@@ -32,6 +36,8 @@ func (item *AppInfoDbItem) ToAppInfo() *docker_template_api.AppInfo {
 		IconFileId:    item.IconFileId,
 		CateId:        item.CateId,
 		TemplateCount: item.TemplateCount,
+		OfficialUrl:   item.OfficialUrl,
+		DocUrl:        item.DocUrl,
 		CreateTime:    item.CreateTime,
 		UpdateTime:    item.UpdateTime,
 	}
@@ -62,19 +68,31 @@ func (db *_AppDao) Insert(ctx context.Context, dbItem *AppInfoDbItem) error {
 	return err
 }
 
-func (db *_AppDao) Count(ctx context.Context, filterByCateId bool, cateId string) (uint32, error) {
+func (db *_AppDao) Count(ctx context.Context, filterByCateId bool, cateId string, filterByKeyword bool, keyword string) (uint32, error) {
 	query := bson.M{}
 	if filterByCateId {
 		query["cateId"] = cateId
+	}
+	if filterByKeyword {
+		query["name"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
 	}
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_AppDao) List(ctx context.Context, filterByCateId bool, cateId string, offset, limit int64) ([]*AppInfoDbItem, error) {
+func (db *_AppDao) List(ctx context.Context, filterByCateId bool, cateId string, filterByKeyword bool, keyword string, offset, limit int64) ([]*AppInfoDbItem, error) {
 	query := bson.M{}
 	if filterByCateId {
 		query["cateId"] = cateId
+	}
+	if filterByKeyword {
+		query["name"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
@@ -101,13 +119,15 @@ func (db *_AppDao) Remove(ctx context.Context, appId string) error {
 	return err
 }
 
-func (db *_AppDao) Update(ctx context.Context, appId, name, desc, iconFileId, cateId string, updateTime int64) error {
+func (db *_AppDao) Update(ctx context.Context, appId, name, desc, iconFileId, cateId, officialUrl, docUrl string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": appId}, bson.M{"$set": bson.M{
-		"name":       name,
-		"desc":       desc,
-		"iconFileId": iconFileId,
-		"cateId":     cateId,
-		"updateTime": updateTime,
+		"name":        name,
+		"desc":        desc,
+		"iconFileId":  iconFileId,
+		"cateId":      cateId,
+		"officialUrl": officialUrl,
+		"docUrl":      docUrl,
+		"updateTime":  updateTime,
 	}})
 	return err
 }
