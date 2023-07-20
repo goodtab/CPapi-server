@@ -82,6 +82,8 @@ func (apiImpl *DockerTemplateAdminImpl) CreateApp(ctx context.Context, req *dock
 			Desc:          req.Desc,
 			IconFileId:    req.IconFileId,
 			CateId:        req.CateId,
+			OfficialUrl:   req.OfficialUrl,
+			DocUrl:        req.DocUrl,
 			TemplateCount: 0,
 			CreateTime:    nowTime,
 			UpdateTime:    nowTime,
