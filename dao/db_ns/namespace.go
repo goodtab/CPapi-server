@@ -32,4 +32,5 @@ const (
 	DB_NS_USER_BOOK_SHELF      = "userbookshelf_"
 	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
 	DB_NS_DATA_ANNO            = "dataanno_"
+	DB_NS_DOCKER               = "docker_"
 )

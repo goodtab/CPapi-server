@@ -1,0 +1,23 @@
+package docker_dao
+
+import "go.mongodb.org/mongo-driver/mongo"
+
+var CateDao *_CateDao
+var AppDao *_AppDao
+var TemplateDao *_TemplateDao
+
+func InitDao(mgoDb *mongo.Database) (err error) {
+	CateDao, err = newCateDao(mgoDb)
+	if err != nil {
+		return
+	}
+	AppDao, err = newAppDao(mgoDb)
+	if err != nil {
+		return
+	}
+	TemplateDao, err = newTemplateDao(mgoDb)
+	if err != nil {
+		return
+	}
+	return
+}

@@ -41,8 +41,9 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, adItem := range adItemList {
 		adList = append(adList, adItem.ToAdItem())
 	}
-	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)   //skip error check
-	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx) //skip error check
+	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
+	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx)           //skip error check
+	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -59,13 +60,15 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectAward:     true,
 			ProjectSetting:   true,
 		},
-		CanInvite:          apiImpl.clientCfg.CanInvite,
-		CanRegister:        apiImpl.clientCfg.CanRegister,
-		EnableAdmin:        apiImpl.enableAdmin,
-		EnableSearch:       apiImpl.enableSearch,
-		EnablePubAppStore:  apiImpl.clientCfg.EnablePubAppStore,
-		EnablePubBookStore: apiImpl.clientCfg.EnablePubBookStore,
-		AppStoreFsId:       appStoreFsId,
-		BookStoreFsId:      bookStoreFsId,
+		CanInvite:               apiImpl.clientCfg.CanInvite,
+		CanRegister:             apiImpl.clientCfg.CanRegister,
+		EnableAdmin:             apiImpl.enableAdmin,
+		EnableSearch:            apiImpl.enableSearch,
+		EnablePubAppStore:       apiImpl.clientCfg.EnablePubAppStore,
+		EnablePubBookStore:      apiImpl.clientCfg.EnablePubBookStore,
+		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
+		AppStoreFsId:            appStoreFsId,
+		BookStoreFsId:           bookStoreFsId,
+		DockerTemplateFsId:      dockerTemplateFsId,
 	}, nil
 }
