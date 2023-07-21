@@ -17,6 +17,7 @@ type BaseAppInfoDbItem struct {
 	AppName    string `bson:"appName"`
 	AppDesc    string `bson:"appDesc"`
 	IconFileId string `bson:"iconFileId"`
+	SrcUrl     string `bson:"srcUrl"`
 }
 
 type AppNetPermDbItem struct {
@@ -89,6 +90,7 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 			AppName:    item.BaseInfo.AppName,
 			AppDesc:    item.BaseInfo.AppDesc,
 			IconFileId: item.BaseInfo.IconFileId,
+			SrcUrl:     item.BaseInfo.SrcUrl,
 		},
 		MajorCate: &appstore_api.MajorCate{
 			CateId: item.MajorCateId,
