@@ -60,6 +60,7 @@ type ProjectInfoDbItem struct {
 	IdeaFsId          string                 `bson:"ideaFsId"`
 	BulletinFsId      string                 `bson:"bulletinFsId"`
 	DataAnnoFsId      string                 `bson:"dataAnnoFsId"`
+	ApiCollFsId       string                 `bson:"apiCollFsId"`
 	Setting           SettingDbItem          `bson:"setting"`
 	TipList           []string               `bson:"tipList"`
 }
@@ -94,6 +95,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IdeaFsId:          item.IdeaFsId,
 		BulletinFsId:      item.BulletinFsId,
 		DataAnnoFsId:      item.DataAnnoFsId,
+		ApiCollFsId:       item.ApiCollFsId,
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
 			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
