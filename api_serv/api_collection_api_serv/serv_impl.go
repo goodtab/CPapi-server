@@ -361,6 +361,7 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveApiCollectionEvent(sessionItem, projectItem, req.ApiCollId, infoItem.Name, api_collection_api.API_COLL_TYPE(infoItem.ApiCollType), time.Now().UnixNano()/1e6)
 	return ret.(*api_collection_api.RemoveResponse), nil
 }
