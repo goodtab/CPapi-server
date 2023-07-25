@@ -108,6 +108,7 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 				AppName:    req.BaseInfo.AppName,
 				AppDesc:    req.BaseInfo.AppDesc,
 				IconFileId: req.BaseInfo.IconFileId,
+				SrcUrl:     req.BaseInfo.SrcUrl,
 			},
 			MajorCateId:    req.MajorCateId,
 			MinorCateId:    req.MinorCateId,
@@ -216,6 +217,7 @@ func (apiImpl *AppstoreAdminImpl) UpdateApp(ctx context.Context, req *appstore_a
 			AppName:    req.BaseInfo.AppName,
 			AppDesc:    req.BaseInfo.AppDesc,
 			IconFileId: req.BaseInfo.IconFileId,
+			SrcUrl:     req.BaseInfo.SrcUrl,
 		})
 		if err != nil {
 			return nil, err
