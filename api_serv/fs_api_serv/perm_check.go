@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
@@ -208,6 +209,8 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return bulletin_dao.BulletinInfoDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_DATA_ANNO {
 		return data_anno_dao.ResourceDao.Exist(ctx, ownerId, "")
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL {
+		return api_coll_dao.InfoDao.Exist(ctx, projectId, ownerId)
 	}
 	return false, nil
 }

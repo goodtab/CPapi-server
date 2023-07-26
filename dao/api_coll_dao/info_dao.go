@@ -73,6 +73,11 @@ func (db *_InfoDao) UpdateDefaultAddr(ctx context.Context, projectId, apiCollId,
 	return err
 }
 
+func (db *_InfoDao) Exist(ctx context.Context, projectId, apiCollId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": apiCollId, "projectId": projectId})
+	return count > 0, err
+}
+
 func (db *_InfoDao) Get(ctx context.Context, projectId, apiCollId string) (*ApiCollInfoDbItem, error) {
 	retItem := &ApiCollInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": apiCollId, "projectId": projectId}).Decode(retItem)
