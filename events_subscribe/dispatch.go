@@ -157,5 +157,13 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 
+	ok, err = processApiCollectionEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
 	return nil
 }

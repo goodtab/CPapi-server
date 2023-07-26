@@ -10,6 +10,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.uber.org/zap"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
+	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/award_dao"
@@ -209,6 +210,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	}
 
 	err = docker_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = api_coll_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

@@ -22,6 +22,7 @@ import (
 	"google.golang.org/grpc"
 	"gopkg.in/natefinch/lumberjack.v2"
 	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
+	"jihulab.com/linksaas/proto-gen-go/api_collection_api"
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
 	"jihulab.com/linksaas/proto-gen-go/bookstore_api"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
@@ -71,6 +72,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/api_collection_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
@@ -187,6 +189,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
+	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
