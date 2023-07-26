@@ -66,6 +66,7 @@ func (apiImpl *ApiCollectionApiImpl) CreateOpenApi(ctx context.Context, req *api
 		err = api_coll_dao.OpenApiExtraDao.Insert(sessCtx, &api_coll_dao.OpenApiExtraInfoDbItem{
 			ApiCollId:   apiCollId,
 			ProtoFileId: req.ProtoFileId,
+			NetProtocol: req.NetProtocol,
 		})
 		if err != nil {
 			return nil, err
@@ -202,7 +203,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateOpenApi(ctx context.Context, req *api
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_coll_dao.OpenApiExtraDao.Update(sessCtx, req.ApiCollId, req.ProtoFileId)
+		err = api_coll_dao.OpenApiExtraDao.Update(sessCtx, req.ApiCollId, req.ProtoFileId, req.NetProtocol)
 		if err != nil {
 			return nil, err
 		}

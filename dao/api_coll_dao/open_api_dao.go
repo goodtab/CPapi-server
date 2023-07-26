@@ -12,12 +12,14 @@ import (
 type OpenApiExtraInfoDbItem struct {
 	ApiCollId   string `bson:"_id"`
 	ProtoFileId string `bson:"protoFileId"`
+	NetProtocol string `bson:"netProtocol"`
 }
 
 func (item *OpenApiExtraInfoDbItem) ToOpenApiExtraInfo() *api_collection_api.OpenApiExtraInfo {
 	return &api_collection_api.OpenApiExtraInfo{
 		ApiCollId:   item.ApiCollId,
 		ProtoFileId: item.ProtoFileId,
+		NetProtocol: item.NetProtocol,
 	}
 }
 
@@ -35,8 +37,8 @@ func (db *_OpenApiExtraDao) Insert(ctx context.Context, dbItem *OpenApiExtraInfo
 	return err
 }
 
-func (db *_OpenApiExtraDao) Update(ctx context.Context, apiCollId, protoFileId string) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": apiCollId}, bson.M{"$set": bson.M{"protoFileId": protoFileId}})
+func (db *_OpenApiExtraDao) Update(ctx context.Context, apiCollId, protoFileId, netProtocol string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": apiCollId}, bson.M{"$set": bson.M{"protoFileId": protoFileId, "netProtocol": netProtocol}})
 	return err
 }
 
