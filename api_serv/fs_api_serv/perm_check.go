@@ -125,6 +125,15 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 			return false, err
 		}
 		return data_anno_dao.AnnoMemberDao.Exist(ctx, resourceItem.AnnoProjectId, userId)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL) {
+		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
+		if err != nil {
+			return false, err
+		}
+		if !exist {
+			return false, nil
+		}
+		return api_coll_dao.InfoDao.Exist(ctx, projectId, fileItem.OwnerId)
 	}
 	return false, nil
 }
