@@ -29,7 +29,6 @@ type BaseRequirementInfoDbItem struct {
 
 type RequirementInfoDbItem struct {
 	RequirementId       string                    `bson:"_id"`
-	CateId              string                    `bson:"cateId"`
 	ProjectId           string                    `bson:"projectId"`
 	BaseInfo            BaseRequirementInfoDbItem `bson:"baseInfo"`
 	IssueLinkCount      uint32                    `bson:"issueLinkCount"`
@@ -52,7 +51,6 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 	}
 	return &project_requirement_api.RequirementInfo{
 		RequirementId: item.RequirementId,
-		CateId:        item.CateId,
 		ProjectId:     item.ProjectId,
 		BaseInfo: &project_requirement_api.BaseRequirementInfo{
 			Title:     item.BaseInfo.Title,
@@ -80,8 +78,6 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 
 type LinkRequirementParam struct {
 	ProjectId            string
-	FilterByCateId       bool
-	CateId               string
 	FilterByKeyword      bool
 	Keyword              string
 	FilterByHasLinkIssue bool
@@ -94,9 +90,6 @@ type LinkRequirementParam struct {
 
 func (param *LinkRequirementParam) genQuery() bson.M {
 	query := bson.M{"projectId": param.ProjectId}
-	if param.FilterByCateId {
-		query["cateId"] = param.CateId
-	}
 	if param.FilterByKeyword {
 		query["baseInfo.title"] = primitive.Regex{
 			Pattern: regexp.QuoteMeta(param.Keyword),
@@ -126,7 +119,7 @@ type _RequirementInfoDao struct {
 func newRequirementInfoDao(db *mongo.Database) (*_RequirementInfoDao, error) {
 	mc := db.Collection(db_ns.DB_NS_PROJECT_REQUIRE_MENT + "req_info")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"projectId", 1}, {"cateId", 1}, {"updateTime", 1}},
+		Keys: bson.D{{"projectId", 1}, {"updateTime", 1}},
 	})
 	if err != nil {
 		return nil, err
@@ -190,8 +183,8 @@ func (db *_RequirementInfoDao) Get(ctx context.Context, projectId, requirementId
 	return retItem, err
 }
 
-func (db *_RequirementInfoDao) Remove(ctx context.Context, projectId, cateId, requirementId string) error {
-	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": requirementId, "projectId": projectId, "cateId": cateId})
+func (db *_RequirementInfoDao) Remove(ctx context.Context, projectId, requirementId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": requirementId, "projectId": projectId})
 	return err
 }
 
@@ -204,12 +197,6 @@ func (db *_RequirementInfoDao) UpdateBaseInfo(ctx context.Context, projectId, re
 func (db *_RequirementInfoDao) UpdateTagIdList(ctx context.Context, projectId, requirementId string, tagIdList []string, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
 		bson.M{"$set": bson.M{"baseInfo.tagIdList": tagIdList, "updateUserId": updateUserId, "updateTime": updateTime}})
-	return err
-}
-
-func (db *_RequirementInfoDao) UpdateCateId(ctx context.Context, projectId, requirementId, cateId, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
-		bson.M{"$set": bson.M{"cateId": cateId, "updateUserId": updateUserId, "updateTime": updateTime}})
 	return err
 }
 

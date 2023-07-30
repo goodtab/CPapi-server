@@ -55,17 +55,6 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 			ErrMsg: "需求不存在",
 		}, nil
 	}
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
 	//检查工单是否存在
 	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
@@ -115,7 +104,7 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkIssueEvent(sessionItem, projectItem, cateItem, reqItem, issueItem, nowTime)
+	apiImpl.addLinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
 	return ret.(*project_requirement_api.LinkIssueResponse), nil
 }
 
@@ -161,17 +150,7 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 			ErrMsg: "需求不存在",
 		}, nil
 	}
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
+
 	//检查工单是否存在
 	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
@@ -210,7 +189,7 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, cateItem, reqItem, issueItem, nowTime)
+	apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
 	return ret.(*project_requirement_api.UnlinkIssueResponse), nil
 }
 
