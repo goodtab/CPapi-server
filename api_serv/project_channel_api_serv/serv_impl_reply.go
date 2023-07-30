@@ -24,14 +24,17 @@ func (apiImpl *ProjectChannelApiImpl) AddReplyMsg(ctx context.Context, req *proj
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, err := project_dao.ProjectInfoDao.Get(ctx, req.ProjectId)
+	exist, err := project_dao.ProjectInfoDao.Exist(ctx, req.ProjectId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_channel_api.AddReplyMsgResponse{
 			Code:   project_channel_api.AddReplyMsgResponse_CODE_NO_PROJECT,
 			ErrMsg: "项目不存在",
 		}, nil
 	}
-	exist, err := channel_dao.ChannelInfoDao.Exist(ctx, req.ProjectId, req.ChannelId)
+	exist, err = channel_dao.ChannelInfoDao.Exist(ctx, req.ProjectId, req.ChannelId)
 	if err != nil {
 		return nil, err
 	}
@@ -53,22 +56,17 @@ func (apiImpl *ProjectChannelApiImpl) AddReplyMsg(ctx context.Context, req *proj
 		}, nil
 	}
 	//检查消息时间
-	msgItem, err := channel_dao.MsgDao.GetMsg(ctx, req.ProjectId, req.ChannelId, req.MsgId)
+	exist, err = channel_dao.MsgDao.Exist(ctx, req.ProjectId, req.ChannelId, req.MsgId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_channel_api.AddReplyMsgResponse{
 			Code:   project_channel_api.AddReplyMsgResponse_CODE_NO_MSG,
 			ErrMsg: "消息不存在",
 		}, nil
 	}
 	nowTime := time.Now().UnixNano() / 1e6
-	if projectItem.Setting.AllowReplyInDays > 0 {
-		if (nowTime - msgItem.SendTime) > int64(projectItem.Setting.AllowReplyInDays)*24*3600*1000 {
-			return &project_channel_api.AddReplyMsgResponse{
-				Code:   project_channel_api.AddReplyMsgResponse_CODE_NO_PERMISSION,
-				ErrMsg: "不能评价过早的消息",
-			}, nil
-		}
-	}
 
 	replyMsgId := uuid.NewString()
 	dbSess, err := dao.StartSession()

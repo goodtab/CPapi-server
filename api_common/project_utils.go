@@ -246,7 +246,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableWorkPlan:       false,
 			MinPureTextLenInChat:  0,
 			DisableWidgetInChat:   false,
-			AllowReplyInDays:      0,
 		},
 		TipList: []string{},
 	}
