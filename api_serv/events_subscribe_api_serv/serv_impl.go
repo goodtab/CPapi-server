@@ -196,6 +196,9 @@ func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api
 	if evCfg.DataAnnoEvCfg == nil {
 		evCfg.DataAnnoEvCfg = &events_subscribe_api.DataAnnoEvCfg{}
 	}
+	if evCfg.ApiCollectionEvCfg == nil {
+		evCfg.ApiCollectionEvCfg = &events_subscribe_api.ApiCollectionEvCfg{}
+	}
 	return evCfg
 }
 

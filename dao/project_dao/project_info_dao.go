@@ -27,6 +27,7 @@ type SettingDbItem struct {
 	DisableExtEvent       bool   `bson:"disableExtEvent"`
 	DisableAppStore       bool   `bson:"disableAppStore"`
 	DisableDataAnno       bool   `bson:"disableDataAnno"`
+	DisableApiCollection  bool   `bson:"disableApiCollection"`
 
 	DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
@@ -60,6 +61,7 @@ type ProjectInfoDbItem struct {
 	IdeaFsId          string                 `bson:"ideaFsId"`
 	BulletinFsId      string                 `bson:"bulletinFsId"`
 	DataAnnoFsId      string                 `bson:"dataAnnoFsId"`
+	ApiCollFsId       string                 `bson:"apiCollFsId"`
 	Setting           SettingDbItem          `bson:"setting"`
 	TipList           []string               `bson:"tipList"`
 }
@@ -94,6 +96,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IdeaFsId:          item.IdeaFsId,
 		BulletinFsId:      item.BulletinFsId,
 		DataAnnoFsId:      item.DataAnnoFsId,
+		ApiCollFsId:       item.ApiCollFsId,
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
 			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
@@ -104,6 +107,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableExtEvent:       item.Setting.DisableExtEvent,
 			DisableAppStore:       item.Setting.DisableAppStore,
 			DisableDataAnno:       item.Setting.DisableDataAnno,
+			DisableApiCollection:  item.Setting.DisableApiCollection,
 			DisableChat:           item.Setting.DisableChat,
 			DisableKb:             item.Setting.DisableKb,
 			DisableWorkPlan:       item.Setting.DisableWorkPlan,
