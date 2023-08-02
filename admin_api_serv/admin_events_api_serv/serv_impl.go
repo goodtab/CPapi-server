@@ -156,13 +156,13 @@ func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *event
 		}
 	}
 
-	count, err := event_dao.ProjectEventIndexDao.Count(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId, req.FilterByTime, req.FromTime, req.ToTime)
+	count, err := event_dao.ProjectEventIndexDao.Count(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId, req.FilterByTime, req.FromTime, req.ToTime, false)
 	if err != nil {
 		return nil, err
 	}
 
 	eventItemList, err := event_dao.ProjectEventIndexDao.List(ctx, req.ProjectId, req.FilterByMemberUserId, req.MemberUserId,
-		req.FilterByTime, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit), true)
+		false, req.FilterByTime, req.FromTime, req.ToTime, int64(req.Offset), int64(req.Limit), true)
 	if err != nil {
 		return nil, err
 	}
