@@ -179,7 +179,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableWorkPlan:       req.Setting.DisableWorkPlan,
 			MinPureTextLenInChat:  req.Setting.MinPureTextLenInChat,
 			DisableWidgetInChat:   req.Setting.DisableWidgetInChat,
-			AllowReplyInDays:      req.Setting.AllowReplyInDays,
 		})
 		if err != nil {
 			return nil, err

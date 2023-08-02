@@ -51,21 +51,6 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		}, nil
 	}
 
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if req.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
-		if err != nil {
-			return &project_requirement_api.CreateRequirementResponse{
-				Code:   project_requirement_api.CreateRequirementResponse_CODE_NO_CATE,
-				ErrMsg: "需求分类不存在",
-			}, nil
-		}
-	}
-
 	//检查标签
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
 	if err != nil {
@@ -97,7 +82,6 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = requirement_dao.RequirementInfoDao.Insert(sessCtx, &requirement_dao.RequirementInfoDbItem{
 			RequirementId: requireId,
-			CateId:        req.CateId,
 			ProjectId:     req.ProjectId,
 			BaseInfo: requirement_dao.BaseRequirementInfoDbItem{
 				Title:     req.BaseInfo.Title,
@@ -119,24 +103,6 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		if err != nil {
 			return nil, err
 		}
-		if req.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
-				ProjectId:            req.ProjectId,
-				FilterByCateId:       true,
-				CateId:               req.CateId,
-				FilterByKeyword:      false,
-				Keyword:              "",
-				FilterByHasLinkIssue: false,
-				HasLinkIssue:         false,
-			})
-			if err != nil {
-				return nil, err
-			}
-			err = requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, req.CateId, count)
-			if err != nil {
-				return nil, err
-			}
-		}
 		return &project_requirement_api.CreateRequirementResponse{
 			Code:          project_requirement_api.CreateRequirementResponse_CODE_OK,
 			RequirementId: requireId,
@@ -146,7 +112,7 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, cateItem, requireId, nowTime)
+	apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, requireId, nowTime)
 	return ret.(*project_requirement_api.CreateRequirementResponse), nil
 }
 
@@ -178,23 +144,8 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		return nil, err
 	}
 
-	if req.FilterByCateId && req.CateId != "" {
-		exist, err := requirement_dao.CateInfoDao.Exist(ctx, req.ProjectId, req.CateId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_requirement_api.ListRequirementResponse{
-				Code:            project_requirement_api.ListRequirementResponse_CODE_NO_CATE,
-				ErrMsg:          "需求分类不存在",
-				RequirementList: emptyList,
-			}, nil
-		}
-	}
 	listParam := &requirement_dao.LinkRequirementParam{
 		ProjectId:            req.ProjectId,
-		FilterByCateId:       req.FilterByCateId,
-		CateId:               req.CateId,
 		FilterByKeyword:      req.FilterByKeyword,
 		Keyword:              req.Keyword,
 		FilterByHasLinkIssue: req.FilterByHasLinkIssue,
@@ -488,17 +439,6 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		}, nil
 	}
 
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
 	//获取标签
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
 	if err != nil {
@@ -544,7 +484,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, cateItem, reqItem, nowTime)
+	apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, reqItem, nowTime)
 	return ret.(*project_requirement_api.UpdateRequirementResponse), nil
 }
 
@@ -577,18 +517,6 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
 		}, nil
-	}
-
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
 	}
 
 	//检查标签
@@ -652,141 +580,8 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateTagEvent(sessionItem, projectItem, cateItem, reqItem, nowTime, oldTagList, newTagList)
+	apiImpl.addUpdateTagEvent(sessionItem, projectItem, reqItem, nowTime, oldTagList, newTagList)
 	return ret.(*project_requirement_api.UpdateTagIdListResponse), nil
-}
-
-func (apiImpl *ProjectRequirementApiImpl) SetRequirementCate(ctx context.Context, req *project_requirement_api.SetRequirementCateRequest) (*project_requirement_api.SetRequirementCateResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code:   project_requirement_api.SetRequirementCateResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	reqItem, err := requirement_dao.RequirementInfoDao.Get(ctx, req.ProjectId, req.RequirementId)
-	if err != nil {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_REQUIRE_MENT,
-			ErrMsg: "需求不存在",
-		}, nil
-	}
-
-	if reqItem.CateId == req.CateId {
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code: project_requirement_api.SetRequirementCateResponse_CODE_OK,
-		}, nil
-	}
-
-	if req.CateId != "" {
-		_, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
-		if err != nil {
-			return &project_requirement_api.SetRequirementCateResponse{
-				Code:   project_requirement_api.SetRequirementCateResponse_CODE_NO_CATE,
-				ErrMsg: "需求分类不存在",
-			}, nil
-		}
-	}
-
-	oldCateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		oldCateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
-	newCateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if req.CateId != "" {
-		newCateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, req.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = requirement_dao.RequirementInfoDao.UpdateCateId(sessCtx, req.ProjectId, req.RequirementId, req.CateId, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		//更新老分类需求数量
-		if reqItem.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
-				ProjectId:            req.ProjectId,
-				FilterByCateId:       true,
-				CateId:               reqItem.CateId,
-				FilterByKeyword:      false,
-				Keyword:              "",
-				FilterByHasLinkIssue: false,
-				HasLinkIssue:         false,
-			})
-			if err != nil {
-				return nil, err
-			}
-			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, reqItem.CateId, count)
-			if err != nil {
-				return nil, err
-			}
-		}
-		//更新新分类需求数量
-		if req.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
-				ProjectId:            req.ProjectId,
-				FilterByCateId:       true,
-				CateId:               req.CateId,
-				FilterByKeyword:      false,
-				Keyword:              "",
-				FilterByHasLinkIssue: false,
-				HasLinkIssue:         false,
-			})
-			if err != nil {
-				return nil, err
-			}
-			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, req.CateId, count)
-			if err != nil {
-				return nil, err
-			}
-		}
-		return &project_requirement_api.SetRequirementCateResponse{
-			Code: project_requirement_api.SetRequirementCateResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	apiImpl.addSetRequirementCateEvent(sessionItem, req, projectItem, oldCateItem, newCateItem, reqItem, nowTime)
-	return ret.(*project_requirement_api.SetRequirementCateResponse), nil
 }
 
 func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context, req *project_requirement_api.RemoveRequirementRequest) (*project_requirement_api.RemoveRequirementResponse, error) {
@@ -826,18 +621,6 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		}, nil
 	}
 
-	cateItem := &requirement_dao.CateInfoDbItem{
-		CateId:    "",
-		ProjectId: req.ProjectId,
-		CateName:  "未分类需求",
-	}
-	if reqItem.CateId != "" {
-		cateItem, err = requirement_dao.CateInfoDao.Get(ctx, req.ProjectId, reqItem.CateId)
-		if err != nil {
-			return nil, err
-		}
-	}
-
 	count, err := requirement_dao.LinkIssueInfoDao.Count(ctx, req.ProjectId, req.RequirementId)
 	if err != nil {
 		return nil, err
@@ -858,28 +641,9 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = requirement_dao.RequirementInfoDao.Remove(sessCtx, req.ProjectId, reqItem.CateId, req.RequirementId)
+		err = requirement_dao.RequirementInfoDao.Remove(sessCtx, req.ProjectId, req.RequirementId)
 		if err != nil {
 			return nil, err
-		}
-		//更新需求分类信息里面的需求数量
-		if reqItem.CateId != "" {
-			count, err := requirement_dao.RequirementInfoDao.Count(sessCtx, &requirement_dao.LinkRequirementParam{
-				ProjectId:            req.ProjectId,
-				FilterByCateId:       true,
-				CateId:               reqItem.CateId,
-				FilterByKeyword:      false,
-				Keyword:              "",
-				FilterByHasLinkIssue: false,
-				HasLinkIssue:         false,
-			})
-			if err != nil {
-				return nil, err
-			}
-			requirement_dao.CateInfoDao.UpdateRequirementCount(sessCtx, req.ProjectId, reqItem.CateId, count)
-			if err != nil {
-				return nil, err
-			}
 		}
 		err = requirement_dao.KanoInfoDao.Remove(sessCtx, req.RequirementId)
 		if err != nil {
@@ -897,7 +661,7 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录时事件
-	apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, cateItem, reqItem, nowTime)
+	apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
 	return ret.(*project_requirement_api.RemoveRequirementResponse), nil
 }
 
