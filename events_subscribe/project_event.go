@@ -614,5 +614,20 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		return true, nil
 	}
 
+	customEvent := &events_project.CustomEvent{}
+	if event.EventData.MessageIs(customEvent) {
+		err = event.EventData.UnmarshalTo(customEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s %s:%s", event.UserDisplayName, event.ProjectName, customEvent.EventType, customEvent.EventContent)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.CustomEvent {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
 	return false, nil
 }
