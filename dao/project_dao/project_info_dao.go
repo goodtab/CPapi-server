@@ -40,6 +40,14 @@ type SettingDbItem struct {
 	//自定义事件相关
 	HideCustomEvent         bool `bson:"hideCustomEvent"`
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
+
+	// 项目概览页面相关
+	HideProjectInfo bool `bson:"hideProjectInfo"`
+	HideBulletin    bool `bson:"hideBulletin"`
+	HideUserAward   bool `bson:"hideUserAward"`
+	HideMyTodoTask  bool `bson:"hideMyTodoTask"`
+	HideMyTodoBug   bool `bson:"hideMyTodoBug"`
+	HideExtraInfo   bool `bson:"hideExtraInfo"`
 }
 
 type ProjectInfoDbItem struct {
@@ -118,6 +126,12 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableWidgetInChat:     item.Setting.DisableWidgetInChat,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
+			HideProjectInfo:         item.Setting.HideProjectInfo,
+			HideBulletin:            item.Setting.HideBulletin,
+			HideUserAward:           item.Setting.HideUserAward,
+			HideMyTodoTask:          item.Setting.HideMyTodoTask,
+			HideMyTodoBug:           item.Setting.HideMyTodoBug,
+			HideExtraInfo:           item.Setting.HideExtraInfo,
 		},
 		TipList: tipList,
 	}

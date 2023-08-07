@@ -181,6 +181,12 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableWidgetInChat:     req.Setting.DisableWidgetInChat,
 			HideCustomEvent:         req.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
+			HideProjectInfo:         req.Setting.HideProjectInfo,
+			HideBulletin:            req.Setting.HideBulletin,
+			HideUserAward:           req.Setting.HideUserAward,
+			HideMyTodoTask:          req.Setting.HideMyTodoTask,
+			HideMyTodoBug:           req.Setting.HideMyTodoBug,
+			HideExtraInfo:           req.Setting.HideExtraInfo,
 		})
 		if err != nil {
 			return nil, err
