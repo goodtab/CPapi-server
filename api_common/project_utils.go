@@ -248,6 +248,13 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableWidgetInChat:     false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
+			HideProjectInfo:         false,
+			HideBulletin:            false,
+			HideUserAward:           false,
+			HideMyTodoTask:          false,
+			HideMyTodoBug:           false,
+			HideExtraInfo:           false,
+			HideUserGoal:            false,
 		},
 		TipList: []string{},
 	}
