@@ -48,6 +48,7 @@ type SettingDbItem struct {
 	HideMyTodoTask  bool `bson:"hideMyTodoTask"`
 	HideMyTodoBug   bool `bson:"hideMyTodoBug"`
 	HideExtraInfo   bool `bson:"hideExtraInfo"`
+	HideUserGoal    bool `bson:"hideUserGoal"`
 }
 
 type ProjectInfoDbItem struct {
@@ -132,6 +133,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideMyTodoTask:          item.Setting.HideMyTodoTask,
 			HideMyTodoBug:           item.Setting.HideMyTodoBug,
 			HideExtraInfo:           item.Setting.HideExtraInfo,
+			HideUserGoal:            item.Setting.HideUserGoal,
 		},
 		TipList: tipList,
 	}
