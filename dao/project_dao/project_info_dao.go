@@ -36,6 +36,10 @@ type SettingDbItem struct {
 	//沟通相关配置
 	MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
 	DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
+
+	//自定义事件相关
+	HideCustomEvent         bool `bson:"hideCustomEvent"`
+	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
 }
 
 type ProjectInfoDbItem struct {
@@ -98,20 +102,22 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		ApiCollFsId:       item.ApiCollFsId,
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
-			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
-			DisableMemberAppraise: item.Setting.DisableMemberAppraise,
-			DisableTestCase:       item.Setting.DisableTestCase,
-			DisableSprit:          item.Setting.DisableSprit,
-			DisableServerAgent:    item.Setting.DisableServerAgent,
-			DisableExtEvent:       item.Setting.DisableExtEvent,
-			DisableAppStore:       item.Setting.DisableAppStore,
-			DisableDataAnno:       item.Setting.DisableDataAnno,
-			DisableApiCollection:  item.Setting.DisableApiCollection,
-			DisableChat:           item.Setting.DisableChat,
-			DisableKb:             item.Setting.DisableKb,
-			DisableWorkPlan:       item.Setting.DisableWorkPlan,
-			MinPureTextLenInChat:  item.Setting.MinPureTextLenInChat,
-			DisableWidgetInChat:   item.Setting.DisableWidgetInChat,
+			LayoutType:              project_api.LAYOUT_TYPE(item.Setting.LayoutType),
+			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
+			DisableTestCase:         item.Setting.DisableTestCase,
+			DisableSprit:            item.Setting.DisableSprit,
+			DisableServerAgent:      item.Setting.DisableServerAgent,
+			DisableExtEvent:         item.Setting.DisableExtEvent,
+			DisableAppStore:         item.Setting.DisableAppStore,
+			DisableDataAnno:         item.Setting.DisableDataAnno,
+			DisableApiCollection:    item.Setting.DisableApiCollection,
+			DisableChat:             item.Setting.DisableChat,
+			DisableKb:               item.Setting.DisableKb,
+			DisableWorkPlan:         item.Setting.DisableWorkPlan,
+			MinPureTextLenInChat:    item.Setting.MinPureTextLenInChat,
+			DisableWidgetInChat:     item.Setting.DisableWidgetInChat,
+			HideCustomEvent:         item.Setting.HideCustomEvent,
+			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 		},
 		TipList: tipList,
 	}
