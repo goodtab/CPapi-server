@@ -54,6 +54,13 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 		}, nil
 	}
 
+	if req.Ttl < 1 {
+		req.Ttl = 1
+	}
+	if req.Ttl > 24*30 {
+		req.Ttl = 24 * 30
+	}
+
 	inviteCode := uniuri.NewLen(64)
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -66,7 +73,8 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 			InviteCode:   inviteCode,
 			ProjectId:    req.ProjectId,
 			CreateUserId: sessionItem.UserId,
-			ExpireTime:   time.Now().Add(7*24*time.Hour).UnixNano() / 1e6,
+			CreateTime:   time.Now().UnixNano() / 1e6,
+			ExpireTime:   time.Now().Add(time.Duration(req.Ttl)*time.Hour).UnixNano() / 1e6,
 		})
 		if err != nil {
 			return nil, err
@@ -83,6 +91,155 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 	//add event
 	apiImpl.addGenInviteEvent(sessionItem, req, projectItem)
 	return ret.(*project_member_api.GenInviteResponse), nil
+}
+
+func (apiImpl *ProjectMemberApiImpl) ListInvite(ctx context.Context, req *project_member_api.ListInviteRequest) (*project_member_api.ListInviteResponse, error) {
+	emptyList := []*project_member_api.InviteInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_member_api.ListInviteResponse{
+			Code:           project_member_api.ListInviteResponse_CODE_WRONG_SESSION,
+			ErrMsg:         "会话不存在",
+			InviteInfoList: emptyList,
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_member_api.ListInviteResponse{
+			Code:           project_member_api.ListInviteResponse_CODE_NO_PROJECT,
+			ErrMsg:         "项目不存在",
+			InviteInfoList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_member_api.ListInviteResponse{
+			Code:           project_member_api.ListInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg:         "没有权限",
+			InviteInfoList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(roleItem.BasicInfo.Admin || projectItem.OwnerUserId == sessionItem.UserId) {
+		return &project_member_api.ListInviteResponse{
+			Code:           project_member_api.ListInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg:         "没有权限",
+			InviteInfoList: emptyList,
+		}, nil
+	}
+
+	//清除过期的邀请
+	err = project_dao.ProjectInviteDao.RemoveExpire(ctx, req.ProjectId, time.Now().UnixNano()/1e6)
+	if err != nil {
+		return nil, err
+	}
+
+	count, err := project_dao.ProjectInviteDao.Count(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	inviteItemList, err := project_dao.ProjectInviteDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+
+	//补全用户信息
+	userIdList := []string{}
+	for _, inviteItem := range inviteItemList {
+		userIdList = append(userIdList, inviteItem.CreateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	infoList := []*project_member_api.InviteInfo{}
+	for _, inviteItem := range inviteItemList {
+		info := inviteItem.ToInviteInfo()
+		userItem, ok := userItemMap[inviteItem.CreateUserId]
+		if ok {
+			info.CreateDisplayName = userItem.BasicInfo.DisplayName
+			info.CreateLogoUri = userItem.BasicInfo.LogoUri
+		}
+		infoList = append(infoList, info)
+	}
+	return &project_member_api.ListInviteResponse{
+		Code:           project_member_api.ListInviteResponse_CODE_OK,
+		TotalCount:     count,
+		InviteInfoList: infoList,
+	}, nil
+}
+
+func (apiImpl *ProjectMemberApiImpl) RemoveInvite(ctx context.Context, req *project_member_api.RemoveInviteRequest) (*project_member_api.RemoveInviteResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if !(roleItem.BasicInfo.Admin || projectItem.OwnerUserId == sessionItem.UserId) {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	//检查邀请是否存在
+	exist, err := project_dao.ProjectInviteDao.Exist(ctx, req.ProjectId, req.InviteCode)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_member_api.RemoveInviteResponse{
+			Code:   project_member_api.RemoveInviteResponse_CODE_NO_INVITE,
+			ErrMsg: "邀请不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_dao.ProjectInviteDao.Remove(sessCtx, req.ProjectId, req.InviteCode)
+		if err != nil {
+			return nil, err
+		}
+		return &project_member_api.RemoveInviteResponse{
+			Code: project_member_api.RemoveInviteResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_member_api.RemoveInviteResponse), nil
 }
 
 func (apiImpl *ProjectMemberApiImpl) Join(ctx context.Context, req *project_member_api.JoinRequest) (*project_member_api.JoinResponse, error) {
