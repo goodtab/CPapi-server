@@ -63,6 +63,23 @@ func (apiImpl *DockerTemplateImpl) ListAppWithTemplate(ctx context.Context, req 
 	for _, cateItem := range cateItemList {
 		cateNameMap[cateItem.CateId] = cateItem.CateName
 	}
+
+	//获取应用截图
+	imageItemList, err := docker_dao.AppImageDao.ListByApp(ctx, appIdList)
+	if err != nil {
+		return nil, err
+	}
+	imageMap := map[string][]*docker_template_api.AppImage{}
+	for _, imageItem := range imageItemList {
+		image := imageItem.ToAppImage()
+		oldList, ok := imageMap[imageItem.AppId]
+		if !ok {
+			oldList = []*docker_template_api.AppImage{}
+		}
+		oldList = append(oldList, image)
+		imageMap[imageItem.AppId] = oldList
+	}
+
 	//生成结果
 	infoList := []*docker_template_api.AppWithTemplateInfo{}
 	for _, appItem := range appItemList {
@@ -76,6 +93,11 @@ func (apiImpl *DockerTemplateImpl) ListAppWithTemplate(ctx context.Context, req 
 				templateInfoList = append(templateInfoList, templateItem.ToTemplateInfo())
 			}
 		}
+		imageList, ok := imageMap[appItem.AppId]
+		if !ok {
+			imageList = []*docker_template_api.AppImage{}
+		}
+		appInfo.ImageList = imageList
 
 		infoList = append(infoList, &docker_template_api.AppWithTemplateInfo{
 			AppInfo:          appInfo,
@@ -116,6 +138,17 @@ func (apiImpl *DockerTemplateImpl) GetAppWithTemplate(ctx context.Context, req *
 	}
 	appInfo := appItem.ToAppInfo()
 	appInfo.CateName = cateItem.CateName
+
+	imageItemList, err := docker_dao.AppImageDao.ListByApp(ctx, []string{req.AppId})
+	if err != nil {
+		return nil, err
+	}
+	imageList := []*docker_template_api.AppImage{}
+	for _, imageItem := range imageItemList {
+		imageList = append(imageList, imageItem.ToAppImage())
+	}
+
+	appInfo.ImageList = imageList
 
 	templateItemList, err := docker_dao.TemplateDao.List(ctx, req.AppId)
 	if err != nil {

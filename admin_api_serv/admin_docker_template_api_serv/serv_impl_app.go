@@ -274,6 +274,10 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveApp(ctx context.Context, req *dock
 		if err != nil {
 			return nil, err
 		}
+		err = docker_dao.AppImageDao.RemoveByApp(sessCtx, req.AppId)
+		if err != nil {
+			return nil, err
+		}
 		return &docker_template_api.AdminRemoveAppResponse{
 			Code: docker_template_api.AdminRemoveAppResponse_CODE_OK,
 		}, nil
