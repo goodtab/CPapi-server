@@ -2,6 +2,7 @@ package code_dao
 
 import (
 	"context"
+	"fmt"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -80,6 +81,23 @@ func (db *_CommentDao) UpdateContent(ctx context.Context, projectId, commentId s
 	return err
 }
 
+func (db *_CommentDao) CountByThread(ctx context.Context, projectId, threadId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"projectId": projectId, "threadId": threadId})
+	return uint32(count), err
+}
+
+func (db *_CommentDao) DistinctUserId(ctx context.Context, projectId, threadId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "userId", bson.M{"projectId": projectId, "threadId": threadId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpItem := range tmpList {
+		retList = append(retList, tmpItem.(string))
+	}
+	return retList, nil
+}
+
 func (db *_CommentDao) ListByThread(ctx context.Context, projectId, threadId string) ([]*CommentDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "threadId": threadId},
 		options.Find().SetSort(bson.M{"createTime": 1}))
@@ -89,4 +107,21 @@ func (db *_CommentDao) ListByThread(ctx context.Context, projectId, threadId str
 	retList := []*CommentDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_CommentDao) GetLastComment(ctx context.Context, projectId, threadId string) (*CommentDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "threadId": threadId},
+		options.Find().SetLimit(1).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CommentDbItem{}
+	err = cursor.All(ctx, &retList)
+	if err != nil {
+		return nil, err
+	}
+	if len(retList) == 0 {
+		return nil, fmt.Errorf("no comment")
+	}
+	return retList[0], nil
 }

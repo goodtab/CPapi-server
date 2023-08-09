@@ -17,6 +17,83 @@ type ProjectCodeApiImpl struct {
 	project_code_api.UnimplementedProjectCodeApiServer
 }
 
+func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_code_api.ListThreadRequest) (*project_code_api.ListThreadResponse, error) {
+	emptyList := []*project_code_api.ThreadInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_code_api.ListThreadResponse{
+			Code:       project_code_api.ListThreadResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			ThreadList: emptyList,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_code_api.ListThreadResponse{
+			Code:       project_code_api.ListThreadResponse_CODE_NO_PROJECT,
+			ErrMsg:     "项目不存在",
+			ThreadList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_code_api.ListThreadResponse{
+			Code:       project_code_api.ListThreadResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			ThreadList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_code_api.ListThreadResponse{
+			Code:       project_code_api.ListThreadResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			ThreadList: emptyList,
+		}, nil
+	}
+
+	count, err := code_dao.ThreadDao.Count(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	threadItemList, err := code_dao.ThreadDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+	//补充用户信息
+	userIdList := []string{}
+	for _, threadItem := range threadItemList {
+		userIdList = append(userIdList, threadItem.CommentUserIdList...)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//生成结果
+	threadList := []*project_code_api.ThreadInfo{}
+	for _, threadItem := range threadItemList {
+		threadInfo := threadItem.ToThreadInfo()
+		for _, commentUser := range threadInfo.CommentUserList {
+			userItem, ok := userItemMap[commentUser.CommentUserId]
+			if ok {
+				commentUser.CommentDisplayName = userItem.BasicInfo.DisplayName
+				commentUser.CommentLogoUri = userItem.BasicInfo.LogoUri
+			}
+		}
+		threadList = append(threadList, threadInfo)
+	}
+	return &project_code_api.ListThreadResponse{
+		Code:       project_code_api.ListThreadResponse_CODE_OK,
+		TotalCount: count,
+		ThreadList: threadList,
+	}, nil
+}
+
 func (apiImpl *ProjectCodeApiImpl) AddComment(ctx context.Context, req *project_code_api.AddCommentRequest) (*project_code_api.AddCommentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -69,6 +146,36 @@ func (apiImpl *ProjectCodeApiImpl) AddComment(ctx context.Context, req *project_
 		})
 		if err != nil {
 			return nil, err
+		}
+		count, err := code_dao.CommentDao.CountByThread(sessCtx, req.ProjectId, req.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		userIdList, err := code_dao.CommentDao.DistinctUserId(sessCtx, req.ProjectId, req.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		exist, err := code_dao.ThreadDao.Exist(sessCtx, req.ProjectId, req.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		if exist {
+			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, req.ThreadId, nowTime, count, userIdList)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			err = code_dao.ThreadDao.Insert(ctx, &code_dao.ThreadInfoDbItem{
+				ThreadId:          req.ThreadId,
+				ProjectId:         req.ProjectId,
+				CreateTime:        nowTime,
+				UpdateTime:        nowTime,
+				CommentCount:      count,
+				CommentUserIdList: userIdList,
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_code_api.AddCommentResponse{
 			Code:      project_code_api.AddCommentResponse_CODE_OK,
@@ -332,6 +439,29 @@ func (apiImpl *ProjectCodeApiImpl) RemoveComment(ctx context.Context, req *proje
 		err = code_dao.CommentDao.Remove(sessCtx, req.ProjectId, req.CommentId)
 		if err != nil {
 			return nil, err
+		}
+		count, err := code_dao.CommentDao.CountByThread(sessCtx, req.ProjectId, commentItem.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		if count == 0 {
+			err = code_dao.ThreadDao.Remove(sessCtx, req.ProjectId, commentItem.ThreadId)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			userIdList, err := code_dao.CommentDao.DistinctUserId(sessCtx, req.ProjectId, commentItem.CommentId)
+			if err != nil {
+				return nil, err
+			}
+			lastCommentItem, err := code_dao.CommentDao.GetLastComment(sessCtx, req.ProjectId, commentItem.CommentId)
+			if err != nil {
+				return nil, err
+			}
+			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, commentItem.CommentId, lastCommentItem.CreateTime, count, userIdList)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_code_api.RemoveCommentResponse{
 			Code: project_code_api.RemoveCommentResponse_CODE_OK,
