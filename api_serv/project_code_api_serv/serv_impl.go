@@ -85,6 +85,7 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 				commentUser.CommentLogoUri = userItem.BasicInfo.LogoUri
 			}
 		}
+		threadList = append(threadList, threadInfo)
 	}
 	return &project_code_api.ListThreadResponse{
 		Code:       project_code_api.ListThreadResponse_CODE_OK,
