@@ -241,6 +241,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableAppStore:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,
+			DisableCodeComment:      false,
 			DisableChat:             false,
 			DisableKb:               false,
 			DisableWorkPlan:         false,

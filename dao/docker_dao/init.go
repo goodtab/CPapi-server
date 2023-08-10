@@ -5,6 +5,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 var CateDao *_CateDao
 var AppDao *_AppDao
 var TemplateDao *_TemplateDao
+var AppImageDao *_AppImageDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
@@ -16,6 +17,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	TemplateDao, err = newTemplateDao(mgoDb)
+	if err != nil {
+		return
+	}
+	AppImageDao, err = newAppImageDao(mgoDb)
 	if err != nil {
 		return
 	}
