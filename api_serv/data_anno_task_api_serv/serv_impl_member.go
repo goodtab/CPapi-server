@@ -188,6 +188,15 @@ func (apiImpl *DataAnnoTaskApiImpl) ListMember(ctx context.Context, req *data_an
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取项目成员列表
+	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+	if err != nil {
+		return nil, err
+	}
+	memberUserIdMap := map[string]bool{}
+	for _, memberUserId := range memberUserIdList {
+		memberUserIdMap[memberUserId] = true
+	}
 
 	//生成结果
 	infoList := []*data_anno_task_api.MemberInfo{}
@@ -198,6 +207,7 @@ func (apiImpl *DataAnnoTaskApiImpl) ListMember(ctx context.Context, req *data_an
 			info.DisplayName = userItem.BasicInfo.DisplayName
 			info.LogoUri = userItem.BasicInfo.LogoUri
 		}
+		info.IsMember = memberUserIdMap[memberItem.MemberUserId]
 		infoList = append(infoList, info)
 	}
 	return &data_anno_task_api.ListMemberResponse{
