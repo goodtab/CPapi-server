@@ -44,6 +44,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
 	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx)           //skip error check
 	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
+	rssFsId, _ := fs_dao.GlobalFsDao.GetRssFs(ctx)                       //skip error check
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -70,5 +71,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		AppStoreFsId:            appStoreFsId,
 		BookStoreFsId:           bookStoreFsId,
 		DockerTemplateFsId:      dockerTemplateFsId,
+		RssFsId:                 rssFsId,
 	}, nil
 }
