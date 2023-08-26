@@ -17,6 +17,7 @@ type FeedDbItem struct {
 	CateId        string `bson:"cateId"`
 	RootUrl       string `bson:"rootUrl"`
 	EntryCount    uint32 `bson:"entryCount"`
+	WatchCount    uint32 `bson:"watchCount"`
 	LastTimeStamp int64  `bson:"lastTimeStamp"`
 }
 
@@ -110,4 +111,14 @@ func (db *_FeedDao) ListById(ctx context.Context, feedIdList []string) ([]*FeedD
 	retList := []*FeedDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_FeedDao) IncWatchCount(ctx context.Context, feedId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId}, bson.M{"$inc": bson.M{"watchCount": 1}})
+	return err
+}
+
+func (db *_FeedDao) DecWatchCount(ctx context.Context, feedId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId, "watchCount": bson.M{"$gt": 0}}, bson.M{"$inc": bson.M{"watchCount": -1}})
+	return err
 }

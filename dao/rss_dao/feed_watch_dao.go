@@ -46,10 +46,13 @@ func (db *_FeedWatchDao) Exist(ctx context.Context, userId, feedId string) (bool
 	return count > 0, err
 }
 
-func (db *_FeedWatchDao) Remove(ctx context.Context, userId, feedId string) error {
+func (db *_FeedWatchDao) Remove(ctx context.Context, userId, feedId string) (bool, error) {
 	feedWatchId := db.genFeedWatchId(userId, feedId)
-	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": feedWatchId})
-	return err
+	result, err := db.mc.DeleteOne(ctx, bson.M{"_id": feedWatchId})
+	if err != nil {
+		return false, err
+	}
+	return result.DeletedCount > 0, nil
 }
 
 func (db *_FeedWatchDao) DistinctFeedId(ctx context.Context, userId string) ([]string, error) {
