@@ -315,6 +315,14 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 			if err != nil {
 				return nil, err
 			}
+			count, err := rss_dao.FeedDao.Count(sessCtx, req.CateId)
+			if err != nil {
+				return nil, err
+			}
+			err = rss_dao.FeedCateDao.UpdateFeedCount(sessCtx, req.CateId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &rss_api.AddFeedByCrawlerResponse{
 			Code: rss_api.AddFeedByCrawlerResponse_CODE_OK,
