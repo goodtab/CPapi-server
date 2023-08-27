@@ -67,6 +67,11 @@ func (db *_FeedEntryDao) Distinct(ctx context.Context, entryUrlList []string) ([
 	return retList, nil
 }
 
+func (db *_FeedEntryDao) Exist(ctx context.Context, entryUrl string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": entryUrl})
+	return count > 0, err
+}
+
 func (db *_FeedEntryDao) Count(ctx context.Context, feedIdList []string) (uint32, error) {
 	if len(feedIdList) == 0 {
 		return 0, nil

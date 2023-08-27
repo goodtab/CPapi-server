@@ -100,6 +100,16 @@ func (db *_FeedDao) List(ctx context.Context, cateId string, offset, limit int64
 	return retList, err
 }
 
+func (db *_FeedDao) ListAll(ctx context.Context, cateId string) ([]*FeedDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"cateId": cateId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*FeedDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_FeedDao) ListById(ctx context.Context, feedIdList []string) ([]*FeedDbItem, error) {
 	if len(feedIdList) == 0 {
 		return []*FeedDbItem{}, nil
