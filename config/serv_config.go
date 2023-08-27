@@ -52,6 +52,7 @@ type ClientCfg struct {
 	EnablePubAppStore       bool   `yaml:"enablePubAppStore"`
 	EnablePubBookStore      bool   `yaml:"enablePubBookStore"`
 	EnablePubDockerTemplate bool   `yaml:"enablePubDockerTemplate"`
+	EnableRss               bool   `yaml:"enableRss"`
 }
 
 type LoggingCfg struct {

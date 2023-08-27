@@ -68,6 +68,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		EnablePubAppStore:       apiImpl.clientCfg.EnablePubAppStore,
 		EnablePubBookStore:      apiImpl.clientCfg.EnablePubBookStore,
 		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
+		EnableRss:               apiImpl.clientCfg.EnableRss,
 		AppStoreFsId:            appStoreFsId,
 		BookStoreFsId:           bookStoreFsId,
 		DockerTemplateFsId:      dockerTemplateFsId,
