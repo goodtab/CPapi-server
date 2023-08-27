@@ -13,7 +13,6 @@ import (
 type FeedEntryDbItem struct {
 	EntryUrl  string `bson:"_id"`
 	FeedId    string `bson:"feedId"`
-	FeedName  string `bson:"feedName"`
 	Title     string `bson:"title"`
 	ImgFileId string `bson:"imgFileId"`
 	Summary   string `bson:"summary"`
@@ -24,7 +23,6 @@ func (item *FeedEntryDbItem) ToFeedEntry() *rss_api.FeedEntry {
 	return &rss_api.FeedEntry{
 		EntryUrl:  item.EntryUrl,
 		FeedId:    item.FeedId,
-		FeedName:  item.FeedName,
 		Title:     item.Title,
 		ImgFileId: item.ImgFileId,
 		Summary:   item.Summary,

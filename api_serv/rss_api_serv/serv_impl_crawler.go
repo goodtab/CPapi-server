@@ -220,21 +220,21 @@ func (apiImpl *RssApiImpl) AddCateByCrawler(ctx context.Context, req *rss_api.Ad
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		exist, err := rss_dao.FeedCateDao.Exist(sessCtx, req.Cate.CateId)
+		exist, err := rss_dao.FeedCateDao.Exist(sessCtx, req.CateId)
 		if err != nil {
 			return nil, err
 		}
 		if exist {
-			err = rss_dao.FeedCateDao.Update(sessCtx, req.Cate.CateId, req.Cate.CateName, req.Cate.OrderIndex)
+			err = rss_dao.FeedCateDao.Update(sessCtx, req.CateId, req.CateName, req.OrderIndex)
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			err = rss_dao.FeedCateDao.Insert(sessCtx, &rss_dao.FeedCateDbItem{
-				CateId:     req.Cate.CateId,
-				CateName:   req.Cate.CateName,
-				FeedCount:  req.Cate.FeedCount,
-				OrderIndex: req.Cate.OrderIndex,
+				CateId:     req.CateId,
+				CateName:   req.CateName,
+				FeedCount:  0,
+				OrderIndex: req.OrderIndex,
 			})
 			if err != nil {
 				return nil, err
@@ -275,7 +275,7 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 		}, nil
 	}
 
-	exist, err := rss_dao.FeedCateDao.Exist(ctx, req.Feed.CateId)
+	exist, err := rss_dao.FeedCateDao.Exist(ctx, req.CateId)
 	if err != nil {
 		return nil, err
 	}
@@ -293,21 +293,21 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		exist, err = rss_dao.FeedDao.Exist(sessCtx, req.Feed.FeedId)
+		exist, err = rss_dao.FeedDao.Exist(sessCtx, req.FeedId)
 		if err != nil {
 			return nil, err
 		}
 		if exist {
-			err = rss_dao.FeedDao.Update(sessCtx, req.Feed.FeedId, req.Feed.FeedName, req.Feed.CateId, req.Feed.RootUrl)
+			err = rss_dao.FeedDao.Update(sessCtx, req.FeedId, req.FeedName, req.CateId, req.RootUrl)
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			err = rss_dao.FeedDao.Insert(sessCtx, &rss_dao.FeedDbItem{
-				FeedId:        req.Feed.FeedId,
-				FeedName:      req.Feed.FeedName,
-				CateId:        req.Feed.CateId,
-				RootUrl:       req.Feed.RootUrl,
+				FeedId:        req.FeedId,
+				FeedName:      req.FeedName,
+				CateId:        req.CateId,
+				RootUrl:       req.RootUrl,
 				EntryCount:    0,
 				WatchCount:    0,
 				LastTimeStamp: time.Now().UnixNano() / 1e6,
@@ -351,7 +351,7 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		}, nil
 	}
 
-	exist, err := rss_dao.FeedDao.Exist(ctx, req.Entry.FeedId)
+	exist, err := rss_dao.FeedDao.Exist(ctx, req.FeedId)
 	if err != nil {
 		return nil, err
 	}
@@ -362,7 +362,7 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		}, nil
 	}
 
-	exist, err = rss_dao.FeedEntryDao.Exist(ctx, req.Entry.EntryUrl)
+	exist, err = rss_dao.FeedEntryDao.Exist(ctx, req.EntryUrl)
 	if err != nil {
 		return nil, err
 	}
@@ -381,22 +381,21 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = rss_dao.FeedEntryDao.Insert(sessCtx, &rss_dao.FeedEntryDbItem{
-			EntryUrl:  req.Entry.EntryUrl,
-			FeedId:    req.Entry.FeedId,
-			FeedName:  req.Entry.FeedName,
-			Title:     req.Entry.Title,
-			ImgFileId: req.Entry.ImgFileId,
-			Summary:   req.Entry.Summary,
-			TimeStamp: req.Entry.TimeStamp,
+			EntryUrl:  req.EntryUrl,
+			FeedId:    req.FeedId,
+			Title:     req.Title,
+			ImgFileId: req.ImgFileId,
+			Summary:   req.Summary,
+			TimeStamp: req.TimeStamp,
 		})
 		if err != nil {
 			return nil, err
 		}
-		count, err := rss_dao.FeedEntryDao.Count(sessCtx, []string{req.Entry.FeedId})
+		count, err := rss_dao.FeedEntryDao.Count(sessCtx, []string{req.FeedId})
 		if err != nil {
 			return nil, err
 		}
-		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.Entry.FeedId, count, req.Entry.TimeStamp)
+		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.FeedId, count, req.TimeStamp)
 		if err != nil {
 			return nil, err
 		}
