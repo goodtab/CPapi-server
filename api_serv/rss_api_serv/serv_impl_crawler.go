@@ -298,7 +298,7 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 			return nil, err
 		}
 		if exist {
-			err = rss_dao.FeedDao.Update(sessCtx, req.FeedId, req.FeedName, req.CateId, req.RootUrl)
+			err = rss_dao.FeedDao.Update(sessCtx, req.FeedId, req.FeedName, req.CateId, req.RootUrl, req.TagList)
 			if err != nil {
 				return nil, err
 			}
@@ -311,6 +311,7 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 				EntryCount:    0,
 				WatchCount:    0,
 				LastTimeStamp: time.Now().UnixNano() / 1e6,
+				TagList:       req.TagList,
 			})
 			if err != nil {
 				return nil, err

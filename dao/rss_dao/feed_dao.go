@@ -12,13 +12,14 @@ import (
 )
 
 type FeedDbItem struct {
-	FeedId        string `bson:"_id"`
-	FeedName      string `bson:"feedName"`
-	CateId        string `bson:"cateId"`
-	RootUrl       string `bson:"rootUrl"`
-	EntryCount    uint32 `bson:"entryCount"`
-	WatchCount    uint32 `bson:"watchCount"`
-	LastTimeStamp int64  `bson:"lastTimeStamp"`
+	FeedId        string   `bson:"_id"`
+	FeedName      string   `bson:"feedName"`
+	CateId        string   `bson:"cateId"`
+	RootUrl       string   `bson:"rootUrl"`
+	EntryCount    uint32   `bson:"entryCount"`
+	WatchCount    uint32   `bson:"watchCount"`
+	LastTimeStamp int64    `bson:"lastTimeStamp"`
+	TagList       []string `bson:"tagList"`
 }
 
 func (item *FeedDbItem) ToFeed() *rss_api.Feed {
@@ -29,6 +30,7 @@ func (item *FeedDbItem) ToFeed() *rss_api.Feed {
 		RootUrl:       item.RootUrl,
 		EntryCount:    item.EntryCount,
 		LastTimeStamp: item.LastTimeStamp,
+		TagList:       item.TagList,
 	}
 }
 
@@ -40,6 +42,7 @@ func (item *FeedDbItem) ToUserFeed() *user_rss_api.Feed {
 		RootUrl:       item.RootUrl,
 		EntryCount:    item.EntryCount,
 		LastTimeStamp: item.LastTimeStamp,
+		TagList:       item.TagList,
 	}
 }
 
@@ -68,11 +71,12 @@ func (db *_FeedDao) Exist(ctx context.Context, feedId string) (bool, error) {
 	return count > 0, err
 }
 
-func (db *_FeedDao) Update(ctx context.Context, feedId, feedName, cateId, rootUrl string) error {
+func (db *_FeedDao) Update(ctx context.Context, feedId, feedName, cateId, rootUrl string, tagList []string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId}, bson.M{"$set": bson.M{
 		"feedName": feedName,
 		"cateId":   cateId,
 		"rootUrl":  rootUrl,
+		"tagList":  tagList,
 	}})
 	return err
 }
