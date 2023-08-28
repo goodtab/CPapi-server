@@ -2,14 +2,21 @@ package rss_api_serv
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"math"
+	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/rss_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/rss_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
+	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_fs_api"
 )
 
 func (apiImpl *RssApiImpl) GetRunTimeByCrawler(ctx context.Context, req *rss_api.GetRunTimeByCrawlerRequest) (*rss_api.GetRunTimeByCrawlerResponse, error) {
@@ -382,6 +389,11 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		}, nil
 	}
 
+	imgFileId := ""
+	if req.ImgUrl != "" {
+		imgFileId = apiImpl.uploadImage(ctx, req.EntryUrl, req.ImgUrl)
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -393,7 +405,7 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 			EntryUrl:  req.EntryUrl,
 			FeedId:    req.FeedId,
 			Title:     req.Title,
-			ImgFileId: req.ImgFileId,
+			ImgFileId: imgFileId,
 			Summary:   req.Summary,
 			TimeStamp: req.TimeStamp,
 		})
@@ -416,4 +428,95 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		return nil, err
 	}
 	return ret.(*rss_api.AddEntryByCrawlerResponse), nil
+}
+
+func (apiImpl *RssApiImpl) uploadImage(ctx context.Context, entryUrl, imgUrl string) string {
+	if apiImpl.remoteAddr == "" {
+		return ""
+	}
+	req, err := http.NewRequest("GET", imgUrl, nil)
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("Referer", entryUrl)
+
+	httpClient := &http.Client{
+		Timeout: 30 * time.Second,
+	}
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		return ""
+	}
+	imgData, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return ""
+	}
+
+	rssFsId, err := fs_dao.GlobalFsDao.GetRssFs(ctx)
+	if err != nil {
+		return ""
+	}
+
+	conn, err := utils.ConnGrpc(apiImpl.remoteAddr)
+	if err != nil {
+		return ""
+	}
+	defer conn.Close()
+
+	client := extension_fs_api.NewExtensionFsApiClient(conn)
+	rs, err := client.WriteFile(ctx)
+	if err != nil {
+		return ""
+	}
+	fileId := uuid.NewString()
+	err = rs.Send(&extension_fs_api.WriteFileRequest{
+		FsId:   rssFsId,
+		FileId: fileId,
+		Data:   imgData,
+	})
+	if err != nil {
+		return ""
+	}
+	_, err = rs.CloseAndRecv()
+	if err != nil {
+		return ""
+	}
+
+	//写入数据库
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return ""
+	}
+	defer dao.EndSession(dbSess)
+
+	_, err = dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := fs_dao.FsFileDao.Insert(sessCtx, &fs_dao.FileInfoDbItem{
+			FileId:       fileId,
+			FileName:     "image",
+			FsId:         rssFsId,
+			FileSize:     uint32(len(imgData)),
+			CreateTime:   time.Now().UnixNano() / 1e6,
+			CreateUserId: "",
+			OwnerType:    int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_RSS_ENTRY),
+			OwnerId:      entryUrl,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = fs_dao.FsInfoDao.IncStatus(sessCtx, rssFsId, 1, int64(len(imgData)))
+		if err != nil {
+			fmt.Println(err)
+			return nil, err
+		}
+		return nil, nil
+	})
+	if err != nil {
+		return ""
+	}
+	return fileId
 }

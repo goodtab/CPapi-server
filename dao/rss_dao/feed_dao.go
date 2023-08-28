@@ -66,6 +66,12 @@ func (db *_FeedDao) Insert(ctx context.Context, dbItem *FeedDbItem) error {
 	return err
 }
 
+func (db *_FeedDao) Get(ctx context.Context, feedId string) (*FeedDbItem, error) {
+	retItem := &FeedDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": feedId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_FeedDao) Exist(ctx context.Context, feedId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": feedId})
 	return count > 0, err

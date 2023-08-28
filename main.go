@@ -195,7 +195,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
-	rss_api.RegisterRssApiServer(grpcServer, &rss_api_serv.RssApiImpl{})
+	rss_api.RegisterRssApiServer(grpcServer, rss_api_serv.NewRssApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	user_rss_api.RegisterUserRssApiServer(grpcServer, &user_rss_api_serv.UserRssApiImpl{})
 
 	if servCfg.Admin.Enable {
