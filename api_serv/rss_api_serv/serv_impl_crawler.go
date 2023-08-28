@@ -369,18 +369,15 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		}, nil
 	}
 
-	exist, err := rss_dao.FeedDao.Exist(ctx, req.FeedId)
+	feedItem, err := rss_dao.FeedDao.Get(ctx, req.FeedId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &rss_api.AddEntryByCrawlerResponse{
 			Code:   rss_api.AddEntryByCrawlerResponse_CODE_NO_FEED,
 			ErrMsg: "目标不存在",
 		}, nil
 	}
 
-	exist, err = rss_dao.FeedEntryDao.Exist(ctx, req.EntryUrl)
+	exist, err := rss_dao.FeedEntryDao.Exist(ctx, req.EntryUrl)
 	if err != nil {
 		return nil, err
 	}
@@ -418,9 +415,15 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		if err != nil {
 			return nil, err
 		}
-		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.FeedId, count, req.EntryTimeStamp, req.Title, req.EntryUrl)
+		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.FeedId, count)
 		if err != nil {
 			return nil, err
+		}
+		if req.EntryTimeStamp > feedItem.LastTimeStamp {
+			err = rss_dao.FeedDao.UpdateLastEntryInfo(sessCtx, req.FeedId, req.EntryTimeStamp, req.Title, req.EntryUrl)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &rss_api.AddEntryByCrawlerResponse{
 			Code: rss_api.AddEntryByCrawlerResponse_CODE_OK,

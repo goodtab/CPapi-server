@@ -91,9 +91,15 @@ func (db *_FeedDao) Update(ctx context.Context, feedId, feedName, cateId, rootUr
 	return err
 }
 
-func (db *_FeedDao) UpdateEntryCount(ctx context.Context, feedId string, entryCount uint32, lastTimeStamp int64, lastTitle, lastEntryUrl string) error {
+func (db *_FeedDao) UpdateEntryCount(ctx context.Context, feedId string, entryCount uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId}, bson.M{"$set": bson.M{
-		"entryCount":    entryCount,
+		"entryCount": entryCount,
+	}})
+	return err
+}
+
+func (db *_FeedDao) UpdateLastEntryInfo(ctx context.Context, feedId string, lastTimeStamp int64, lastTitle, lastEntryUrl string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId}, bson.M{"$set": bson.M{
 		"lastTimeStamp": lastTimeStamp,
 		"lastTitle":     lastTitle,
 		"lastEntryUrl":  lastEntryUrl,
