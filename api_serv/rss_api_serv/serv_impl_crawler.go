@@ -317,7 +317,7 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 				RootUrl:       req.RootUrl,
 				EntryCount:    0,
 				WatchCount:    0,
-				LastTimeStamp: time.Now().UnixNano() / 1e6,
+				LastTimeStamp: 0,
 				LastTitle:     "",
 				LastEntryUrl:  "",
 				TagList:       req.TagList,
