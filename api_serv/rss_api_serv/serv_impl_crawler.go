@@ -325,7 +325,7 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 			if err != nil {
 				return nil, err
 			}
-			count, err := rss_dao.FeedDao.Count(sessCtx, req.CateId)
+			count, err := rss_dao.FeedDao.Count(sessCtx, req.CateId, false, "")
 			if err != nil {
 				return nil, err
 			}

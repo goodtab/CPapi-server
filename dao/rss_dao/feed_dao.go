@@ -2,8 +2,10 @@ package rss_dao
 
 import (
 	"context"
+	"regexp"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/rss_api"
@@ -107,13 +109,27 @@ func (db *_FeedDao) UpdateLastEntryInfo(ctx context.Context, feedId string, last
 	return err
 }
 
-func (db *_FeedDao) Count(ctx context.Context, cateId string) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"cateId": cateId})
+func (db *_FeedDao) Count(ctx context.Context, cateId string, filterByKeyword bool, keyword string) (uint32, error) {
+	query := bson.M{"cateId": cateId}
+	if filterByKeyword {
+		query["feedName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_FeedDao) List(ctx context.Context, cateId string, offset, limit int64) ([]*FeedDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"cateId": cateId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"lastTimeStamp": -1}))
+func (db *_FeedDao) List(ctx context.Context, cateId string, filterByKeyword bool, keyword string, offset, limit int64) ([]*FeedDbItem, error) {
+	query := bson.M{"cateId": cateId}
+	if filterByKeyword {
+		query["feedName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"lastTimeStamp": -1}))
 	if err != nil {
 		return nil, err
 	}

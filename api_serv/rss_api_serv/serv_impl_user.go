@@ -78,11 +78,11 @@ func (apiImpl *RssApiImpl) ListFeed(ctx context.Context, req *rss_api.ListFeedRe
 		}
 	}
 
-	count, err := rss_dao.FeedDao.Count(ctx, req.CateId)
+	count, err := rss_dao.FeedDao.Count(ctx, req.CateId, req.FilterByKeyword, req.Keyword)
 	if err != nil {
 		return nil, err
 	}
-	feedItemList, err := rss_dao.FeedDao.List(ctx, req.CateId, int64(req.Offset), int64(req.Limit))
+	feedItemList, err := rss_dao.FeedDao.List(ctx, req.CateId, req.FilterByKeyword, req.Keyword, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
