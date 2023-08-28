@@ -318,6 +318,8 @@ func (apiImpl *RssApiImpl) AddFeedByCrawler(ctx context.Context, req *rss_api.Ad
 				EntryCount:    0,
 				WatchCount:    0,
 				LastTimeStamp: time.Now().UnixNano() / 1e6,
+				LastTitle:     "",
+				LastEntryUrl:  "",
 				TagList:       req.TagList,
 			})
 			if err != nil {
@@ -407,7 +409,7 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 			Title:     req.Title,
 			ImgFileId: imgFileId,
 			Summary:   req.Summary,
-			TimeStamp: req.TimeStamp,
+			TimeStamp: req.EntryTimeStamp,
 		})
 		if err != nil {
 			return nil, err
@@ -416,7 +418,7 @@ func (apiImpl *RssApiImpl) AddEntryByCrawler(ctx context.Context, req *rss_api.A
 		if err != nil {
 			return nil, err
 		}
-		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.FeedId, count, req.TimeStamp)
+		err = rss_dao.FeedDao.UpdateEntryCount(sessCtx, req.FeedId, count, req.EntryTimeStamp, req.Title, req.EntryUrl)
 		if err != nil {
 			return nil, err
 		}

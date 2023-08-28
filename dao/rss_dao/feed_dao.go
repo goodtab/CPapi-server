@@ -19,6 +19,8 @@ type FeedDbItem struct {
 	EntryCount    uint32   `bson:"entryCount"`
 	WatchCount    uint32   `bson:"watchCount"`
 	LastTimeStamp int64    `bson:"lastTimeStamp"`
+	LastTitle     string   `bson:"lastTitle"`
+	LastEntryUrl  string   `bson:"lastEntryUrl"`
 	TagList       []string `bson:"tagList"`
 }
 
@@ -30,6 +32,8 @@ func (item *FeedDbItem) ToFeed() *rss_api.Feed {
 		RootUrl:       item.RootUrl,
 		EntryCount:    item.EntryCount,
 		LastTimeStamp: item.LastTimeStamp,
+		LastTitle:     item.LastTitle,
+		LastEntryUrl:  item.LastEntryUrl,
 		TagList:       item.TagList,
 	}
 }
@@ -87,10 +91,12 @@ func (db *_FeedDao) Update(ctx context.Context, feedId, feedName, cateId, rootUr
 	return err
 }
 
-func (db *_FeedDao) UpdateEntryCount(ctx context.Context, feedId string, entryCount uint32, lastTimeStamp int64) error {
+func (db *_FeedDao) UpdateEntryCount(ctx context.Context, feedId string, entryCount uint32, lastTimeStamp int64, lastTitle, lastEntryUrl string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": feedId}, bson.M{"$set": bson.M{
 		"entryCount":    entryCount,
 		"lastTimeStamp": lastTimeStamp,
+		"lastTitle":     lastTitle,
+		"lastEntryUrl":  lastEntryUrl,
 	}})
 	return err
 }
