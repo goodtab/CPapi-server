@@ -34,4 +34,5 @@ const (
 	DB_NS_DATA_ANNO            = "dataanno_"
 	DB_NS_DOCKER               = "docker_"
 	DB_NS_API_COLLECTION       = "apicoll_"
+	DB_NS_RSS                  = "rss_"
 )

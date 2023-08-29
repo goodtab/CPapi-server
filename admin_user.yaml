@@ -52,3 +52,8 @@
       removeApp: true
       createTemplate: true
       removeTemplate: true
+    rss:
+      read: true
+      addCrawler: true
+      upateCrawler: true
+      removeCrawler: true
