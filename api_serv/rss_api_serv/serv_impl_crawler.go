@@ -19,42 +19,6 @@ import (
 	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_fs_api"
 )
 
-func (apiImpl *RssApiImpl) GetRunTimeByCrawler(ctx context.Context, req *rss_api.GetRunTimeByCrawlerRequest) (*rss_api.GetRunTimeByCrawlerResponse, error) {
-	emptyList := []uint32{}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	if math.Abs(float64(nowTime)-float64(req.TimeStamp)) > (60.0 * 1000.0) { //时间相差一分钟以上
-		return &rss_api.GetRunTimeByCrawlerResponse{
-			Code:             rss_api.GetRunTimeByCrawlerResponse_CODE_TOO_OLD_TIME,
-			ErrMsg:           "时间戳相差一分钟以上",
-			RunTimeOfDayList: emptyList,
-		}, nil
-	}
-	//检测爬虫是否存在
-	crawlerItem, err := rss_dao.CrawlerDao.Get(ctx, req.CrawlerId)
-	if err != nil {
-		return &rss_api.GetRunTimeByCrawlerResponse{
-			Code:             rss_api.GetRunTimeByCrawlerResponse_CODE_NO_CRAWLER,
-			ErrMsg:           "爬虫不存在",
-			RunTimeOfDayList: emptyList,
-		}, nil
-	}
-	//验证签名
-	sign := utils.GenCrawlerSign(req.RandomStr, crawlerItem.Token, req.TimeStamp)
-	if sign != req.Sign {
-		return &rss_api.GetRunTimeByCrawlerResponse{
-			Code:             rss_api.GetRunTimeByCrawlerResponse_CODE_WRONG_SIGN,
-			ErrMsg:           "签名错误",
-			RunTimeOfDayList: emptyList,
-		}, nil
-	}
-
-	return &rss_api.GetRunTimeByCrawlerResponse{
-		Code:             rss_api.GetRunTimeByCrawlerResponse_CODE_OK,
-		RunTimeOfDayList: crawlerItem.RunTimeOfDayList,
-	}, nil
-}
-
 func (apiImpl *RssApiImpl) ListCateByCrawler(ctx context.Context, req *rss_api.ListCateByCrawlerRequest) (*rss_api.ListCateByCrawlerResponse, error) {
 	emptyList := []*rss_api.FeedCate{}
 

@@ -66,10 +66,9 @@ func (apiImpl *RssAdminApiImpl) AddCrawler(ctx context.Context, req *rss_api.Adm
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = rss_dao.CrawlerDao.Insert(sessCtx, &rss_dao.CrawlerDbItem{
-			CrawlerId:        req.Crawler.CrawlerId,
-			Token:            req.Crawler.Token,
-			RunTimeOfDayList: req.Crawler.RunTimeOfDayList,
-			TimeStamp:        now,
+			CrawlerId: req.Crawler.CrawlerId,
+			Token:     req.Crawler.Token,
+			TimeStamp: now,
 		})
 		if err != nil {
 			return nil, err
@@ -139,64 +138,6 @@ func (apiImpl *RssAdminApiImpl) RenewCrawlerToken(ctx context.Context, req *rss_
 		return nil, err
 	}
 	return ret.(*rss_api.AdminRenewCrawlerTokenResponse), nil
-}
-
-func (apiImpl *RssAdminApiImpl) SetCrawlerRunTime(ctx context.Context, req *rss_api.AdminSetCrawlerRunTimeRequest) (*rss_api.AdminSetCrawlerRunTimeResponse, error) {
-	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
-	if !ok {
-		return &rss_api.AdminSetCrawlerRunTimeResponse{
-			Code:   rss_api.AdminSetCrawlerRunTimeResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
-	if !sess.AuthOk {
-		return &rss_api.AdminSetCrawlerRunTimeResponse{
-			Code:   rss_api.AdminSetCrawlerRunTimeResponse_CODE_NOT_AUTH,
-			ErrMsg: "未授权会话",
-		}, nil
-	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
-	if err != nil {
-		return nil, err
-	}
-	if !adminUserCfg.Perm.Rss.UpateCrawler {
-		return &rss_api.AdminSetCrawlerRunTimeResponse{
-			Code:   rss_api.AdminSetCrawlerRunTimeResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	exist, err := rss_dao.CrawlerDao.Exist(ctx, req.CrawlerId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &rss_api.AdminSetCrawlerRunTimeResponse{
-			Code:   rss_api.AdminSetCrawlerRunTimeResponse_CODE_NO_CRAWLER,
-			ErrMsg: "爬虫不存在",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = rss_dao.CrawlerDao.UpdateRunTime(sessCtx, req.CrawlerId, req.RunTimeOfDayList)
-		if err != nil {
-			return nil, err
-		}
-		return &rss_api.AdminSetCrawlerRunTimeResponse{
-			Code: rss_api.AdminSetCrawlerRunTimeResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*rss_api.AdminSetCrawlerRunTimeResponse), nil
 }
 
 func (apiImpl *RssAdminApiImpl) ListCrawler(ctx context.Context, req *rss_api.AdminListCrawlerRequest) (*rss_api.AdminListCrawlerResponse, error) {
