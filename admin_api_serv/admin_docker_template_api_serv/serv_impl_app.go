@@ -51,19 +51,21 @@ func (apiImpl *DockerTemplateAdminImpl) CreateApp(ctx context.Context, req *dock
 		}, nil
 	}
 	//检查文件是否存在
-	dtFsId, err := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	exist, err = fs_dao.FsFileDao.Exist(ctx, dtFsId, req.IconFileId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &docker_template_api.AdminCreateAppResponse{
-			Code:   docker_template_api.AdminCreateAppResponse_CODE_NO_FILE,
-			ErrMsg: "文件不存在",
-		}, nil
+	if req.IconFileId != "" {
+		dtFsId, err := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
+		if err != nil {
+			return nil, err
+		}
+		exist, err = fs_dao.FsFileDao.Exist(ctx, dtFsId, req.IconFileId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &docker_template_api.AdminCreateAppResponse{
+				Code:   docker_template_api.AdminCreateAppResponse_CODE_NO_FILE,
+				ErrMsg: "文件不存在",
+			}, nil
+		}
 	}
 
 	appId := uuid.NewString()
@@ -158,21 +160,22 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateApp(ctx context.Context, req *dock
 		}, nil
 	}
 	//检查文件是否存在
-	dtFsId, err := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
-	if err != nil {
-		return nil, err
+	if req.IconFileId != "" {
+		dtFsId, err := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
+		if err != nil {
+			return nil, err
+		}
+		exist, err = fs_dao.FsFileDao.Exist(ctx, dtFsId, req.IconFileId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &docker_template_api.AdminUpdateAppResponse{
+				Code:   docker_template_api.AdminUpdateAppResponse_CODE_NO_FILE,
+				ErrMsg: "文件不存在",
+			}, nil
+		}
 	}
-	exist, err = fs_dao.FsFileDao.Exist(ctx, dtFsId, req.IconFileId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &docker_template_api.AdminUpdateAppResponse{
-			Code:   docker_template_api.AdminUpdateAppResponse_CODE_NO_FILE,
-			ErrMsg: "文件不存在",
-		}, nil
-	}
-
 	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()

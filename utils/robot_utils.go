@@ -11,3 +11,7 @@ func GenRobotSign(randomStr, token string, timeStamp int64) string {
 	sum := sha256.Sum256([]byte(content))
 	return fmt.Sprintf("%X", sum)
 }
+
+func GenCrawlerSign(randomStr, token string, timeStamp int64) string {
+	return GenRobotSign(randomStr, token, timeStamp)
+}

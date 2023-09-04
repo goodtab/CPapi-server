@@ -56,12 +56,14 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_script_api"
+	"jihulab.com/linksaas/proto-gen-go/rss_api"
 	"jihulab.com/linksaas/proto-gen-go/search_api"
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_app_api"
 	"jihulab.com/linksaas/proto-gen-go/user_book_shelf_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
+	"jihulab.com/linksaas/proto-gen-go/user_rss_api"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_bookstore_api_serv"
@@ -71,6 +73,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/api_collection_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/appstore_api_serv"
@@ -105,12 +108,14 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_metric_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_script_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_app_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_book_shelf_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_kb_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/user_rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/bg_runner"
 	"jihulab.com/linksaas/server/api-server/config"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -190,6 +195,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
+	rss_api.RegisterRssApiServer(grpcServer, rss_api_serv.NewRssApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
+	user_rss_api.RegisterUserRssApiServer(grpcServer, &user_rss_api_serv.UserRssApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
@@ -202,6 +209,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
+		rss_api.RegisterRssAdminApiServer(grpcServer, admin_rss_api_serv.NewRssAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

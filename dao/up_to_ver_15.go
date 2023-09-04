@@ -27,7 +27,7 @@ func (up *UpToVer15) Exec(ctx context.Context) error {
 	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 15)
 }
 
-// 处理微应用存储空间
+// 处理API集合存储空间
 func (up *UpToVer15) processFs(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem) error {
 	if projectItem.ApiCollFsId != "" {
 		return nil

@@ -84,6 +84,13 @@ type DockerTemplateConfig struct {
 	RemoveTemplate bool `yaml:"removeTemplate"`
 }
 
+type RssPermConfig struct {
+	Read          bool `yaml:"read"`
+	AddCrawler    bool `yaml:"addCrawler"`
+	UpateCrawler  bool `yaml:"upateCrawler"`
+	RemoveCrawler bool `yaml:"removeCrawler"`
+}
+
 type AdminPermConfig struct {
 	Org            OrgPermConfig        `yaml:"org"`
 	User           UserPermConfig       `yaml:"user"`
@@ -94,6 +101,7 @@ type AdminPermConfig struct {
 	AppStore       AppStoreConfig       `yaml:"appstore"`
 	BookStore      BookStoreConfig      `yaml:"bookstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
+	Rss            RssPermConfig        `yaml:"rss"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -165,6 +173,12 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			RemoveApp:      perm.DockerTemplate.RemoveApp,
 			CreateTemplate: perm.DockerTemplate.CreateTemplate,
 			RemoveTemplate: perm.DockerTemplate.RemoveTemplate,
+		},
+		RssPerm: &admin_auth_api.RssPerm{
+			Read:          perm.Rss.Read,
+			AddCrawler:    perm.Rss.AddCrawler,
+			UpateCrawler:  perm.Rss.UpateCrawler,
+			RemoveCrawler: perm.Rss.RemoveCrawler,
 		},
 	}
 }
