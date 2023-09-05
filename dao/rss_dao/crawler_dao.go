@@ -11,17 +11,15 @@ import (
 )
 
 type CrawlerDbItem struct {
-	CrawlerId        string   `bson:"_id"`
-	Token            string   `bson:"token"`
-	RunTimeOfDayList []uint32 `bson:"runTimeOfDayList"`
-	TimeStamp        int64    `bson:"timeStamp"`
+	CrawlerId string `bson:"_id"`
+	Token     string `bson:"token"`
+	TimeStamp int64  `bson:"timeStamp"`
 }
 
 func (item *CrawlerDbItem) ToCrawler() *rss_api.Crawler {
 	return &rss_api.Crawler{
-		CrawlerId:        item.CrawlerId,
-		Token:            item.Token,
-		RunTimeOfDayList: item.RunTimeOfDayList,
+		CrawlerId: item.CrawlerId,
+		Token:     item.Token,
 	}
 }
 
@@ -67,10 +65,5 @@ func (db *_CrawlerDao) List(ctx context.Context) ([]*CrawlerDbItem, error) {
 
 func (db *_CrawlerDao) UpdateToken(ctx context.Context, crawlerId, token string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": crawlerId}, bson.M{"$set": bson.M{"token": token}})
-	return err
-}
-
-func (db *_CrawlerDao) UpdateRunTime(ctx context.Context, crawlerId string, runTimeList []uint32) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": crawlerId}, bson.M{"$set": bson.M{"runTimeOfDayList": runTimeList}})
 	return err
 }
