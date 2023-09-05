@@ -74,6 +74,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_pub_search_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/api_collection_api_serv"
@@ -213,6 +214,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 		rss_api.RegisterRssAdminApiServer(grpcServer, admin_rss_api_serv.NewRssAdminApiImpl(servCfg.Admin.UserFile))
+		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
