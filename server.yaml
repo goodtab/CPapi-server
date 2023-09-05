@@ -41,7 +41,7 @@ clientCfg:
   enablePubBookStore: false
   enablePubDockerTemplate: true
   enableRss: true
-  enablePubSearch: true
+  enablePubSearcho: true
 admin:
   enable: true
   userFile: "admin_user.yaml"

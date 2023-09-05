@@ -14,6 +14,7 @@ type SiteCateDbItem struct {
 	CateId     string `bson:"_id"`
 	CateName   string `bson:"cateName"`
 	OrderIndex uint32 `bson:"orderIndex"`
+	SiteCount  uint32 `bson:"siteCount"`
 }
 
 func (item *SiteCateDbItem) ToSiteCate() *pub_search_api.SiteCate {
@@ -21,6 +22,7 @@ func (item *SiteCateDbItem) ToSiteCate() *pub_search_api.SiteCate {
 		CateId:     item.CateId,
 		CateName:   item.CateName,
 		OrderIndex: item.OrderIndex,
+		SiteCount:  item.SiteCount,
 	}
 }
 
@@ -70,5 +72,10 @@ func (db *_SiteCateDao) Update(ctx context.Context, cateId, cateName string, ord
 		"cateName":   cateName,
 		"orderIndex": orderIndex,
 	}})
+	return err
+}
+
+func (db *_SiteCateDao) UpdateSiteCount(ctx context.Context, cateId string, siteCount uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId}, bson.M{"$set": bson.M{"siteCount": siteCount}})
 	return err
 }

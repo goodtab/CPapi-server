@@ -58,6 +58,7 @@ func (apiImpl *PubSearchAdminApiImpl) AddSiteCate(ctx context.Context, req *pub_
 			CateId:     cateId,
 			CateName:   req.CateName,
 			OrderIndex: req.OrderIndex,
+			SiteCount:  0,
 		})
 		if err != nil {
 			return nil, err
@@ -256,6 +257,14 @@ func (apiImpl *PubSearchAdminApiImpl) AddSite(ctx context.Context, req *pub_sear
 		if err != nil {
 			return nil, err
 		}
+		count, err := pub_search_dao.SiteDao.CountByCate(sessCtx, req.CateId)
+		if err != nil {
+			return nil, err
+		}
+		err = pub_search_dao.SiteCateDao.UpdateSiteCount(sessCtx, req.CateId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &pub_search_api.AdminAddSiteResponse{
 			Code:   pub_search_api.AdminAddSiteResponse_CODE_OK,
 			SiteId: siteId,
@@ -293,17 +302,14 @@ func (apiImpl *PubSearchAdminApiImpl) UpdateSite(ctx context.Context, req *pub_s
 		}, nil
 	}
 
-	exist, err := pub_search_dao.SiteDao.Exist(ctx, req.SiteId)
+	siteItem, err := pub_search_dao.SiteDao.Get(ctx, req.SiteId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &pub_search_api.AdminUpdateSiteResponse{
 			Code:   pub_search_api.AdminUpdateSiteResponse_CODE_NO_SITE,
 			ErrMsg: "搜索站点不存在",
 		}, nil
 	}
-	exist, err = pub_search_dao.SiteCateDao.Exist(ctx, req.CateId)
+	exist, err := pub_search_dao.SiteCateDao.Exist(ctx, req.CateId)
 	if err != nil {
 		return nil, err
 	}
@@ -324,6 +330,25 @@ func (apiImpl *PubSearchAdminApiImpl) UpdateSite(ctx context.Context, req *pub_s
 		err = pub_search_dao.SiteDao.Update(sessCtx, req.SiteId, req.SiteName, req.IconFileId, req.SearchTpl, req.CateId, req.DefaultSite)
 		if err != nil {
 			return nil, err
+		}
+		if siteItem.CateId != req.CateId {
+			count, err := pub_search_dao.SiteDao.CountByCate(sessCtx, siteItem.CateId)
+			if err != nil {
+				return nil, err
+			}
+			err = pub_search_dao.SiteCateDao.UpdateSiteCount(sessCtx, siteItem.CateId, count)
+			if err != nil {
+				return nil, err
+			}
+
+			count, err = pub_search_dao.SiteDao.CountByCate(sessCtx, req.CateId)
+			if err != nil {
+				return nil, err
+			}
+			err = pub_search_dao.SiteCateDao.UpdateSiteCount(sessCtx, req.CateId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &pub_search_api.AdminUpdateSiteResponse{
 			Code: pub_search_api.AdminUpdateSiteResponse_CODE_OK,
@@ -361,11 +386,8 @@ func (apiImpl *PubSearchAdminApiImpl) RemoveSite(ctx context.Context, req *pub_s
 		}, nil
 	}
 
-	exist, err := pub_search_dao.SiteDao.Exist(ctx, req.SiteId)
+	siteItem, err := pub_search_dao.SiteDao.Get(ctx, req.SiteId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &pub_search_api.AdminRemoveSiteResponse{
 			Code:   pub_search_api.AdminRemoveSiteResponse_CODE_NO_SITE,
 			ErrMsg: "搜索站点不存在",
@@ -380,6 +402,14 @@ func (apiImpl *PubSearchAdminApiImpl) RemoveSite(ctx context.Context, req *pub_s
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = pub_search_dao.SiteDao.Remove(sessCtx, req.SiteId)
+		if err != nil {
+			return nil, err
+		}
+		count, err := pub_search_dao.SiteDao.CountByCate(sessCtx, siteItem.CateId)
+		if err != nil {
+			return nil, err
+		}
+		err = pub_search_dao.SiteCateDao.UpdateSiteCount(sessCtx, siteItem.CateId, count)
 		if err != nil {
 			return nil, err
 		}
