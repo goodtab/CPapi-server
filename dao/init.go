@@ -32,6 +32,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_book_shelf_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/rss_dao"
@@ -219,7 +220,13 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
+
 	err = rss_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = pub_search_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

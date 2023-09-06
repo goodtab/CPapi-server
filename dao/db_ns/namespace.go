@@ -35,4 +35,5 @@ const (
 	DB_NS_DOCKER               = "docker_"
 	DB_NS_API_COLLECTION       = "apicoll_"
 	DB_NS_RSS                  = "rss_"
+	DB_NS_PUB_SEARCH           = "pubsearch_"
 )

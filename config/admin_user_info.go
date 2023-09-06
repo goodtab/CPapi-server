@@ -91,6 +91,16 @@ type RssPermConfig struct {
 	RemoveCrawler bool `yaml:"removeCrawler"`
 }
 
+type PubSearchPermConfig struct {
+	Read       bool `yaml:"read"`
+	AddCate    bool `yaml:"addCate"`
+	UpdateCate bool `yaml:"updateCate"`
+	RemoveCate bool `yaml:"removeCate"`
+	AddSite    bool `yaml:"addSite"`
+	UpdateSite bool `yaml:"updateSite"`
+	RemoveSite bool `yaml:"removeSite"`
+}
+
 type AdminPermConfig struct {
 	Org            OrgPermConfig        `yaml:"org"`
 	User           UserPermConfig       `yaml:"user"`
@@ -102,6 +112,7 @@ type AdminPermConfig struct {
 	BookStore      BookStoreConfig      `yaml:"bookstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	Rss            RssPermConfig        `yaml:"rss"`
+	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -179,6 +190,15 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			AddCrawler:    perm.Rss.AddCrawler,
 			UpateCrawler:  perm.Rss.UpateCrawler,
 			RemoveCrawler: perm.Rss.RemoveCrawler,
+		},
+		PubSearchPerm: &admin_auth_api.PubSearchPerm{
+			Read:       perm.PubSearch.Read,
+			AddCate:    perm.PubSearch.AddCate,
+			UpdateCate: perm.PubSearch.UpdateCate,
+			RemoveCate: perm.PubSearch.RemoveCate,
+			AddSite:    perm.PubSearch.AddSite,
+			UpdateSite: perm.PubSearch.UpdateSite,
+			RemoveSite: perm.PubSearch.RemoveSite,
 		},
 	}
 }

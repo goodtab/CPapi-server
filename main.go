@@ -52,6 +52,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
+	"jihulab.com/linksaas/proto-gen-go/pub_search_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
@@ -73,6 +74,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_pub_search_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/api_collection_api_serv"
@@ -104,6 +106,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_requirement_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_test_case_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/pub_search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_metric_api_serv"
@@ -136,7 +139,7 @@ func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
 	return client.Database(dbName), nil
 }
 
-func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logger, exitChan chan error) {
+func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLogger *zap.Logger, exitChan chan error) {
 	grpcServer = grpc.NewServer(grpc.StreamInterceptor(
 		grpc_middleware.ChainStreamServer(
 			grpc_zap.StreamServerInterceptor(grpcLogger),
@@ -197,6 +200,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
 	rss_api.RegisterRssApiServer(grpcServer, rss_api_serv.NewRssApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	user_rss_api.RegisterUserRssApiServer(grpcServer, &user_rss_api_serv.UserRssApiImpl{})
+	pub_search_api.RegisterPubSearchApiServer(grpcServer, pub_search_api_serv.NewPubSearchApiImpl(searchLogger))
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
@@ -210,6 +214,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger *zap.Logg
 		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 		rss_api.RegisterRssAdminApiServer(grpcServer, admin_rss_api_serv.NewRssAdminApiImpl(servCfg.Admin.UserFile))
+		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
@@ -341,7 +346,7 @@ func main() {
 	}()
 	bg_runner.StartBgRunner(4, taskLogger, exitChan)
 	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
-	go runGrpcServer(servCfg, grpcLogger, regLogger, exitChan)
+	go runGrpcServer(servCfg, grpcLogger, regLogger, searchLogger, exitChan)
 	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)
 	err = <-exitChan
 	fmt.Println(err)
