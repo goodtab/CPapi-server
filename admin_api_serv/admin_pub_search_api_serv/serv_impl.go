@@ -253,6 +253,7 @@ func (apiImpl *PubSearchAdminApiImpl) AddSite(ctx context.Context, req *pub_sear
 			SearchTpl:   req.SearchTpl,
 			CateId:      req.CateId,
 			DefaultSite: req.DefaultSite,
+			UseBrowser:  req.UseBrowser,
 		})
 		if err != nil {
 			return nil, err
@@ -327,7 +328,7 @@ func (apiImpl *PubSearchAdminApiImpl) UpdateSite(ctx context.Context, req *pub_s
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = pub_search_dao.SiteDao.Update(sessCtx, req.SiteId, req.SiteName, req.IconFileId, req.SearchTpl, req.CateId, req.DefaultSite)
+		err = pub_search_dao.SiteDao.Update(sessCtx, req.SiteId, req.SiteName, req.IconFileId, req.SearchTpl, req.CateId, req.DefaultSite, req.UseBrowser)
 		if err != nil {
 			return nil, err
 		}

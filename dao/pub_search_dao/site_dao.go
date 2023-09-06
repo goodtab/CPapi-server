@@ -17,6 +17,7 @@ type SiteDbItem struct {
 	SearchTpl   string `bson:"searchTpl"`
 	CateId      string `bson:"cateId"`
 	DefaultSite bool   `bson:"defaultSite"`
+	UseBrowser  bool   `bson:"useBrowser"`
 }
 
 func (item *SiteDbItem) ToSite() *pub_search_api.Site {
@@ -27,6 +28,7 @@ func (item *SiteDbItem) ToSite() *pub_search_api.Site {
 		SearchTpl:   item.SearchTpl,
 		CateId:      item.CateId,
 		DefaultSite: item.DefaultSite,
+		UseBrowser:  item.UseBrowser,
 	}
 }
 
@@ -108,13 +110,14 @@ func (db *_SiteDao) Remove(ctx context.Context, siteId string) error {
 	return err
 }
 
-func (db *_SiteDao) Update(ctx context.Context, siteId, siteName, iconFileId, searchTpl, cateId string, defaultSite bool) error {
+func (db *_SiteDao) Update(ctx context.Context, siteId, siteName, iconFileId, searchTpl, cateId string, defaultSite, useBrowser bool) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": siteId}, bson.M{"$set": bson.M{
 		"siteName":    siteName,
 		"iconFileId":  iconFileId,
 		"searchTpl":   searchTpl,
 		"cateId":      cateId,
 		"defaultSite": defaultSite,
+		"useBrowser":  useBrowser,
 	}})
 	return err
 }
