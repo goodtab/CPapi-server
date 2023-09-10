@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"go.uber.org/zap"
@@ -21,30 +22,25 @@ func init() {
 }
 
 func Process(projectId, eventSourceId string, header http.Header, payload []byte, secret string, logger *zap.Logger) (*event_dao.EventStageDbItem, *anypb.Any, error) {
-	token := header.Get("X-AtomGit-Token")
-	if token != secret {
-		logger.Error("wrong webhook token", zap.String("projectId", projectId), zap.String("eventSourceId", eventSourceId), sourceType)
-		return nil, nil, fmt.Errorf("wrong event token")
-	}
 	timeStamp := time.Now().UnixNano() / 1e6
-	eventStr := header.Get("X-AtomGit-Event")
-	if eventStr == "Push Hook" {
+	eventStr := strings.ToLower(header.Get("X-AtomGit-Event"))
+	if eventStr == "push" {
 		return processPush(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Tag Push Hook" {
+	} else if eventStr == "tag_push" {
 		return processTag(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Issue Hook" || eventStr == "Confidential Issue Hook" {
+	} else if strings.Contains(eventStr, "issue") {
 		return processIssue(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Note Hook" {
+	} else if strings.Contains(eventStr, "note") {
 		return processComment(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Merge Request Hook" {
+	} else if strings.Contains(eventStr, "merge") {
 		return processMerge(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Wiki Page Hook" {
+	} else if strings.Contains(eventStr, "wiki") {
 		return processWiki(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Pipeline Hook" {
+	} else if strings.Contains(eventStr, "pipeline") {
 		return processPipeline(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Build Hook" {
+	} else if strings.Contains(eventStr, "build") {
 		return processBuild(projectId, eventSourceId, payload, timeStamp, logger)
-	} else if eventStr == "Job Hook" {
+	} else if strings.Contains(eventStr, "job") {
 		return processJob(projectId, eventSourceId, payload, timeStamp, logger)
 	} else {
 		logger.Error("wrong webhook event type", zap.String("projectId", projectId), zap.String("eventSourceId", eventSourceId), sourceType)
