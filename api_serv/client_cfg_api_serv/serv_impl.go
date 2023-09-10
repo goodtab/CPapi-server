@@ -11,16 +11,34 @@ import (
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	enableAdmin  bool
-	enableSearch bool
-	clientCfg    *config.ClientCfg
+	enableAdmin        bool
+	enableSearch       bool
+	clientCfg          *config.ClientCfg
+	appStoreFsId       string
+	bookStoreFsId      string
+	dockerTemplateFsId string
+	rssFsId            string
+	pubSearchFsId      string
 }
 
 func NewClientCfgApiImpl(enableAdmin, enableSearch bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
+	ctx := context.Background()
+
+	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
+	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx)           //skip error check
+	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
+	rssFsId, _ := fs_dao.GlobalFsDao.GetRssFs(ctx)                       //skip error check
+	pubSearchFsId, _ := fs_dao.GlobalFsDao.GetPubSearchFs(ctx)           //skip error check
+
 	return &ClientCfgApiImpl{
-		enableAdmin:  enableAdmin,
-		enableSearch: enableSearch,
-		clientCfg:    clientCfg,
+		enableAdmin:        enableAdmin,
+		enableSearch:       enableSearch,
+		clientCfg:          clientCfg,
+		appStoreFsId:       appStoreFsId,
+		bookStoreFsId:      bookStoreFsId,
+		dockerTemplateFsId: dockerTemplateFsId,
+		rssFsId:            rssFsId,
+		pubSearchFsId:      pubSearchFsId,
 	}
 }
 
@@ -41,10 +59,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, adItem := range adItemList {
 		adList = append(adList, adItem.ToAdItem())
 	}
-	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
-	bookStoreFsId, _ := fs_dao.GlobalFsDao.GetBookStoreFs(ctx)           //skip error check
-	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
-	rssFsId, _ := fs_dao.GlobalFsDao.GetRssFs(ctx)                       //skip error check
+
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
 		AdList:   adList,
@@ -69,9 +84,11 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		EnablePubBookStore:      apiImpl.clientCfg.EnablePubBookStore,
 		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
 		EnableRss:               apiImpl.clientCfg.EnableRss,
-		AppStoreFsId:            appStoreFsId,
-		BookStoreFsId:           bookStoreFsId,
-		DockerTemplateFsId:      dockerTemplateFsId,
-		RssFsId:                 rssFsId,
+		EnablePubSearch:         apiImpl.clientCfg.EnablePubSearch,
+		AppStoreFsId:            apiImpl.appStoreFsId,
+		BookStoreFsId:           apiImpl.bookStoreFsId,
+		DockerTemplateFsId:      apiImpl.dockerTemplateFsId,
+		RssFsId:                 apiImpl.rssFsId,
+		PubSearchFsId:           apiImpl.pubSearchFsId,
 	}, nil
 }
