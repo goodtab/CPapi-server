@@ -18,6 +18,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_atomgit"
 	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_gitee"
 	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_gitlab"
 )
@@ -46,6 +47,8 @@ func Dispatch(projectId, eventSourceId string, header http.Header, payload []byt
 		//TODO
 	} else if eventSourceItem.EventSource == int32(external_events_api.EVENT_SOURCE_EVENT_SOURCE_JENKINS) {
 		//TODO
+	} else if eventSourceItem.EventSource == int32(external_events_api.EVENT_SOURCE_EVENT_SOURCE_ATOMGIT) {
+		eventStageItem, eventObj, err = webhook_serv_atomgit.Process(projectId, eventSourceId, header, payload, eventSourceItem.Secret, logger)
 	}
 	if err != nil {
 		return err
