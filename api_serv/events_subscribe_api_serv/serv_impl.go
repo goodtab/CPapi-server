@@ -199,6 +199,9 @@ func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api
 	if evCfg.ApiCollectionEvCfg == nil {
 		evCfg.ApiCollectionEvCfg = &events_subscribe_api.ApiCollectionEvCfg{}
 	}
+	if evCfg.AtomgitEvCfg == nil {
+		evCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
+	}
 	return evCfg
 }
 
