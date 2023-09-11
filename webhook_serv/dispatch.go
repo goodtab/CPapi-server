@@ -117,6 +117,7 @@ func process(ctx context.Context, eventStageItem *event_dao.EventStageDbItem, ev
 	}
 	return nil
 }
+
 func addSourceUserAndStage(ctx context.Context, eventStageItem *event_dao.EventStageDbItem, logger *zap.Logger) error {
 	logger.Debug("add source user and stage event", zap.String("projectId", eventStageItem.ProjectId), zap.String("eventSourceId", eventStageItem.EventSourceId),
 		zap.String("sourceUserName", eventStageItem.SourceUserName))
