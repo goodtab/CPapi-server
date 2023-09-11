@@ -43,8 +43,8 @@ func processAtomGitEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		if len(pushEvent.Commits) > 0 {
 			lastCommit = pushEvent.Commits[len(pushEvent.Commits)-1].Message
 		}
-		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 推送 %s(%s),包含%d次提交,最后提交内容 %s。", event.UserDisplayName, event.ProjectName,
-			pushEvent.Sender.Login, pushEvent.Repository.Name, pushEvent.Repository.Homepage, len(pushEvent.Commits), lastCommit)
+		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 推送 %s(%s),包含%d次提交,最后提交内容 %s。ref %s", event.UserDisplayName, event.ProjectName,
+			pushEvent.Sender.Login, pushEvent.Repository.Name, pushEvent.Repository.Homepage, len(pushEvent.Commits), lastCommit, pushEvent.Ref)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.AtomgitEvCfg.Push {
 				sendChatMsg(msg, cfgItem.subItem)
