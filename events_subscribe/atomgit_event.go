@@ -24,7 +24,7 @@ func processAtomGitEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			opt = "重新打开"
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s工单 %s %s。", event.UserDisplayName, event.ProjectName,
-			issueEvent.Sender.Name, opt, issueEvent.Issue.Title, issueEvent.Issue.Url)
+			issueEvent.Sender.Login, opt, issueEvent.Issue.Title, issueEvent.Issue.Url)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.AtomgitEvCfg.Issue {
 				sendChatMsg(msg, cfgItem.subItem)
@@ -44,7 +44,7 @@ func processAtomGitEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			lastCommit = pushEvent.Commits[len(pushEvent.Commits)-1].Message
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s 推送 %s(%s),包含%d次提交,最后提交内容 %s。", event.UserDisplayName, event.ProjectName,
-			pushEvent.Sender.Name, pushEvent.Repository.Name, pushEvent.Repository.Homepage, len(pushEvent.Commits), lastCommit)
+			pushEvent.Sender.Login, pushEvent.Repository.Name, pushEvent.Repository.Homepage, len(pushEvent.Commits), lastCommit)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.AtomgitEvCfg.Push {
 				sendChatMsg(msg, cfgItem.subItem)

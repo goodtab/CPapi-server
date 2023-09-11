@@ -49,7 +49,7 @@ func processPush(projectId, eventSourceId string, payload []byte, timeStamp int6
 		return nil, nil, err
 	}
 	sourceUserName := pushHook.Sender.Login
-	sourceDisplayName := pushHook.Sender.Name
+	sourceDisplayName := pushHook.Sender.Login
 	stageItem := &event_dao.EventStageDbItem{
 		ProjectId:         projectId,
 		EventSourceId:     eventSourceId,
@@ -76,7 +76,7 @@ func processIssue(projectId, eventSourceId string, payload []byte, timeStamp int
 		return nil, nil, err
 	}
 	sourceUserName := issueHook.Sender.Login
-	sourceDisplayName := issueHook.Sender.Name
+	sourceDisplayName := issueHook.Sender.Login
 	stageItem := &event_dao.EventStageDbItem{
 		ProjectId:         projectId,
 		EventSourceId:     eventSourceId,
