@@ -146,6 +146,11 @@ func (db *_ApiItemDao) Remove(ctx context.Context, apiCollId, apiItemId string) 
 	return err
 }
 
+func (db *_ApiItemDao) RemoveByColl(ctx context.Context, apiCollId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"apiCollId": apiCollId})
+	return err
+}
+
 func (db *_ApiItemDao) CountByGroup(ctx context.Context, apiCollId, groupId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"apiCollId": apiCollId, "groupId": groupId})
 	return uint32(count), err

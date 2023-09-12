@@ -72,6 +72,11 @@ func (db *_ApiGroupDao) Remove(ctx context.Context, apiCollId, groupId string) e
 	return err
 }
 
+func (db *_ApiGroupDao) RemoveByColl(ctx context.Context, apiCollId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"apiCollId": apiCollId})
+	return err
+}
+
 func (db *_ApiGroupDao) Update(ctx context.Context, apiCollId, groupId, groupName string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"apiCollId": apiCollId, "_id": groupId}, bson.M{"$set": bson.M{"groupName": groupName}})
 	return err

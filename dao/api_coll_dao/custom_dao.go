@@ -46,6 +46,11 @@ func (db *_CustomExtraDao) Get(ctx context.Context, apiCollId string) (*CustomEx
 	return retItem, err
 }
 
+func (db *_CustomExtraDao) Exist(ctx context.Context, apiCollId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": apiCollId})
+	return count > 0, err
+}
+
 func (db *_CustomExtraDao) Remove(ctx context.Context, apiCollId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": apiCollId})
 	return err
