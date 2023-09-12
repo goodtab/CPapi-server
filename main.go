@@ -33,6 +33,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/proto-gen-go/http_custom_api"
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
 	"jihulab.com/linksaas/proto-gen-go/org_api"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
@@ -88,6 +89,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/fs_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/http_custom_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/link_aux_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_alarm_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
@@ -198,6 +200,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
+	http_custom_api.RegisterHttpCustomApiServer(grpcServer, &http_custom_api_serv.HttpCustomApiImpl{})
 	rss_api.RegisterRssApiServer(grpcServer, rss_api_serv.NewRssApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	user_rss_api.RegisterUserRssApiServer(grpcServer, &user_rss_api_serv.UserRssApiImpl{})
 	pub_search_api.RegisterPubSearchApiServer(grpcServer, pub_search_api_serv.NewPubSearchApiImpl(searchLogger))
