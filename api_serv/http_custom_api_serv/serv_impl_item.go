@@ -383,6 +383,63 @@ func (apiImpl *HttpCustomApiImpl) ListApiItem(ctx context.Context, req *http_cus
 	}, nil
 }
 
+func (apiImpl *HttpCustomApiImpl) GetApiItem(ctx context.Context, req *http_custom_api.GetApiItemRequest) (*http_custom_api.GetApiItemResponse, error) {
+	emptyItem := &http_custom_api.ApiItemInfo{
+		ParamList:  []*http_custom_api.HttpKeyValue{},
+		HeaderList: []*http_custom_api.HttpKeyValue{},
+		Body:       &http_custom_api.ApiItemInfo_NodyBody{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &http_custom_api.GetApiItemResponse{
+			Code:     http_custom_api.GetApiItemResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			ItemInfo: emptyItem,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &http_custom_api.GetApiItemResponse{
+			Code:     http_custom_api.GetApiItemResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			ItemInfo: emptyItem,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &http_custom_api.GetApiItemResponse{
+			Code:     http_custom_api.GetApiItemResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			ItemInfo: emptyItem,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := api_coll_dao.CustomExtraDao.Exist(ctx, req.ApiCollId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &http_custom_api.GetApiItemResponse{
+			Code:     http_custom_api.GetApiItemResponse_CODE_NO_CUSTOM_API,
+			ErrMsg:   "自定义接口集不存在",
+			ItemInfo: emptyItem,
+		}, nil
+	}
+	apiItemItem, err := api_coll_dao.ApiItemDao.Get(ctx, req.ApiCollId, req.ApiItemId)
+	if err != nil {
+		return &http_custom_api.GetApiItemResponse{
+			Code:     http_custom_api.GetApiItemResponse_CODE_NO_API_ITEM,
+			ErrMsg:   "接口不存在",
+			ItemInfo: emptyItem,
+		}, nil
+	}
+	return &http_custom_api.GetApiItemResponse{
+		Code:     http_custom_api.GetApiItemResponse_CODE_OK,
+		ItemInfo: apiItemItem.ToApiItemInfo(),
+	}, nil
+}
+
 func (apiImpl *HttpCustomApiImpl) RemoveApiItem(ctx context.Context, req *http_custom_api.RemoveApiItemRequest) (*http_custom_api.RemoveApiItemResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
