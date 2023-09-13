@@ -250,7 +250,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 		}
 
 		dbItem := &api_coll_dao.ApiItemInfoDbItem{
-			ApiItemId:   req.ApiCollId,
+			ApiItemId:   req.ApiItemId,
 			ApiItemName: req.ApiItemName,
 			ApiCollId:   req.ApiCollId,
 			GroupId:     req.GroupId,
