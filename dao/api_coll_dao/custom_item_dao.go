@@ -11,6 +11,7 @@ import (
 )
 
 type HttpKeyValueDbItem struct {
+	Id    string `bson:"id"`
 	Key   string `bson:"key"`
 	Value string `bson:"value"`
 }
@@ -20,6 +21,7 @@ type UrlEncodeBodyDbItem struct {
 }
 
 type MultiPartDbItem struct {
+	Id     string `bson:"id"`
 	Key    string `bson:"key"`
 	Value  string `bson:"value"`
 	IsFile bool   `bson:"isFile"`
@@ -51,6 +53,7 @@ func (item *ApiItemInfoDbItem) ToApiItemInfo() *http_custom_api.ApiItemInfo {
 	paramList := []*http_custom_api.HttpKeyValue{}
 	for _, p := range item.ParamList {
 		paramList = append(paramList, &http_custom_api.HttpKeyValue{
+			Id:    p.Id,
 			Key:   p.Key,
 			Value: p.Value,
 		})
@@ -58,6 +61,7 @@ func (item *ApiItemInfoDbItem) ToApiItemInfo() *http_custom_api.ApiItemInfo {
 	headerList := []*http_custom_api.HttpKeyValue{}
 	for _, p := range item.HeaderList {
 		headerList = append(headerList, &http_custom_api.HttpKeyValue{
+			Id:    p.Id,
 			Key:   p.Key,
 			Value: p.Value,
 		})
@@ -83,6 +87,7 @@ func (item *ApiItemInfoDbItem) ToApiItemInfo() *http_custom_api.ApiItemInfo {
 		tmpList := []*http_custom_api.HttpKeyValue{}
 		for _, p := range item.UrlEncodeBody.ParamList {
 			tmpList = append(tmpList, &http_custom_api.HttpKeyValue{
+				Id:    p.Id,
 				Key:   p.Key,
 				Value: p.Value,
 			})
@@ -96,6 +101,7 @@ func (item *ApiItemInfoDbItem) ToApiItemInfo() *http_custom_api.ApiItemInfo {
 		tmpList := []*http_custom_api.MultiPart{}
 		for _, p := range item.MultiPartBody.PartList {
 			tmpList = append(tmpList, &http_custom_api.MultiPart{
+				Id:     p.Id,
 				Key:    p.Key,
 				Value:  p.Value,
 				IsFile: p.IsFile,

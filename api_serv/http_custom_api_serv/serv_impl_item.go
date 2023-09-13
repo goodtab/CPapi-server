@@ -80,6 +80,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 		paramList := []api_coll_dao.HttpKeyValueDbItem{}
 		for _, p := range req.ParamList {
 			paramList = append(paramList, api_coll_dao.HttpKeyValueDbItem{
+				Id:    p.Id,
 				Key:   p.Key,
 				Value: p.Value,
 			})
@@ -87,6 +88,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 		headerList := []api_coll_dao.HttpKeyValueDbItem{}
 		for _, p := range req.HeaderList {
 			headerList = append(headerList, api_coll_dao.HttpKeyValueDbItem{
+				Id:    p.Id,
 				Key:   p.Key,
 				Value: p.Value,
 			})
@@ -112,6 +114,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 			tmpList := []api_coll_dao.HttpKeyValueDbItem{}
 			for _, p := range body.UrlEncodeBody.ParamList {
 				tmpList = append(tmpList, api_coll_dao.HttpKeyValueDbItem{
+					Id:    p.Id,
 					Key:   p.Key,
 					Value: p.Value,
 				})
@@ -124,6 +127,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 			tmpList := []api_coll_dao.MultiPartDbItem{}
 			for _, p := range body.MultiPartBody.PartList {
 				tmpList = append(tmpList, api_coll_dao.MultiPartDbItem{
+					Id:     p.Id,
 					Key:    p.Key,
 					Value:  p.Value,
 					IsFile: p.IsFile,
@@ -230,6 +234,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 		paramList := []api_coll_dao.HttpKeyValueDbItem{}
 		for _, p := range req.ParamList {
 			paramList = append(paramList, api_coll_dao.HttpKeyValueDbItem{
+				Id:    p.Id,
 				Key:   p.Key,
 				Value: p.Value,
 			})
@@ -237,6 +242,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 		headerList := []api_coll_dao.HttpKeyValueDbItem{}
 		for _, p := range req.HeaderList {
 			headerList = append(headerList, api_coll_dao.HttpKeyValueDbItem{
+				Id:    p.Id,
 				Key:   p.Key,
 				Value: p.Value,
 			})
@@ -262,6 +268,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 			tmpList := []api_coll_dao.HttpKeyValueDbItem{}
 			for _, p := range body.UrlEncodeBody.ParamList {
 				tmpList = append(tmpList, api_coll_dao.HttpKeyValueDbItem{
+					Id:    p.Id,
 					Key:   p.Key,
 					Value: p.Value,
 				})
@@ -274,6 +281,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 			tmpList := []api_coll_dao.MultiPartDbItem{}
 			for _, p := range body.MultiPartBody.PartList {
 				tmpList = append(tmpList, api_coll_dao.MultiPartDbItem{
+					Id:     p.Id,
 					Key:    p.Key,
 					Value:  p.Value,
 					IsFile: p.IsFile,
