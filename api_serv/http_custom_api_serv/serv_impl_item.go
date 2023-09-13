@@ -104,6 +104,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 			ParamList:   paramList,
 			HeaderList:  headerList,
 			BodyType:    uint32(req.BodyType),
+			ContentType: req.ContentType,
 			TimeStamp:   nowTime,
 		}
 		if req.BodyType == http_custom_api.HTTP_BODY_TYPE_HTTP_BODY_TEXT {
@@ -258,6 +259,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 			ParamList:   paramList,
 			HeaderList:  headerList,
 			BodyType:    uint32(req.BodyType),
+			ContentType: req.ContentType,
 			TimeStamp:   nowTime,
 		}
 		if req.BodyType == http_custom_api.HTTP_BODY_TYPE_HTTP_BODY_TEXT {

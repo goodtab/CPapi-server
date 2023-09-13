@@ -41,6 +41,7 @@ type ApiItemInfoDbItem struct {
 	ParamList   []HttpKeyValueDbItem `bson:"paramList"`
 	HeaderList  []HttpKeyValueDbItem `bson:"headerList"`
 	BodyType    uint32               `bson:"bodyType"`
+	ContentType string               `bson:"contentType"`
 
 	TextBody      *string              `bson:"textBody"`
 	UrlEncodeBody *UrlEncodeBodyDbItem `bson:"urlEncodeBody"`
@@ -75,6 +76,7 @@ func (item *ApiItemInfoDbItem) ToApiItemInfo() *http_custom_api.ApiItemInfo {
 		Url:         item.Url,
 		ParamList:   paramList,
 		HeaderList:  headerList,
+		ContentType: item.ContentType,
 		BodyType:    http_custom_api.HTTP_BODY_TYPE(item.BodyType),
 	}
 	if item.BodyType == uint32(http_custom_api.HTTP_BODY_TYPE_HTTP_BODY_NONE) {
