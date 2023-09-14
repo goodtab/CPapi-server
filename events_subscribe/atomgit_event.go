@@ -22,6 +22,8 @@ func processAtomGitEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			opt = "关闭"
 		} else if issueEvent.Action == "reopen" {
 			opt = "重新打开"
+		} else if issueEvent.Action == "deleted" {
+			opt = "删除"
 		}
 		msg = fmt.Sprintf("%s 在项目 %s 源用户 %s %s工单 %s %s。", event.UserDisplayName, event.ProjectName,
 			issueEvent.Sender.Login, opt, issueEvent.Issue.Title, issueEvent.Issue.Url)

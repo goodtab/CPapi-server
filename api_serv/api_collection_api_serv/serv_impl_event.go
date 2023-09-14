@@ -15,7 +15,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
 
-func (apiImpl *ApiCollectionApiImpl) addCreateApiCollectionEvent(
+func AddCreateApiCollectionEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,
 	apiCollId, name string, apiCollType api_collection_api.API_COLL_TYPE,

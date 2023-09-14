@@ -94,7 +94,7 @@ func (apiImpl *ApiCollectionApiImpl) CreateRpc(ctx context.Context, req *api_col
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_GRPC, nowTime)
+	AddCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_GRPC, nowTime)
 	return ret.(*api_collection_api.CreateRpcResponse), nil
 }
 
