@@ -94,7 +94,7 @@ func (apiImpl *ApiCollectionApiImpl) CreateOpenApi(ctx context.Context, req *api
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_OPENAPI, nowTime)
+	AddCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_OPENAPI, nowTime)
 	return ret.(*api_collection_api.CreateOpenApiResponse), nil
 }
 

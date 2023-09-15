@@ -348,7 +348,18 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 				return nil, err
 			}
 		} else if infoItem.ApiCollType == uint32(api_collection_api.API_COLL_TYPE_API_COLL_CUSTOM) {
-			//TODO
+			err = api_coll_dao.CustomExtraDao.Remove(sessCtx, req.ApiCollId)
+			if err != nil {
+				return nil, err
+			}
+			err = api_coll_dao.ApiGroupDao.RemoveByColl(sessCtx, req.ApiCollId)
+			if err != nil {
+				return nil, err
+			}
+			err = api_coll_dao.ApiItemDao.RemoveByColl(sessCtx, req.ApiCollId)
+			if err != nil {
+				return nil, err
+			}
 		}
 		err = api_coll_dao.InfoDao.Remove(sessCtx, req.ProjectId, req.ApiCollId)
 		if err != nil {
