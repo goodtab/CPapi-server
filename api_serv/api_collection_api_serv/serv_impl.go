@@ -304,7 +304,7 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 		}
 		for _, memberUserId := range infoItem.EditMemberUserIdList {
 			if memberUserId == sessionItem.UserId {
-				info.CanRemove = true
+				info.CanUpdate = true
 			}
 		}
 		infoList = append(infoList, info)
@@ -377,7 +377,7 @@ func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collectio
 	}
 	for _, memberUserId := range infoItem.EditMemberUserIdList {
 		if memberUserId == sessionItem.UserId {
-			info.CanRemove = true
+			info.CanUpdate = true
 		}
 	}
 
