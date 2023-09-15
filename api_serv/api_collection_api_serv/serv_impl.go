@@ -24,7 +24,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateName(ctx context.Context, req *api_co
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.UpdateNameResponse{
 			Code:   api_collection_api.UpdateNameResponse_CODE_NO_PROJECT,
@@ -53,7 +53,14 @@ func (apiImpl *ApiCollectionApiImpl) UpdateName(ctx context.Context, req *api_co
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || infoItem.CreateUserId == sessionItem.UserId) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &api_collection_api.UpdateNameResponse{
 			Code:   api_collection_api.UpdateNameResponse_CODE_NO_API,
 			ErrMsg: "API集合不存在",
@@ -91,7 +98,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateDefaultAddr(ctx context.Context, req 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.UpdateDefaultAddrResponse{
 			Code:   api_collection_api.UpdateDefaultAddrResponse_CODE_NO_PROJECT,
@@ -120,7 +127,15 @@ func (apiImpl *ApiCollectionApiImpl) UpdateDefaultAddr(ctx context.Context, req 
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || infoItem.CreateUserId == sessionItem.UserId) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+
+	if !canEdit {
 		return &api_collection_api.UpdateDefaultAddrResponse{
 			Code:   api_collection_api.UpdateDefaultAddrResponse_CODE_NO_API,
 			ErrMsg: "API集合不存在",
@@ -150,6 +165,76 @@ func (apiImpl *ApiCollectionApiImpl) UpdateDefaultAddr(ctx context.Context, req 
 	return ret.(*api_collection_api.UpdateDefaultAddrResponse), nil
 }
 
+func (apiImpl *ApiCollectionApiImpl) UpdateEditMember(ctx context.Context, req *api_collection_api.UpdateEditMemberRequest) (*api_collection_api.UpdateEditMemberResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_NO_API,
+			ErrMsg: "API集合不存在",
+		}, nil
+	}
+
+	exist, err := api_coll_dao.InfoDao.Exist(ctx, req.ProjectId, req.ApiCollId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code:   api_collection_api.UpdateEditMemberResponse_CODE_NO_API,
+			ErrMsg: "API集合不存在",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = api_coll_dao.InfoDao.UpdateEditMemberList(sessCtx, req.ProjectId, req.ApiCollId, req.MemberUserIdList, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &api_collection_api.UpdateEditMemberResponse{
+			Code: api_collection_api.UpdateEditMemberResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*api_collection_api.UpdateEditMemberResponse), nil
+}
+
 func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collection_api.ListRequest) (*api_collection_api.ListResponse, error) {
 	emptyList := []*api_collection_api.ApiCollInfo{}
 
@@ -161,7 +246,7 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 			InfoList: emptyList,
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.ListResponse{
 			Code:     api_collection_api.ListResponse_CODE_NO_PROJECT,
@@ -214,6 +299,14 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 			info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
+		if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+			info.CanRemove = true
+		}
+		for _, memberUserId := range infoItem.EditMemberUserIdList {
+			if memberUserId == sessionItem.UserId {
+				info.CanRemove = true
+			}
+		}
 		infoList = append(infoList, info)
 	}
 	return &api_collection_api.ListResponse{
@@ -233,7 +326,7 @@ func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collectio
 			Info:   emptyInfo,
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.GetResponse{
 			Code:   api_collection_api.GetResponse_CODE_NO_PROJECT,
@@ -279,6 +372,14 @@ func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collectio
 		info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		info.CanRemove = true
+	}
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			info.CanRemove = true
+		}
+	}
 
 	return &api_collection_api.GetResponse{
 		Code: api_collection_api.GetResponse_CODE_OK,
@@ -315,15 +416,15 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 		}, nil
 	}
 
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
-	if err != nil {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &api_collection_api.RemoveResponse{
 			Code:   api_collection_api.RemoveResponse_CODE_NO_API,
 			ErrMsg: "API集合不存在",
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || infoItem.CreateUserId == sessionItem.UserId) {
+	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	if err != nil {
 		return &api_collection_api.RemoveResponse{
 			Code:   api_collection_api.RemoveResponse_CODE_NO_API,
 			ErrMsg: "API集合不存在",
