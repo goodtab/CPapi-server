@@ -8,6 +8,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/user_app_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 )
 
@@ -74,23 +75,42 @@ func (apiImpl *UserAppApiImpl) Add(ctx context.Context, req *user_app_api.AddReq
 
 	appId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
-	err := user_app_dao.AppDao.Insert(ctx, &user_app_dao.AppDbItem{
-		AppId:  appId,
-		UserId: sessionItem.UserId,
-		BasicInfo: user_app_dao.BasicAppDbItem{
-			AppName:      req.BasicInfo.AppName,
-			IconFileId:   req.BasicInfo.IconFileId,
-			AppIdInStore: req.BasicInfo.AppIdInStore,
-		},
-		CreateTime: nowTime,
-	})
+
+	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
-	return &user_app_api.AddResponse{
-		Code:  user_app_api.AddResponse_CODE_OK,
-		AppId: appId,
-	}, nil
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = user_app_dao.AppDao.Insert(sessCtx, &user_app_dao.AppDbItem{
+			AppId:  appId,
+			UserId: sessionItem.UserId,
+			BasicInfo: user_app_dao.BasicAppDbItem{
+				AppName:      req.BasicInfo.AppName,
+				IconFileId:   req.BasicInfo.IconFileId,
+				AppIdInStore: req.BasicInfo.AppIdInStore,
+			},
+			CreateTime: nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.AppDao.IncInstallCount(sessCtx, req.BasicInfo.AppIdInStore)
+		if err != nil {
+			return nil, err
+		}
+		return &user_app_api.AddResponse{
+			Code:  user_app_api.AddResponse_CODE_OK,
+			AppId: appId,
+		}, nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return ret.(*user_app_api.AddResponse), nil
 }
 
 func (apiImpl *UserAppApiImpl) Remove(ctx context.Context, req *user_app_api.RemoveRequest) (*user_app_api.RemoveResponse, error) {
@@ -123,7 +143,7 @@ func (apiImpl *UserAppApiImpl) Remove(ctx context.Context, req *user_app_api.Rem
 		if err != nil {
 			return nil, err
 		}
-		err = user_app_dao.UserAppPermDao.Remove(ctx, req.AppId)
+		err = user_app_dao.UserAppPermDao.Remove(sessCtx, req.AppId)
 		if err != nil {
 			return nil, err
 		}

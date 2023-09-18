@@ -4,6 +4,8 @@ import "go.mongodb.org/mongo-driver/mongo"
 
 var CateDao *_CateDao
 var AppDao *_AppDao
+var AgreeDao *_AgreeDao
+var CommentDao *_CommentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
@@ -11,6 +13,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	AppDao, err = newAppDao(mgoDb)
+	if err != nil {
+		return
+	}
+	AgreeDao, err = newAgreeDao(mgoDb)
+	if err != nil {
+		return
+	}
+	CommentDao, err = newCommentDao(mgoDb)
 	if err != nil {
 		return
 	}

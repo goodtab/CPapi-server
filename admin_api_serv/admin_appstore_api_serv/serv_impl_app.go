@@ -146,14 +146,17 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 					OpenBrowser:         req.AppPerm.ExtraPerm.OpenBrowser,
 				},
 			},
-			FileId:     req.FileId,
-			OsWindows:  req.OsWindows,
-			OsMac:      req.OsMac,
-			OsLinux:    req.OsLinux,
-			UserApp:    req.UserApp,
-			ProjectApp: req.ProjectApp,
-			CreateTime: nowTime,
-			UpdateTime: nowTime,
+			FileId:       req.FileId,
+			OsWindows:    req.OsWindows,
+			OsMac:        req.OsMac,
+			OsLinux:      req.OsLinux,
+			UserApp:      req.UserApp,
+			ProjectApp:   req.ProjectApp,
+			CreateTime:   nowTime,
+			UpdateTime:   nowTime,
+			InstallCount: 0,
+			AgreeCount:   0,
+			CommentCount: 0,
 		})
 		if err != nil {
 			return nil, err
@@ -350,6 +353,14 @@ func (apiImpl *AppstoreAdminImpl) RemoveApp(ctx context.Context, req *appstore_a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = appstore_dao.AppDao.Remove(sessCtx, req.AppId)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.AgreeDao.RemoveByApp(sessCtx, req.AppId)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.CommentDao.RemoveByApp(sessCtx, req.AppId)
 		if err != nil {
 			return nil, err
 		}
@@ -661,4 +672,80 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppScope(ctx context.Context, req *appst
 		return nil, err
 	}
 	return ret.(*appstore_api.AdminUpdateAppScopeResponse), nil
+}
+
+func (apiImpl *AppstoreAdminImpl) RemoveComment(ctx context.Context, req *appstore_api.AdminRemoveCommentRequest) (*appstore_api.AdminRemoveCommentResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code:   appstore_api.AdminRemoveCommentResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.AppStore.RemoteComment {
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	exist, err := appstore_dao.AppDao.Exist(ctx, req.AppId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+		}, nil
+	}
+	exist, err = appstore_dao.CommentDao.Exist(ctx, req.AppId, req.CommentId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NO_COMMENT,
+			ErrMsg: "评论不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = appstore_dao.CommentDao.Remove(sessCtx, req.AppId, req.CommentId)
+		if err != nil {
+			return nil, err
+		}
+		count, err := appstore_dao.CommentDao.Count(sessCtx, req.AppId)
+		if err != nil {
+			return nil, err
+		}
+		err = appstore_dao.AppDao.UpdateCommentCount(sessCtx, req.AppId, count)
+		if err != nil {
+			return nil, err
+		}
+		return &appstore_api.AdminRemoveCommentResponse{
+			Code: appstore_api.AdminRemoveCommentResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*appstore_api.AdminRemoveCommentResponse), nil
 }

@@ -53,13 +53,14 @@ type AdConfig struct {
 }
 
 type AppStoreConfig struct {
-	Read       bool `yaml:"read"`
-	AddCate    bool `yaml:"addCate"`
-	UpdateCate bool `yaml:"updateCate"`
-	RemoveCate bool `yaml:"removeCate"`
-	AddApp     bool `yaml:"addApp"`
-	UpdateApp  bool `yaml:"updateApp"`
-	RemoveApp  bool `yaml:"removeApp"`
+	Read          bool `yaml:"read"`
+	AddCate       bool `yaml:"addCate"`
+	UpdateCate    bool `yaml:"updateCate"`
+	RemoveCate    bool `yaml:"removeCate"`
+	AddApp        bool `yaml:"addApp"`
+	UpdateApp     bool `yaml:"updateApp"`
+	RemoveApp     bool `yaml:"removeApp"`
+	RemoteComment bool `yaml:"remoteComment"`
 }
 
 type BookStoreConfig struct {
@@ -157,13 +158,14 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			SetWeight: perm.Ad.SetWeight,
 		},
 		AppStorePerm: &admin_auth_api.AppStorePerm{
-			Read:       perm.AppStore.Read,
-			AddCate:    perm.AppStore.AddCate,
-			UpdateCate: perm.AppStore.UpdateCate,
-			RemoveCate: perm.AppStore.RemoveCate,
-			AddApp:     perm.AppStore.AddApp,
-			UpdateApp:  perm.AppStore.UpdateApp,
-			RemoveApp:  perm.AppStore.RemoveApp,
+			Read:          perm.AppStore.Read,
+			AddCate:       perm.AppStore.AddCate,
+			UpdateCate:    perm.AppStore.UpdateCate,
+			RemoveCate:    perm.AppStore.RemoveCate,
+			AddApp:        perm.AppStore.AddApp,
+			UpdateApp:     perm.AppStore.UpdateApp,
+			RemoveApp:     perm.AppStore.RemoveApp,
+			RemoteComment: perm.AppStore.RemoteComment,
 		},
 		BookStorePerm: &admin_auth_api.BookStorePerm{
 			Read:       perm.BookStore.Read,
