@@ -72,15 +72,16 @@ func (apiImpl *ApiCollectionApiImpl) CreateRpc(ctx context.Context, req *api_col
 			return nil, err
 		}
 		err = api_coll_dao.InfoDao.Insert(sessCtx, &api_coll_dao.ApiCollInfoDbItem{
-			ApiCollId:    apiCollId,
-			ProjectId:    req.ProjectId,
-			Name:         req.Name,
-			DefaultAddr:  req.DefaultAddr,
-			ApiCollType:  uint32(api_collection_api.API_COLL_TYPE_API_COLL_GRPC),
-			CreateTime:   nowTime,
-			CreateUserId: sessionItem.UserId,
-			UpdateTime:   nowTime,
-			UpdateUserId: sessionItem.UserId,
+			ApiCollId:            apiCollId,
+			ProjectId:            req.ProjectId,
+			Name:                 req.Name,
+			DefaultAddr:          req.DefaultAddr,
+			ApiCollType:          uint32(api_collection_api.API_COLL_TYPE_API_COLL_GRPC),
+			CreateTime:           nowTime,
+			CreateUserId:         sessionItem.UserId,
+			UpdateTime:           nowTime,
+			UpdateUserId:         sessionItem.UserId,
+			EditMemberUserIdList: []string{sessionItem.UserId},
 		})
 		if err != nil {
 			return nil, err
@@ -148,7 +149,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateRpc(ctx context.Context, req *api_col
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.UpdateRpcResponse{
 			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_PROJECT,
@@ -177,8 +178,14 @@ func (apiImpl *ApiCollectionApiImpl) UpdateRpc(ctx context.Context, req *api_col
 			ErrMsg: "GRPC定义不存在",
 		}, nil
 	}
-
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &api_collection_api.UpdateRpcResponse{
 			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

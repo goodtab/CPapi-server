@@ -20,7 +20,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.CreateApiItemResponse{
 			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_PROJECT,
@@ -50,12 +50,20 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &http_custom_api.CreateApiItemResponse{
 			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	exist, err := api_coll_dao.ApiGroupDao.Exist(ctx, req.ApiCollId, req.GroupId)
 	if err != nil {
 		return nil, err
@@ -169,7 +177,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.UpdateApiItemResponse{
 			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_PROJECT,
@@ -199,12 +207,20 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &http_custom_api.UpdateApiItemResponse{
 			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	exist, err := api_coll_dao.ApiGroupDao.Exist(ctx, req.ApiCollId, req.GroupId)
 	if err != nil {
 		return nil, err
@@ -458,7 +474,7 @@ func (apiImpl *HttpCustomApiImpl) RemoveApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.RemoveApiItemResponse{
 			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_PROJECT,
@@ -488,12 +504,20 @@ func (apiImpl *HttpCustomApiImpl) RemoveApiItem(ctx context.Context, req *http_c
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &http_custom_api.RemoveApiItemResponse{
 			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	apiItemItem, err := api_coll_dao.ApiItemDao.Get(ctx, req.ApiCollId, req.ApiItemId)
 	if err != nil {
 		return &http_custom_api.RemoveApiItemResponse{

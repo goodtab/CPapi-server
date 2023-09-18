@@ -72,15 +72,16 @@ func (apiImpl *ApiCollectionApiImpl) CreateOpenApi(ctx context.Context, req *api
 			return nil, err
 		}
 		err = api_coll_dao.InfoDao.Insert(sessCtx, &api_coll_dao.ApiCollInfoDbItem{
-			ApiCollId:    apiCollId,
-			ProjectId:    req.ProjectId,
-			Name:         req.Name,
-			DefaultAddr:  req.DefaultAddr,
-			ApiCollType:  uint32(api_collection_api.API_COLL_TYPE_API_COLL_OPENAPI),
-			CreateTime:   nowTime,
-			CreateUserId: sessionItem.UserId,
-			UpdateTime:   nowTime,
-			UpdateUserId: sessionItem.UserId,
+			ApiCollId:            apiCollId,
+			ProjectId:            req.ProjectId,
+			Name:                 req.Name,
+			DefaultAddr:          req.DefaultAddr,
+			ApiCollType:          uint32(api_collection_api.API_COLL_TYPE_API_COLL_OPENAPI),
+			CreateTime:           nowTime,
+			CreateUserId:         sessionItem.UserId,
+			UpdateTime:           nowTime,
+			UpdateUserId:         sessionItem.UserId,
+			EditMemberUserIdList: []string{sessionItem.UserId},
 		})
 		if err != nil {
 			return nil, err
@@ -148,7 +149,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateOpenApi(ctx context.Context, req *api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.UpdateOpenApiResponse{
 			Code:   api_collection_api.UpdateOpenApiResponse_CODE_NO_PROJECT,
@@ -178,7 +179,15 @@ func (apiImpl *ApiCollectionApiImpl) UpdateOpenApi(ctx context.Context, req *api
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+
+	if !canEdit {
 		return &api_collection_api.UpdateOpenApiResponse{
 			Code:   api_collection_api.UpdateOpenApiResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

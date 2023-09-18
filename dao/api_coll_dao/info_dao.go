@@ -11,27 +11,29 @@ import (
 )
 
 type ApiCollInfoDbItem struct {
-	ApiCollId    string `bson:"_id"`
-	ProjectId    string `bson:"projectId"`
-	Name         string `bson:"name"`
-	DefaultAddr  string `bson:"defaultAddr"`
-	ApiCollType  uint32 `bson:"apiCollType"`
-	CreateTime   int64  `bson:"createTime"`
-	CreateUserId string `bson:"createUserId"`
-	UpdateTime   int64  `bson:"updateTime"`
-	UpdateUserId string `bson:"updateUserId"`
+	ApiCollId            string   `bson:"_id"`
+	ProjectId            string   `bson:"projectId"`
+	Name                 string   `bson:"name"`
+	DefaultAddr          string   `bson:"defaultAddr"`
+	ApiCollType          uint32   `bson:"apiCollType"`
+	CreateTime           int64    `bson:"createTime"`
+	CreateUserId         string   `bson:"createUserId"`
+	UpdateTime           int64    `bson:"updateTime"`
+	UpdateUserId         string   `bson:"updateUserId"`
+	EditMemberUserIdList []string `bson:"editMemberUserIdList"`
 }
 
 func (item *ApiCollInfoDbItem) ToApiCollInfo() *api_collection_api.ApiCollInfo {
 	return &api_collection_api.ApiCollInfo{
-		ApiCollId:    item.ApiCollId,
-		Name:         item.Name,
-		DefaultAddr:  item.DefaultAddr,
-		ApiCollType:  api_collection_api.API_COLL_TYPE(item.ApiCollType),
-		CreateTime:   item.CreateTime,
-		CreateUserId: item.CreateUserId,
-		UpdateTime:   item.UpdateTime,
-		UpdateUserId: item.UpdateUserId,
+		ApiCollId:            item.ApiCollId,
+		Name:                 item.Name,
+		DefaultAddr:          item.DefaultAddr,
+		ApiCollType:          api_collection_api.API_COLL_TYPE(item.ApiCollType),
+		CreateTime:           item.CreateTime,
+		CreateUserId:         item.CreateUserId,
+		UpdateTime:           item.UpdateTime,
+		UpdateUserId:         item.UpdateUserId,
+		EditMemberUserIdList: item.EditMemberUserIdList,
 	}
 }
 
@@ -69,6 +71,15 @@ func (db *_InfoDao) UpdateDefaultAddr(ctx context.Context, projectId, apiCollId,
 		"defaultAddr":  defaultAddr,
 		"updateUserId": updateUserId,
 		"updateTime":   updateTime,
+	}})
+	return err
+}
+
+func (db *_InfoDao) UpdateEditMemberList(ctx context.Context, projectId, apiCollId string, memberUserIdList []string, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": apiCollId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"editMemberUserIdList": memberUserIdList,
+		"updateUserId":         updateUserId,
+		"updateTime":           updateTime,
 	}})
 	return err
 }

@@ -20,7 +20,7 @@ func (apiImpl *HttpCustomApiImpl) CreateGroup(ctx context.Context, req *http_cus
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.CreateGroupResponse{
 			Code:   http_custom_api.CreateGroupResponse_CODE_NO_PROJECT,
@@ -50,7 +50,15 @@ func (apiImpl *HttpCustomApiImpl) CreateGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+
+	if !canEdit {
 		return &http_custom_api.CreateGroupResponse{
 			Code:   http_custom_api.CreateGroupResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -96,7 +104,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateGroup(ctx context.Context, req *http_cus
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.UpdateGroupResponse{
 			Code:   http_custom_api.UpdateGroupResponse_CODE_NO_PROJECT,
@@ -126,7 +134,15 @@ func (apiImpl *HttpCustomApiImpl) UpdateGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+
+	if !canEdit {
 		return &http_custom_api.UpdateGroupResponse{
 			Code:   http_custom_api.UpdateGroupResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -225,7 +241,7 @@ func (apiImpl *HttpCustomApiImpl) RemoveGroup(ctx context.Context, req *http_cus
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.RemoveGroupResponse{
 			Code:   http_custom_api.RemoveGroupResponse_CODE_NO_PROJECT,
@@ -255,7 +271,14 @@ func (apiImpl *HttpCustomApiImpl) RemoveGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	if !(sessionItem.UserId == projectItem.OwnerUserId || sessionItem.UserId == infoItem.CreateUserId || roleItem.BasicInfo.Admin) {
+	canEdit := false
+	for _, memberUserId := range infoItem.EditMemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			canEdit = true
+			break
+		}
+	}
+	if !canEdit {
 		return &http_custom_api.RemoveGroupResponse{
 			Code:   http_custom_api.RemoveGroupResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
