@@ -213,9 +213,15 @@ func (db *_AppDao) genQueryFromListParam(listParam *appstore_api.ListAppParam) b
 	return query
 }
 
-func (db *_AppDao) List(ctx context.Context, listParam *appstore_api.ListAppParam, offset, limit int64) ([]*AppInfoDbItem, error) {
+func (db *_AppDao) List(ctx context.Context, listParam *appstore_api.ListAppParam, offset, limit int64, sortKey appstore_api.SORT_KEY) ([]*AppInfoDbItem, error) {
+	sortBy := bson.D{{"updateTime", -1}}
+	if sortKey == appstore_api.SORT_KEY_SORT_KEY_INSTALL_COUNT {
+		sortBy = bson.D{{"installCount", -1}, {"updateTime", -1}}
+	} else if sortKey == appstore_api.SORT_KEY_SORT_KEY_AGREE_COUNT {
+		sortBy = bson.D{{"agreeCount", -1}, {"updateTime", -1}}
+	}
 	query := db.genQueryFromListParam(listParam)
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(sortBy))
 	if err != nil {
 		return nil, err
 	}

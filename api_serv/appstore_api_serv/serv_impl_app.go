@@ -24,7 +24,7 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 	if err != nil {
 		return nil, err
 	}
-	appItemList, err := appstore_dao.AppDao.List(ctx, req.ListParam, int64(req.Offset), int64(req.Limit))
+	appItemList, err := appstore_dao.AppDao.List(ctx, req.ListParam, int64(req.Offset), int64(req.Limit), req.SortKey)
 	if err != nil {
 		return nil, err
 	}
