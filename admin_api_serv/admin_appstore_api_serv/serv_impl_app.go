@@ -693,7 +693,7 @@ func (apiImpl *AppstoreAdminImpl) RemoveComment(ctx context.Context, req *appsto
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.RemoteComment {
+	if !adminUserCfg.Perm.AppStore.RemoveComment {
 		return &appstore_api.AdminRemoveCommentResponse{
 			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

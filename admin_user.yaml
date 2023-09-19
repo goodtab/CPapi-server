@@ -42,7 +42,7 @@
       addApp: true
       updateApp: true
       removeApp: true
-      remoteComment: true
+      removeComment: true
     dockerTemplate:
       read: true
       createCate: true

@@ -60,7 +60,7 @@ type AppStoreConfig struct {
 	AddApp        bool `yaml:"addApp"`
 	UpdateApp     bool `yaml:"updateApp"`
 	RemoveApp     bool `yaml:"removeApp"`
-	RemoteComment bool `yaml:"remoteComment"`
+	RemoveComment bool `yaml:"removeComment"`
 }
 
 type BookStoreConfig struct {
@@ -165,7 +165,7 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			AddApp:        perm.AppStore.AddApp,
 			UpdateApp:     perm.AppStore.UpdateApp,
 			RemoveApp:     perm.AppStore.RemoveApp,
-			RemoteComment: perm.AppStore.RemoteComment,
+			RemoveComment: perm.AppStore.RemoveComment,
 		},
 		BookStorePerm: &admin_auth_api.BookStorePerm{
 			Read:       perm.BookStore.Read,
