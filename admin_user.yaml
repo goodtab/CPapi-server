@@ -42,6 +42,7 @@
       addApp: true
       updateApp: true
       removeApp: true
+      removeComment: true
     dockerTemplate:
       read: true
       createCate: true

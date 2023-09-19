@@ -11,6 +11,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_app_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_app_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -167,6 +168,12 @@ func (apiImpl *ProjectAppApiImpl) Add(ctx context.Context, req *project_app_api.
 		})
 		if err != nil {
 			return nil, err
+		}
+		if req.BasicInfo.AppOpenType == project_app_api.APP_OPEN_TYPE_OPEN_TYPE_MIN_APP_IN_STORE {
+			err = appstore_dao.AppDao.IncInstallCount(sessCtx, req.BasicInfo.AppUrl)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_app_api.AddResponse{
 			Code:  project_app_api.AddResponse_CODE_OK,
