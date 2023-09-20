@@ -16,7 +16,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
-	"jihulab.com/linksaas/server/api-server/dao/test_case_dao"
 )
 
 type _FsPermCheck struct{}
@@ -83,8 +82,6 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		}
 		//TODO
 		return true, nil
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE_RESULT) {
-		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_MIN_APP) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 		if err != nil {
@@ -204,10 +201,6 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_ARTIFACT {
 		//无法通过接口设置
 		return false, nil
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE {
-		return test_case_dao.EntryDao.Exist(ctx, projectId, ownerId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE_RESULT {
-		return test_case_dao.ResultDao.Exist(ctx, projectId, "", ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_MIN_APP {
 		return project_app_dao.AppDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {

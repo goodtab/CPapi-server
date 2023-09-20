@@ -21,14 +21,14 @@ type BasicProjectInfoDbItem struct {
 type SettingDbItem struct {
 	LayoutType            uint32 `bson:"layoutType"`
 	DisableMemberAppraise bool   `bson:"disableMemberAppraise"`
-	DisableTestCase       bool   `bson:"disableTestCase"`
-	DisableSprit          bool   `bson:"disableSprit"`
-	DisableServerAgent    bool   `bson:"disableServerAgent"`
-	DisableExtEvent       bool   `bson:"disableExtEvent"`
-	DisableAppStore       bool   `bson:"disableAppStore"`
-	DisableDataAnno       bool   `bson:"disableDataAnno"`
-	DisableApiCollection  bool   `bson:"disableApiCollection"`
-	DisableCodeComment    bool   `bson:"disableCodeComment"`
+	// DisableTestCase       bool   `bson:"disableTestCase"`
+	DisableSprit         bool `bson:"disableSprit"`
+	DisableServerAgent   bool `bson:"disableServerAgent"`
+	DisableExtEvent      bool `bson:"disableExtEvent"`
+	DisableAppStore      bool `bson:"disableAppStore"`
+	DisableDataAnno      bool `bson:"disableDataAnno"`
+	DisableApiCollection bool `bson:"disableApiCollection"`
+	DisableCodeComment   bool `bson:"disableCodeComment"`
 
 	DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
@@ -68,15 +68,15 @@ type ProjectInfoDbItem struct {
 	DocFsId           string                 `bson:"docFsId"`
 	EbookFsId         string                 `bson:"ebookFsId"`
 	ArtifactFsId      string                 `bson:"artifactFsId"`
-	TestCaseFsId      string                 `bson:"testCaseFsId"`
-	MinAppFsId        string                 `bson:"minAppFsId"`
-	RequireMentFsId   string                 `bson:"requireMentFsId"`
-	IdeaFsId          string                 `bson:"ideaFsId"`
-	BulletinFsId      string                 `bson:"bulletinFsId"`
-	DataAnnoFsId      string                 `bson:"dataAnnoFsId"`
-	ApiCollFsId       string                 `bson:"apiCollFsId"`
-	Setting           SettingDbItem          `bson:"setting"`
-	TipList           []string               `bson:"tipList"`
+	// TestCaseFsId      string                 `bson:"testCaseFsId"`
+	MinAppFsId      string        `bson:"minAppFsId"`
+	RequireMentFsId string        `bson:"requireMentFsId"`
+	IdeaFsId        string        `bson:"ideaFsId"`
+	BulletinFsId    string        `bson:"bulletinFsId"`
+	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
+	ApiCollFsId     string        `bson:"apiCollFsId"`
+	Setting         SettingDbItem `bson:"setting"`
+	TipList         []string      `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -103,18 +103,18 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DocFsId:           item.DocFsId,
 		EbookFsId:         item.EbookFsId,
 		ArtifactFsId:      item.ArtifactFsId,
-		TestCaseFsId:      item.TestCaseFsId,
-		MinAppFsId:        item.MinAppFsId,
-		RequireMentFsId:   item.RequireMentFsId,
-		IdeaFsId:          item.IdeaFsId,
-		BulletinFsId:      item.BulletinFsId,
-		DataAnnoFsId:      item.DataAnnoFsId,
-		ApiCollFsId:       item.ApiCollFsId,
-		UserProjectPerm:   userProjectPerm,
+		// TestCaseFsId:      item.TestCaseFsId,
+		MinAppFsId:      item.MinAppFsId,
+		RequireMentFsId: item.RequireMentFsId,
+		IdeaFsId:        item.IdeaFsId,
+		BulletinFsId:    item.BulletinFsId,
+		DataAnnoFsId:    item.DataAnnoFsId,
+		ApiCollFsId:     item.ApiCollFsId,
+		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
-			LayoutType:              project_api.LAYOUT_TYPE(item.Setting.LayoutType),
-			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
-			DisableTestCase:         item.Setting.DisableTestCase,
+			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
+			DisableMemberAppraise: item.Setting.DisableMemberAppraise,
+			// DisableTestCase:         item.Setting.DisableTestCase,
 			DisableSprit:            item.Setting.DisableSprit,
 			DisableServerAgent:      item.Setting.DisableServerAgent,
 			DisableExtEvent:         item.Setting.DisableExtEvent,

@@ -165,9 +165,9 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
-			LayoutType:              uint32(req.Setting.LayoutType),
-			DisableMemberAppraise:   req.Setting.DisableMemberAppraise,
-			DisableTestCase:         req.Setting.DisableTestCase,
+			LayoutType:            uint32(req.Setting.LayoutType),
+			DisableMemberAppraise: req.Setting.DisableMemberAppraise,
+			// DisableTestCase:         req.Setting.DisableTestCase,
 			DisableSprit:            req.Setting.DisableSprit,
 			DisableServerAgent:      req.Setting.DisableServerAgent,
 			DisableExtEvent:         req.Setting.DisableExtEvent,
