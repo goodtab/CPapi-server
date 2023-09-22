@@ -18,10 +18,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
-	err = project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_TEST_CASE_ID)
-	if err != nil {
-		return err
-	}
+
 	//创建默认和管理员角色
 	roleId := uuid.NewString()
 	err = project_dao.MemberRoleDao.Insert(ctx, &project_dao.RoleInfoDbItem{
@@ -224,17 +221,17 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DocFsId:           docFsId,
 		EbookFsId:         ebookFsId,
 		ArtifactFsId:      artifactFsId,
-		TestCaseFsId:      testCaseFsId,
-		MinAppFsId:        minAppFsId,
-		RequireMentFsId:   requireMentFsId,
-		IdeaFsId:          ideaFsId,
-		BulletinFsId:      bulletinFsId,
-		DataAnnoFsId:      dataAnnoFsId,
-		ApiCollFsId:       apiCollFsId,
+		// TestCaseFsId:      testCaseFsId,
+		MinAppFsId:      minAppFsId,
+		RequireMentFsId: requireMentFsId,
+		IdeaFsId:        ideaFsId,
+		BulletinFsId:    bulletinFsId,
+		DataAnnoFsId:    dataAnnoFsId,
+		ApiCollFsId:     apiCollFsId,
 		Setting: project_dao.SettingDbItem{
-			LayoutType:              uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
-			DisableMemberAppraise:   false,
-			DisableTestCase:         false,
+			LayoutType:            uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
+			DisableMemberAppraise: false,
+			// DisableTestCase:         false,
 			DisableSprit:            false,
 			DisableServerAgent:      false,
 			DisableExtEvent:         false,

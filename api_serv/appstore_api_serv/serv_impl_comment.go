@@ -33,6 +33,25 @@ func (apiImpl *AppstoreApiImpl) AddComment(ctx context.Context, req *appstore_ap
 		}, nil
 	}
 
+	//检查发送次数
+	day := time.Now().Format("2006-01-02")
+	counterExist, err := appstore_dao.CommentCounterDao.Exist(ctx, sessionItem.UserId, day)
+	if err != nil {
+		return nil, err
+	}
+	if counterExist {
+		counterItem, err := appstore_dao.CommentCounterDao.Get(ctx, sessionItem.UserId, day)
+		if err != nil {
+			return nil, err
+		}
+		if counterItem.Count >= 3 {
+			return &appstore_api.AddCommentResponse{
+				Code:   appstore_api.AddCommentResponse_CODE_REQ_LIMIT,
+				ErrMsg: "频率次数达到当天限制",
+			}, nil
+		}
+	}
+
 	keywordList := dao.KeywordDao.CheckKeyWrod(ctx, req.Comment)
 	for _, keyword := range keywordList {
 		req.Comment = strings.ReplaceAll(req.Comment, keyword, "**")
@@ -65,6 +84,21 @@ func (apiImpl *AppstoreApiImpl) AddComment(ctx context.Context, req *appstore_ap
 		err = appstore_dao.AppDao.UpdateCommentCount(sessCtx, req.AppId, count)
 		if err != nil {
 			return nil, err
+		}
+		if counterExist {
+			err = appstore_dao.CommentCounterDao.IncCount(sessCtx, sessionItem.UserId, day)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			err = appstore_dao.CommentCounterDao.Insert(sessCtx, &appstore_dao.CommentCounterDbItem{
+				UserId: sessionItem.UserId,
+				Day:    day,
+				Count:  1,
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &appstore_api.AddCommentResponse{
 			Code:      appstore_api.AddCommentResponse_CODE_OK,

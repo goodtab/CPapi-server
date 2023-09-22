@@ -34,14 +34,13 @@ type EsCfg struct {
 }
 
 type DataBaseCfg struct {
-	Mongo       MongoCfg           `yaml:"mongo"`
-	Emitter     EmitterCfg         `yaml:"emitter"`
-	FileStore   ExtensionServerCfg `yaml:"fileStore"`
-	Redis       RedisCfg           `yaml:"redis"`
-	Mail        ExtensionServerCfg `yaml:"mail"`
-	Sms         ExtensionServerCfg `yaml:"sms"`
-	GenTestCode ExtensionServerCfg `yaml:"genTestCode"`
-	Es          EsCfg              `yaml:"es"`
+	Mongo     MongoCfg           `yaml:"mongo"`
+	Emitter   EmitterCfg         `yaml:"emitter"`
+	FileStore ExtensionServerCfg `yaml:"fileStore"`
+	Redis     RedisCfg           `yaml:"redis"`
+	Mail      ExtensionServerCfg `yaml:"mail"`
+	Sms       ExtensionServerCfg `yaml:"sms"`
+	Es        EsCfg              `yaml:"es"`
 }
 
 type ClientCfg struct {

@@ -52,7 +52,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
-	"jihulab.com/linksaas/proto-gen-go/project_test_case_api"
 	"jihulab.com/linksaas/proto-gen-go/pub_search_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_api"
 	"jihulab.com/linksaas/proto-gen-go/robot_earthly_api"
@@ -107,7 +106,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_requirement_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_test_case_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/pub_search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/robot_earthly_api_serv"
@@ -186,7 +184,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	robot_script_api.RegisterRobotScriptApiServer(grpcServer, robot_script_api_serv.NewRobotScriptApiImpl())
 	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
 	user_book_shelf_api.RegisterUserBookShelfApiServer(grpcServer, &user_book_shelf_api_serv.UserBookShelfApiImpl{})
-	project_test_case_api.RegisterProjectTestCaseApiServer(grpcServer, project_test_case_api_serv.NewProjectTestCaseApiImpl(servCfg.DataBase.GenTestCode.RemoteAddr))
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})

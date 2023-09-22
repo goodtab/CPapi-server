@@ -41,6 +41,7 @@ func DispatchEvent(event *events_api.Event) error {
 			eventCfg: eventCfg,
 		})
 	}
+
 	ok, err := processProjectEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -48,6 +49,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processBookShelfEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -55,6 +57,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processDocEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -62,6 +65,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processEarthlyEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -69,6 +73,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processScriptEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -76,6 +81,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processExtEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -83,6 +89,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processGiteeEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -90,6 +97,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processGitlabEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -97,6 +105,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processIssueEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -104,6 +113,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processRobotEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -111,6 +121,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
+
 	ok, err = processSpritEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -118,13 +129,7 @@ func DispatchEvent(event *events_api.Event) error {
 	if ok {
 		return nil
 	}
-	ok, err = processTestCaseEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
+
 	ok, err = processRequirementEvent(event, cfgItemList)
 	if err != nil {
 		return err

@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	COUNTER_KEY_ISSUE_ID     = "issueId"
-	COUNTER_KEY_TEST_CASE_ID = "testCaseId"
+	COUNTER_KEY_ISSUE_ID = "issueId"
+	// COUNTER_KEY_TEST_CASE_ID = "testCaseId"
 )
 
 type ProjectCounterDbItem struct {
