@@ -218,14 +218,16 @@ func (apiImpl *AppstoreApiImpl) GetInstallInfo(ctx context.Context, req *appstor
 	projectInstallList := []*appstore_api.ProjectInstallInfo{}
 	for _, projectInfo := range projectInfoList {
 		canInstall := false
-		if projectInfo.OwnerUserId == sessionItem.UserId {
-			canInstall = true
-		} else {
-			memberInfo, ok := memberInfoMap[projectInfo.ProjectId]
-			if ok {
-				roleInfo, ok := roleInfoMap[memberInfo.RoleId]
-				if ok && roleInfo.BasicInfo.Admin {
-					canInstall = true
+		if !projectInfo.Setting.DisableAppStore {
+			if projectInfo.OwnerUserId == sessionItem.UserId {
+				canInstall = true
+			} else {
+				memberInfo, ok := memberInfoMap[projectInfo.ProjectId]
+				if ok {
+					roleInfo, ok := roleInfoMap[memberInfo.RoleId]
+					if ok && roleInfo.BasicInfo.Admin {
+						canInstall = true
+					}
 				}
 			}
 		}
