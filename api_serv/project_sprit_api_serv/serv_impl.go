@@ -322,7 +322,7 @@ func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId str
 				IssueType:         project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG,
 				FilterBySpritId:   true,
 				SpritIdList:       []string{stateItem.SpritId},
-			})
+			}, []string{})
 			if err != nil {
 				return nil, err
 			}
@@ -339,7 +339,7 @@ func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId str
 				IssueType:         project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK,
 				FilterBySpritId:   true,
 				SpritIdList:       []string{stateItem.SpritId},
-			})
+			}, []string{})
 			if err != nil {
 				return nil, err
 			}

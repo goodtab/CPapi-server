@@ -50,6 +50,10 @@ type SettingDbItem struct {
 	HideMyTodoBug   bool `bson:"hideMyTodoBug"`
 	HideExtraInfo   bool `bson:"hideExtraInfo"`
 	HideUserGoal    bool `bson:"hideUserGoal"`
+	HideWatchDoc    bool `bson:"hideWatchDoc"`
+	HideWatchSprit  bool `bson:"hideWatchSprit"`
+	HideWatchTask   bool `bson:"hideWatchTask"`
+	HideWatchBug    bool `bson:"hideWatchBug"`
 }
 
 type ProjectInfoDbItem struct {
@@ -68,15 +72,14 @@ type ProjectInfoDbItem struct {
 	DocFsId           string                 `bson:"docFsId"`
 	EbookFsId         string                 `bson:"ebookFsId"`
 	ArtifactFsId      string                 `bson:"artifactFsId"`
-	// TestCaseFsId      string                 `bson:"testCaseFsId"`
-	MinAppFsId      string        `bson:"minAppFsId"`
-	RequireMentFsId string        `bson:"requireMentFsId"`
-	IdeaFsId        string        `bson:"ideaFsId"`
-	BulletinFsId    string        `bson:"bulletinFsId"`
-	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
-	ApiCollFsId     string        `bson:"apiCollFsId"`
-	Setting         SettingDbItem `bson:"setting"`
-	TipList         []string      `bson:"tipList"`
+	MinAppFsId        string                 `bson:"minAppFsId"`
+	RequireMentFsId   string                 `bson:"requireMentFsId"`
+	IdeaFsId          string                 `bson:"ideaFsId"`
+	BulletinFsId      string                 `bson:"bulletinFsId"`
+	DataAnnoFsId      string                 `bson:"dataAnnoFsId"`
+	ApiCollFsId       string                 `bson:"apiCollFsId"`
+	Setting           SettingDbItem          `bson:"setting"`
+	TipList           []string               `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -103,18 +106,16 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DocFsId:           item.DocFsId,
 		EbookFsId:         item.EbookFsId,
 		ArtifactFsId:      item.ArtifactFsId,
-		// TestCaseFsId:      item.TestCaseFsId,
-		MinAppFsId:      item.MinAppFsId,
-		RequireMentFsId: item.RequireMentFsId,
-		IdeaFsId:        item.IdeaFsId,
-		BulletinFsId:    item.BulletinFsId,
-		DataAnnoFsId:    item.DataAnnoFsId,
-		ApiCollFsId:     item.ApiCollFsId,
-		UserProjectPerm: userProjectPerm,
+		MinAppFsId:        item.MinAppFsId,
+		RequireMentFsId:   item.RequireMentFsId,
+		IdeaFsId:          item.IdeaFsId,
+		BulletinFsId:      item.BulletinFsId,
+		DataAnnoFsId:      item.DataAnnoFsId,
+		ApiCollFsId:       item.ApiCollFsId,
+		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
-			LayoutType:            project_api.LAYOUT_TYPE(item.Setting.LayoutType),
-			DisableMemberAppraise: item.Setting.DisableMemberAppraise,
-			// DisableTestCase:         item.Setting.DisableTestCase,
+			LayoutType:              project_api.LAYOUT_TYPE(item.Setting.LayoutType),
+			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableSprit:            item.Setting.DisableSprit,
 			DisableServerAgent:      item.Setting.DisableServerAgent,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
@@ -136,6 +137,10 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideMyTodoBug:           item.Setting.HideMyTodoBug,
 			HideExtraInfo:           item.Setting.HideExtraInfo,
 			HideUserGoal:            item.Setting.HideUserGoal,
+			HideWatchDoc:            item.Setting.HideWatchDoc,
+			HideWatchSprit:          item.Setting.HideWatchSprit,
+			HideWatchTask:           item.Setting.HideWatchTask,
+			HideWatchBug:            item.Setting.HideWatchBug,
 		},
 		TipList: tipList,
 	}

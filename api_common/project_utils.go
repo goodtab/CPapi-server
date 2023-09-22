@@ -253,6 +253,10 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideMyTodoBug:           false,
 			HideExtraInfo:           false,
 			HideUserGoal:            false,
+			HideWatchDoc:            false,
+			HideWatchSprit:          false,
+			HideWatchTask:           false,
+			HideWatchBug:            false,
 		},
 		TipList: []string{},
 	}

@@ -189,6 +189,10 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideMyTodoBug:           req.Setting.HideMyTodoBug,
 			HideExtraInfo:           req.Setting.HideExtraInfo,
 			HideUserGoal:            req.Setting.HideUserGoal,
+			HideWatchDoc:            req.Setting.HideWatchDoc,
+			HideWatchSprit:          req.Setting.HideWatchSprit,
+			HideWatchTask:           req.Setting.HideWatchTask,
+			HideWatchBug:            req.Setting.HideWatchBug,
 		})
 		if err != nil {
 			return nil, err
