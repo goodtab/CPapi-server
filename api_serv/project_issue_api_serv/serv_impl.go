@@ -1642,6 +1642,10 @@ func (apiImpl *ProjectIssueApiImpl) Watch(ctx context.Context, req *project_issu
 	if err != nil {
 		return nil, err
 	}
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.WatchResponse), nil
 }
 
@@ -1711,5 +1715,9 @@ func (apiImpl *ProjectIssueApiImpl) Unwatch(ctx context.Context, req *project_is
 	if err != nil {
 		return nil, err
 	}
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.UnwatchResponse), nil
 }
