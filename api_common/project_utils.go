@@ -229,10 +229,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DataAnnoFsId:    dataAnnoFsId,
 		ApiCollFsId:     apiCollFsId,
 		Setting: project_dao.SettingDbItem{
-			LayoutType:            uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
-			DisableMemberAppraise: false,
-			// DisableTestCase:         false,
-			DisableSprit:            false,
+			LayoutType:              uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
+			DisableMemberAppraise:   false,
 			DisableServerAgent:      false,
 			DisableExtEvent:         false,
 			DisableAppStore:         false,

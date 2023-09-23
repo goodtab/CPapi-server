@@ -22,7 +22,7 @@ type SettingDbItem struct {
 	LayoutType            uint32 `bson:"layoutType"`
 	DisableMemberAppraise bool   `bson:"disableMemberAppraise"`
 	// DisableTestCase       bool   `bson:"disableTestCase"`
-	DisableSprit         bool `bson:"disableSprit"`
+	// DisableSprit         bool `bson:"disableSprit"`
 	DisableServerAgent   bool `bson:"disableServerAgent"`
 	DisableExtEvent      bool `bson:"disableExtEvent"`
 	DisableAppStore      bool `bson:"disableAppStore"`
@@ -116,7 +116,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		Setting: &project_api.Setting{
 			LayoutType:              project_api.LAYOUT_TYPE(item.Setting.LayoutType),
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
-			DisableSprit:            item.Setting.DisableSprit,
 			DisableServerAgent:      item.Setting.DisableServerAgent,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableAppStore:         item.Setting.DisableAppStore,
