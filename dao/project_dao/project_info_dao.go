@@ -19,8 +19,7 @@ type BasicProjectInfoDbItem struct {
 }
 
 type SettingDbItem struct {
-	LayoutType            uint32 `bson:"layoutType"`
-	DisableMemberAppraise bool   `bson:"disableMemberAppraise"`
+	DisableMemberAppraise bool `bson:"disableMemberAppraise"`
 	// DisableTestCase       bool   `bson:"disableTestCase"`
 	// DisableSprit         bool `bson:"disableSprit"`
 	DisableServerAgent   bool `bson:"disableServerAgent"`
@@ -43,17 +42,17 @@ type SettingDbItem struct {
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
 
 	// 项目概览页面相关
-	HideProjectInfo bool `bson:"hideProjectInfo"`
-	HideBulletin    bool `bson:"hideBulletin"`
-	HideUserAward   bool `bson:"hideUserAward"`
-	HideMyTodoTask  bool `bson:"hideMyTodoTask"`
-	HideMyTodoBug   bool `bson:"hideMyTodoBug"`
-	HideExtraInfo   bool `bson:"hideExtraInfo"`
-	HideUserGoal    bool `bson:"hideUserGoal"`
-	HideWatchDoc    bool `bson:"hideWatchDoc"`
-	HideWatchSprit  bool `bson:"hideWatchSprit"`
-	HideWatchTask   bool `bson:"hideWatchTask"`
-	HideWatchBug    bool `bson:"hideWatchBug"`
+	HideProjectInfo   bool `bson:"hideProjectInfo"`
+	HideBulletin      bool `bson:"hideBulletin"`
+	HideUserAward     bool `bson:"hideUserAward"`
+	HideMyTodoTask    bool `bson:"hideMyTodoTask"`
+	HideMyTodoBug     bool `bson:"hideMyTodoBug"`
+	HideExtraInfo     bool `bson:"hideExtraInfo"`
+	HideUserGoal      bool `bson:"hideUserGoal"`
+	HideWatchDoc      bool `bson:"hideWatchDoc"`
+	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
+	HideWatchTask     bool `bson:"hideWatchTask"`
+	HideWatchBug      bool `bson:"hideWatchBug"`
 }
 
 type ProjectInfoDbItem struct {
@@ -114,7 +113,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		ApiCollFsId:       item.ApiCollFsId,
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
-			LayoutType:              project_api.LAYOUT_TYPE(item.Setting.LayoutType),
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableServerAgent:      item.Setting.DisableServerAgent,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
@@ -137,7 +135,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideExtraInfo:           item.Setting.HideExtraInfo,
 			HideUserGoal:            item.Setting.HideUserGoal,
 			HideWatchDoc:            item.Setting.HideWatchDoc,
-			HideWatchSprit:          item.Setting.HideWatchSprit,
+			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
 		},

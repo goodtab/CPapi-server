@@ -5,7 +5,6 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -229,7 +228,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DataAnnoFsId:    dataAnnoFsId,
 		ApiCollFsId:     apiCollFsId,
 		Setting: project_dao.SettingDbItem{
-			LayoutType:              uint32(project_api.LAYOUT_TYPE_LAYOUT_TYPE_CHAT_AND_KB),
 			DisableMemberAppraise:   false,
 			DisableServerAgent:      false,
 			DisableExtEvent:         false,
@@ -252,7 +250,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideExtraInfo:           false,
 			HideUserGoal:            false,
 			HideWatchDoc:            false,
-			HideWatchSprit:          false,
+			HideWatchWalkPlan:       false,
 			HideWatchTask:           false,
 			HideWatchBug:            false,
 		},
