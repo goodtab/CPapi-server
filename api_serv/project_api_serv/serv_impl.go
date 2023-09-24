@@ -165,10 +165,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
-			LayoutType:            uint32(req.Setting.LayoutType),
-			DisableMemberAppraise: req.Setting.DisableMemberAppraise,
-			// DisableTestCase:         req.Setting.DisableTestCase,
-			DisableSprit:            req.Setting.DisableSprit,
+			DisableMemberAppraise:   req.Setting.DisableMemberAppraise,
 			DisableServerAgent:      req.Setting.DisableServerAgent,
 			DisableExtEvent:         req.Setting.DisableExtEvent,
 			DisableAppStore:         req.Setting.DisableAppStore,
@@ -189,6 +186,10 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideMyTodoBug:           req.Setting.HideMyTodoBug,
 			HideExtraInfo:           req.Setting.HideExtraInfo,
 			HideUserGoal:            req.Setting.HideUserGoal,
+			HideWatchDoc:            req.Setting.HideWatchDoc,
+			HideWatchWalkPlan:       req.Setting.HideWatchWalkPlan,
+			HideWatchTask:           req.Setting.HideWatchTask,
+			HideWatchBug:            req.Setting.HideWatchBug,
 		})
 		if err != nil {
 			return nil, err

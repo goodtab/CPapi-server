@@ -60,14 +60,11 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 			}, nil
 		}
 	}
-	memberUserIdList := []string{issueItem.CreateUserId}
-	if issueItem.ExecUserId != "" {
-		memberUserIdList = append(memberUserIdList, issueItem.ExecUserId)
+	watchUserIdList, err := issue_dao.IssueWatchDao.DistinctByIssue(ctx, req.ProjectId, req.IssueId)
+	if err != nil {
+		return nil, err
 	}
-	if issueItem.CheckUserId != "" {
-		memberUserIdList = append(memberUserIdList, issueItem.CheckUserId)
-	}
-	memberUserItemList, err := project_dao.MemberInfoDao.ListMemberById(ctx, req.ProjectId, memberUserIdList)
+	memberUserItemList, err := project_dao.MemberInfoDao.ListMemberById(ctx, req.ProjectId, watchUserIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -114,14 +111,17 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
 			linkType = project_channel_api.MSG_LINK_TYPE_MSG_LINK_BUG
 		}
-		remindInfo := channel_dao.MsgReminderInfoDbItem{
-			ReminderAll:       false,
-			ExtraReminderList: memberUserIdList,
+		if len(watchUserIdList) > 0 {
+			remindInfo := channel_dao.MsgReminderInfoDbItem{
+				ReminderAll:       false,
+				ExtraReminderList: watchUserIdList,
+			}
+			err = api_common.AddReminderMsg(sessCtx, commentId, sessionItem.UserId, memberUserItemList, remindInfo, linkType, req.IssueId, false)
+			if err != nil {
+				return nil, err
+			}
 		}
-		err = api_common.AddReminderMsg(sessCtx, commentId, sessionItem.UserId, memberUserItemList, remindInfo, linkType, req.IssueId, false)
-		if err != nil {
-			return nil, err
-		}
+
 		return &project_issue_api.AddCommentResponse{
 			Code:      project_issue_api.AddCommentResponse_CODE_OK,
 			CommentId: commentId,

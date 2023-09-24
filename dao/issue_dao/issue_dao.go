@@ -228,17 +228,18 @@ func (db *_IssueDao) UpdateState(ctx context.Context, projectId, issueId string,
 	return err
 }
 
-func (db *_IssueDao) Count(ctx context.Context, projectId string, listParam *project_issue_api.ListParam) (uint32, error) {
-	query := db.genListQuery(listParam)
+func (db *_IssueDao) Count(ctx context.Context, projectId string, listParam *project_issue_api.ListParam, watchIssueIdList []string) (uint32, error) {
+	query := db.genListQuery(listParam, watchIssueIdList)
 	query["projectId"] = projectId
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
 func (db *_IssueDao) List(ctx context.Context, projectId string, listParam *project_issue_api.ListParam,
+	watchIssueIdList []string,
 	sortKey project_issue_api.SORT_KEY, sortType project_issue_api.SORT_TYPE,
 	offset, limit int64) ([]*IssueInfoDbItem, error) {
-	query := db.genListQuery(listParam)
+	query := db.genListQuery(listParam, watchIssueIdList)
 	query["projectId"] = projectId
 	sortParam := db.genSortItem(sortKey, sortType)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(sortParam).SetSkip(offset).SetLimit(limit))
@@ -300,11 +301,12 @@ type IssueIdDbItem struct {
 }
 
 func (db *_IssueDao) ListId(ctx context.Context, projectId string, listParam *project_issue_api.ListParam,
+	watchIssueIdList []string,
 	sortKey project_issue_api.SORT_KEY, sortType project_issue_api.SORT_TYPE, maxCount int64) ([]string, error) {
 	if maxCount == 0 {
 		return []string{}, nil
 	}
-	query := db.genListQuery(listParam)
+	query := db.genListQuery(listParam, watchIssueIdList)
 	query["projectId"] = projectId
 	sortParam := db.genSortItem(sortKey, sortType)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(sortParam).SetLimit(maxCount).SetProjection(bson.M{"_id": 1}))
@@ -412,7 +414,7 @@ func (db *_IssueDao) genSortItem(sortKey project_issue_api.SORT_KEY, sortType pr
 	return bson.D{{"updateTime", sortValue}}
 }
 
-func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam) bson.M {
+func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam, watchIssueIdList []string) bson.M {
 	condList := []bson.M{}
 	if listParam.FilterByIssueType {
 		condList = append(condList, bson.M{"issueType": int32(listParam.IssueType)})
@@ -482,6 +484,9 @@ func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam) bson.M
 	}
 	if listParam.FilterByTagIdList {
 		condList = append(condList, bson.M{"basicInfo.tagIdList": bson.M{"$in": listParam.TagIdList}})
+	}
+	if listParam.FilterByWatch && listParam.Watch {
+		condList = append(condList, bson.M{"_id": bson.M{"$in": watchIssueIdList}})
 	}
 	if len(condList) > 0 {
 		return bson.M{"$and": condList}

@@ -13,6 +13,7 @@ var DependDao *_DependDao
 var BurnDownInfoDao *_BurnDownInfoDao
 var WatchSpritInfoDao *_WatchSpritInfoDao
 var SummaryItemDao *_SummaryItemDao
+var IssueWatchDao *_IssueWatchDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	SpritDao, err = newSpritDao(mgoDb)
@@ -56,6 +57,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	SummaryItemDao, err = newSummaryItemDao(mgoDb)
+	if err != nil {
+		return
+	}
+	IssueWatchDao, err = newIssueWatchDao(mgoDb)
 	if err != nil {
 		return
 	}
