@@ -190,6 +190,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideWatchWalkPlan:       req.Setting.HideWatchWalkPlan,
 			HideWatchTask:           req.Setting.HideWatchTask,
 			HideWatchBug:            req.Setting.HideWatchBug,
+			HideWatchChannel:        req.Setting.HideWatchChannel,
 		})
 		if err != nil {
 			return nil, err
