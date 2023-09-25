@@ -53,6 +53,7 @@
       removeApp: true
       createTemplate: true
       removeTemplate: true
+      removeComment: true
     rss:
       read: true
       addCrawler: true

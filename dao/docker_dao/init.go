@@ -6,6 +6,8 @@ var CateDao *_CateDao
 var AppDao *_AppDao
 var TemplateDao *_TemplateDao
 var AppImageDao *_AppImageDao
+var CommentDao *_CommentDao
+var CommentCounterDao *_CommentCounterDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
@@ -21,6 +23,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	AppImageDao, err = newAppImageDao(mgoDb)
+	if err != nil {
+		return
+	}
+	CommentDao, err = newCommentDao(mgoDb)
+	if err != nil {
+		return
+	}
+	CommentCounterDao, err = newCommentCounterDao(mgoDb)
 	if err != nil {
 		return
 	}

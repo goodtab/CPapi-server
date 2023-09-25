@@ -83,6 +83,7 @@ type DockerTemplateConfig struct {
 	RemoveApp      bool `yaml:"removeApp"`
 	CreateTemplate bool `yaml:"createTemplate"`
 	RemoveTemplate bool `yaml:"removeTemplate"`
+	RemoveComment  bool `yaml:"removeComment"`
 }
 
 type RssPermConfig struct {
@@ -186,6 +187,7 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			RemoveApp:      perm.DockerTemplate.RemoveApp,
 			CreateTemplate: perm.DockerTemplate.CreateTemplate,
 			RemoveTemplate: perm.DockerTemplate.RemoveTemplate,
+			RemoveComment:  perm.DockerTemplate.RemoveComment,
 		},
 		RssPerm: &admin_auth_api.RssPerm{
 			Read:          perm.Rss.Read,
