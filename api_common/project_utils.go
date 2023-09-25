@@ -253,6 +253,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideWatchWalkPlan:       false,
 			HideWatchTask:           false,
 			HideWatchBug:            false,
+			HideWatchChannel:        false,
 		},
 		TipList: []string{},
 	}
