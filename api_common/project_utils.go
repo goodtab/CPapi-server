@@ -118,26 +118,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
-	artifactFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      artifactFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-	testCaseFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      testCaseFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
+
 	minAppFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      minAppFsId,
@@ -219,7 +200,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		ProjectFsId:       projectFsId,
 		DocFsId:           docFsId,
 		EbookFsId:         ebookFsId,
-		ArtifactFsId:      artifactFsId,
+		// ArtifactFsId:      artifactFsId,
 		// TestCaseFsId:      testCaseFsId,
 		MinAppFsId:      minAppFsId,
 		RequireMentFsId: requireMentFsId,
@@ -228,8 +209,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DataAnnoFsId:    dataAnnoFsId,
 		ApiCollFsId:     apiCollFsId,
 		Setting: project_dao.SettingDbItem{
-			DisableMemberAppraise:   false,
-			DisableServerAgent:      false,
+			DisableMemberAppraise: false,
+			// DisableServerAgent:      false,
 			DisableExtEvent:         false,
 			DisableAppStore:         false,
 			DisableDataAnno:         false,

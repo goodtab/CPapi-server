@@ -12,9 +12,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
-	"jihulab.com/linksaas/server/api-server/dao/earthly_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/script_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -97,18 +95,16 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = alarm_dao.ConfigDao.Set(sessCtx, &alarm_dao.ConfigDbItem{
-			ProjectId:               req.ProjectId,
-			EnableIssueDependCheck:  req.Config.EnableIssueDependCheck,
-			IssueDependHitValue:     req.Config.IssueDependHitValue,
-			IssueDependAlertValue:   req.Config.IssueDependAlertValue,
-			EnableIssueDelayCheck:   req.Config.EnableIssueDelayCheck,
-			IssueDelayHitValue:      req.Config.IssueDelayHitValue,
-			IssueDelayAlertValue:    req.Config.IssueDelayAlertValue,
-			EnableIssueReOpenCheck:  req.Config.EnableIssueReOpenCheck,
-			IssueReOpenHitValue:     req.Config.IssueReOpenHitValue,
-			IssueReOpenAlertValue:   req.Config.IssueReOpenAlertValue,
-			EnableScriptErrorCheck:  req.Config.EnableScriptErrorCheck,
-			EnableEarthlyErrorCheck: req.Config.EnableEarthlyErrorCheck,
+			ProjectId:              req.ProjectId,
+			EnableIssueDependCheck: req.Config.EnableIssueDependCheck,
+			IssueDependHitValue:    req.Config.IssueDependHitValue,
+			IssueDependAlertValue:  req.Config.IssueDependAlertValue,
+			EnableIssueDelayCheck:  req.Config.EnableIssueDelayCheck,
+			IssueDelayHitValue:     req.Config.IssueDelayHitValue,
+			IssueDelayAlertValue:   req.Config.IssueDelayAlertValue,
+			EnableIssueReOpenCheck: req.Config.EnableIssueReOpenCheck,
+			IssueReOpenHitValue:    req.Config.IssueReOpenHitValue,
+			IssueReOpenAlertValue:  req.Config.IssueReOpenAlertValue,
 		})
 		if err != nil {
 			return nil, err
@@ -385,8 +381,6 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 
 	//获取title
 	issueIdList := []string{}
-	scriptSuiteIdList := []string{}
-	earthlyActionIdList := []string{}
 	for _, alarm := range alarmList {
 		issueDependHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependHitInfo)
 		if ok {
@@ -412,14 +406,6 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 		if ok {
 			issueIdList = append(issueIdList, issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId)
 		}
-		scriptErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_ScriptErrorHitInfo)
-		if ok {
-			scriptSuiteIdList = append(scriptSuiteIdList, scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId)
-		}
-		earthlyErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_EarthlyErrorHitInfo)
-		if ok {
-			earthlyActionIdList = append(earthlyActionIdList, earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId)
-		}
 	}
 	issueTitleMap := map[string]string{}
 	issueItemList, err := issue_dao.IssueDao.ListById(ctx, req.ProjectId, issueIdList)
@@ -429,22 +415,7 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 	for _, issueItem := range issueItemList {
 		issueTitleMap[issueItem.IssueId] = issueItem.BasicInfo.Title
 	}
-	scriptSuiteTitleMap := map[string]string{}
-	scriptSuiteKeyItemList, err := script_dao.ScriptSuiteKeyDao.ListById(ctx, req.ProjectId, scriptSuiteIdList)
-	if err != nil {
-		return nil, err
-	}
-	for _, scriptSuiteKeyItem := range scriptSuiteKeyItemList {
-		scriptSuiteTitleMap[scriptSuiteKeyItem.ScriptSuiteId] = scriptSuiteKeyItem.ScriptSuiteName
-	}
-	earthlyActionTitleMap := map[string]string{}
-	actionItemList, err := earthly_dao.ActionDao.ListById(ctx, req.ProjectId, earthlyActionIdList)
-	if err != nil {
-		return nil, err
-	}
-	for _, actionItem := range actionItemList {
-		earthlyActionTitleMap[actionItem.ActionId] = actionItem.BasicInfo.ActionName
-	}
+
 	//补充title
 	for _, alarm := range alarmList {
 		issueDependHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueDependHitInfo)
@@ -470,14 +441,6 @@ func (apiImpl *ProjectAlarmApiImpl) ListAlarm(ctx context.Context, req *project_
 		issueReOpenAlertInfo, ok := alarm.Content.(*project_alarm_api.Alarm_IssueReOpenAlertInfo)
 		if ok {
 			alarm.Title = issueTitleMap[issueReOpenAlertInfo.IssueReOpenAlertInfo.IssueId]
-		}
-		scriptErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_ScriptErrorHitInfo)
-		if ok {
-			alarm.Title = scriptSuiteTitleMap[scriptErrorHitInfo.ScriptErrorHitInfo.ScriptSuiteId]
-		}
-		earthlyErrorHitInfo, ok := alarm.Content.(*project_alarm_api.Alarm_EarthlyErrorHitInfo)
-		if ok {
-			alarm.Title = earthlyActionTitleMap[earthlyErrorHitInfo.EarthlyErrorHitInfo.ActionId]
 		}
 	}
 

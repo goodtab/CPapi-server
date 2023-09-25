@@ -184,9 +184,6 @@ func (apiImpl *EventSubscribeApiImpl) Update(ctx context.Context, req *events_su
 
 func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api.EventCfg) *events_subscribe_api.EventCfg {
 	//保证所有配置非空(客户端版本差异造成)
-	if evCfg.ScriptEvCfg == nil {
-		evCfg.ScriptEvCfg = &events_subscribe_api.ScriptEvCfg{}
-	}
 	if evCfg.CodeEvCfg == nil {
 		evCfg.CodeEvCfg = &events_subscribe_api.CodeEvCfg{}
 	}

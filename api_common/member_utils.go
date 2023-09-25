@@ -11,7 +11,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
@@ -268,11 +267,6 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 	}
 	//删除相关的桌面便签
 	err = short_note_dao.ShortNoteDao.RemoveByProject(ctx, memberUserId, projectId)
-	if err != nil {
-		return err
-	}
-	//删除相关机器人权限
-	err = robot_dao.AccessPermDao.RemoveByMember(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}

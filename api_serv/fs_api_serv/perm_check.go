@@ -72,16 +72,6 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 			return false, err
 		}
 		return exist, nil
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_ARTIFACT) {
-		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
-		if err != nil {
-			return false, err
-		}
-		if !exist {
-			return false, nil
-		}
-		//TODO
-		return true, nil
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_MIN_APP) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 		if err != nil {
@@ -198,9 +188,6 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return project_doc_dao.DocDao.Exist(ctx, projectId, "", ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_BOOK {
 		return project_book_shelf_dao.BookDao.Exist(ctx, projectId, ownerId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_ARTIFACT {
-		//无法通过接口设置
-		return false, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_MIN_APP {
 		return project_app_dao.AppDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {

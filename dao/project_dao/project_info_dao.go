@@ -22,7 +22,7 @@ type SettingDbItem struct {
 	DisableMemberAppraise bool `bson:"disableMemberAppraise"`
 	// DisableTestCase       bool   `bson:"disableTestCase"`
 	// DisableSprit         bool `bson:"disableSprit"`
-	DisableServerAgent   bool `bson:"disableServerAgent"`
+	// DisableServerAgent   bool `bson:"disableServerAgent"`
 	DisableExtEvent      bool `bson:"disableExtEvent"`
 	DisableAppStore      bool `bson:"disableAppStore"`
 	DisableDataAnno      bool `bson:"disableDataAnno"`
@@ -71,15 +71,15 @@ type ProjectInfoDbItem struct {
 	IssueFsId         string                 `bson:"issueFsId"`
 	DocFsId           string                 `bson:"docFsId"`
 	EbookFsId         string                 `bson:"ebookFsId"`
-	ArtifactFsId      string                 `bson:"artifactFsId"`
-	MinAppFsId        string                 `bson:"minAppFsId"`
-	RequireMentFsId   string                 `bson:"requireMentFsId"`
-	IdeaFsId          string                 `bson:"ideaFsId"`
-	BulletinFsId      string                 `bson:"bulletinFsId"`
-	DataAnnoFsId      string                 `bson:"dataAnnoFsId"`
-	ApiCollFsId       string                 `bson:"apiCollFsId"`
-	Setting           SettingDbItem          `bson:"setting"`
-	TipList           []string               `bson:"tipList"`
+	// ArtifactFsId      string                 `bson:"artifactFsId"`
+	MinAppFsId      string        `bson:"minAppFsId"`
+	RequireMentFsId string        `bson:"requireMentFsId"`
+	IdeaFsId        string        `bson:"ideaFsId"`
+	BulletinFsId    string        `bson:"bulletinFsId"`
+	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
+	ApiCollFsId     string        `bson:"apiCollFsId"`
+	Setting         SettingDbItem `bson:"setting"`
+	TipList         []string      `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -105,7 +105,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		ProjectFsId:       item.ProjectFsId,
 		DocFsId:           item.DocFsId,
 		EbookFsId:         item.EbookFsId,
-		ArtifactFsId:      item.ArtifactFsId,
 		MinAppFsId:        item.MinAppFsId,
 		RequireMentFsId:   item.RequireMentFsId,
 		IdeaFsId:          item.IdeaFsId,
@@ -115,7 +114,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
-			DisableServerAgent:      item.Setting.DisableServerAgent,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableAppStore:         item.Setting.DisableAppStore,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
