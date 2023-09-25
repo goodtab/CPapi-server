@@ -53,6 +53,7 @@ type SettingDbItem struct {
 	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
 	HideWatchTask     bool `bson:"hideWatchTask"`
 	HideWatchBug      bool `bson:"hideWatchBug"`
+	HideWatchChannel  bool `bson:"hideWatchChannel"`
 }
 
 type ProjectInfoDbItem struct {
@@ -138,6 +139,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
+			HideWatchChannel:        item.Setting.HideWatchChannel,
 		},
 		TipList: tipList,
 	}
