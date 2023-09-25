@@ -290,3 +290,71 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveApp(ctx context.Context, req *dock
 	}
 	return ret.(*docker_template_api.AdminRemoveAppResponse), nil
 }
+
+func (apiImpl *DockerTemplateAdminImpl) RemoveComment(ctx context.Context, req *docker_template_api.AdminRemoveCommentRequest) (*docker_template_api.AdminRemoveCommentResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.DockerTemplate.RemoveComment {
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	exist, err := docker_dao.AppDao.Exist(ctx, req.AppId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+		}, nil
+	}
+	exist, err = docker_dao.CommentDao.Exist(ctx, req.AppId, req.CommentId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_NO_COMMENT,
+			ErrMsg: "评论不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = docker_dao.CommentDao.Remove(sessCtx, req.AppId, req.CommentId)
+		if err != nil {
+			return nil, err
+		}
+		return &docker_template_api.AdminRemoveCommentResponse{
+			Code: docker_template_api.AdminRemoveCommentResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*docker_template_api.AdminRemoveCommentResponse), nil
+}
