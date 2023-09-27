@@ -37,6 +37,7 @@ type IssueInfoDbItem struct {
 	CreateTime         int64                `bson:"createTime"`
 	UpdateTime         int64                `bson:"updateTime"`
 	State              int32                `bson:"state"`
+	ProcessStage       int32                `bson:"processStage"`
 	CreateUserId       string               `bson:"createUserId"`
 	ExecUserId         string               `bson:"execUserId"`
 	CheckUserId        string               `bson:"checkUserId"`
@@ -79,6 +80,7 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		CreateTime:         item.CreateTime,
 		UpdateTime:         item.UpdateTime,
 		State:              project_issue_api.ISSUE_STATE(item.State),
+		ProcessStage:       project_issue_api.PROCESS_STAGE(item.ProcessStage),
 		CreateUserId:       item.CreateUserId,
 		ExecUserId:         item.ExecUserId,
 		CheckUserId:        item.CheckUserId,
@@ -211,9 +213,9 @@ func (db *_IssueDao) UpdateExtraInfo(ctx context.Context, projectId, issueId str
 	return err
 }
 
-func (db *_IssueDao) AssignExecUser(ctx context.Context, projectId, issueId, execUserId string, newStat int32, nowTime int64) error {
+func (db *_IssueDao) AssignExecUser(ctx context.Context, projectId, issueId, execUserId string, newStat, processStage int32, nowTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
-		bson.M{"$set": bson.M{"execUserId": execUserId, "state": newStat, "updateTime": nowTime}})
+		bson.M{"$set": bson.M{"execUserId": execUserId, "state": newStat, "processStage": processStage, "updateTime": nowTime}})
 	return err
 }
 func (db *_IssueDao) AssignCheckUser(ctx context.Context, projectId, issueId, checkUserId string, nowTime int64) error {
@@ -222,9 +224,9 @@ func (db *_IssueDao) AssignCheckUser(ctx context.Context, projectId, issueId, ch
 	return err
 }
 
-func (db *_IssueDao) UpdateState(ctx context.Context, projectId, issueId string, newStat int32, nowTime int64) error {
+func (db *_IssueDao) UpdateState(ctx context.Context, projectId, issueId string, newStat, processStage int32, nowTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
-		bson.M{"$set": bson.M{"state": newStat, "updateTime": nowTime}})
+		bson.M{"$set": bson.M{"state": newStat, "processStage": processStage, "updateTime": nowTime}})
 	return err
 }
 

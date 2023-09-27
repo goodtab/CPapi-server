@@ -32,6 +32,17 @@ func getIssueStateStr(issueState int32) string {
 	return ""
 }
 
+func getIssueProcessStageStr(processStage int32) string {
+	if processStage == int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO) {
+		return "未开始"
+	} else if processStage == int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_DOING) {
+		return "执行中"
+	} else if processStage == int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_DONE) {
+		return "已完成"
+	}
+	return ""
+}
+
 func getSubIssueStateStr(done bool) string {
 	if done {
 		return "完成"
@@ -158,6 +169,23 @@ func processIssueEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 			getIssueStateStr(changeStateEvent.NewState), getIssueStateStr(changeStateEvent.OldState))
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.IssueEvCfg.ChangeState {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	updateProcessStageEvent := &events_issue.UpdateProcessStageEvent{}
+	if event.EventData.MessageIs(updateProcessStageEvent) {
+		err = event.EventData.UnmarshalTo(updateProcessStageEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 更改 %s %s 执行阶段为%s(原阶段 %s)。", event.UserDisplayName, event.ProjectName,
+			getIssueTypeStr(updateProcessStageEvent.IssueType), updateProcessStageEvent.Title,
+			getIssueProcessStageStr(updateProcessStageEvent.NewStage), getIssueProcessStageStr(updateProcessStageEvent.OldStage))
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.IssueEvCfg.UpdateProcessStage {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}
