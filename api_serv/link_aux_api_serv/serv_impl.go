@@ -8,7 +8,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -176,51 +175,5 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessUserKb(ctx context.Context, req *link_
 	return &link_aux_api.CheckAccessUserKbResponse{
 		Code:      link_aux_api.CheckAccessUserKbResponse_CODE_OK,
 		CanAccess: false,
-	}, nil
-}
-
-//是否可以访问机器人监控
-func (apiImpl *LinkAuxApiImpl) CheckAccessRobotMetric(ctx context.Context, req *link_aux_api.CheckAccessRobotMetricRequest) (*link_aux_api.CheckAccessRobotMetricResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &link_aux_api.CheckAccessRobotMetricResponse{
-			Code:   link_aux_api.CheckAccessRobotMetricResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &link_aux_api.CheckAccessRobotMetricResponse{
-			Code:      link_aux_api.CheckAccessRobotMetricResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &link_aux_api.CheckAccessRobotMetricResponse{
-			Code:      link_aux_api.CheckAccessRobotMetricResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-		return &link_aux_api.CheckAccessRobotMetricResponse{
-			Code:      link_aux_api.CheckAccessRobotMetricResponse_CODE_OK,
-			CanAccess: true,
-		}, nil
-	}
-	memberUserIdList, err := robot_dao.AccessPermDao.DistinctMemberId(ctx, req.ProjectId, req.RobotId)
-	if err != nil {
-		return nil, err
-	}
-	canAccess := false
-	for _, memberUserId := range memberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canAccess = true
-			break
-		}
-	}
-	return &link_aux_api.CheckAccessRobotMetricResponse{
-		Code:      link_aux_api.CheckAccessRobotMetricResponse_CODE_OK,
-		CanAccess: canAccess,
 	}, nil
 }

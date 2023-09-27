@@ -11,33 +11,31 @@ import (
 )
 
 type ConfigDbItem struct {
-	ProjectId               string `bson:"_id"`
-	EnableIssueDependCheck  bool   `bson:"enableIssueDependCheck"`
-	IssueDependHitValue     uint32 `bson:"issueDependHitValue"`
-	IssueDependAlertValue   uint32 `bson:"issueDependAlertValue"`
-	EnableIssueDelayCheck   bool   `bson:"enableIssueDelayCheck"`
-	IssueDelayHitValue      uint32 `bson:"issueDelayHitValue"`
-	IssueDelayAlertValue    uint32 `bson:"issueDelayAlertValue"`
-	EnableIssueReOpenCheck  bool   `bson:"enableIssueReOpenCheck"`
-	IssueReOpenHitValue     uint32 `bson:"issueReOpenHitValue"`
-	IssueReOpenAlertValue   uint32 `bson:"issueReOpenAlertValue"`
-	EnableScriptErrorCheck  bool   `bson:"inableScriptErrorCheck"`
-	EnableEarthlyErrorCheck bool   `bson:"inableEarthlyErrorCheck"`
+	ProjectId              string `bson:"_id"`
+	EnableIssueDependCheck bool   `bson:"enableIssueDependCheck"`
+	IssueDependHitValue    uint32 `bson:"issueDependHitValue"`
+	IssueDependAlertValue  uint32 `bson:"issueDependAlertValue"`
+	EnableIssueDelayCheck  bool   `bson:"enableIssueDelayCheck"`
+	IssueDelayHitValue     uint32 `bson:"issueDelayHitValue"`
+	IssueDelayAlertValue   uint32 `bson:"issueDelayAlertValue"`
+	EnableIssueReOpenCheck bool   `bson:"enableIssueReOpenCheck"`
+	IssueReOpenHitValue    uint32 `bson:"issueReOpenHitValue"`
+	IssueReOpenAlertValue  uint32 `bson:"issueReOpenAlertValue"`
+	// EnableScriptErrorCheck  bool   `bson:"inableScriptErrorCheck"`
+	// EnableEarthlyErrorCheck bool   `bson:"inableEarthlyErrorCheck"`
 }
 
 func (item *ConfigDbItem) ToConfig() *project_alarm_api.Config {
 	return &project_alarm_api.Config{
-		EnableIssueDependCheck:  item.EnableIssueDependCheck,
-		IssueDependHitValue:     item.IssueDependHitValue,
-		IssueDependAlertValue:   item.IssueDependAlertValue,
-		EnableIssueDelayCheck:   item.EnableIssueDelayCheck,
-		IssueDelayHitValue:      item.IssueDelayHitValue,
-		IssueDelayAlertValue:    item.IssueDelayAlertValue,
-		EnableIssueReOpenCheck:  item.EnableIssueReOpenCheck,
-		IssueReOpenHitValue:     item.IssueReOpenHitValue,
-		IssueReOpenAlertValue:   item.IssueReOpenAlertValue,
-		EnableScriptErrorCheck:  item.EnableScriptErrorCheck,
-		EnableEarthlyErrorCheck: item.EnableEarthlyErrorCheck,
+		EnableIssueDependCheck: item.EnableIssueDependCheck,
+		IssueDependHitValue:    item.IssueDependHitValue,
+		IssueDependAlertValue:  item.IssueDependAlertValue,
+		EnableIssueDelayCheck:  item.EnableIssueDelayCheck,
+		IssueDelayHitValue:     item.IssueDelayHitValue,
+		IssueDelayAlertValue:   item.IssueDelayAlertValue,
+		EnableIssueReOpenCheck: item.EnableIssueReOpenCheck,
+		IssueReOpenHitValue:    item.IssueReOpenHitValue,
+		IssueReOpenAlertValue:  item.IssueReOpenAlertValue,
 	}
 }
 

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/go-redis/redis/v8"
-	"jihulab.com/linksaas/proto-gen-go/robot_metric_api"
 )
 
 const (
@@ -19,9 +18,6 @@ const (
 	_CACHE_PREFIX_CAPTCHA        = "captcha:"
 	_CACHE_PREFIX_DOC_EDIT       = "docedit:"
 	_CACHE_PREFIX_APP_TOKEN      = "apptoken:"
-	_CACHE_PREFIX_ROBOT          = "robot:"
-	_CACHE_PREFIX_ROBOT_METRIC   = "robotmetric:"
-	_CACHE_PREFIX_ARTIFACT_TOKEN = "artifacttoken:"
 
 	CACHE_PREFIX_USER = "user:"
 )
@@ -250,87 +246,6 @@ func (db *_CacheDao) GetAppToken(ctx context.Context, appToken string) (*AppToke
 		return nil, false
 	}
 	retItem := &AppTokenDbItem{}
-	err = json.Unmarshal([]byte(data), retItem)
-	if err != nil {
-		return nil, false
-	}
-	return retItem, true
-}
-
-func (db *_CacheDao) SetRobot(ctx context.Context, dbItem *RobotDbItem) error {
-	data, err := json.Marshal(dbItem)
-	if err != nil {
-		return nil
-	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_ROBOT+dbItem.RobotId, data, 3*time.Minute).Err()
-}
-
-func (db *_CacheDao) GetRobot(ctx context.Context, robotId string) (*RobotDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_ROBOT+robotId).Result()
-	if err != nil {
-		return nil, false
-	}
-	retItem := &RobotDbItem{}
-	err = json.Unmarshal([]byte(data), retItem)
-	if err != nil {
-		return nil, false
-	}
-	return retItem, true
-}
-
-func (db *_CacheDao) ExistRobot(ctx context.Context, robotId string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_ROBOT+robotId).Result()
-	return c > 0, err
-}
-
-func (db *_CacheDao) genMetricDataKey(robotId, memberUserId, metricId, label, reqId string) string {
-	return _CACHE_PREFIX_ROBOT_METRIC + robotId + memberUserId + metricId + label + reqId
-}
-
-func (db *_CacheDao) SetMetricData(ctx context.Context, robotId, memberUserId, reqId string, dataItem *robot_metric_api.MetricData) error {
-	data, err := json.Marshal(dataItem)
-	if err != nil {
-		return nil
-	}
-	key := db.genMetricDataKey(robotId, memberUserId, dataItem.MetricId, dataItem.Label, reqId)
-
-	return db.rdb.SetEX(ctx, key, data, 10*time.Second).Err()
-}
-
-func (db *_CacheDao) GetMetricData(ctx context.Context, robotId, memberUserId, metricId, label, reqId string) (*robot_metric_api.MetricData, bool) {
-	key := db.genMetricDataKey(robotId, memberUserId, metricId, label, reqId)
-
-	data, err := db.rdb.Get(ctx, key).Result()
-	if err != nil {
-		return nil, false
-	}
-	retItem := &robot_metric_api.MetricData{}
-	err = json.Unmarshal([]byte(data), retItem)
-	if err != nil {
-		return nil, false
-	}
-	return retItem, true
-}
-
-func (db *_CacheDao) ExistArtifactToken(ctx context.Context, token string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_ARTIFACT_TOKEN+token).Result()
-	return c > 0, err
-}
-
-func (db *_CacheDao) SetArtifactToken(ctx context.Context, token string, artifactCtx *ArtiFactContext) error {
-	data, err := json.Marshal(artifactCtx)
-	if err != nil {
-		return nil
-	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_ARTIFACT_TOKEN+token, data, 1*time.Hour).Err()
-}
-
-func (db *_CacheDao) GetArtifactToken(ctx context.Context, token string) (*ArtiFactContext, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_ARTIFACT_TOKEN+token).Result()
-	if err != nil {
-		return nil, false
-	}
-	retItem := &ArtiFactContext{}
 	err = json.Unmarshal([]byte(data), retItem)
 	if err != nil {
 		return nil, false

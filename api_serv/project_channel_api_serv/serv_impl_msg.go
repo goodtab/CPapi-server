@@ -14,7 +14,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -487,7 +486,6 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 	linkIssueIdList := []string{}
 	linkChannelIdList := []string{}
 	linkExpertQuestionIdList := []string{}
-	linkRobotIdList := []string{}
 	for _, msgItem := range msgItemList {
 		msgIdList = append(msgIdList, msgItem.MsgId)
 		if msgItem.BasicMsg.LinkDestId == "" {
@@ -501,8 +499,6 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 			linkChannelIdList = append(linkChannelIdList, msgItem.BasicMsg.LinkDestId)
 		} else if msgItem.BasicMsg.LinkType == int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_EXPERT_QA) {
 			linkExpertQuestionIdList = append(linkExpertQuestionIdList, msgItem.BasicMsg.LinkDestId)
-		} else if msgItem.BasicMsg.LinkType == int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_ROBOT_METRIC) {
-			linkRobotIdList = append(linkRobotIdList, msgItem.BasicMsg.LinkDestId)
 		}
 	}
 	tmpMap, err := dao.MsgDataDao.ListById(ctx, msgIdList)
@@ -536,7 +532,6 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
 	}
 	//获取机器人信息
-	robotItemMap, err := apiImpl.getRobotItemMap(ctx, projectId, linkRobotIdList)
 	msgList := []*project_channel_api.Msg{}
 	for _, msgItem := range msgItemList {
 		msgContent := ""
@@ -568,11 +563,6 @@ func (apiImpl *ProjectChannelApiImpl) extendMsgInfo(ctx context.Context, project
 			if ok {
 				msgInfo.LinkDestTitle = destQuestionItem.Title
 			}
-		} else if msgItem.BasicMsg.LinkType == int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_ROBOT_METRIC) {
-			destRobotItem, ok := robotItemMap[msgItem.BasicMsg.LinkDestId]
-			if ok {
-				msgInfo.LinkDestTitle = destRobotItem.BasicInfo.Name
-			}
 		}
 		msgList = append(msgList, msgInfo)
 	}
@@ -599,18 +589,6 @@ func (apiImpl *ProjectChannelApiImpl) getChannelItemMap(ctx context.Context, pro
 	retMap := map[string]*channel_dao.ChannelInfoDbItem{}
 	for _, channelItem := range channelItemList {
 		retMap[channelItem.ChannelId] = channelItem
-	}
-	return retMap, nil
-}
-
-func (apiImpl *ProjectChannelApiImpl) getRobotItemMap(ctx context.Context, projectId string, linkRobotIdList []string) (map[string]*robot_dao.RobotInfoDbItem, error) {
-	robotItemList, err := robot_dao.RobotInfoDao.ListById(ctx, projectId, linkRobotIdList, 0, 99999)
-	if err != nil {
-		return nil, err
-	}
-	retMap := map[string]*robot_dao.RobotInfoDbItem{}
-	for _, robotItem := range robotItemList {
-		retMap[robotItem.RobotId] = robotItem
 	}
 	return retMap, nil
 }

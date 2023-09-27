@@ -33,8 +33,14 @@ func DispatchEvent(event *events_api.Event) error {
 		if err != nil {
 			return err
 		}
-		if eventCfg.ScriptEvCfg == nil {
-			eventCfg.ScriptEvCfg = &events_subscribe_api.ScriptEvCfg{}
+		if eventCfg.DataAnnoEvCfg == nil {
+			eventCfg.DataAnnoEvCfg = &events_subscribe_api.DataAnnoEvCfg{}
+		}
+		if eventCfg.ApiCollectionEvCfg == nil {
+			eventCfg.ApiCollectionEvCfg = &events_subscribe_api.ApiCollectionEvCfg{}
+		}
+		if eventCfg.AtomgitEvCfg == nil {
+			eventCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
 		}
 		cfgItemList = append(cfgItemList, &CfgItem{
 			subItem:  subItem,
@@ -59,22 +65,6 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processDocEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processEarthlyEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processScriptEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
@@ -107,14 +97,6 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processIssueEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processRobotEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}

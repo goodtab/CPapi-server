@@ -725,6 +725,10 @@ jihulab.com/linksaas/proto-gen-go v0.0.0-20230925054059-836270b3038a h1:AOKSSpJH
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230925054059-836270b3038a/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230925072159-28d533359326 h1:NbTTQXOCr1h99kQVCpaSWof0WOkhWmhStA0wHFeD2TY=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20230925072159-28d533359326/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230925230535-10fa6c8bc31a h1:8dYHw8wG6Xye/vm3BWzr0N2emF6vZqbXV+OrbtdpRkQ=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230925230535-10fa6c8bc31a/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230926005110-f6ca23115d5c h1:aBU4lq3WjRuw6/s9/fmmxxzlMaeT7sKSmky8gHxLz/A=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20230926005110-f6ca23115d5c/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb h1:ApYc9WmXQmB3NvOI+ihuC9dXsrHat9iMwdp5mfOi184=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb/go.mod h1:dN+PtduQ3WNSyB6RlbdiWpKLm0ROqGPJ4T07f8wRqqE=
 jihulab.com/linksaas/webhook v0.0.0-20230911015310-7985b89b4407 h1:RenZuRF/Spj/jni5mmaOldD0/WYietTOv4iCbDNBpdY=

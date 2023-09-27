@@ -21,7 +21,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
-	"jihulab.com/linksaas/server/api-server/dao/earthly_dao"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
@@ -34,9 +33,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
-	"jihulab.com/linksaas/server/api-server/dao/robot_dao"
 	"jihulab.com/linksaas/server/api-server/dao/rss_dao"
-	"jihulab.com/linksaas/server/api-server/dao/script_dao"
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
@@ -133,19 +130,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 	err = short_note_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = robot_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-	err = earthly_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-	err = script_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
