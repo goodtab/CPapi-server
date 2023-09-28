@@ -19,7 +19,7 @@ func TestEmitterClient(t *testing.T) {
 		fmt.Println(token.Error())
 		return
 	}
-	token = _client.Publish("KpQrD_9em88xnxO-H5M5ntFRk8NHvhOp", "user/58a01d6a-4e6f-4f54-a82e-1f938d649e2b/", "123456")
+	token = _client.PublishWithTTL("KpQrD_9em88xnxO-H5M5ntFRk8NHvhOp", "user/58a01d6a-4e6f-4f54-a82e-1f938d649e2b/", "123456", 10)
 	if token.Wait() && token.Error() != nil {
 		fmt.Println(token.Error())
 		return
