@@ -123,6 +123,7 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 			CreateTime:      timeNow,
 			UpdateTime:      timeNow,
 			State:           int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN),
+			ProcessStage:    int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO),
 			CreateUserId:    sessionItem.UserId,
 			ExecAwardPoint:  1,
 			CheckAwardPoint: 1,
@@ -631,7 +632,8 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId, int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS), nowTime)
+		err = issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId,
+			int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -845,6 +847,13 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	} else if err != nil {
 		return nil, err
 	}
+	if projectItem.Closed {
+		return &project_issue_api.ChangeStateResponse{
+			Code:   project_issue_api.ChangeStateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
 		return &project_issue_api.ChangeStateResponse{
@@ -883,12 +892,13 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN) && req.State == project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS {
-			err := issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId, int32(req.State), nowTime)
+			err := issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId,
+				int32(req.State), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
 			if err != nil {
 				return nil, err
 			}
 		} else {
-			err := issue_dao.IssueDao.UpdateState(sessCtx, req.ProjectId, req.IssueId, int32(req.State), nowTime)
+			err := issue_dao.IssueDao.UpdateState(sessCtx, req.ProjectId, req.IssueId, int32(req.State), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
 			if err != nil {
 				return nil, err
 			}
@@ -939,6 +949,92 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 		go apiImpl.checkReOpen(req.ProjectId, req.IssueId, uint32(issueItem.IssueType), issueItem.ReOpenCount+1)
 	}
 	return ret.(*project_issue_api.ChangeStateResponse), nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) UpdateProcessStage(ctx context.Context, req *project_issue_api.UpdateProcessStageRequest) (*project_issue_api.UpdateProcessStageResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	if err != nil {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_NO_ISSUE,
+			ErrMsg: "工单不存在",
+		}, nil
+	}
+
+	if issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS) {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_WRONG_STATE,
+			ErrMsg: "错误的状态",
+		}, nil
+	}
+	if issueItem.ProcessStage == int32(req.ProcessStage) {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code: project_issue_api.UpdateProcessStageResponse_CODE_OK,
+		}, nil
+	}
+	if issueItem.ExecUserId != sessionItem.UserId {
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code:   project_issue_api.UpdateProcessStageResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = issue_dao.IssueDao.UpdateState(sessCtx, req.ProjectId, req.IssueId,
+			int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS), int32(req.ProcessStage), nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &project_issue_api.UpdateProcessStageResponse{
+			Code: project_issue_api.UpdateProcessStageResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	apiImpl.addUpdateProcessStageEvent(sessionItem, req, projectItem, issueItem)
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueStateNotice{
+		ProjectId:   req.ProjectId,
+		IssueId:     req.IssueId,
+		ExecUserId:  issueItem.ExecUserId,
+		CheckUserId: issueItem.CheckUserId,
+	})
+	return ret.(*project_issue_api.UpdateProcessStageResponse), nil
 }
 
 func (apiImpl *ProjectIssueApiImpl) List(ctx context.Context, req *project_issue_api.ListRequest) (*project_issue_api.ListResponse, error) {
