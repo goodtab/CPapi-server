@@ -180,8 +180,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         req.Setting.HideProjectInfo,
 			HideBulletin:            req.Setting.HideBulletin,
-			HideMyTodoTask:          req.Setting.HideMyTodoTask,
-			HideMyTodoBug:           req.Setting.HideMyTodoBug,
 			HideExtraInfo:           req.Setting.HideExtraInfo,
 			HideWatchDoc:            req.Setting.HideWatchDoc,
 			HideWatchWalkPlan:       req.Setting.HideWatchWalkPlan,
