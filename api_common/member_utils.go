@@ -47,6 +47,7 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 			UpdateTime:        nowTime,
 			Leaved:            false,
 			ReminderChannelId: reminderChannelId,
+			ExtraStateInfo:    project_dao.ExtraStateInfoDbItem{},
 		})
 		if err != nil {
 			return err

@@ -12,16 +12,24 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
+type ExtraStateInfoDbItem struct {
+	StateDesc       string `bson:"stateDesc"`
+	StateEndTime    int64  `bson:"stateEndTime"`
+	StateRemainHour uint32 `bson:"stateRemainHour"`
+	NeedHelpDesc    string `bson:"needHelpDesc"`
+}
+
 type MemberInfoDbItem struct {
-	MemberId          string `bson:"_id"`
-	ProjectId         string `bson:"projectId"`
-	MemberUserId      string `bson:"memberUserId"`
-	RoleId            string `bson:"roleId"`
-	CreateTime        int64  `bson:"createTime"`
-	UpdateTime        int64  `bson:"updateTime"`
-	Leaved            bool   `bson:"leaved"`
-	LastEventId       string `bson:"lastEventId"`
-	ReminderChannelId string `bson:"reminderChannelId"`
+	MemberId          string               `bson:"_id"`
+	ProjectId         string               `bson:"projectId"`
+	MemberUserId      string               `bson:"memberUserId"`
+	RoleId            string               `bson:"roleId"`
+	CreateTime        int64                `bson:"createTime"`
+	UpdateTime        int64                `bson:"updateTime"`
+	Leaved            bool                 `bson:"leaved"`
+	LastEventId       string               `bson:"lastEventId"`
+	ReminderChannelId string               `bson:"reminderChannelId"`
+	ExtraStateInfo    ExtraStateInfoDbItem `bson:"extraStateInfo"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project_member_api.MemberInfo {
@@ -35,6 +43,12 @@ func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project
 		ReminderChannelId: item.ReminderChannelId,
 		LogoUri:           logoUri,
 		DisplayName:       displayName,
+		ExtraStateInfo: &project_member_api.ExtraStateInfo{
+			StateDesc:       item.ExtraStateInfo.StateDesc,
+			StateEndTime:    item.ExtraStateInfo.StateEndTime,
+			StateRemainHour: item.ExtraStateInfo.StateRemainHour,
+			NeedHelpDesc:    item.ExtraStateInfo.NeedHelpDesc,
+		},
 	}
 }
 
@@ -241,5 +255,17 @@ func (db *_MemberInfoDao) SetLastEventId(ctx context.Context, projectId, memberU
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId},
 		bson.M{"$set": bson.M{"lastEventId": lastEventId, "updateTime": nowTime}})
+	return err
+}
+
+func (db *_MemberInfoDao) UpdateStateDesc(ctx context.Context, projectId, memberUserId, stateDesc string, stateEndTime int64, stateRemainHour uint32) error {
+	memberId := db.genMemberId(projectId, memberUserId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false}, bson.M{"$set": bson.M{"extraStateInfo.stateDesc": stateDesc, "extraStateInfo.stateEndTime": stateEndTime, "extraStateInfo.stateRemainHour": stateRemainHour}})
+	return err
+}
+
+func (db *_MemberInfoDao) UpdateNeedHelpDesc(ctx context.Context, projectId, memberUserId, needHelpDesc string) error {
+	memberId := db.genMemberId(projectId, memberUserId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false}, bson.M{"$set": bson.M{"extraStateInfo.needHelpDesc": needHelpDesc}})
 	return err
 }
