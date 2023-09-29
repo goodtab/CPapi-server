@@ -111,41 +111,7 @@ func PublishToUser(userId string, notice proto.Message) error {
 		return err
 	}
 	channelPath := fmt.Sprintf("user/%s/", userId)
-	token := _client.Publish(key, channelPath, data)
-	if token.Wait() && token.Error() != nil {
-		if _logger != nil {
-			_logger.Error("publish notice error", zap.Error(token.Error()))
-		}
-		return token.Error()
-	}
-	return nil
-}
-
-func PublishToRobot(robotId string, notice proto.Message) error {
-	key, ok := GetRobotKey(robotId)
-	if !ok {
-		err := fmt.Errorf("no key")
-		if _logger != nil {
-			_logger.Error("publish notice error", zap.Error(err))
-		}
-		return err
-	}
-	any, err := anypb.New(notice)
-	if err != nil {
-		if _logger != nil {
-			_logger.Error("publish notice error", zap.Error(err))
-		}
-		return err
-	}
-	data, err := proto.Marshal(any)
-	if err != nil {
-		if _logger != nil {
-			_logger.Error("publish notice error", zap.Error(err))
-		}
-		return err
-	}
-	channelPath := fmt.Sprintf("robot/%s/", robotId)
-	token := _client.Publish(key, channelPath, data)
+	token := _client.PublishWithTTL(key, channelPath, data, 10)
 	if token.Wait() && token.Error() != nil {
 		if _logger != nil {
 			_logger.Error("publish notice error", zap.Error(token.Error()))
