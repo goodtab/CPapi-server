@@ -13,7 +13,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/award_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bookstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
@@ -122,10 +121,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 	err = project_book_shelf_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-	err = award_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

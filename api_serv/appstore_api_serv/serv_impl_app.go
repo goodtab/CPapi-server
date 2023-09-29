@@ -96,11 +96,8 @@ func (apiImpl *AppstoreApiImpl) GetApp(ctx context.Context, req *appstore_api.Ge
 		MinorCate:    &appstore_api.MinorCate{},
 		SubMinorCate: &appstore_api.SubMinorCate{},
 		AppPerm: &appstore_api.AppPerm{
-			NetPerm:    &appstore_api.AppNetPerm{},
-			MemberPerm: &appstore_api.AppMemberPerm{},
-			IssuePerm:  &appstore_api.AppIssuePerm{},
-			EventPerm:  &appstore_api.AppEventPerm{},
-			FsPerm:     &appstore_api.AppFsPerm{},
+			NetPerm: &appstore_api.AppNetPerm{},
+			FsPerm:  &appstore_api.AppFsPerm{},
 		},
 	}
 	appItem, err := appstore_dao.AppDao.Get(ctx, req.AppId)

@@ -44,11 +44,9 @@ type SettingDbItem struct {
 	// 项目概览页面相关
 	HideProjectInfo   bool `bson:"hideProjectInfo"`
 	HideBulletin      bool `bson:"hideBulletin"`
-	HideUserAward     bool `bson:"hideUserAward"`
 	HideMyTodoTask    bool `bson:"hideMyTodoTask"`
 	HideMyTodoBug     bool `bson:"hideMyTodoBug"`
 	HideExtraInfo     bool `bson:"hideExtraInfo"`
-	HideUserGoal      bool `bson:"hideUserGoal"`
 	HideWatchDoc      bool `bson:"hideWatchDoc"`
 	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
 	HideWatchTask     bool `bson:"hideWatchTask"`
@@ -128,11 +126,9 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         item.Setting.HideProjectInfo,
 			HideBulletin:            item.Setting.HideBulletin,
-			HideUserAward:           item.Setting.HideUserAward,
 			HideMyTodoTask:          item.Setting.HideMyTodoTask,
 			HideMyTodoBug:           item.Setting.HideMyTodoBug,
 			HideExtraInfo:           item.Setting.HideExtraInfo,
-			HideUserGoal:            item.Setting.HideUserGoal,
 			HideWatchDoc:            item.Setting.HideWatchDoc,
 			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,

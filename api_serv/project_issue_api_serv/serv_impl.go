@@ -119,14 +119,12 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 				Content:   req.BasicInfo.Content,
 				TagIdList: req.BasicInfo.TagIdList,
 			},
-			ProjectId:       req.ProjectId,
-			CreateTime:      timeNow,
-			UpdateTime:      timeNow,
-			State:           int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN),
-			ProcessStage:    int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO),
-			CreateUserId:    sessionItem.UserId,
-			ExecAwardPoint:  1,
-			CheckAwardPoint: 1,
+			ProjectId:    req.ProjectId,
+			CreateTime:   timeNow,
+			UpdateTime:   timeNow,
+			State:        int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN),
+			ProcessStage: int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO),
+			CreateUserId: sessionItem.UserId,
 		}
 
 		if taskOk {
@@ -650,14 +648,6 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 			return nil, err
 		}
 
-		newIssueItem, err := issue_dao.IssueDao.Get(sessCtx, req.ProjectId, req.IssueId)
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.processAward(sessCtx, issueItem, newIssueItem, nowTime)
-		if err != nil {
-			return nil, err
-		}
 		//添加关注
 		exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId)
 		if err != nil {
@@ -774,15 +764,6 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 		}
 
 		err = project_dao.MemberStateDao.MarkIssueStateDirty(sessCtx, req.ProjectId, project_issue_api.ISSUE_TYPE(issueItem.IssueType), dirtyUserIdList)
-		if err != nil {
-			return nil, err
-		}
-
-		newIssueItem, err := issue_dao.IssueDao.Get(sessCtx, req.ProjectId, req.IssueId)
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.processAward(sessCtx, issueItem, newIssueItem, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -916,14 +897,6 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 			return nil, err
 		}
 
-		newIssueItem, err := issue_dao.IssueDao.Get(sessCtx, req.ProjectId, req.IssueId)
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.processAward(sessCtx, issueItem, newIssueItem, nowTime)
-		if err != nil {
-			return nil, err
-		}
 		if reOpen {
 			err = issue_dao.IssueDao.IncReOpenCount(sessCtx, req.ProjectId, req.IssueId)
 			if err != nil {
@@ -1600,7 +1573,6 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		requirementId = linkItem.RequirementId
 	}
 
-	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -1629,10 +1601,6 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 			issueItem.ExecUserId,
 			issueItem.CheckUserId,
 		})
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.processAward(sessCtx, issueItem, nil, nowTime)
 		if err != nil {
 			return nil, err
 		}

@@ -483,12 +483,8 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 
 	//获取用户信息
 	userIdList := []string{}
-	goalIdList := []string{}
 	for _, memberItem := range memberItemList {
 		userIdList = append(userIdList, memberItem.MemberUserId)
-		if memberItem.LastGoalId != "" {
-			goalIdList = append(goalIdList, memberItem.LastGoalId)
-		}
 	}
 	extraUserMap := map[string]*user_dao.UserInfoDbItem{}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -509,21 +505,6 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 			displayName = extraUser.BasicInfo.DisplayName
 		}
 		memberList = append(memberList, memberItem.ToMemberInfo(logoUri, displayName))
-	}
-	//补充目标信息
-	goalItemList, err := project_dao.GoalInfoDao.ListById(ctx, req.ProjectId, goalIdList)
-	if err != nil {
-		return nil, err
-	}
-	goalItemMap := map[string]*project_dao.GoalInfoDbItem{}
-	for _, goalItem := range goalItemList {
-		goalItemMap[goalItem.GoalId] = goalItem
-	}
-	for _, memberInfo := range memberList {
-		goalItem, ok := goalItemMap[memberInfo.LastGoalId]
-		if ok {
-			memberInfo.LastGoalInfo = goalItem.BasicInfo.ToBasicGoalInfo()
-		}
 	}
 
 	//补充在线信息
@@ -606,14 +587,7 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 		return nil, err
 	}
 	member := memberItem.ToMemberInfo(userItem.BasicInfo.LogoUri, userItem.BasicInfo.DisplayName)
-	//补充目标信息
-	if member.LastGoalId != "" {
-		goalItem, err := project_dao.GoalInfoDao.Get(ctx, req.ProjectId, member.LastGoalId)
-		if err != nil {
-			return nil, err
-		}
-		member.LastGoalInfo = goalItem.BasicInfo.ToBasicGoalInfo()
-	}
+
 	//补充在线信息
 	online, _ := dao.CacheDao.ExistUser(ctx, req.MemberUserId)
 	member.Online = online

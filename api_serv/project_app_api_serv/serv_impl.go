@@ -371,20 +371,6 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 				ProxySsh:        req.Perm.NetPerm.ProxySsh,
 				NetUtil:         req.Perm.NetPerm.NetUtil,
 			},
-			MemberPerm: project_app_dao.MinAppMemberPermDbItem{
-				ListMember:      req.Perm.MemberPerm.ListMember,
-				ListGoalHistory: req.Perm.MemberPerm.ListGoalHistory,
-			},
-			IssuePerm: project_app_dao.MinAppIssuePermDbItem{
-				ListMyTask:  req.Perm.IssuePerm.ListMyTask,
-				ListAllTask: req.Perm.IssuePerm.ListAllTask,
-				ListMyBug:   req.Perm.IssuePerm.ListMyBug,
-				ListAllBug:  req.Perm.IssuePerm.ListAllBug,
-			},
-			EventPerm: project_app_dao.MinAppEventPermDbItem{
-				ListMyEvent:  req.Perm.EventPerm.ListMyEvent,
-				ListAllEvent: req.Perm.EventPerm.ListAllEvent,
-			},
 			FsPerm: project_app_dao.MinAppFsPermDbItem{
 				ReadFile:  req.Perm.FsPerm.ReadFile,
 				WriteFile: req.Perm.FsPerm.WriteFile,
@@ -409,10 +395,9 @@ func (apiImpl *ProjectAppApiImpl) SetMinAppPerm(ctx context.Context, req *projec
 
 func (apiImpl *ProjectAppApiImpl) GetMinAppPerm(ctx context.Context, req *project_app_api.GetMinAppPermRequest) (*project_app_api.GetMinAppPermResponse, error) {
 	emptyPerm := &project_app_api.MinAppPerm{
-		NetPerm:    &project_app_api.MinAppNetPerm{},
-		MemberPerm: &project_app_api.MinAppMemberPerm{},
-		IssuePerm:  &project_app_api.MinAppIssuePerm{},
-		EventPerm:  &project_app_api.MinAppEventPerm{},
+		NetPerm:   &project_app_api.MinAppNetPerm{},
+		FsPerm:    &project_app_api.MinAppFsPerm{},
+		ExtraPerm: &project_app_api.MinAppExtraPerm{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)

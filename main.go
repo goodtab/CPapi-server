@@ -40,7 +40,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_app_api"
 	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
-	"jihulab.com/linksaas/proto-gen-go/project_award_api"
 	"jihulab.com/linksaas/proto-gen-go/project_book_shelf_api"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
@@ -90,7 +89,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_app_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_award_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_book_shelf_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_channel_api_serv"
@@ -165,7 +163,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
 	project_app_api.RegisterProjectAppApiServer(grpcServer, project_app_api_serv.NewProjectAppApiImpl(servCfg.WebAddr))
 	project_expert_qa_api.RegisterProjectExpertQaApiServer(grpcServer, &project_expert_qa_api_serv.ProjectExpertQaApiImpl{})
-	project_award_api.RegisterProjectAwardApiServer(grpcServer, &project_award_api_serv.ProjectAwardApiImpl{})
 	user_kb_api.RegisterUserKbApiServer(grpcServer, &user_kb_api_serv.UserKbApiImpl{})
 	link_aux_api.RegisterLinkAuxApiServer(grpcServer, &link_aux_api_serv.LinkAuxApiImpl{})
 	search_api.RegisterSearchApiServer(grpcServer, &search_api_serv.SearchApiImpl{})

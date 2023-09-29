@@ -21,7 +21,6 @@ type MemberInfoDbItem struct {
 	UpdateTime        int64  `bson:"updateTime"`
 	Leaved            bool   `bson:"leaved"`
 	LastEventId       string `bson:"lastEventId"`
-	LastGoalId        string `bson:"lastGoalId"`
 	ReminderChannelId string `bson:"reminderChannelId"`
 }
 
@@ -36,10 +35,6 @@ func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project
 		ReminderChannelId: item.ReminderChannelId,
 		LogoUri:           logoUri,
 		DisplayName:       displayName,
-		LastGoalId:        item.LastGoalId,
-		LastGoalInfo: &project_member_api.BasicGoalInfo{
-			OkrList: []*project_member_api.BasicGoalInfo_OKR{},
-		},
 	}
 }
 
@@ -246,13 +241,5 @@ func (db *_MemberInfoDao) SetLastEventId(ctx context.Context, projectId, memberU
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId},
 		bson.M{"$set": bson.M{"lastEventId": lastEventId, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_MemberInfoDao) SetLastGoalId(ctx context.Context, projectId, memberUserId, lastGoalId string) error {
-	memberId := db.genMemberId(projectId, memberUserId)
-	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId},
-		bson.M{"$set": bson.M{"lastGoalId": lastGoalId, "updateTime": nowTime}})
 	return err
 }
