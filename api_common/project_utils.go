@@ -108,16 +108,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
-	ebookFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      ebookFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
 
 	minAppFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
@@ -199,7 +189,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		IssueFsId:         issueFsId,
 		ProjectFsId:       projectFsId,
 		DocFsId:           docFsId,
-		EbookFsId:         ebookFsId,
+		// EbookFsId:         ebookFsId,
 		// ArtifactFsId:      artifactFsId,
 		// TestCaseFsId:      testCaseFsId,
 		MinAppFsId:      minAppFsId,
@@ -225,11 +215,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,
 			HideBulletin:            false,
-			HideUserAward:           false,
-			HideMyTodoTask:          false,
-			HideMyTodoBug:           false,
 			HideExtraInfo:           false,
-			HideUserGoal:            false,
 			HideWatchDoc:            false,
 			HideWatchWalkPlan:       false,
 			HideWatchTask:           false,

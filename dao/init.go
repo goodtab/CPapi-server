@@ -13,8 +13,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/award_dao"
-	"jihulab.com/linksaas/server/api-server/dao/bookstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
@@ -28,7 +26,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/org_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_app_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_book_shelf_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
@@ -37,7 +34,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_book_shelf_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
@@ -121,14 +117,7 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
-	err = project_book_shelf_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-	err = award_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
+
 	err = short_note_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -149,11 +138,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 
-	err = bookstore_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
 	err = user_app_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -170,11 +154,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	}
 
 	err = alarm_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = user_book_shelf_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

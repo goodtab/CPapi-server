@@ -30,23 +30,6 @@ type AppNetPermDbItem struct {
 	NetUtil         bool `bson:"netUtil"`
 }
 
-type AppMemberPermDbItem struct {
-	ListMember      bool `bson:"listMember"`
-	ListGoalHistory bool `bson:"listGoalHistory"`
-}
-
-type AppIssuePermDbItem struct {
-	ListMyTask  bool `bson:"listMyTask"`
-	ListAllTask bool `bson:"listAllTask"`
-	ListMyBug   bool `bson:"listMyBug"`
-	ListAllBug  bool `bson:"listAllBug"`
-}
-
-type AppEventPermDbItem struct {
-	ListMyEvent  bool `bson:"listMyEvent"`
-	ListAllEvent bool `bson:"listAllEvent"`
-}
-
 type AppFsPermDbItem struct {
 	ReadFile  bool `bson:"readFile"`
 	WriteFile bool `bson:"writeFile"`
@@ -58,12 +41,12 @@ type AppExtraPermDbItem struct {
 }
 
 type AppPermDbItem struct {
-	NetPerm    AppNetPermDbItem    `bson:"netPerm"`
-	MemberPerm AppMemberPermDbItem `bson:"memberPerm"`
-	IssuePerm  AppIssuePermDbItem  `bson:"issuePerm"`
-	EventPerm  AppEventPermDbItem  `bson:"eventPerm"`
-	FsPerm     AppFsPermDbItem     `bson:"fsPerm"`
-	ExtraPerm  AppExtraPermDbItem  `bson:"extraPerm"`
+	NetPerm AppNetPermDbItem `bson:"netPerm"`
+	// MemberPerm AppMemberPermDbItem `bson:"memberPerm"`
+	// IssuePerm  AppIssuePermDbItem  `bson:"issuePerm"`
+	// EventPerm  AppEventPermDbItem  `bson:"eventPerm"`
+	FsPerm    AppFsPermDbItem    `bson:"fsPerm"`
+	ExtraPerm AppExtraPermDbItem `bson:"extraPerm"`
 }
 
 type AppInfoDbItem struct {
@@ -113,20 +96,6 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 				ProxyMongo:      item.AppPerm.NetPerm.ProxyMongo,
 				ProxySsh:        item.AppPerm.NetPerm.ProxySsh,
 				NetUtil:         item.AppPerm.NetPerm.NetUtil,
-			},
-			MemberPerm: &appstore_api.AppMemberPerm{
-				ListMember:      item.AppPerm.MemberPerm.ListMember,
-				ListGoalHistory: item.AppPerm.MemberPerm.ListGoalHistory,
-			},
-			IssuePerm: &appstore_api.AppIssuePerm{
-				ListMyTask:  item.AppPerm.IssuePerm.ListMyTask,
-				ListAllTask: item.AppPerm.IssuePerm.ListAllTask,
-				ListMyBug:   item.AppPerm.IssuePerm.ListMyBug,
-				ListAllBug:  item.AppPerm.IssuePerm.ListAllBug,
-			},
-			EventPerm: &appstore_api.AppEventPerm{
-				ListMyEvent:  item.AppPerm.EventPerm.ListMyEvent,
-				ListAllEvent: item.AppPerm.EventPerm.ListAllEvent,
 			},
 			FsPerm: &appstore_api.AppFsPerm{
 				ReadFile:  item.AppPerm.FsPerm.ReadFile,

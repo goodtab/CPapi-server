@@ -135,21 +135,7 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//补充目标信息
-	goalIdList := []string{}
-	for _, memberItem := range memberItemList {
-		if memberItem.LastGoalId != "" {
-			goalIdList = append(goalIdList, memberItem.LastGoalId)
-		}
-	}
-	goalItemList, err := project_dao.GoalInfoDao.ListById(ctx, req.ProjectId, goalIdList)
-	if err != nil {
-		return nil, err
-	}
-	goalItemMap := map[string]*project_dao.GoalInfoDbItem{}
-	for _, goalItem := range goalItemList {
-		goalItemMap[goalItem.GoalId] = goalItem
-	}
+
 	//补充成员信息
 	memberUserIdList := []string{}
 	for _, memberItem := range memberItemList {
@@ -182,10 +168,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 		if info.MemberUserId == projectItem.OwnerUserId {
 			info.IsProjectOwner = true
 			info.CanAdmin = true
-		}
-		goalItem, ok := goalItemMap[memberItem.MemberUserId]
-		if ok {
-			info.LastGoalInfo = goalItem.BasicInfo.ToBasicGoalInfo()
 		}
 		online, _ := dao.CacheDao.ExistUser(ctx, memberItem.MemberUserId)
 		info.Online = online

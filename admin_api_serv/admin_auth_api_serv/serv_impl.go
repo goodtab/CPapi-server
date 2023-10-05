@@ -77,7 +77,6 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 		MenuPerm:           &admin_auth_api.MenuPerm{},
 		AdPerm:             &admin_auth_api.AdPerm{},
 		AppStorePerm:       &admin_auth_api.AppStorePerm{},
-		BookStorePerm:      &admin_auth_api.BookStorePerm{},
 		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
 	}
 	//检查会话

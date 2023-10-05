@@ -66,10 +66,6 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		canOptSubIssue = true
 		canOptDependence = true
 	}
-	canSetAward := false
-	if (sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin) && issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
-		canSetAward = true
-	}
 
 	if issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
 		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
@@ -84,7 +80,6 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		CanRemove:          canRemove,
 		CanOptDependence:   canOptDependence,
 		CanOptSubIssue:     canOptSubIssue,
-		CanSetAward:        canSetAward,
 		CanUpdate:          canUpdate,
 	}
 }

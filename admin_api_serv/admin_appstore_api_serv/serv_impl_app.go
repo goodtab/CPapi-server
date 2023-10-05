@@ -123,20 +123,6 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 					ProxySsh:        req.AppPerm.NetPerm.ProxySsh,
 					NetUtil:         req.AppPerm.NetPerm.NetUtil,
 				},
-				MemberPerm: appstore_dao.AppMemberPermDbItem{
-					ListMember:      req.AppPerm.MemberPerm.ListMember,
-					ListGoalHistory: req.AppPerm.MemberPerm.ListGoalHistory,
-				},
-				IssuePerm: appstore_dao.AppIssuePermDbItem{
-					ListMyTask:  req.AppPerm.IssuePerm.ListMyTask,
-					ListAllTask: req.AppPerm.IssuePerm.ListAllTask,
-					ListMyBug:   req.AppPerm.IssuePerm.ListMyBug,
-					ListAllBug:  req.AppPerm.IssuePerm.ListAllBug,
-				},
-				EventPerm: appstore_dao.AppEventPermDbItem{
-					ListMyEvent:  req.AppPerm.EventPerm.ListMyEvent,
-					ListAllEvent: req.AppPerm.EventPerm.ListAllEvent,
-				},
 				FsPerm: appstore_dao.AppFsPermDbItem{
 					ReadFile:  req.AppPerm.FsPerm.ReadFile,
 					WriteFile: req.AppPerm.FsPerm.WriteFile,
@@ -521,20 +507,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 				ProxyMongo:      req.AppPerm.NetPerm.ProxyMongo,
 				ProxySsh:        req.AppPerm.NetPerm.ProxySsh,
 				NetUtil:         req.AppPerm.NetPerm.NetUtil,
-			},
-			MemberPerm: appstore_dao.AppMemberPermDbItem{
-				ListMember:      req.AppPerm.MemberPerm.ListMember,
-				ListGoalHistory: req.AppPerm.MemberPerm.ListGoalHistory,
-			},
-			IssuePerm: appstore_dao.AppIssuePermDbItem{
-				ListMyTask:  req.AppPerm.IssuePerm.ListMyTask,
-				ListAllTask: req.AppPerm.IssuePerm.ListAllTask,
-				ListMyBug:   req.AppPerm.IssuePerm.ListMyBug,
-				ListAllBug:  req.AppPerm.IssuePerm.ListAllBug,
-			},
-			EventPerm: appstore_dao.AppEventPermDbItem{
-				ListMyEvent:  req.AppPerm.EventPerm.ListMyEvent,
-				ListAllEvent: req.AppPerm.EventPerm.ListAllEvent,
 			},
 			FsPerm: appstore_dao.AppFsPermDbItem{
 				ReadFile:  req.AppPerm.FsPerm.ReadFile,

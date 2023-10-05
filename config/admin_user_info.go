@@ -63,16 +63,6 @@ type AppStoreConfig struct {
 	RemoveComment bool `yaml:"removeComment"`
 }
 
-type BookStoreConfig struct {
-	Read       bool `yaml:"read"`
-	AddCate    bool `yaml:"addCate"`
-	UpdateCate bool `yaml:"updateCate"`
-	RemoveCate bool `yaml:"removeCate"`
-	AddBook    bool `yaml:"addBook"`
-	UpdateBook bool `yaml:"updateBook"`
-	RemoveBook bool `yaml:"removeBook"`
-}
-
 type DockerTemplateConfig struct {
 	Read           bool `yaml:"read"`
 	CreateCate     bool `yaml:"createCate"`
@@ -111,7 +101,6 @@ type AdminPermConfig struct {
 	Menu           MenuConfig           `yaml:"menu"`
 	Ad             AdConfig             `yaml:"ad"`
 	AppStore       AppStoreConfig       `yaml:"appstore"`
-	BookStore      BookStoreConfig      `yaml:"bookstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	Rss            RssPermConfig        `yaml:"rss"`
 	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
@@ -167,15 +156,6 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			UpdateApp:     perm.AppStore.UpdateApp,
 			RemoveApp:     perm.AppStore.RemoveApp,
 			RemoveComment: perm.AppStore.RemoveComment,
-		},
-		BookStorePerm: &admin_auth_api.BookStorePerm{
-			Read:       perm.BookStore.Read,
-			AddCate:    perm.BookStore.AddCate,
-			UpdateCate: perm.BookStore.UpdateCate,
-			RemoveCate: perm.BookStore.RemoveCate,
-			AddBook:    perm.BookStore.AddBook,
-			UpdateBook: perm.BookStore.UpdateBook,
-			RemoveBook: perm.BookStore.RemoveBook,
 		},
 		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{
 			Read:           perm.DockerTemplate.Read,

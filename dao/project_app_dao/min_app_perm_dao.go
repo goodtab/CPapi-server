@@ -20,23 +20,6 @@ type MinAppNetPermDbItem struct {
 	NetUtil         bool `bson:"netUtil"`
 }
 
-type MinAppMemberPermDbItem struct {
-	ListMember      bool `bson:"listMember"`
-	ListGoalHistory bool `bson:"listGoalHistory"`
-}
-
-type MinAppIssuePermDbItem struct {
-	ListMyTask  bool `bson:"listMyTask"`
-	ListAllTask bool `bson:"listAllTask"`
-	ListMyBug   bool `bson:"listMyBug"`
-	ListAllBug  bool `bson:"listAllBug"`
-}
-
-type MinAppEventPermDbItem struct {
-	ListMyEvent  bool `bson:"listMyEvent"`
-	ListAllEvent bool `bson:"listAllEvent"`
-}
-
 type MinAppFsPermDbItem struct {
 	ReadFile  bool `bson:"readFile"`
 	WriteFile bool `bson:"writeFile"`
@@ -48,13 +31,13 @@ type MinAppExtraPermDbItem struct {
 }
 
 type MinAppPermDbItem struct {
-	AppId      string                 `bson:"_id"`
-	NetPerm    MinAppNetPermDbItem    `bson:"netPerm"`
-	MemberPerm MinAppMemberPermDbItem `bson:"memberPerm"`
-	IssuePerm  MinAppIssuePermDbItem  `bson:"issuePerm"`
-	EventPerm  MinAppEventPermDbItem  `bson:"eventPerm"`
-	FsPerm     MinAppFsPermDbItem     `bson:"fsPerm"`
-	ExtraPerm  MinAppExtraPermDbItem  `bson:"extraPerm"`
+	AppId   string              `bson:"_id"`
+	NetPerm MinAppNetPermDbItem `bson:"netPerm"`
+	// MemberPerm MinAppMemberPermDbItem `bson:"memberPerm"`
+	// IssuePerm  MinAppIssuePermDbItem  `bson:"issuePerm"`
+	// EventPerm  MinAppEventPermDbItem  `bson:"eventPerm"`
+	FsPerm    MinAppFsPermDbItem    `bson:"fsPerm"`
+	ExtraPerm MinAppExtraPermDbItem `bson:"extraPerm"`
 }
 
 func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
@@ -67,20 +50,6 @@ func (item *MinAppPermDbItem) ToMinAppPerm() *project_app_api.MinAppPerm {
 			ProxyMongo:      item.NetPerm.ProxyMongo,
 			ProxySsh:        item.NetPerm.ProxySsh,
 			NetUtil:         item.NetPerm.NetUtil,
-		},
-		MemberPerm: &project_app_api.MinAppMemberPerm{
-			ListMember:      item.MemberPerm.ListMember,
-			ListGoalHistory: item.MemberPerm.ListGoalHistory,
-		},
-		IssuePerm: &project_app_api.MinAppIssuePerm{
-			ListMyTask:  item.IssuePerm.ListMyTask,
-			ListAllTask: item.IssuePerm.ListAllTask,
-			ListMyBug:   item.IssuePerm.ListMyBug,
-			ListAllBug:  item.IssuePerm.ListAllBug,
-		},
-		EventPerm: &project_app_api.MinAppEventPerm{
-			ListMyEvent:  item.EventPerm.ListMyEvent,
-			ListAllEvent: item.EventPerm.ListAllEvent,
 		},
 		FsPerm: &project_app_api.MinAppFsPerm{
 			ReadFile:  item.FsPerm.ReadFile,

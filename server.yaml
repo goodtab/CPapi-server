@@ -36,7 +36,6 @@ clientCfg:
   canInvite: false
   canRegister: true
   enablePubAppStore: true
-  enablePubBookStore: false
   enablePubDockerTemplate: true
   enableRss: true
   enablePubSearch: true

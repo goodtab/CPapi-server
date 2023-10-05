@@ -52,8 +52,6 @@ type IssueInfoDbItem struct {
 	EstimateMinutes    uint32               `bson:"estimateMinutes"`
 	HasRemainMinutes   bool                 `bson:"hasRemainMinutes"`
 	RemainMinutes      uint32               `bson:"remainMinutes"`
-	ExecAwardPoint     uint32               `bson:"execAwardPoint"`
-	CheckAwardPoint    uint32               `bson:"checkAwardPoint"`
 	DependMeCount      uint32               `bson:"dependMeCount"`
 	ReOpenCount        uint32               `bson:"reOpenCount"`
 	HasDeadLineTime    bool                 `bson:"hasDeadLineTime"`
@@ -96,8 +94,6 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		HasRemainMinutes:   item.HasRemainMinutes,
 		RemainMinutes:      item.RemainMinutes,
 		UserIssuePerm:      userPerm,
-		ExecAwardPoint:     item.ExecAwardPoint,
-		CheckAwardPoint:    item.CheckAwardPoint,
 		HasDeadLineTime:    item.HasDeadLineTime,
 		DeadLineTime:       item.DeadLineTime,
 		DependMeCount:      item.DependMeCount,
@@ -567,18 +563,6 @@ func (db *_IssueDao) SetRemainMinutes(ctx context.Context, projectId, issueId st
 func (db *_IssueDao) UnsetRemainMinutes(ctx context.Context, projectId, issueId string, nowTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
 		bson.M{"$set": bson.M{"hasRemainMinutes": false, "remainMinutes": 0, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_IssueDao) SetExecAward(ctx context.Context, projectId, issueId string, point uint32, nowTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
-		bson.M{"$set": bson.M{"execAwardPoint": point, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_IssueDao) SetCheckAward(ctx context.Context, projectId, issueId string, point uint32, nowTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
-		bson.M{"$set": bson.M{"checkAwardPoint": point, "updateTime": nowTime}})
 	return err
 }
 
