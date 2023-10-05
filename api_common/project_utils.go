@@ -225,8 +225,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,
 			HideBulletin:            false,
-			HideMyTodoTask:          false,
-			HideMyTodoBug:           false,
 			HideExtraInfo:           false,
 			HideWatchDoc:            false,
 			HideWatchWalkPlan:       false,
