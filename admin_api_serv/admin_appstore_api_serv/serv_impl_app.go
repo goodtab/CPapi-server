@@ -137,7 +137,6 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 			OsMac:        req.OsMac,
 			OsLinux:      req.OsLinux,
 			UserApp:      req.UserApp,
-			ProjectApp:   req.ProjectApp,
 			CreateTime:   nowTime,
 			UpdateTime:   nowTime,
 			InstallCount: 0,
@@ -586,64 +585,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppOs(ctx context.Context, req *appstore
 		return nil, err
 	}
 	return ret.(*appstore_api.AdminUpdateAppOsResponse), nil
-}
-
-func (apiImpl *AppstoreAdminImpl) UpdateAppScope(ctx context.Context, req *appstore_api.AdminUpdateAppScopeRequest) (*appstore_api.AdminUpdateAppScopeResponse, error) {
-	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
-	if !ok {
-		return &appstore_api.AdminUpdateAppScopeResponse{
-			Code:   appstore_api.AdminUpdateAppScopeResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
-	if !sess.AuthOk {
-		return &appstore_api.AdminUpdateAppScopeResponse{
-			Code:   appstore_api.AdminUpdateAppScopeResponse_CODE_NOT_AUTH,
-			ErrMsg: "未授权会话",
-		}, nil
-	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
-	if err != nil {
-		return nil, err
-	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
-		return &appstore_api.AdminUpdateAppScopeResponse{
-			Code:   appstore_api.AdminUpdateAppScopeResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	exist, err := appstore_dao.AppDao.Exist(ctx, req.AppId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &appstore_api.AdminUpdateAppScopeResponse{
-			Code:   appstore_api.AdminUpdateAppScopeResponse_CODE_NO_APP,
-			ErrMsg: "应用不存在",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = appstore_dao.AppDao.UpdateAppScope(sessCtx, req.AppId, req.UserApp, req.ProjectApp)
-		if err != nil {
-			return nil, err
-		}
-		return &appstore_api.AdminUpdateAppScopeResponse{
-			Code: appstore_api.AdminUpdateAppScopeResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*appstore_api.AdminUpdateAppScopeResponse), nil
 }
 
 func (apiImpl *AppstoreAdminImpl) RemoveComment(ctx context.Context, req *appstore_api.AdminRemoveCommentRequest) (*appstore_api.AdminRemoveCommentResponse, error) {

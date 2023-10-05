@@ -389,36 +389,6 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		return true, nil
 	}
 
-	addProjectAppEvent := &events_project.AddProjectAppEvent{}
-	if event.EventData.MessageIs(addProjectAppEvent) {
-		err = event.EventData.UnmarshalTo(addProjectAppEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 增加应用 %s(%s)。", event.UserDisplayName, event.ProjectName, addProjectAppEvent.AppName, addProjectAppEvent.AppUrl)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.AddProjectApp {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	removeProjectAppEvent := &events_project.RemoveProjectAppEvent{}
-	if event.EventData.MessageIs(removeProjectAppEvent) {
-		err = event.EventData.UnmarshalTo(removeProjectAppEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除应用 %s。", event.UserDisplayName, event.ProjectName, removeProjectAppEvent.AppName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveProjectApp {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	changeOwnerEvent := &events_project.ChangeOwnerEvent{}
 	if event.EventData.MessageIs(changeOwnerEvent) {
 		err = event.EventData.UnmarshalTo(changeOwnerEvent)

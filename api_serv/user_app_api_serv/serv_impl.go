@@ -143,10 +143,6 @@ func (apiImpl *UserAppApiImpl) Remove(ctx context.Context, req *user_app_api.Rem
 		if err != nil {
 			return nil, err
 		}
-		err = user_app_dao.UserAppPermDao.Remove(sessCtx, req.AppId)
-		if err != nil {
-			return nil, err
-		}
 		return &user_app_api.RemoveResponse{
 			Code: user_app_api.RemoveResponse_CODE_OK,
 		}, nil
@@ -155,92 +151,4 @@ func (apiImpl *UserAppApiImpl) Remove(ctx context.Context, req *user_app_api.Rem
 		return nil, err
 	}
 	return ret.(*user_app_api.RemoveResponse), nil
-}
-
-func (apiImpl *UserAppApiImpl) SetUserAppPerm(ctx context.Context, req *user_app_api.SetUserAppPermRequest) (*user_app_api.SetUserAppPermResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &user_app_api.SetUserAppPermResponse{
-			Code:   user_app_api.SetUserAppPermResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-
-	exist, err := user_app_dao.AppDao.Exist(ctx, sessionItem.UserId, req.AppId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &user_app_api.SetUserAppPermResponse{
-			Code:   user_app_api.SetUserAppPermResponse_CODE_NO_APP,
-			ErrMsg: "应用不存在",
-		}, nil
-	}
-
-	err = user_app_dao.UserAppPermDao.Set(ctx, &user_app_dao.UserAppPermDbItem{
-		AppId: req.AppId,
-		NetPerm: user_app_dao.UserAppNetPermDbItem{
-			CrossDomainHttp: req.Perm.NetPerm.CrossDomainHttp,
-			ProxyRedis:      req.Perm.NetPerm.ProxyRedis,
-			ProxyMysql:      req.Perm.NetPerm.ProxyMysql,
-			ProxyPostGres:   req.Perm.NetPerm.ProxyPostGres,
-			ProxyMongo:      req.Perm.NetPerm.ProxyMongo,
-			ProxySsh:        req.Perm.NetPerm.ProxySsh,
-			NetUtil:         req.Perm.NetPerm.NetUtil,
-		},
-		FsPerm: user_app_dao.UserAppFsPermDbItem{
-			ReadFile:  req.Perm.FsPerm.ReadFile,
-			WriteFile: req.Perm.FsPerm.WriteFile,
-		},
-		ExtraPerm: user_app_dao.UserAppExtraPermDbItem{
-			CrossOriginIsolated: req.Perm.ExtraPerm.CrossOriginIsolated,
-			OpenBrowser:         req.Perm.ExtraPerm.OpenBrowser,
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	return &user_app_api.SetUserAppPermResponse{
-		Code: user_app_api.SetUserAppPermResponse_CODE_OK,
-	}, nil
-}
-
-func (apiImpl *UserAppApiImpl) GetUserAppPerm(ctx context.Context, req *user_app_api.GetUserAppPermRequest) (*user_app_api.GetUserAppPermResponse, error) {
-	emptyPerm := &user_app_api.UserAppPerm{
-		NetPerm: &user_app_api.UserAppNetPerm{},
-		FsPerm:  &user_app_api.UserAppFsPerm{},
-	}
-
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &user_app_api.GetUserAppPermResponse{
-			Code:   user_app_api.GetUserAppPermResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-			Perm:   emptyPerm,
-		}, nil
-	}
-
-	exist, err := user_app_dao.AppDao.Exist(ctx, sessionItem.UserId, req.AppId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &user_app_api.GetUserAppPermResponse{
-			Code:   user_app_api.GetUserAppPermResponse_CODE_NO_APP,
-			ErrMsg: "应用不存在",
-		}, nil
-	}
-
-	permItem, err := user_app_dao.UserAppPermDao.Get(ctx, req.AppId)
-	if err != nil {
-		return &user_app_api.GetUserAppPermResponse{
-			Code: user_app_api.GetUserAppPermResponse_CODE_OK,
-			Perm: emptyPerm,
-		}, nil
-	} else {
-		return &user_app_api.GetUserAppPermResponse{
-			Code: user_app_api.GetUserAppPermResponse_CODE_OK,
-			Perm: permItem.ToUserAppPerm(),
-		}, nil
-	}
 }

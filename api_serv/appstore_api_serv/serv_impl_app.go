@@ -6,7 +6,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_app_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 )
@@ -51,15 +50,25 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 	for _, cateItem := range cateItemList {
 		cateNameMap[cateItem.CateId] = cateItem.CateName
 	}
-	//获取已点赞应用
+
 	agreeMap := map[string]bool{}
+	installMap := map[string]bool{}
 	if userId != "" {
+		//获取已点赞应用
 		agreeAppIdList, err := appstore_dao.AgreeDao.DistinctAppId(ctx, appIdList, userId)
 		if err != nil {
 			return nil, err
 		}
 		for _, agreeAppId := range agreeAppIdList {
 			agreeMap[agreeAppId] = true
+		}
+		//获取已安装应用
+		installAppIdList, err := user_app_dao.AppDao.DistinctAppInStore(ctx, userId)
+		if err != nil {
+			return nil, err
+		}
+		for _, installAppId := range installAppIdList {
+			installMap[installAppId] = true
 		}
 	}
 
@@ -71,6 +80,7 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 		appInfo.MinorCate.CateName = cateNameMap[appInfo.MinorCate.CateId]
 		appInfo.SubMinorCate.CateName = cateNameMap[appInfo.SubMinorCate.CateId]
 		appInfo.MyAgree = agreeMap[appItem.AppId]
+		appInfo.MyInstall = installMap[appItem.AppId]
 		appInfoList = append(appInfoList, appInfo)
 	}
 
@@ -181,10 +191,6 @@ func (apiImpl *AppstoreApiImpl) GetInstallInfo(ctx context.Context, req *appstor
 	if err != nil {
 		return nil, err
 	}
-	projectInfoList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, true, false)
-	if err != nil {
-		return nil, err
-	}
 
 	roleInfoList, err := project_dao.MemberRoleDao.ListByProjectIdList(ctx, projectIdList)
 	if err != nil {
@@ -203,38 +209,7 @@ func (apiImpl *AppstoreApiImpl) GetInstallInfo(ctx context.Context, req *appstor
 		memberInfoMap[memberInfo.ProjectId] = memberInfo
 	}
 
-	prjInstallList, err := project_app_dao.AppDao.ListInstallProject(ctx, projectIdList, req.AppId)
-	if err != nil {
-		return nil, err
-	}
-	prjInstallMap := map[string]bool{}
-	for _, prjId := range prjInstallList {
-		prjInstallMap[prjId] = true
-	}
-
 	projectInstallList := []*appstore_api.ProjectInstallInfo{}
-	for _, projectInfo := range projectInfoList {
-		canInstall := false
-		if !projectInfo.Setting.DisableAppStore {
-			if projectInfo.OwnerUserId == sessionItem.UserId {
-				canInstall = true
-			} else {
-				memberInfo, ok := memberInfoMap[projectInfo.ProjectId]
-				if ok {
-					roleInfo, ok := roleInfoMap[memberInfo.RoleId]
-					if ok && roleInfo.BasicInfo.Admin {
-						canInstall = true
-					}
-				}
-			}
-		}
-		projectInstallList = append(projectInstallList, &appstore_api.ProjectInstallInfo{
-			ProjectId:   projectInfo.ProjectId,
-			ProjectName: projectInfo.BasicInfo.ProjectName,
-			HasInstall:  prjInstallMap[projectInfo.ProjectId],
-			CanInstall:  canInstall,
-		})
-	}
 
 	return &appstore_api.GetInstallInfoResponse{
 		Code: appstore_api.GetInstallInfoResponse_CODE_OK,
