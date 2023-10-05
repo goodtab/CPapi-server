@@ -24,7 +24,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 	"jihulab.com/linksaas/proto-gen-go/api_collection_api"
 	"jihulab.com/linksaas/proto-gen-go/appstore_api"
-	"jihulab.com/linksaas/proto-gen-go/bookstore_api"
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
@@ -40,7 +39,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_app_api"
 	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
-	"jihulab.com/linksaas/proto-gen-go/project_book_shelf_api"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
 	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
@@ -57,12 +55,10 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_app_api"
-	"jihulab.com/linksaas/proto-gen-go/user_book_shelf_api"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/proto-gen-go/user_rss_api"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
@@ -74,7 +70,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/api_collection_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/appstore_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/bookstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_task_api_serv"
@@ -89,7 +84,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_app_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_book_shelf_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_channel_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
@@ -106,7 +100,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_app_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/user_book_shelf_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_kb_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_rss_api_serv"
 	"jihulab.com/linksaas/server/api-server/bg_runner"
@@ -167,12 +160,9 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	link_aux_api.RegisterLinkAuxApiServer(grpcServer, &link_aux_api_serv.LinkAuxApiImpl{})
 	search_api.RegisterSearchApiServer(grpcServer, &search_api_serv.SearchApiImpl{})
 	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
-	project_book_shelf_api.RegisterProjectBookShelfApiServer(grpcServer, &project_book_shelf_api_serv.ProjectBookShelfApiImpl{})
-	user_book_shelf_api.RegisterUserBookShelfApiServer(grpcServer, &user_book_shelf_api_serv.UserBookShelfApiImpl{})
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
-	bookstore_api.RegisterBookstoreApiServer(grpcServer, &bookstore_api_serv.BookstoreApiImpl{})
 	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
@@ -196,7 +186,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		client_cfg_api.RegisterClientCfgAdminApiServer(grpcServer, admin_client_cfg_api_serv.NewClientCfgAdminApiImpl(servCfg.Admin.UserFile))
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
-		bookstore_api.RegisterBookstoreAdminApiServer(grpcServer, admin_bookstore_api_serv.NewBookstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 		rss_api.RegisterRssAdminApiServer(grpcServer, admin_rss_api_serv.NewRssAdminApiImpl(servCfg.Admin.UserFile))
 		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
