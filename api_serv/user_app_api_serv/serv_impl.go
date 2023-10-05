@@ -42,6 +42,32 @@ func (apiImpl *UserAppApiImpl) List(ctx context.Context, req *user_app_api.ListR
 	}, nil
 }
 
+func (apiImpl *UserAppApiImpl) Get(ctx context.Context, req *user_app_api.GetRequest) (*user_app_api.GetResponse, error) {
+	emptyApp := &user_app_api.App{
+		BasicInfo: &user_app_api.BasicApp{},
+	}
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_app_api.GetResponse{
+			Code:   user_app_api.GetResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			App:    emptyApp,
+		}, nil
+	}
+	appItem, err := user_app_dao.AppDao.Get(ctx, sessionItem.UserId, req.AppId)
+	if err != nil {
+		return &user_app_api.GetResponse{
+			Code:   user_app_api.GetResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+			App:    emptyApp,
+		}, nil
+	}
+	return &user_app_api.GetResponse{
+		Code: user_app_api.GetResponse_CODE_OK,
+		App:  appItem.ToApp(),
+	}, nil
+}
+
 func (apiImpl *UserAppApiImpl) QueryInStore(ctx context.Context, req *user_app_api.QueryInStoreRequest) (*user_app_api.QueryInStoreResponse, error) {
 	emptyList := []string{}
 
