@@ -167,7 +167,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
 			DisableMemberAppraise:   req.Setting.DisableMemberAppraise,
 			DisableExtEvent:         req.Setting.DisableExtEvent,
-			DisableAppStore:         req.Setting.DisableAppStore,
 			DisableDataAnno:         req.Setting.DisableDataAnno,
 			DisableApiCollection:    req.Setting.DisableApiCollection,
 			DisableCodeComment:      req.Setting.DisableCodeComment,
