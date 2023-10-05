@@ -49,7 +49,6 @@ type ClientCfg struct {
 	CanInvite               bool   `yaml:"canInvite"`
 	CanRegister             bool   `yaml:"canRegister"`
 	EnablePubAppStore       bool   `yaml:"enablePubAppStore"`
-	EnablePubBookStore      bool   `yaml:"enablePubBookStore"`
 	EnablePubDockerTemplate bool   `yaml:"enablePubDockerTemplate"`
 	EnableRss               bool   `yaml:"enableRss"`
 	EnablePubSearch         bool   `yaml:"enablePubSearch"`
