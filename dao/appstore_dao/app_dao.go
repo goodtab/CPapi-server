@@ -61,7 +61,6 @@ type AppInfoDbItem struct {
 	OsMac          bool              `bson:"osMac"`
 	OsLinux        bool              `bson:"osLinux"`
 	UserApp        bool              `bson:"userApp"`
-	ProjectApp     bool              `bson:"projectApp"`
 	CreateTime     int64             `bson:"createTime"`
 	UpdateTime     int64             `bson:"updateTime"`
 	InstallCount   uint32            `bson:"installCount"`
@@ -111,7 +110,6 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 		OsMac:        item.OsMac,
 		OsLinux:      item.OsLinux,
 		UserApp:      item.UserApp,
-		ProjectApp:   item.ProjectApp,
 		CreateTime:   item.CreateTime,
 		UpdateTime:   item.UpdateTime,
 		InstallCount: item.InstallCount,
@@ -156,13 +154,6 @@ func (db *_AppDao) genQueryFromListParam(listParam *appstore_api.ListAppParam) b
 	}
 	if listParam.FilterBySubMinorCateId {
 		query["subMinorCateId"] = listParam.SubMinorCateId
-	}
-	if listParam.FilterByAppScope {
-		if listParam.AppScope == appstore_api.APP_SCOPE_APP_SCOPE_USER {
-			query["userApp"] = true
-		} else if listParam.AppScope == appstore_api.APP_SCOPE_APP_SCOPE_PROJECT {
-			query["projectApp"] = true
-		}
 	}
 	if listParam.FilterByOsScope {
 		if listParam.OsScope == appstore_api.OS_SCOPE_OS_SCOPE_WINDOWS {

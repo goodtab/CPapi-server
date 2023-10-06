@@ -103,3 +103,16 @@ func (db *_AppDao) QueryAppInStore(ctx context.Context, userId, appIdInStore str
 	}
 	return retList, nil
 }
+
+func (db *_AppDao) DistinctAppInStore(ctx context.Context, userId string) ([]string, error) {
+	idList, err := db.mc.Distinct(ctx, "basicInfo.appIdInStore",
+		bson.M{"userId": userId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, id := range idList {
+		retList = append(retList, id.(string))
+	}
+	return retList, nil
+}

@@ -23,8 +23,8 @@ type SettingDbItem struct {
 	// DisableTestCase       bool   `bson:"disableTestCase"`
 	// DisableSprit         bool `bson:"disableSprit"`
 	// DisableServerAgent   bool `bson:"disableServerAgent"`
-	DisableExtEvent      bool `bson:"disableExtEvent"`
-	DisableAppStore      bool `bson:"disableAppStore"`
+	DisableExtEvent bool `bson:"disableExtEvent"`
+	// DisableAppStore      bool `bson:"disableAppStore"`
 	DisableDataAnno      bool `bson:"disableDataAnno"`
 	DisableApiCollection bool `bson:"disableApiCollection"`
 	DisableCodeComment   bool `bson:"disableCodeComment"`
@@ -68,7 +68,7 @@ type ProjectInfoDbItem struct {
 	DocFsId           string                 `bson:"docFsId"`
 	// EbookFsId         string                 `bson:"ebookFsId"`
 	// ArtifactFsId      string                 `bson:"artifactFsId"`
-	MinAppFsId      string        `bson:"minAppFsId"`
+	// MinAppFsId      string        `bson:"minAppFsId"`
 	RequireMentFsId string        `bson:"requireMentFsId"`
 	IdeaFsId        string        `bson:"ideaFsId"`
 	BulletinFsId    string        `bson:"bulletinFsId"`
@@ -100,17 +100,16 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IssueFsId:         item.IssueFsId,
 		ProjectFsId:       item.ProjectFsId,
 		DocFsId:           item.DocFsId,
-		MinAppFsId:        item.MinAppFsId,
-		RequireMentFsId:   item.RequireMentFsId,
-		IdeaFsId:          item.IdeaFsId,
-		BulletinFsId:      item.BulletinFsId,
-		DataAnnoFsId:      item.DataAnnoFsId,
-		ApiCollFsId:       item.ApiCollFsId,
-		UserProjectPerm:   userProjectPerm,
+		// MinAppFsId:        item.MinAppFsId,
+		RequireMentFsId: item.RequireMentFsId,
+		IdeaFsId:        item.IdeaFsId,
+		BulletinFsId:    item.BulletinFsId,
+		DataAnnoFsId:    item.DataAnnoFsId,
+		ApiCollFsId:     item.ApiCollFsId,
+		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
-			DisableAppStore:         item.Setting.DisableAppStore,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
 			DisableCodeComment:      item.Setting.DisableCodeComment,

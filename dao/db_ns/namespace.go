@@ -13,7 +13,6 @@ const (
 	DB_NS_PROJECT_DOC          = "prjdoc_"
 	DB_NS_PROJECT_EXPERT_QA    = "prjeq_"
 	DB_NS_CLIENT_CFG           = "clientcfg_"
-	DB_NS_PROJECT_APP          = "prjapp_"
 	DB_NS_USER_APP             = "userapp_"
 	DB_NS_SHORT_NOTE           = "shortnote_"
 	DB_NS_ORG                  = "org_"
