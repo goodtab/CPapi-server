@@ -60,10 +60,16 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 		err = issue_dao.SpritDao.Insert(sessCtx, &issue_dao.SpritInfoDbItem{
 			SpritId: spritId,
 			BasicInfo: issue_dao.BasicSpritInfoDbItem{
-				Title:          req.BasicInfo.Title,
-				StartTime:      req.BasicInfo.StartTime,
-				EndTime:        req.BasicInfo.EndTime,
-				NonWorkDayList: req.BasicInfo.NonWorkDayList,
+				Title:             req.BasicInfo.Title,
+				StartTime:         req.BasicInfo.StartTime,
+				EndTime:           req.BasicInfo.EndTime,
+				NonWorkDayList:    req.BasicInfo.NonWorkDayList,
+				IssueListType:     uint32(req.BasicInfo.IssueListType),
+				HideDocPanel:      req.BasicInfo.HideDocPanel,
+				HideGanttPanel:    req.BasicInfo.HideGanttPanel,
+				HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
+				HideStatPanel:     req.BasicInfo.HideStatPanel,
+				HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
 			},
 			ProjectId:    req.ProjectId,
 			CreateTime:   nowTime,
@@ -142,10 +148,16 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err := issue_dao.SpritDao.Update(sessCtx, req.ProjectId, req.SpritId, &issue_dao.BasicSpritInfoDbItem{
-			Title:          req.BasicInfo.Title,
-			StartTime:      req.BasicInfo.StartTime,
-			EndTime:        req.BasicInfo.EndTime,
-			NonWorkDayList: req.BasicInfo.NonWorkDayList,
+			Title:             req.BasicInfo.Title,
+			StartTime:         req.BasicInfo.StartTime,
+			EndTime:           req.BasicInfo.EndTime,
+			NonWorkDayList:    req.BasicInfo.NonWorkDayList,
+			IssueListType:     uint32(req.BasicInfo.IssueListType),
+			HideDocPanel:      req.BasicInfo.HideDocPanel,
+			HideGanttPanel:    req.BasicInfo.HideGanttPanel,
+			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
+			HideStatPanel:     req.BasicInfo.HideStatPanel,
+			HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
 		}, nowTime, sessionItem.UserId)
 		if err != nil {
 			return nil, err
