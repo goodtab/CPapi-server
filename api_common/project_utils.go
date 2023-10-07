@@ -109,16 +109,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
-	minAppFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      minAppFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
 	requireMentFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      requireMentFsId,
@@ -192,7 +182,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		// EbookFsId:         ebookFsId,
 		// ArtifactFsId:      artifactFsId,
 		// TestCaseFsId:      testCaseFsId,
-		MinAppFsId:      minAppFsId,
+		// MinAppFsId:      minAppFsId,
 		RequireMentFsId: requireMentFsId,
 		IdeaFsId:        ideaFsId,
 		BulletinFsId:    bulletinFsId,
@@ -201,8 +191,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		Setting: project_dao.SettingDbItem{
 			DisableMemberAppraise: false,
 			// DisableServerAgent:      false,
-			DisableExtEvent:         false,
-			DisableAppStore:         false,
+			DisableExtEvent: false,
+			// DisableAppStore:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,
 			DisableCodeComment:      false,
