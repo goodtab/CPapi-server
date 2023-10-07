@@ -70,6 +70,7 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 				HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 				HideStatPanel:     req.BasicInfo.HideStatPanel,
 				HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
+				HideChannel:       req.BasicInfo.HideChannel,
 			},
 			ProjectId:    req.ProjectId,
 			CreateTime:   nowTime,
@@ -158,6 +159,7 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     req.BasicInfo.HideStatPanel,
 			HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
+			HideChannel:       req.BasicInfo.HideChannel,
 		}, nowTime, sessionItem.UserId)
 		if err != nil {
 			return nil, err

@@ -22,6 +22,7 @@ type BasicSpritInfoDbItem struct {
 	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
 	HideStatPanel     bool    `bson:"hideStatPanel"`
 	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
+	HideChannel       bool    `bson:"hideChannel"`
 }
 
 type SpritInfoDbItem struct {
@@ -50,6 +51,7 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitl
 			HideBurndownPanel: item.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     item.BasicInfo.HideStatPanel,
 			HideSummaryPanel:  item.BasicInfo.HideSummaryPanel,
+			HideChannel:       item.BasicInfo.HideChannel,
 		},
 		ProjectId:        item.ProjectId,
 		CreateTime:       item.CreateTime,
