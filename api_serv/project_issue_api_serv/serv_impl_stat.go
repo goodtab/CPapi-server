@@ -18,6 +18,11 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 			NextStateList: []project_issue_api.ISSUE_STATE{},
 		}
 	}
+	if projectItem.Closed {
+		return &project_issue_api.UserIssuePerm{
+			NextStateList: []project_issue_api.ISSUE_STATE{},
+		}
+	}
 	canAssignExecUser := false
 	canAssignCheckUser := false
 	canRemove := false

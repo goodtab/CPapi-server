@@ -127,7 +127,7 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 			RequirementList: emptyList,
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.ListRequirementResponse{
 			Code:            project_requirement_api.ListRequirementResponse_CODE_NO_PROJECT,
@@ -213,6 +213,7 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 			}
 		}
 		info.TagInfoList = tagInfoList
+		info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementResponse{
@@ -233,7 +234,7 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 			RequirementList: emptyList,
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.ListRequirementByIdResponse{
 			Code:            project_requirement_api.ListRequirementByIdResponse_CODE_NO_PROJECT,
@@ -302,6 +303,7 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 			}
 		}
 		info.TagInfoList = tagInfoList
+		info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementByIdResponse{
@@ -323,7 +325,7 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 			Requirement: emptyInfo,
 		}, nil
 	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.GetRequirementResponse{
 			Code:        project_requirement_api.GetRequirementResponse_CODE_NO_PROJECT,
@@ -390,6 +392,7 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 		}
 	}
 	info.TagInfoList = tagInfoList
+	info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
 
 	return &project_requirement_api.GetRequirementResponse{
 		Code:        project_requirement_api.GetRequirementResponse_CODE_OK,
@@ -408,7 +411,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.UpdateRequirementResponse{
 			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PROJECT,
@@ -436,6 +439,12 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		return &project_requirement_api.UpdateRequirementResponse{
 			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
+		return &project_requirement_api.UpdateRequirementResponse{
+			Code:   project_requirement_api.UpdateRequirementResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
@@ -496,7 +505,7 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.UpdateTagIdListResponse{
 			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_PROJECT,
@@ -516,6 +525,12 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 		return &project_requirement_api.UpdateTagIdListResponse{
 			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
+		return &project_requirement_api.UpdateTagIdListResponse{
+			Code:   project_requirement_api.UpdateTagIdListResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
@@ -700,7 +715,7 @@ func (apiImpl *ProjectRequirementApiImpl) CloseRequirement(ctx context.Context, 
 			Code: project_requirement_api.CloseRequirementResponse_CODE_OK,
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
 		return &project_requirement_api.CloseRequirementResponse{
 			Code:   project_requirement_api.CloseRequirementResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -767,7 +782,7 @@ func (apiImpl *ProjectRequirementApiImpl) OpenRequirement(ctx context.Context, r
 			Code: project_requirement_api.OpenRequirementResponse_CODE_OK,
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
 		return &project_requirement_api.OpenRequirementResponse{
 			Code:   project_requirement_api.OpenRequirementResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -797,4 +812,22 @@ func (apiImpl *ProjectRequirementApiImpl) OpenRequirement(ctx context.Context, r
 	//记录事件
 	apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
 	return ret.(*project_requirement_api.OpenRequirementResponse), nil
+}
+
+func (apiImpl *ProjectRequirementApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	roleItem *project_dao.RoleInfoDbItem,
+	reqItem *requirement_dao.RequirementInfoDbItem) *project_requirement_api.UserRequirementPerm {
+	if projectItem.Closed {
+		return &project_requirement_api.UserRequirementPerm{}
+	}
+	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId {
+		return &project_requirement_api.UserRequirementPerm{
+			CanUpdate: true,
+			CanRemove: true,
+			CanOpen:   reqItem.Closed,
+			CanClose:  !reqItem.Closed,
+		}
+	}
+	return &project_requirement_api.UserRequirementPerm{}
 }

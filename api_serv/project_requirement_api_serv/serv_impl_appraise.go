@@ -43,7 +43,7 @@ func (apiImpl *ProjectRequirementApiImpl) SetKanoInfo(ctx context.Context, req *
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
 		return &project_requirement_api.SetKanoInfoResponse{
 			Code:   project_requirement_api.SetKanoInfoResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -183,7 +183,7 @@ func (apiImpl *ProjectRequirementApiImpl) SetFourQInfo(ctx context.Context, req 
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
 		return &project_requirement_api.SetFourQInfoResponse{
 			Code:   project_requirement_api.SetFourQInfoResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
