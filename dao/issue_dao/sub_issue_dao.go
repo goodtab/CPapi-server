@@ -41,6 +41,15 @@ func (item *SubIssueInfoDbItem) ToSubIssueInfo() *project_issue_api.SubIssueInfo
 	}
 }
 
+func (item *SubIssueInfoDbItem) ToSimpleSubIssue() *project_issue_api.SimpleSubIssue {
+	return &project_issue_api.SimpleSubIssue{
+		SubIssueId: item.SubIssueId,
+		Title:      item.BasicInfo.Title,
+		Done:       item.Done,
+		IssueId:    item.IssueId,
+	}
+}
+
 type _SubIssueDao struct {
 	mc *mongo.Collection
 }
@@ -73,8 +82,12 @@ func (db *_SubIssueDao) UpdateDoneFlag(ctx context.Context, projectId, issueId, 
 	return err
 }
 
-func (db *_SubIssueDao) ListByIssue(ctx context.Context, projectId, issueId string) ([]*SubIssueInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"issueId": issueId, "projectId": projectId}, options.Find().SetSort(bson.M{"createTime": 1}))
+func (db *_SubIssueDao) ListByIssue(ctx context.Context, projectId string, issueIdList []string) ([]*SubIssueInfoDbItem, error) {
+	query := bson.M{"issueId": bson.M{"$in": issueIdList}}
+	if projectId != "" {
+		query["projectId"] = projectId
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {
 		return nil, err
 	}

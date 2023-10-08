@@ -615,7 +615,7 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 			ErrMsg: "执行和检查者不能是同一人",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
+	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, nil)
 	if !userPerm.CanAssignExecUser {
 		return &project_issue_api.AssignExecUserResponse{
 			Code:   project_issue_api.AssignExecUserResponse_CODE_NOT_ALLOW,
@@ -736,7 +736,7 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 			ErrMsg: "执行和检查者不能是同一人",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
+	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, nil)
 	if !userPerm.CanAssignCheckUser {
 		return &project_issue_api.AssignCheckUserResponse{
 			Code:   project_issue_api.AssignCheckUserResponse_CODE_NOT_ALLOW,
@@ -847,7 +847,23 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 			Code: project_issue_api.ChangeStateResponse_CODE_OK,
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
+	//获取子任务状态
+	subIssueItemList, err := issue_dao.SubIssueDao.ListByIssue(ctx, req.ProjectId, []string{req.IssueId})
+	if err != nil {
+		return nil, err
+	}
+	subIssueStatus := &project_issue_api.SubIssueStatus{
+		SubIssueList: []*project_issue_api.SimpleSubIssue{},
+		TotalCount:   uint32(len(subIssueItemList)),
+	}
+	for _, subIssueItem := range subIssueItemList {
+		if subIssueItem.Done {
+			subIssueStatus.DoneCount += 1
+		}
+		subIssueStatus.SubIssueList = append(subIssueStatus.SubIssueList, subIssueItem.ToSimpleSubIssue())
+	}
+
+	userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, subIssueStatus)
 	match := false
 	for _, nextStat := range userPerm.NextStateList {
 		if nextStat == req.State {
@@ -858,7 +874,7 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	if !match {
 		return &project_issue_api.ChangeStateResponse{
 			Code:   project_issue_api.ChangeStateResponse_CODE_WRONG_STATE,
-			ErrMsg: "错误的状态",
+			ErrMsg: "不允许的操作",
 		}, nil
 	}
 
@@ -1112,15 +1128,20 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		oldList = append(oldList, watchItem.UserId)
 		issueWatchMap[watchItem.IssueId] = oldList
 	}
+	//获取子任务状态
+	subIssueStatusMap, err := apiImpl.calcSubIssueStatusMap(ctx, projectItem.ProjectId, issueIdList)
+	if err != nil {
+		return nil, err
+	}
 	infoList := []*project_issue_api.IssueInfo{}
 	for _, issueItem := range issueItemList {
-		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
+		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, subIssueStatusMap[issueItem.IssueId])
 		sprintName := ""
 		sprintItem, ok := spritItemMap[issueItem.SpritId]
 		if ok {
 			sprintName = sprintItem.BasicInfo.Title
 		}
-		info := issueItem.ToIssueInfo(sprintName, userPerm)
+		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
 		info.WatchUserList = []*project_issue_api.WatchUser{}
 		myWatch := false
 		watchUserIdList := issueWatchMap[issueItem.IssueId]
@@ -1324,8 +1345,10 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 	}
 	//重建projectIdList，为了较少后续数据获取
 	projectIdList = []string{}
+	issueIdList := []string{}
 	tmpMap := map[string]bool{}
 	for _, issueItem := range issueItemList {
+		issueIdList = append(issueIdList, issueItem.IssueId)
 		_, ok := tmpMap[issueItem.ProjectId]
 		if !ok {
 			tmpMap[issueItem.ProjectId] = true
@@ -1375,6 +1398,12 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		roleItemMap[roleItem.ProjectId] = roleItem
 	}
 
+	//获取子任务状态
+	subIssueStatusMap, err := apiImpl.calcSubIssueStatusMap(ctx, "", issueIdList)
+	if err != nil {
+		return nil, err
+	}
+
 	infoList := []*project_issue_api.IssueInfo{}
 	userIdList := []string{}
 	for _, issueItem := range issueItemList {
@@ -1387,14 +1416,14 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		}
 		projectItem := projectItemMap[issueItem.ProjectId]
 		roleItem := roleItemMap[issueItem.ProjectId]
-		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem)
+		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, subIssueStatusMap[issueItem.IssueId])
 		sprintName := ""
 		key := fmt.Sprintf("%s:%s", issueItem.ProjectId, issueItem.SpritId)
 		sprintItem, ok := spritItemMap[key]
 		if ok {
 			sprintName = sprintItem.BasicInfo.Title
 		}
-		info := issueItem.ToIssueInfo(sprintName, userPerm)
+		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
 		info.WatchUserList = []*project_issue_api.WatchUser{}
 		info.MyWatch = false
 		infoList = append(infoList, info)
@@ -1408,10 +1437,6 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		userItemMap[userItem.UserId] = userItem
 	}
 	//获取项目需求信息
-	issueIdList := []string{}
-	for _, issueItem := range issueItemList {
-		issueIdList = append(issueIdList, issueItem.IssueId)
-	}
 	linkItemList, err := requirement_dao.LinkIssueInfoDao.ListByIssueId(ctx, "", issueIdList)
 	if err != nil {
 		return nil, err
@@ -1449,6 +1474,7 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 				info.RequirementTitle = reqTitle
 			}
 		}
+		//TODO 补充子任务
 	}
 	return &project_issue_api.ListMyTodoResponse{
 		Code:       project_issue_api.ListMyTodoResponse_CODE_OK,
@@ -1784,4 +1810,41 @@ func (apiImpl *ProjectIssueApiImpl) Unwatch(ctx context.Context, req *project_is
 		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.UnwatchResponse), nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) calcSubIssueStatusMap(ctx context.Context, projectId string, issueIdList []string) (map[string]*project_issue_api.SubIssueStatus, error) {
+	subIssueItemList, err := issue_dao.SubIssueDao.ListByIssue(ctx, projectId, issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	retMap := map[string]*project_issue_api.SubIssueStatus{}
+	for _, subIssueItem := range subIssueItemList {
+		oldStatus, ok := retMap[subIssueItem.IssueId]
+		if !ok {
+			oldStatus = &project_issue_api.SubIssueStatus{
+				SubIssueList: []*project_issue_api.SimpleSubIssue{},
+			}
+		}
+		oldStatus.SubIssueList = append(oldStatus.SubIssueList, subIssueItem.ToSimpleSubIssue())
+		retMap[subIssueItem.IssueId] = oldStatus
+	}
+	for _, issueId := range issueIdList {
+		_, ok := retMap[issueId]
+		if !ok {
+			retMap[issueId] = &project_issue_api.SubIssueStatus{
+				SubIssueList: []*project_issue_api.SimpleSubIssue{},
+			}
+		}
+	}
+	for _, status := range retMap {
+		status.TotalCount = uint32(len(status.SubIssueList))
+		doneCount := 0
+		for _, subIssue := range status.SubIssueList {
+			if subIssue.Done {
+				doneCount += 1
+			}
+		}
+		status.DoneCount = uint32(doneCount)
+	}
+	return retMap, nil
 }
