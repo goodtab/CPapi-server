@@ -13,7 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//增加子工单
+// 增加子工单
 func (apiImpl *ProjectIssueApiImpl) CreateSubIssue(ctx context.Context, req *project_issue_api.CreateSubIssueRequest) (*project_issue_api.CreateSubIssueResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -95,7 +95,7 @@ func (apiImpl *ProjectIssueApiImpl) CreateSubIssue(ctx context.Context, req *pro
 	return ret.(*project_issue_api.CreateSubIssueResponse), nil
 }
 
-//更新子工单
+// 更新子工单
 func (apiImpl *ProjectIssueApiImpl) UpdateSubIssue(ctx context.Context, req *project_issue_api.UpdateSubIssueRequest) (*project_issue_api.UpdateSubIssueResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -177,7 +177,7 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssue(ctx context.Context, req *pro
 	return ret.(*project_issue_api.UpdateSubIssueResponse), nil
 }
 
-//更新子工单状态
+// 更新子工单状态
 func (apiImpl *ProjectIssueApiImpl) UpdateSubIssueState(ctx context.Context, req *project_issue_api.UpdateSubIssueStateRequest) (*project_issue_api.UpdateSubIssueStateResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -258,7 +258,7 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssueState(ctx context.Context, req
 	return ret.(*project_issue_api.UpdateSubIssueStateResponse), nil
 }
 
-//列出子工单
+// 列出子工单
 func (apiImpl *ProjectIssueApiImpl) ListSubIssue(ctx context.Context, req *project_issue_api.ListSubIssueRequest) (*project_issue_api.ListSubIssueResponse, error) {
 	emptyList := []*project_issue_api.SubIssueInfo{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -298,7 +298,7 @@ func (apiImpl *ProjectIssueApiImpl) ListSubIssue(ctx context.Context, req *proje
 		}, nil
 	}
 
-	subIssueItemList, err := issue_dao.SubIssueDao.ListByIssue(ctx, req.ProjectId, req.IssueId)
+	subIssueItemList, err := issue_dao.SubIssueDao.ListByIssue(ctx, req.ProjectId, []string{req.IssueId})
 	if err != nil {
 		return nil, err
 	}
@@ -332,7 +332,7 @@ func (apiImpl *ProjectIssueApiImpl) ListSubIssue(ctx context.Context, req *proje
 	}, nil
 }
 
-//删除子工单
+// 删除子工单
 func (apiImpl *ProjectIssueApiImpl) RemoveSubIssue(ctx context.Context, req *project_issue_api.RemoveSubIssueRequest) (*project_issue_api.RemoveSubIssueResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

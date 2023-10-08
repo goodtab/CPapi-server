@@ -60,7 +60,7 @@ type IssueInfoDbItem struct {
 	ExtraBugInfo       *ExtraBugInfoDbItem  `bson:"extraBugInfo"`
 }
 
-func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_issue_api.UserIssuePerm) *project_issue_api.IssueInfo {
+func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_issue_api.UserIssuePerm, subIssueStatus *project_issue_api.SubIssueStatus) *project_issue_api.IssueInfo {
 	tagIdList := []string{}
 	if item.BasicInfo.TagIdList != nil {
 		tagIdList = item.BasicInfo.TagIdList
@@ -99,6 +99,7 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		DependMeCount:      item.DependMeCount,
 		ReOpenCount:        item.ReOpenCount,
 		TagInfoList:        []*project_issue_api.IssueTag{},
+		SubIssueStatus:     subIssueStatus,
 	}
 	if item.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) && item.ExtraTaskInfo != nil {
 		ret.ExtraInfo = &project_issue_api.IssueInfo_ExtraTaskInfo{
