@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -174,6 +175,10 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssue(ctx context.Context, req *pro
 	}
 	//记录事件
 	apiImpl.addUpdateSubIssueEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   issueItem.IssueId,
+	})
 	return ret.(*project_issue_api.UpdateSubIssueResponse), nil
 }
 
@@ -255,6 +260,10 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssueState(ctx context.Context, req
 	}
 	//记录事件
 	apiImpl.addUpdateSubIssueStateEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
+	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: projectItem.ProjectId,
+		IssueId:   issueItem.IssueId,
+	})
 	return ret.(*project_issue_api.UpdateSubIssueStateResponse), nil
 }
 
