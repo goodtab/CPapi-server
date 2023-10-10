@@ -11,12 +11,24 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
-	roleItem *project_dao.RoleInfoDbItem, issueItem *issue_dao.IssueInfoDbItem) *project_issue_api.UserIssuePerm {
+func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	roleItem *project_dao.RoleInfoDbItem,
+	issueItem *issue_dao.IssueInfoDbItem,
+	subIssueStatus *project_issue_api.SubIssueStatus) *project_issue_api.UserIssuePerm {
 	if projectItem == nil || roleItem == nil {
 		return &project_issue_api.UserIssuePerm{
 			NextStateList: []project_issue_api.ISSUE_STATE{},
 		}
+	}
+	if projectItem.Closed {
+		return &project_issue_api.UserIssuePerm{
+			NextStateList: []project_issue_api.ISSUE_STATE{},
+		}
+	}
+	unDone := 0
+	if subIssueStatus != nil {
+		unDone = int(subIssueStatus.TotalCount) - int(subIssueStatus.DoneCount)
 	}
 	canAssignExecUser := false
 	canAssignCheckUser := false
@@ -38,10 +50,14 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 			canAssignCheckUser = true
 		}
 		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || issueItem.ExecUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-			nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CHECK)
+			if unDone == 0 {
+				nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CHECK)
+			}
 		}
 		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-			nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)
+			if unDone == 0 {
+				nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)
+			}
 		}
 	} else if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CHECK) {
 		//只有管理员或执行者或检查者可以变更检查者
@@ -50,7 +66,9 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		}
 		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || issueItem.CheckUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 			nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS)
-			nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)
+			if unDone == 0 {
+				nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)
+			}
 		}
 	} else if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
 		nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS)

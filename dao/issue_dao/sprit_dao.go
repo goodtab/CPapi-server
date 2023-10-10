@@ -12,10 +12,17 @@ import (
 )
 
 type BasicSpritInfoDbItem struct {
-	Title          string  `bson:"title"`
-	StartTime      int64   `bson:"startTime"`
-	EndTime        int64   `bson:"endTime"`
-	NonWorkDayList []int64 `bson:"nonWorkDayList"`
+	Title             string  `bson:"title"`
+	StartTime         int64   `bson:"startTime"`
+	EndTime           int64   `bson:"endTime"`
+	NonWorkDayList    []int64 `bson:"nonWorkDayList"`
+	IssueListType     uint32  `bson:"issueListType"`
+	HideDocPanel      bool    `bson:"hideDocPanel"`
+	HideGanttPanel    bool    `bson:"hideGanttPanel"`
+	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
+	HideStatPanel     bool    `bson:"hideStatPanel"`
+	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
+	HideChannel       bool    `bson:"hideChannel"`
 }
 
 type SpritInfoDbItem struct {
@@ -34,10 +41,17 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitl
 	return &project_sprit_api.SpritInfo{
 		SpritId: item.SpritId,
 		BasicInfo: &project_sprit_api.BasicSpritInfo{
-			Title:          item.BasicInfo.Title,
-			StartTime:      item.BasicInfo.StartTime,
-			EndTime:        item.BasicInfo.EndTime,
-			NonWorkDayList: item.BasicInfo.NonWorkDayList,
+			Title:             item.BasicInfo.Title,
+			StartTime:         item.BasicInfo.StartTime,
+			EndTime:           item.BasicInfo.EndTime,
+			NonWorkDayList:    item.BasicInfo.NonWorkDayList,
+			IssueListType:     project_sprit_api.ISSUE_LIST_TYPE(item.BasicInfo.IssueListType),
+			HideDocPanel:      item.BasicInfo.HideDocPanel,
+			HideGanttPanel:    item.BasicInfo.HideGanttPanel,
+			HideBurndownPanel: item.BasicInfo.HideBurndownPanel,
+			HideStatPanel:     item.BasicInfo.HideStatPanel,
+			HideSummaryPanel:  item.BasicInfo.HideSummaryPanel,
+			HideChannel:       item.BasicInfo.HideChannel,
 		},
 		ProjectId:        item.ProjectId,
 		CreateTime:       item.CreateTime,

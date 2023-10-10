@@ -21,7 +21,7 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_PROJECT,
@@ -53,6 +53,12 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 		return &project_requirement_api.LinkIssueResponse{
 			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
+		return &project_requirement_api.LinkIssueResponse{
+			Code:   project_requirement_api.LinkIssueResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 	//检查工单是否存在
@@ -116,7 +122,7 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_requirement_api.UnlinkIssueResponse{
 			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_PROJECT,
@@ -148,6 +154,12 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 		return &project_requirement_api.UnlinkIssueResponse{
 			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_REQUIRE_MENT,
 			ErrMsg: "需求不存在",
+		}, nil
+	}
+	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId) {
+		return &project_requirement_api.UnlinkIssueResponse{
+			Code:   project_requirement_api.UnlinkIssueResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
