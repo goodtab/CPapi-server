@@ -105,6 +105,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/metric_serv"
 	"jihulab.com/linksaas/server/api-server/notice_serv"
+	"jihulab.com/linksaas/server/api-server/upgrade"
 )
 
 var grpcServer *grpc.Server
@@ -302,6 +303,13 @@ func main() {
 		fmt.Println(err)
 		return
 	}
+
+	err = upgrade.UpgradeDb()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
 	err = notice_serv.Init(servCfg.DataBase.Emitter.Urls, servCfg.DataBase.Emitter.SecretKey, mqttLogger)
 	if err != nil {
 		fmt.Println(err)

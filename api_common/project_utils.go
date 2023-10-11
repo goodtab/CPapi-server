@@ -159,6 +159,16 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
+	ciCdFsId := uuid.NewString()
+	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+		FsId:      ciCdFsId,
+		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
+		OwnerId:   projectId,
+		Status:    fs_dao.FsStatusDbItem{},
+	})
+	if err != nil {
+		return err
+	}
 
 	//创建项目
 	channelId := uuid.NewString()
@@ -179,23 +189,19 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		IssueFsId:         issueFsId,
 		ProjectFsId:       projectFsId,
 		DocFsId:           docFsId,
-		// EbookFsId:         ebookFsId,
-		// ArtifactFsId:      artifactFsId,
-		// TestCaseFsId:      testCaseFsId,
-		// MinAppFsId:      minAppFsId,
-		RequireMentFsId: requireMentFsId,
-		IdeaFsId:        ideaFsId,
-		BulletinFsId:    bulletinFsId,
-		DataAnnoFsId:    dataAnnoFsId,
-		ApiCollFsId:     apiCollFsId,
+		RequireMentFsId:   requireMentFsId,
+		IdeaFsId:          ideaFsId,
+		BulletinFsId:      bulletinFsId,
+		DataAnnoFsId:      dataAnnoFsId,
+		ApiCollFsId:       apiCollFsId,
+		CiCdFsId:          ciCdFsId,
 		Setting: project_dao.SettingDbItem{
-			DisableMemberAppraise: false,
-			// DisableServerAgent:      false,
-			DisableExtEvent: false,
-			// DisableAppStore:         false,
+			DisableMemberAppraise:   false,
+			DisableExtEvent:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,
 			DisableCodeComment:      false,
+			DisableCiCd:             false,
 			DisableChat:             false,
 			DisableKb:               false,
 			DisableWorkPlan:         false,

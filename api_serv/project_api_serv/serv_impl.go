@@ -170,6 +170,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableDataAnno:         req.Setting.DisableDataAnno,
 			DisableApiCollection:    req.Setting.DisableApiCollection,
 			DisableCodeComment:      req.Setting.DisableCodeComment,
+			DisableCiCd:             req.Setting.DisableCiCd,
 			DisableChat:             req.Setting.DisableChat,
 			DisableKb:               req.Setting.DisableKb,
 			DisableWorkPlan:         req.Setting.DisableWorkPlan,

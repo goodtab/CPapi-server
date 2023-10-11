@@ -28,6 +28,7 @@ type SettingDbItem struct {
 	DisableDataAnno      bool `bson:"disableDataAnno"`
 	DisableApiCollection bool `bson:"disableApiCollection"`
 	DisableCodeComment   bool `bson:"disableCodeComment"`
+	DisableCiCd          bool `bson:"disableCiCd"`
 
 	DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
@@ -74,6 +75,7 @@ type ProjectInfoDbItem struct {
 	BulletinFsId    string        `bson:"bulletinFsId"`
 	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
 	ApiCollFsId     string        `bson:"apiCollFsId"`
+	CiCdFsId        string        `bson:"ciCdFsId"`
 	Setting         SettingDbItem `bson:"setting"`
 	TipList         []string      `bson:"tipList"`
 }
@@ -100,13 +102,13 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IssueFsId:         item.IssueFsId,
 		ProjectFsId:       item.ProjectFsId,
 		DocFsId:           item.DocFsId,
-		// MinAppFsId:        item.MinAppFsId,
-		RequireMentFsId: item.RequireMentFsId,
-		IdeaFsId:        item.IdeaFsId,
-		BulletinFsId:    item.BulletinFsId,
-		DataAnnoFsId:    item.DataAnnoFsId,
-		ApiCollFsId:     item.ApiCollFsId,
-		UserProjectPerm: userProjectPerm,
+		RequireMentFsId:   item.RequireMentFsId,
+		IdeaFsId:          item.IdeaFsId,
+		BulletinFsId:      item.BulletinFsId,
+		DataAnnoFsId:      item.DataAnnoFsId,
+		ApiCollFsId:       item.ApiCollFsId,
+		CiCdFsId:          item.CiCdFsId,
+		UserProjectPerm:   userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
@@ -116,6 +118,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableChat:             item.Setting.DisableChat,
 			DisableKb:               item.Setting.DisableKb,
 			DisableWorkPlan:         item.Setting.DisableWorkPlan,
+			DisableCiCd:             item.Setting.DisableCiCd,
 			MinPureTextLenInChat:    item.Setting.MinPureTextLenInChat,
 			DisableWidgetInChat:     item.Setting.DisableWidgetInChat,
 			HideCustomEvent:         item.Setting.HideCustomEvent,

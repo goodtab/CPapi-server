@@ -1,9 +1,10 @@
-package dao
+package upgrade
 
 import (
 	"context"
 	"math"
 
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
@@ -26,7 +27,7 @@ func (up *UpToVer9) Exec(ctx context.Context) error {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 9)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 9)
 }
 
 func (up *UpToVer9) fixDependMeCount(ctx context.Context, projectId string) error {

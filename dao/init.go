@@ -2,8 +2,6 @@ package dao
 
 import (
 	"context"
-	"fmt"
-	"os"
 
 	"github.com/elastic/go-elasticsearch/v7"
 	"github.com/go-redis/redis/v8"
@@ -187,14 +185,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
-
-	go func() {
-		upErr := upgradeDb()
-		if upErr != nil {
-			fmt.Println(upErr)
-			os.Exit(1)
-		}
-	}()
 	return
 }
 
