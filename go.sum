@@ -775,6 +775,16 @@ jihulab.com/linksaas/proto-gen-go v0.0.0-20231011011420-8340cc6cd151 h1:2OuNPD48
 jihulab.com/linksaas/proto-gen-go v0.0.0-20231011011420-8340cc6cd151/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20231011011732-07ec3e987123 h1:l2fXOlXZNkPiKSUXjl+GYwPIUX89/VsEWmwtEqVHmkk=
 jihulab.com/linksaas/proto-gen-go v0.0.0-20231011011732-07ec3e987123/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011033641-ac2ef859dd2e h1:xxWIjJTSOomvCbnhRLo8nJ73gdVlJneL2oOxUhQ4Yn4=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011033641-ac2ef859dd2e/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011042817-59810aa1de95 h1:81k9eXAfD3SeZWEACWMBoRNU7Uo/OPY032NSMxolgNc=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011042817-59810aa1de95/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011082700-912ca2f0ac1f h1:x3nJ+E2NhDgzoekZIie/INPO6CuNKyoDYCSypN2vf7o=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011082700-912ca2f0ac1f/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011091646-bd070b6168be h1:m0haI4PRBJAkKYTI1NrFxMmBYyYfH3nUxsD8KE+SdnA=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011091646-bd070b6168be/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011093901-f91238aa614e h1:keVMOJ9WSrVunPQP6XQiedwnQO+LKtm+3AdU7M2k7Qs=
+jihulab.com/linksaas/proto-gen-go v0.0.0-20231011093901-f91238aa614e/go.mod h1:9We4+J02c9xG8RQQG44C1lms3wK0o7QDzDdlgceRe/s=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb h1:ApYc9WmXQmB3NvOI+ihuC9dXsrHat9iMwdp5mfOi184=
 jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb/go.mod h1:dN+PtduQ3WNSyB6RlbdiWpKLm0ROqGPJ4T07f8wRqqE=
 jihulab.com/linksaas/webhook v0.0.0-20230911015310-7985b89b4407 h1:RenZuRF/Spj/jni5mmaOldD0/WYietTOv4iCbDNBpdY=

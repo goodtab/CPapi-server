@@ -4,10 +4,12 @@ import (
 	"context"
 	"math"
 
+	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
@@ -21,6 +23,12 @@ func (up *UpToVer19) Exec(ctx context.Context) error {
 	}
 	for _, prj := range prjList {
 		err = up.processFs(ctx, prj)
+		if err != nil {
+			return err
+		}
+	}
+	for _, prj := range prjList {
+		err = up.fixCiCdToken(ctx, prj.ProjectId)
 		if err != nil {
 			return err
 		}
@@ -57,4 +65,21 @@ func (up *UpToVer19) processFs(ctx context.Context, projectItem *project_dao.Pro
 		return nil, nil
 	})
 	return err
+}
+
+func (up *UpToVer19) fixCiCdToken(ctx context.Context, projectId string) error {
+	exist, err := cicd_dao.TokenDao.Exist(ctx, projectId)
+	if err != nil {
+		return err
+	}
+	if !exist {
+		err = cicd_dao.TokenDao.Insert(ctx, &cicd_dao.TokenDbItem{
+			ProjectId: projectId,
+			Token:     uniuri.NewLenChars(64, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")),
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

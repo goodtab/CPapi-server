@@ -18,6 +18,7 @@ const (
 	_CACHE_PREFIX_CAPTCHA        = "captcha:"
 	_CACHE_PREFIX_DOC_EDIT       = "docedit:"
 	_CACHE_PREFIX_APP_TOKEN      = "apptoken:"
+	_CACHE_PREFIX_CICD_AGENT     = "cicdagent:"
 
 	CACHE_PREFIX_USER = "user:"
 )
@@ -50,15 +51,9 @@ type AppTokenDbItem struct {
 	UserId    string `json:"userId"`
 }
 
-type RobotDbItem struct {
-	RobotId       string   `json:"robotId"`
+type CiCdAgentDbItem struct {
+	AgentId       string   `json:"agentId"`
 	RandomStrList []string `json:"randomStrList"`
-}
-
-type ArtiFactContext struct {
-	ExecId       string `json:"execId"`
-	FsId         string `json:"fsId"`
-	MemberUserId string `json:"memberUserId"`
 }
 
 type _CacheDao struct {
@@ -251,4 +246,30 @@ func (db *_CacheDao) GetAppToken(ctx context.Context, appToken string) (*AppToke
 		return nil, false
 	}
 	return retItem, true
+}
+
+func (db *_CacheDao) SetCiCdAgent(ctx context.Context, dbItem *CiCdAgentDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return nil
+	}
+	return db.rdb.SetEX(ctx, _CACHE_PREFIX_CICD_AGENT+dbItem.AgentId, data, 10*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetCiCdAgent(ctx context.Context, agentId string) (*CiCdAgentDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_CICD_AGENT+agentId).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &CiCdAgentDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
+}
+
+func (db *_CacheDao) ExistCiCdAgent(ctx context.Context, agentId string) (bool, error) {
+	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_CICD_AGENT+agentId).Result()
+	return c > 0, err
 }

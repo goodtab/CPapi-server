@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-func GenRobotSign(randomStr, token string, timeStamp int64) string {
+func genSign(randomStr, token string, timeStamp int64) string {
 	//hex(sha256(randomStr+token+timeStamp))
 	content := fmt.Sprintf("%s%s%d", randomStr, token, timeStamp)
 	sum := sha256.Sum256([]byte(content))
@@ -13,5 +13,9 @@ func GenRobotSign(randomStr, token string, timeStamp int64) string {
 }
 
 func GenCrawlerSign(randomStr, token string, timeStamp int64) string {
-	return GenRobotSign(randomStr, token, timeStamp)
+	return genSign(randomStr, token, timeStamp)
+}
+
+func GenCiCdAgentSign(randomStr, token string, timeStamp int64) string {
+	return genSign(randomStr, token, timeStamp)
 }
