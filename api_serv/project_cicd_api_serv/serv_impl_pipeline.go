@@ -10,6 +10,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -417,9 +418,34 @@ func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	//获取成员信息
+	userIdList := []string{}
+	for _, pipeLineIndexItem := range pipeLineIndexItemList {
+		userIdList = append(userIdList, pipeLineIndexItem.CreateUserId)
+		userIdList = append(userIdList, pipeLineIndexItem.UpdateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
 	pipeLineList := []*project_cicd_api.SimplePipeLine{}
 	for _, pipeLineIndexItem := range pipeLineIndexItemList {
-		pipeLineList = append(pipeLineList, pipeLineIndexItem.ToSimplePipeLine())
+		pipeLine := pipeLineIndexItem.ToSimplePipeLine()
+		createUser, ok := userItemMap[pipeLineIndexItem.CreateUserId]
+		if ok {
+			pipeLine.CreateDisplayName = createUser.BasicInfo.DisplayName
+			pipeLine.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		updateUser, ok := userItemMap[pipeLineIndexItem.UpdateUserId]
+		if ok {
+			pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+			pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		pipeLineList = append(pipeLineList, pipeLine)
 	}
 	return &project_cicd_api.ListSimplePipeLineResponse{
 		Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_OK,
@@ -470,9 +496,31 @@ func (apiImpl *ProjectCiCdApiImpl) GetSimplePipeLine(ctx context.Context, req *p
 			PipeLine: emptyPipeLine,
 		}, nil
 	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{pipeLineIndexItem.CreateUserId, pipeLineIndexItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	pipeLine := pipeLineIndexItem.ToSimplePipeLine()
+	createUser, ok := userItemMap[pipeLineIndexItem.CreateUserId]
+	if ok {
+		pipeLine.CreateDisplayName = createUser.BasicInfo.DisplayName
+		pipeLine.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[pipeLineIndexItem.UpdateUserId]
+	if ok {
+		pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+
 	return &project_cicd_api.GetSimplePipeLineResponse{
 		Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_OK,
-		PipeLine: pipeLineIndexItem.ToSimplePipeLine(),
+		PipeLine: pipeLine,
 	}, nil
 }
 
@@ -536,9 +584,31 @@ func (apiImpl *ProjectCiCdApiImpl) GetPipeLine(ctx context.Context, req *project
 		}, nil
 	}
 
+	pipeLine := pipeLineDataItem.ToPipeLine(pipeLineIndexItem)
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{pipeLine.CreateUserId, pipeLine.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	createUser, ok := userItemMap[pipeLine.CreateUserId]
+	if ok {
+		pipeLine.CreateDisplayName = createUser.BasicInfo.DisplayName
+		pipeLine.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[pipeLine.UpdateUserId]
+	if ok {
+		pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+
 	return &project_cicd_api.GetPipeLineResponse{
 		Code:     project_cicd_api.GetPipeLineResponse_CODE_OK,
-		PipeLine: pipeLineDataItem.ToPipeLine(pipeLineIndexItem),
+		PipeLine: pipeLine,
 	}, nil
 }
 
