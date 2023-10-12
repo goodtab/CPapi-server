@@ -10,10 +10,16 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
+type PositionDbItem struct {
+	X int32 `bson:"x"`
+	Y int32 `bson:"y"`
+}
+
 type GitsourceJobDbItem struct {
-	JobId        string `bson:"jobId"`
-	CredentialId string `bson:"credentialId"`
-	GitUrl       string `bson:"gitUrl"`
+	JobId        string         `bson:"jobId"`
+	CredentialId string         `bson:"credentialId"`
+	GitUrl       string         `bson:"gitUrl"`
+	Position     PositionDbItem `bson:"position"`
 }
 
 type DockerJobDbItem struct {
@@ -45,6 +51,7 @@ type ExecJobDbItem struct {
 	JobType        uint32            `bson:"jobType"`
 	DependJobList  []string          `bson:"dependJobList"`
 	RunOnParamList []string          `bson:"runOnParamList"`
+	Position       PositionDbItem    `bson:"position"`
 	EnvList        []ExecEnvDbItem   `bson:"envList"`
 	DockerJob      *DockerJobDbItem  `bson:"dockerJob"`
 	ShellJob       *ShellJobDbItem   `bson:"shellJob"`
@@ -60,6 +67,7 @@ type PipeLineDbItem struct {
 	ExecJobList  []ExecJobDbItem    `bson:"execJobList"`
 	UpdateUserId string             `bson:"updateUserId"`
 	UpdateTime   int64              `bson:"updateTime"`
+	ExecCount    uint32             `bson:"execCount"`
 }
 
 func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_cicd_api.PipeLine {
@@ -71,6 +79,10 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 			JobId:        item.GitsourceJob.JobId,
 			CredentialId: item.GitsourceJob.CredentialId,
 			GitUrl:       item.GitsourceJob.GitUrl,
+			Position: &project_cicd_api.Position{
+				X: item.GitsourceJob.Position.X,
+				Y: item.GitsourceJob.Position.Y,
+			},
 		},
 		ExecJobList:  []*project_cicd_api.ExecJob{},
 		CreateUserId: indexItem.CreateUserId,
@@ -83,6 +95,7 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 			ExecForAll:            indexItem.PipeLinePerm.ExecForAll,
 			ExtraExecUserIdList:   indexItem.PipeLinePerm.ExtraExecUserIdList,
 		},
+		ExecCount: item.ExecCount,
 	}
 	for _, jobItem := range item.ExecJobList {
 		envList := []*project_cicd_api.ExecEnv{}
@@ -99,6 +112,10 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 			DependJobList:  jobItem.DependJobList,
 			RunOnParamList: jobItem.RunOnParamList,
 			EnvList:        envList,
+			Position: &project_cicd_api.Position{
+				X: jobItem.Position.X,
+				Y: jobItem.Position.Y,
+			},
 		}
 		if jobItem.JobType == uint32(project_cicd_api.JOB_TYPE_JOB_TYPE_DOCKER) {
 			job.Job = &project_cicd_api.ExecJob_DockerJob{
@@ -189,5 +206,11 @@ func (db *_PipeLineDataDao) ListById(ctx context.Context, idWithTimeList []*Pipe
 
 func (db *_PipeLineDataDao) RemoveByPipeLine(ctx context.Context, pipeLineId string) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"pipeLineId": pipeLineId})
+	return err
+}
+
+func (db *_PipeLineDataDao) RemoveNoExec(ctx context.Context, idWithTime *PipeLineIdWithTime) error {
+	dataId := db.genDataId(idWithTime.PipeLineId, idWithTime.UpdateTime)
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": dataId, "pipeLineId": idWithTime.PipeLineId, "execCount": 0})
 	return err
 }

@@ -93,10 +93,15 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 				JobId:        req.GitsourceJob.JobId,
 				CredentialId: req.GitsourceJob.CredentialId,
 				GitUrl:       req.GitsourceJob.GitUrl,
+				Position: cicd_dao.PositionDbItem{
+					X: req.GitsourceJob.Position.X,
+					Y: req.GitsourceJob.Position.Y,
+				},
 			},
 			ExecJobList:  apiImpl.convertExecJobList(req.ExecJobList),
 			UpdateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
+			ExecCount:    0,
 		})
 		if err != nil {
 			return nil, err
@@ -157,6 +162,10 @@ func (apiImpl *ProjectCiCdApiImpl) convertExecJobList(execJobList []*project_cic
 			DockerJob:      dockerJob,
 			ShellJob:       shellJob,
 			ServiceJob:     serviceJob,
+			Position: cicd_dao.PositionDbItem{
+				X: execJob.Position.X,
+				Y: execJob.Position.Y,
+			},
 		})
 	}
 	return execJobItemList
@@ -243,6 +252,13 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
+		err = cicd_dao.PipeLineDataDao.RemoveNoExec(sessCtx, &cicd_dao.PipeLineIdWithTime{
+			PipeLineId: req.PipeLineId,
+			UpdateTime: pipeLineIndexItem.UpdateTime,
+		})
+		if err != nil {
+			return nil, err
+		}
 		err = cicd_dao.PipeLineDataDao.Insert(sessCtx, &cicd_dao.PipeLineDbItem{
 			PipeLineId:   req.PipeLineId,
 			PipeLineName: req.PipeLineName,
@@ -251,10 +267,15 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 				JobId:        req.GitsourceJob.JobId,
 				CredentialId: req.GitsourceJob.CredentialId,
 				GitUrl:       req.GitsourceJob.GitUrl,
+				Position: cicd_dao.PositionDbItem{
+					X: req.GitsourceJob.Position.X,
+					Y: req.GitsourceJob.Position.Y,
+				},
 			},
 			ExecJobList:  apiImpl.convertExecJobList(req.ExecJobList),
 			UpdateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
+			ExecCount:    0,
 		})
 		if err != nil {
 			return nil, err
