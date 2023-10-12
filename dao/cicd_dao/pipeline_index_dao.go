@@ -6,7 +6,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
@@ -20,33 +19,10 @@ type PipeLinePermDbItem struct {
 type PipeLineIndexDbItem struct {
 	PipeLineId   string             `bson:"_id"`
 	ProjectId    string             `bson:"projectId"`
-	PipeLineName string             `bson:"pipeLineName"`
-	PlatForm     uint32             `bson:"platForm"`
-	GitUrl       string             `bson:"gitUrl"`
 	CreateUserId string             `bson:"createUserId"`
 	CreateTime   int64              `bson:"createTime"`
-	UpdateUserId string             `bson:"updateUserId"`
 	UpdateTime   int64              `bson:"updateTime"`
 	PipeLinePerm PipeLinePermDbItem `bson:"pipeLinePerm"`
-}
-
-func (item *PipeLineIndexDbItem) ToSimplePipeLine() *project_cicd_api.SimplePipeLine {
-	return &project_cicd_api.SimplePipeLine{
-		PipeLineId:   item.PipeLineId,
-		PipeLineName: item.PipeLineName,
-		PlatForm:     project_cicd_api.PLATFORM_TYPE(item.PlatForm),
-		GitUrl:       item.GitUrl,
-		CreateUserId: item.CreateUserId,
-		CreateTime:   item.CreateTime,
-		UpdateUserId: item.UpdateUserId,
-		UpdateTime:   item.UpdateTime,
-		PipeLinePerm: &project_cicd_api.PipeLinePerm{
-			UpdateForAll:          item.PipeLinePerm.UpdateForAll,
-			ExtraUpdateUserIdList: item.PipeLinePerm.ExtraUpdateUserIdList,
-			ExecForAll:            item.PipeLinePerm.ExecForAll,
-			ExtraExecUserIdList:   item.PipeLinePerm.ExtraExecUserIdList,
-		},
-	}
 }
 
 type _PipeLineIndexDao struct {
@@ -100,11 +76,8 @@ func (db *_PipeLineIndexDao) List(ctx context.Context, projectId string, offset,
 	return retList, err
 }
 
-func (db *_PipeLineIndexDao) Update(ctx context.Context, projectId, pipeLineId, pipeLineName, gitUrl string, platForm uint32, updateUserId string, updateTime int64) error {
+func (db *_PipeLineIndexDao) Update(ctx context.Context, projectId, pipeLineId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": pipeLineId}, bson.M{"$set": bson.M{
-		"pipeLineName": pipeLineName,
-		"platForm":     platForm,
-		"gitUrl":       gitUrl,
 		"updateUserId": updateUserId,
 		"updateTime":   updateTime,
 	}})

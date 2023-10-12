@@ -71,12 +71,8 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 		err = cicd_dao.PipeLineIndexDao.Insert(sessCtx, &cicd_dao.PipeLineIndexDbItem{
 			PipeLineId:   pipeLineId,
 			ProjectId:    req.ProjectId,
-			PipeLineName: req.PipeLineName,
-			PlatForm:     uint32(req.PlatForm),
-			GitUrl:       req.GitsourceJob.GitUrl,
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
-			UpdateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
 			PipeLinePerm: cicd_dao.PipeLinePermDbItem{
 				UpdateForAll:          false,
@@ -243,7 +239,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = cicd_dao.PipeLineIndexDao.Update(sessCtx, req.ProjectId, req.PipeLineId, req.PipeLineName, req.GitsourceJob.GitUrl, uint32(req.PlatForm), sessionItem.UserId, nowTime)
+		err = cicd_dao.PipeLineIndexDao.Update(sessCtx, req.ProjectId, req.PipeLineId, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -381,13 +377,13 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePerm(ctx context.Context, req *
 	return ret.(*project_cicd_api.UpdatePipeLinePermResponse), nil
 }
 
-func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *project_cicd_api.ListSimplePipeLineRequest) (*project_cicd_api.ListSimplePipeLineResponse, error) {
-	emptyList := []*project_cicd_api.SimplePipeLine{}
+func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *project_cicd_api.ListPipeLineRequest) (*project_cicd_api.ListPipeLineResponse, error) {
+	emptyList := []*project_cicd_api.PipeLine{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_cicd_api.ListSimplePipeLineResponse{
-			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_WRONG_SESSION,
+		return &project_cicd_api.ListPipeLineResponse{
+			Code:         project_cicd_api.ListPipeLineResponse_CODE_WRONG_SESSION,
 			ErrMsg:       "会话不存在",
 			PipeLineList: emptyList,
 		}, nil
@@ -395,14 +391,14 @@ func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *
 	//检查权限
 	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_cicd_api.ListSimplePipeLineResponse{
-			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_NO_PROJECT,
+		return &project_cicd_api.ListPipeLineResponse{
+			Code:         project_cicd_api.ListPipeLineResponse_CODE_NO_PROJECT,
 			ErrMsg:       "项目不存在",
 			PipeLineList: emptyList,
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_cicd_api.ListSimplePipeLineResponse{
-			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_NO_PERMISSION,
+		return &project_cicd_api.ListPipeLineResponse{
+			Code:         project_cicd_api.ListPipeLineResponse_CODE_NO_PERMISSION,
 			ErrMsg:       "没有权限",
 			PipeLineList: emptyList,
 		}, nil
@@ -418,11 +414,34 @@ func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	idWithTimeList := []*cicd_dao.PipeLineIdWithTime{}
+	for _, pipeLineIndexItem := range pipeLineIndexItemList {
+		idWithTimeList = append(idWithTimeList, &cicd_dao.PipeLineIdWithTime{
+			PipeLineId: pipeLineIndexItem.PipeLineId,
+			UpdateTime: pipeLineIndexItem.UpdateTime,
+		})
+	}
+	pipeLineDataItemList, err := cicd_dao.PipeLineDataDao.ListById(ctx, idWithTimeList)
+	if err != nil {
+		return nil, err
+	}
+	pipeLineDataItemMap := map[string]*cicd_dao.PipeLineDbItem{}
+	for _, pipeLineDataItem := range pipeLineDataItemList {
+		pipeLineDataItemMap[pipeLineDataItem.PipeLineId] = pipeLineDataItem
+	}
+	pipeLineList := []*project_cicd_api.PipeLine{}
+	for _, pipeLineIndexItem := range pipeLineIndexItemList {
+		pipeLineDataItem, ok := pipeLineDataItemMap[pipeLineIndexItem.PipeLineId]
+		if !ok {
+			continue
+		}
+		pipeLineList = append(pipeLineList, pipeLineDataItem.ToPipeLine(pipeLineIndexItem))
+	}
 	//获取成员信息
 	userIdList := []string{}
-	for _, pipeLineIndexItem := range pipeLineIndexItemList {
-		userIdList = append(userIdList, pipeLineIndexItem.CreateUserId)
-		userIdList = append(userIdList, pipeLineIndexItem.UpdateUserId)
+	for _, pipeLine := range pipeLineList {
+		userIdList = append(userIdList, pipeLine.CreateUserId)
+		userIdList = append(userIdList, pipeLine.UpdateUserId)
 	}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
@@ -432,95 +451,22 @@ func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
-	pipeLineList := []*project_cicd_api.SimplePipeLine{}
-	for _, pipeLineIndexItem := range pipeLineIndexItemList {
-		pipeLine := pipeLineIndexItem.ToSimplePipeLine()
-		createUser, ok := userItemMap[pipeLineIndexItem.CreateUserId]
+	for _, pipeLine := range pipeLineList {
+		createUser, ok := userItemMap[pipeLine.CreateUserId]
 		if ok {
 			pipeLine.CreateDisplayName = createUser.BasicInfo.DisplayName
 			pipeLine.CreateLogoUri = createUser.BasicInfo.LogoUri
 		}
-		updateUser, ok := userItemMap[pipeLineIndexItem.UpdateUserId]
+		updateUser, ok := userItemMap[pipeLine.UpdateUserId]
 		if ok {
 			pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
-		pipeLineList = append(pipeLineList, pipeLine)
 	}
-	return &project_cicd_api.ListSimplePipeLineResponse{
-		Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_OK,
+	return &project_cicd_api.ListPipeLineResponse{
+		Code:         project_cicd_api.ListPipeLineResponse_CODE_OK,
 		TotalCount:   count,
 		PipeLineList: pipeLineList,
-	}, nil
-}
-
-func (apiImpl *ProjectCiCdApiImpl) GetSimplePipeLine(ctx context.Context, req *project_cicd_api.GetSimplePipeLineRequest) (*project_cicd_api.GetSimplePipeLineResponse, error) {
-	emptyPipeLine := &project_cicd_api.SimplePipeLine{
-		PipeLinePerm: &project_cicd_api.PipeLinePerm{
-			ExtraUpdateUserIdList: []string{},
-			ExtraExecUserIdList:   []string{},
-		},
-	}
-
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_cicd_api.GetSimplePipeLineResponse{
-			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_WRONG_SESSION,
-			ErrMsg:   "会话不存在",
-			PipeLine: emptyPipeLine,
-		}, nil
-	}
-	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_cicd_api.GetSimplePipeLineResponse{
-			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PROJECT,
-			ErrMsg:   "项目不存在",
-			PipeLine: emptyPipeLine,
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_cicd_api.GetSimplePipeLineResponse{
-			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PERMISSION,
-			ErrMsg:   "没有权限",
-			PipeLine: emptyPipeLine,
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	pipeLineIndexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
-	if err != nil {
-		return &project_cicd_api.GetSimplePipeLineResponse{
-			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PIPELINE,
-			ErrMsg:   "流水线不存在",
-			PipeLine: emptyPipeLine,
-		}, nil
-	}
-	//获取用户信息
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{pipeLineIndexItem.CreateUserId, pipeLineIndexItem.UpdateUserId})
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
-
-	pipeLine := pipeLineIndexItem.ToSimplePipeLine()
-	createUser, ok := userItemMap[pipeLineIndexItem.CreateUserId]
-	if ok {
-		pipeLine.CreateDisplayName = createUser.BasicInfo.DisplayName
-		pipeLine.CreateLogoUri = createUser.BasicInfo.LogoUri
-	}
-	updateUser, ok := userItemMap[pipeLineIndexItem.UpdateUserId]
-	if ok {
-		pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
-		pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
-	}
-
-	return &project_cicd_api.GetSimplePipeLineResponse{
-		Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_OK,
-		PipeLine: pipeLine,
 	}, nil
 }
 
