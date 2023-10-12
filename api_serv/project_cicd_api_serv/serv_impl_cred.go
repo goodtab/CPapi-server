@@ -128,8 +128,7 @@ func (apiImpl *ProjectCiCdApiImpl) ListCredential(ctx context.Context, req *proj
 		credList = append(credList, credItem.ToSimpleCredential())
 	}
 	return &project_cicd_api.ListCredentialResponse{
-		Code:           project_cicd_api.ListCredentialResponse_CODE_NO_PERMISSION,
-		ErrMsg:         "没有权限",
+		Code:           project_cicd_api.ListCredentialResponse_CODE_OK,
 		CredentialList: credList,
 	}, nil
 }
