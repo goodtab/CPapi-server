@@ -380,13 +380,13 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePerm(ctx context.Context, req *
 	return ret.(*project_cicd_api.UpdatePipeLinePermResponse), nil
 }
 
-func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *project_cicd_api.ListPipeLineRequest) (*project_cicd_api.ListPipeLineResponse, error) {
+func (apiImpl *ProjectCiCdApiImpl) ListSimplePipeLine(ctx context.Context, req *project_cicd_api.ListSimplePipeLineRequest) (*project_cicd_api.ListSimplePipeLineResponse, error) {
 	emptyList := []*project_cicd_api.SimplePipeLine{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_cicd_api.ListPipeLineResponse{
-			Code:         project_cicd_api.ListPipeLineResponse_CODE_WRONG_SESSION,
+		return &project_cicd_api.ListSimplePipeLineResponse{
+			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_WRONG_SESSION,
 			ErrMsg:       "会话不存在",
 			PipeLineList: emptyList,
 		}, nil
@@ -394,14 +394,14 @@ func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *projec
 	//检查权限
 	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_cicd_api.ListPipeLineResponse{
-			Code:         project_cicd_api.ListPipeLineResponse_CODE_NO_PROJECT,
+		return &project_cicd_api.ListSimplePipeLineResponse{
+			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_NO_PROJECT,
 			ErrMsg:       "项目不存在",
 			PipeLineList: emptyList,
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_cicd_api.ListPipeLineResponse{
-			Code:         project_cicd_api.ListPipeLineResponse_CODE_NO_PERMISSION,
+		return &project_cicd_api.ListSimplePipeLineResponse{
+			Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_NO_PERMISSION,
 			ErrMsg:       "没有权限",
 			PipeLineList: emptyList,
 		}, nil
@@ -421,10 +421,58 @@ func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *projec
 	for _, pipeLineIndexItem := range pipeLineIndexItemList {
 		pipeLineList = append(pipeLineList, pipeLineIndexItem.ToSimplePipeLine())
 	}
-	return &project_cicd_api.ListPipeLineResponse{
-		Code:         project_cicd_api.ListPipeLineResponse_CODE_OK,
+	return &project_cicd_api.ListSimplePipeLineResponse{
+		Code:         project_cicd_api.ListSimplePipeLineResponse_CODE_OK,
 		TotalCount:   count,
 		PipeLineList: pipeLineList,
+	}, nil
+}
+
+func (apiImpl *ProjectCiCdApiImpl) GetSimplePipeLine(ctx context.Context, req *project_cicd_api.GetSimplePipeLineRequest) (*project_cicd_api.GetSimplePipeLineResponse, error) {
+	emptyPipeLine := &project_cicd_api.SimplePipeLine{
+		PipeLinePerm: &project_cicd_api.PipeLinePerm{
+			ExtraUpdateUserIdList: []string{},
+			ExtraExecUserIdList:   []string{},
+		},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_cicd_api.GetSimplePipeLineResponse{
+			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			PipeLine: emptyPipeLine,
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_cicd_api.GetSimplePipeLineResponse{
+			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			PipeLine: emptyPipeLine,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_cicd_api.GetSimplePipeLineResponse{
+			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			PipeLine: emptyPipeLine,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	pipeLineIndexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.GetSimplePipeLineResponse{
+			Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_NO_PIPELINE,
+			ErrMsg:   "流水线不存在",
+			PipeLine: emptyPipeLine,
+		}, nil
+	}
+	return &project_cicd_api.GetSimplePipeLineResponse{
+		Code:     project_cicd_api.GetSimplePipeLineResponse_CODE_OK,
+		PipeLine: pipeLineIndexItem.ToSimplePipeLine(),
 	}, nil
 }
 
