@@ -124,6 +124,7 @@ func (apiImpl *ProjectCiCdApiImpl) convertExecJobList(execJobList []*project_cic
 		envList := []cicd_dao.ExecEnvDbItem{}
 		for _, env := range execJob.EnvList {
 			envList = append(envList, cicd_dao.ExecEnvDbItem{
+				EnvId: env.EnvId,
 				Name:  env.Name,
 				Value: env.Value,
 			})

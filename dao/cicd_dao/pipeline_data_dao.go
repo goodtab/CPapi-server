@@ -42,6 +42,7 @@ type ServiceJobDbItem struct {
 }
 
 type ExecEnvDbItem struct {
+	EnvId string `bson:"envId"`
 	Name  string `bson:"name"`
 	Value string `bson:"value"`
 }
@@ -104,6 +105,7 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 		envList := []*project_cicd_api.ExecEnv{}
 		for _, envItem := range jobItem.EnvList {
 			envList = append(envList, &project_cicd_api.ExecEnv{
+				EnvId: envItem.EnvId,
 				Name:  envItem.Name,
 				Value: envItem.Value,
 			})
