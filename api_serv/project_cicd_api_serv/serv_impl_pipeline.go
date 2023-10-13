@@ -273,6 +273,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 					X: req.GitsourceJob.Position.X,
 					Y: req.GitsourceJob.Position.Y,
 				},
+				Timeout: req.GitsourceJob.Timeout,
 			},
 			ExecJobList:  apiImpl.convertExecJobList(req.ExecJobList),
 			UpdateUserId: sessionItem.UserId,
