@@ -20,6 +20,7 @@ type GitsourceJobDbItem struct {
 	CredentialId string         `bson:"credentialId"`
 	GitUrl       string         `bson:"gitUrl"`
 	Position     PositionDbItem `bson:"position"`
+	Timeout      uint32         `bson:"timeout"`
 }
 
 type DockerJobDbItem struct {
@@ -52,6 +53,7 @@ type ExecJobDbItem struct {
 	DependJobList  []string          `bson:"dependJobList"`
 	RunOnParamList []string          `bson:"runOnParamList"`
 	Position       PositionDbItem    `bson:"position"`
+	Timeout        uint32            `bson:"timeout"`
 	EnvList        []ExecEnvDbItem   `bson:"envList"`
 	DockerJob      *DockerJobDbItem  `bson:"dockerJob"`
 	ShellJob       *ShellJobDbItem   `bson:"shellJob"`
@@ -83,6 +85,7 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 				X: item.GitsourceJob.Position.X,
 				Y: item.GitsourceJob.Position.Y,
 			},
+			Timeout: item.GitsourceJob.Timeout,
 		},
 		ExecJobList:  []*project_cicd_api.ExecJob{},
 		CreateUserId: indexItem.CreateUserId,
@@ -116,6 +119,7 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 				X: jobItem.Position.X,
 				Y: jobItem.Position.Y,
 			},
+			Timeout: jobItem.Timeout,
 		}
 		if jobItem.JobType == uint32(project_cicd_api.JOB_TYPE_JOB_TYPE_DOCKER) {
 			job.Job = &project_cicd_api.ExecJob_DockerJob{

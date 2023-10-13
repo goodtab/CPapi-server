@@ -97,6 +97,7 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 					X: req.GitsourceJob.Position.X,
 					Y: req.GitsourceJob.Position.Y,
 				},
+				Timeout: req.GitsourceJob.Timeout,
 			},
 			ExecJobList:  apiImpl.convertExecJobList(req.ExecJobList),
 			UpdateUserId: sessionItem.UserId,
@@ -166,6 +167,7 @@ func (apiImpl *ProjectCiCdApiImpl) convertExecJobList(execJobList []*project_cic
 				X: execJob.Position.X,
 				Y: execJob.Position.Y,
 			},
+			Timeout: execJob.Timeout,
 		})
 	}
 	return execJobItemList
