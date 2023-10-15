@@ -71,6 +71,8 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 		err = cicd_dao.PipeLineIndexDao.Insert(sessCtx, &cicd_dao.PipeLineIndexDbItem{
 			PipeLineId:   pipeLineId,
 			ProjectId:    req.ProjectId,
+			PipeLineName: req.PipeLineName,
+			PlatForm:     uint32(req.PlatForm),
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
 			UpdateTime:   nowTime,
@@ -86,9 +88,7 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 		}
 
 		err = cicd_dao.PipeLineDataDao.Insert(sessCtx, &cicd_dao.PipeLineDbItem{
-			PipeLineId:   pipeLineId,
-			PipeLineName: req.PipeLineName,
-			PlatForm:     uint32(req.PlatForm),
+			PipeLineId: pipeLineId,
 			GitsourceJob: cicd_dao.GitsourceJobDbItem{
 				JobId:        req.GitsourceJob.JobId,
 				CredentialId: req.GitsourceJob.CredentialId,
@@ -174,24 +174,24 @@ func (apiImpl *ProjectCiCdApiImpl) convertExecJobList(execJobList []*project_cic
 	return execJobItemList
 }
 
-func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *project_cicd_api.UpdatePipeLineRequest) (*project_cicd_api.UpdatePipeLineResponse, error) {
+func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLineJob(ctx context.Context, req *project_cicd_api.UpdatePipeLineJobRequest) (*project_cicd_api.UpdatePipeLineJobResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code:   project_cicd_api.UpdatePipeLineResponse_CODE_WRONG_SESSION,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	//检查权限
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code:   project_cicd_api.UpdatePipeLineResponse_CODE_NO_PROJECT,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_NO_PROJECT,
 			ErrMsg: "项目不存在",
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code:   project_cicd_api.UpdatePipeLineResponse_CODE_NO_PERMISSION,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	} else if err != nil {
@@ -204,8 +204,8 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 
 	pipeLineIndexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
 	if err != nil {
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code:   project_cicd_api.UpdatePipeLineResponse_CODE_NO_PIPELINE,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_NO_PIPELINE,
 			ErrMsg: "流水线不存在",
 		}, nil
 	}
@@ -223,8 +223,8 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 		}
 	}
 	if !hasPerm {
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code:   project_cicd_api.UpdatePipeLineResponse_CODE_NO_PERMISSION,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -235,8 +235,8 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 			return nil, err
 		}
 		if !exist {
-			return &project_cicd_api.UpdatePipeLineResponse{
-				Code:   project_cicd_api.UpdatePipeLineResponse_CODE_NO_CREDENTIAL,
+			return &project_cicd_api.UpdatePipeLineJobResponse{
+				Code:   project_cicd_api.UpdatePipeLineJobResponse_CODE_NO_CREDENTIAL,
 				ErrMsg: "访问凭证不存在",
 			}, nil
 		}
@@ -251,7 +251,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = cicd_dao.PipeLineIndexDao.Update(sessCtx, req.ProjectId, req.PipeLineId, sessionItem.UserId, nowTime)
+		err = cicd_dao.PipeLineIndexDao.UpdateTime(sessCtx, req.ProjectId, req.PipeLineId, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -263,9 +263,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 			return nil, err
 		}
 		err = cicd_dao.PipeLineDataDao.Insert(sessCtx, &cicd_dao.PipeLineDbItem{
-			PipeLineId:   req.PipeLineId,
-			PipeLineName: req.PipeLineName,
-			PlatForm:     uint32(req.PlatForm),
+			PipeLineId: req.PipeLineId,
 			GitsourceJob: cicd_dao.GitsourceJobDbItem{
 				JobId:        req.GitsourceJob.JobId,
 				CredentialId: req.GitsourceJob.CredentialId,
@@ -284,14 +282,166 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLine(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
-		return &project_cicd_api.UpdatePipeLineResponse{
-			Code: project_cicd_api.UpdatePipeLineResponse_CODE_OK,
+		return &project_cicd_api.UpdatePipeLineJobResponse{
+			Code: project_cicd_api.UpdatePipeLineJobResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_cicd_api.UpdatePipeLineResponse), nil
+	return ret.(*project_cicd_api.UpdatePipeLineJobResponse), nil
+}
+
+func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLineName(ctx context.Context, req *project_cicd_api.UpdatePipeLineNameRequest) (*project_cicd_api.UpdatePipeLineNameResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code:   project_cicd_api.UpdatePipeLineNameResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code:   project_cicd_api.UpdatePipeLineNameResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code:   project_cicd_api.UpdatePipeLineNameResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	hasPerm := false
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		hasPerm = true
+	}
+
+	pipeLineIndexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code:   project_cicd_api.UpdatePipeLineNameResponse_CODE_NO_PIPELINE,
+			ErrMsg: "流水线不存在",
+		}, nil
+	}
+	if !hasPerm {
+		if pipeLineIndexItem.PipeLinePerm.UpdateForAll {
+			hasPerm = true
+		}
+	}
+	if !hasPerm {
+		for _, userId := range pipeLineIndexItem.PipeLinePerm.ExtraUpdateUserIdList {
+			if userId == sessionItem.UserId {
+				hasPerm = true
+				break
+			}
+		}
+	}
+	if !hasPerm {
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code:   project_cicd_api.UpdatePipeLineNameResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = cicd_dao.PipeLineIndexDao.UpdateName(sessCtx, req.ProjectId, req.PipeLineId, req.PipeLineName, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_cicd_api.UpdatePipeLineNameResponse{
+			Code: project_cicd_api.UpdatePipeLineNameResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_cicd_api.UpdatePipeLineNameResponse), nil
+}
+
+func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePlatForm(ctx context.Context, req *project_cicd_api.UpdatePipeLinePlatFormRequest) (*project_cicd_api.UpdatePipeLinePlatFormResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code:   project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code:   project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code:   project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	hasPerm := false
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		hasPerm = true
+	}
+
+	pipeLineIndexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code:   project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_NO_PIPELINE,
+			ErrMsg: "流水线不存在",
+		}, nil
+	}
+	if !hasPerm {
+		if pipeLineIndexItem.PipeLinePerm.UpdateForAll {
+			hasPerm = true
+		}
+	}
+	if !hasPerm {
+		for _, userId := range pipeLineIndexItem.PipeLinePerm.ExtraUpdateUserIdList {
+			if userId == sessionItem.UserId {
+				hasPerm = true
+				break
+			}
+		}
+	}
+	if !hasPerm {
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code:   project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = cicd_dao.PipeLineIndexDao.UpdatePlatForm(sessCtx, req.ProjectId, req.PipeLineId, uint32(req.PlatFormType), sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_cicd_api.UpdatePipeLinePlatFormResponse{
+			Code: project_cicd_api.UpdatePipeLinePlatFormResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_cicd_api.UpdatePipeLinePlatFormResponse), nil
 }
 
 func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePerm(ctx context.Context, req *project_cicd_api.UpdatePipeLinePermRequest) (*project_cicd_api.UpdatePipeLinePermResponse, error) {
@@ -388,7 +538,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePerm(ctx context.Context, req *
 			ExtraUpdateUserIdList: req.PipeLinePerm.ExtraUpdateUserIdList,
 			ExecForAll:            req.PipeLinePerm.ExecForAll,
 			ExtraExecUserIdList:   req.PipeLinePerm.ExtraExecUserIdList,
-		})
+		}, sessionItem.UserId)
 		if err != nil {
 			return nil, err
 		}
@@ -620,7 +770,11 @@ func (apiImpl *ProjectCiCdApiImpl) RemovePipeLine(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//TODO 删除执行结果
+		//删除执行结果
+		err = cicd_dao.ExecResultDao.RemoveByPipeLine(sessCtx, req.ProjectId, req.PipeLineId)
+		if err != nil {
+			return nil, err
+		}
 		err = cicd_dao.PipeLineIndexDao.Remove(sessCtx, req.ProjectId, req.PipeLineId)
 		if err != nil {
 			return nil, err

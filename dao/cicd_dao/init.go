@@ -2,14 +2,15 @@ package cicd_dao
 
 import "go.mongodb.org/mongo-driver/mongo"
 
-var AgentDao *_AgentDao
+var RunnerDao *_RunnerDao
 var TokenDao *_TokenDao
 var CredDao *_CredDao
 var PipeLineIndexDao *_PipeLineIndexDao
 var PipeLineDataDao *_PipeLineDataDao
+var ExecResultDao *_ExecResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
-	AgentDao, err = newAgentDao(mgoDb)
+	RunnerDao, err = newRunnerDao(mgoDb)
 	if err != nil {
 		return
 	}
@@ -29,6 +30,9 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
+	ExecResultDao, err = newExecResultDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }

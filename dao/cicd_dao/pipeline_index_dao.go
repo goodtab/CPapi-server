@@ -19,6 +19,8 @@ type PipeLinePermDbItem struct {
 type PipeLineIndexDbItem struct {
 	PipeLineId   string             `bson:"_id"`
 	ProjectId    string             `bson:"projectId"`
+	PipeLineName string             `bson:"pipeLineName"`
+	PlatForm     uint32             `bson:"platForm"`
 	CreateUserId string             `bson:"createUserId"`
 	CreateTime   int64              `bson:"createTime"`
 	UpdateTime   int64              `bson:"updateTime"`
@@ -76,7 +78,17 @@ func (db *_PipeLineIndexDao) List(ctx context.Context, projectId string, offset,
 	return retList, err
 }
 
-func (db *_PipeLineIndexDao) Update(ctx context.Context, projectId, pipeLineId, updateUserId string, updateTime int64) error {
+func (db *_PipeLineIndexDao) ListById(ctx context.Context, projectId string, pipeLineIdList []string) ([]*PipeLineIndexDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "_id": bson.M{"$in": pipeLineIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*PipeLineIndexDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_PipeLineIndexDao) UpdateTime(ctx context.Context, projectId, pipeLineId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": pipeLineId}, bson.M{"$set": bson.M{
 		"updateUserId": updateUserId,
 		"updateTime":   updateTime,
@@ -84,10 +96,29 @@ func (db *_PipeLineIndexDao) Update(ctx context.Context, projectId, pipeLineId, 
 	return err
 }
 
-func (db *_PipeLineIndexDao) UpdatePerm(ctx context.Context, projectId, pipeLineId string, dbItem *PipeLinePermDbItem) error {
+func (db *_PipeLineIndexDao) UpdatePerm(ctx context.Context, projectId, pipeLineId string, dbItem *PipeLinePermDbItem, updateUserId string) error {
 	//千万不要更新updateTime属性
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": pipeLineId}, bson.M{"$set": bson.M{
 		"pipeLinePerm": dbItem,
+		"updateUserId": updateUserId,
+	}})
+	return err
+}
+
+func (db *_PipeLineIndexDao) UpdateName(ctx context.Context, projectId, pipeLineId, pipeLineName, updateUserId string) error {
+	//千万不要更新updateTime属性
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": pipeLineId}, bson.M{"$set": bson.M{
+		"pipeLineName": pipeLineName,
+		"updateUserId": updateUserId,
+	}})
+	return err
+}
+
+func (db *_PipeLineIndexDao) UpdatePlatForm(ctx context.Context, projectId, pipeLineId string, platForm uint32, updateUserId string) error {
+	//千万不要更新updateTime属性
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": pipeLineId}, bson.M{"$set": bson.M{
+		"platForm":     platForm,
+		"updateUserId": updateUserId,
 	}})
 	return err
 }

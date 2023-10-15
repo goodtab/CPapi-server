@@ -64,8 +64,6 @@ type ExecJobDbItem struct {
 type PipeLineDbItem struct {
 	DataId       string             `bson:"_id"`
 	PipeLineId   string             `bson:"pipeLineId"`
-	PipeLineName string             `bson:"pipeLineName"`
-	PlatForm     uint32             `bson:"platForm"`
 	GitsourceJob GitsourceJobDbItem `bson:"gitsourceJob"`
 	ExecJobList  []ExecJobDbItem    `bson:"execJobList"`
 	UpdateUserId string             `bson:"updateUserId"`
@@ -76,8 +74,8 @@ type PipeLineDbItem struct {
 func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_cicd_api.PipeLine {
 	ret := &project_cicd_api.PipeLine{
 		PipeLineId:   item.PipeLineId,
-		PipeLineName: item.PipeLineName,
-		PlatForm:     project_cicd_api.PLATFORM_TYPE(item.PlatForm),
+		PipeLineName: indexItem.PipeLineName,
+		PlatForm:     project_cicd_api.PLATFORM_TYPE(indexItem.PlatForm),
 		GitsourceJob: &project_cicd_api.GitsourceJob{
 			JobId:        item.GitsourceJob.JobId,
 			CredentialId: item.GitsourceJob.CredentialId,
@@ -218,5 +216,11 @@ func (db *_PipeLineDataDao) RemoveByPipeLine(ctx context.Context, pipeLineId str
 func (db *_PipeLineDataDao) RemoveNoExec(ctx context.Context, idWithTime *PipeLineIdWithTime) error {
 	dataId := db.genDataId(idWithTime.PipeLineId, idWithTime.UpdateTime)
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": dataId, "pipeLineId": idWithTime.PipeLineId, "execCount": 0})
+	return err
+}
+
+func (db *_PipeLineDataDao) IncExecCount(ctx context.Context, idWithTime *PipeLineIdWithTime) error {
+	dataId := db.genDataId(idWithTime.PipeLineId, idWithTime.UpdateTime)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dataId, "pipeLineId": idWithTime.PipeLineId}, bson.M{"$inc": bson.M{"execCount": 1}})
 	return err
 }

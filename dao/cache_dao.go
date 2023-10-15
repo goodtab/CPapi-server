@@ -18,7 +18,7 @@ const (
 	_CACHE_PREFIX_CAPTCHA        = "captcha:"
 	_CACHE_PREFIX_DOC_EDIT       = "docedit:"
 	_CACHE_PREFIX_APP_TOKEN      = "apptoken:"
-	_CACHE_PREFIX_CICD_AGENT     = "cicdagent:"
+	_CACHE_PREFIX_CICD_RUNNER    = "cicdrunner:"
 
 	CACHE_PREFIX_USER = "user:"
 )
@@ -51,8 +51,8 @@ type AppTokenDbItem struct {
 	UserId    string `json:"userId"`
 }
 
-type CiCdAgentDbItem struct {
-	AgentId       string   `json:"agentId"`
+type CiCdRunnerDbItem struct {
+	RunnerId      string   `json:"runnerId"`
 	RandomStrList []string `json:"randomStrList"`
 }
 
@@ -248,20 +248,20 @@ func (db *_CacheDao) GetAppToken(ctx context.Context, appToken string) (*AppToke
 	return retItem, true
 }
 
-func (db *_CacheDao) SetCiCdAgent(ctx context.Context, dbItem *CiCdAgentDbItem) error {
+func (db *_CacheDao) SetCiCdRunner(ctx context.Context, dbItem *CiCdRunnerDbItem) error {
 	data, err := json.Marshal(dbItem)
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_CICD_AGENT+dbItem.AgentId, data, 10*time.Minute).Err()
+	return db.rdb.SetEX(ctx, _CACHE_PREFIX_CICD_RUNNER+dbItem.RunnerId, data, 10*time.Minute).Err()
 }
 
-func (db *_CacheDao) GetCiCdAgent(ctx context.Context, agentId string) (*CiCdAgentDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_CICD_AGENT+agentId).Result()
+func (db *_CacheDao) GetCiCdRunner(ctx context.Context, runnerId string) (*CiCdRunnerDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_CICD_RUNNER+runnerId).Result()
 	if err != nil {
 		return nil, false
 	}
-	retItem := &CiCdAgentDbItem{}
+	retItem := &CiCdRunnerDbItem{}
 	err = json.Unmarshal([]byte(data), retItem)
 	if err != nil {
 		return nil, false
@@ -269,7 +269,7 @@ func (db *_CacheDao) GetCiCdAgent(ctx context.Context, agentId string) (*CiCdAge
 	return retItem, true
 }
 
-func (db *_CacheDao) ExistCiCdAgent(ctx context.Context, agentId string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_CICD_AGENT+agentId).Result()
+func (db *_CacheDao) ExistCiCdRunner(ctx context.Context, runnerId string) (bool, error) {
+	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_CICD_RUNNER+runnerId).Result()
 	return c > 0, err
 }
