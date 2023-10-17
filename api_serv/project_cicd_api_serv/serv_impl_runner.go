@@ -454,6 +454,13 @@ func (apiImpl *ProjectCiCdApiImpl) StartExecByRunner(ctx context.Context, req *p
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		paramList := []cicd_dao.ExecParamDbItem{}
+		for _, param := range req.ParamList {
+			paramList = append(paramList, cicd_dao.ExecParamDbItem{
+				Name:  param.Name,
+				Value: param.Value,
+			})
+		}
 		err = cicd_dao.ExecResultDao.Insert(sessCtx, &cicd_dao.ExecResultDbItem{
 			ExecId:        req.ExecId,
 			ProjectId:     req.ProjectId,
@@ -464,6 +471,7 @@ func (apiImpl *ProjectCiCdApiImpl) StartExecByRunner(ctx context.Context, req *p
 			ExecStartTime: nowTime,
 			ExecStopTime:  0,
 			ExecUserId:    req.ExecUserId,
+			ParamList:     paramList,
 		})
 		if err != nil {
 			return nil, err

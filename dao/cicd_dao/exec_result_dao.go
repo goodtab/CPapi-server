@@ -10,19 +10,33 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
+type ExecParamDbItem struct {
+	Name  string `bson:"name"`
+	Value string `bson:"value"`
+}
+
 type ExecResultDbItem struct {
-	ExecId        string `bson:"_id"`
-	ProjectId     string `bson:"projectId"`
-	PipeLineId    string `bson:"pipeLineId"`
-	PipeLineTime  int64  `bson:"pipeLineTime"`
-	RunnerId      string `bson:"runnerId"`
-	Success       bool   `bson:"success"`
-	ExecStartTime int64  `bson:"execStartTime"`
-	ExecStopTime  int64  `bson:"execStopTime"`
-	ExecUserId    string `bson:"execUserId"`
+	ExecId        string            `bson:"_id"`
+	ProjectId     string            `bson:"projectId"`
+	PipeLineId    string            `bson:"pipeLineId"`
+	PipeLineTime  int64             `bson:"pipeLineTime"`
+	RunnerId      string            `bson:"runnerId"`
+	Success       bool              `bson:"success"`
+	ExecStartTime int64             `bson:"execStartTime"`
+	ExecStopTime  int64             `bson:"execStopTime"`
+	ExecUserId    string            `bson:"execUserId"`
+	ParamList     []ExecParamDbItem `bson:"paramList"`
 }
 
 func (item *ExecResultDbItem) ToExecResult() *project_cicd_api.ExecResult {
+	paramList := []*project_cicd_api.ExecParam{}
+	for _, param := range item.ParamList {
+		paramList = append(paramList, &project_cicd_api.ExecParam{
+			Name:  param.Name,
+			Value: param.Value,
+		})
+	}
+
 	return &project_cicd_api.ExecResult{
 		ExecId:        item.ExecId,
 		PipeLineId:    item.PipeLineId,
@@ -32,6 +46,7 @@ func (item *ExecResultDbItem) ToExecResult() *project_cicd_api.ExecResult {
 		ExecStartTime: item.ExecStartTime,
 		ExecStopTime:  item.ExecStopTime,
 		ExecUserId:    item.ExecUserId,
+		ParamList:     paramList,
 	}
 }
 
