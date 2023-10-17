@@ -2,6 +2,7 @@ package project_cicd_api_serv
 
 import (
 	"context"
+	"io"
 	"math"
 	"time"
 
@@ -9,7 +10,9 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
+	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_fs_api"
 )
 
 func (apiImpl *ProjectCiCdApiImpl) GetCurTimeByRunner(ctx context.Context, req *project_cicd_api.GetCurTimeByRunnerRequest) (*project_cicd_api.GetCurTimeByRunnerResponse, error) {
@@ -568,4 +571,138 @@ func (apiImpl *ProjectCiCdApiImpl) StopExecByRunner(ctx context.Context, req *pr
 	return &project_cicd_api.StopExecByRunnerResponse{
 		Code: project_cicd_api.StopExecByRunnerResponse_CODE_OK,
 	}, nil
+}
+
+func (apiImpl *ProjectCiCdApiImpl) GetJobFileByRunner(req *project_cicd_api.GetJobFileByRunnerRequest, s project_cicd_api.ProjectCiCdApi_GetJobFileByRunnerServer) error {
+	emptyData := []byte{}
+
+	nowTime := time.Now().UnixNano() / 1e6
+	if math.Abs(float64(nowTime)-float64(req.TimeStamp)) > (60.0 * 1000.0) { //时间相差一分钟以上
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_TOO_OLD_TIME,
+			ErrMsg: "时间戳相差一分钟以上",
+			Data:   emptyData,
+		})
+	}
+	//检查随机字符串是否重复
+	runnerCacheItem, ok := dao.CacheDao.GetCiCdRunner(s.Context(), req.RunnerId)
+	if !ok {
+		runnerCacheItem = &dao.CiCdRunnerDbItem{
+			RunnerId:      req.RunnerId,
+			RandomStrList: []string{},
+		}
+	}
+	matchRandomStr := false
+	for _, randomStr := range runnerCacheItem.RandomStrList {
+		if randomStr == req.RandomStr {
+			matchRandomStr = true
+			break
+		}
+	}
+	if matchRandomStr {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_SAME_RAMDOM_STR,
+			ErrMsg: "随机字符串出现重复",
+			Data:   emptyData,
+		})
+	}
+	//更新状态
+	if len(runnerCacheItem.RandomStrList) > 20 {
+		runnerCacheItem.RandomStrList = runnerCacheItem.RandomStrList[len(runnerCacheItem.RandomStrList)-20:]
+	}
+	runnerCacheItem.RandomStrList = append(runnerCacheItem.RandomStrList, req.RandomStr)
+	err := dao.CacheDao.SetCiCdRunner(s.Context(), runnerCacheItem)
+	if err != nil {
+		return err
+	}
+
+	tokenItem, err := cicd_dao.TokenDao.Get(s.Context(), req.ProjectId)
+	if err != nil {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Data:   emptyData,
+		})
+	}
+
+	sign := utils.GenCiCdRunnerSign(project_cicd_api.REQ_ACTION_REQ_ACTION_RUNNER, req.RandomStr, tokenItem.Token, req.TimeStamp)
+	if sign != req.Sign {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_WRONG_SIGN,
+			ErrMsg: "签名错误",
+			Data:   emptyData,
+		})
+	}
+
+	pipeLineItem, err := cicd_dao.PipeLineDataDao.Get(s.Context(), &cicd_dao.PipeLineIdWithTime{
+		PipeLineId: req.PipeLineId,
+		UpdateTime: req.PipeLineTime,
+	})
+	if err != nil {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_NO_PIPELINE,
+			ErrMsg: "流水线不存在",
+			Data:   emptyData,
+		})
+	}
+	fileId := ""
+	findJob := false
+	for _, jobItem := range pipeLineItem.ExecJobList {
+		if jobItem.JobId == req.JobId && jobItem.ServiceJob != nil {
+			findJob = true
+			fileId = jobItem.ServiceJob.DockerComposeFileId
+		}
+	}
+	if !findJob {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_NO_JOB,
+			ErrMsg: "任务不存在",
+			Data:   emptyData,
+		})
+	}
+	if fileId == "" {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_NO_JOB_FILE,
+			ErrMsg: "任务文件不存在",
+			Data:   emptyData,
+		})
+	}
+
+	projectItem, err := project_dao.ProjectInfoDao.Get(s.Context(), req.ProjectId)
+	if err != nil {
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code:   project_cicd_api.GetJobFileByRunnerResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Data:   emptyData,
+		})
+	}
+
+	conn, err := utils.ConnGrpc(apiImpl.remoteAddr)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+
+	client := extension_fs_api.NewExtensionFsApiClient(conn)
+	rs, err := client.ReadFile(s.Context(), &extension_fs_api.ReadFileRequest{
+		FsId:   projectItem.CiCdFsId,
+		FileId: fileId,
+	})
+	if err != nil {
+		return err
+	}
+	for {
+		res, err := rs.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		return s.Send(&project_cicd_api.GetJobFileByRunnerResponse{
+			Code: project_cicd_api.GetJobFileByRunnerResponse_CODE_OK,
+			Data: res.Data,
+		})
+	}
+	return nil
 }

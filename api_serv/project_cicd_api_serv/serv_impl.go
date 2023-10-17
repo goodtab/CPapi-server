@@ -14,6 +14,11 @@ import (
 
 type ProjectCiCdApiImpl struct {
 	project_cicd_api.UnimplementedProjectCiCdApiServer
+	remoteAddr string
+}
+
+func NewProjectCiCdApiImpl(remoteAddr string) *ProjectCiCdApiImpl {
+	return &ProjectCiCdApiImpl{remoteAddr: remoteAddr}
 }
 
 func (apiImpl *ProjectCiCdApiImpl) ListRunner(ctx context.Context, req *project_cicd_api.ListRunnerRequest) (*project_cicd_api.ListRunnerResponse, error) {
