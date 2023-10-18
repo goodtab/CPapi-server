@@ -165,6 +165,7 @@ func (apiImpl *ProjectCiCdApiImpl) ListExecResult(ctx context.Context, req *proj
 		if ok {
 			result.RunnerServAddr = runnerItem.ServAddr
 			result.RunnerPlatForm = project_cicd_api.PLATFORM_TYPE(runnerItem.PlatFormType)
+			result.RunnerHostname = runnerItem.Hostname
 		}
 		pipeLineItem, ok := pipeLineItemMap[resultItem.PipeLineId]
 		if ok {
