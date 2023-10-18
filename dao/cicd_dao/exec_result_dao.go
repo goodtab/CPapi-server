@@ -26,6 +26,8 @@ type ExecResultDbItem struct {
 	ExecStopTime  int64             `bson:"execStopTime"`
 	ExecUserId    string            `bson:"execUserId"`
 	ParamList     []ExecParamDbItem `bson:"paramList"`
+	GitRefType    uint32            `bson:"gitRefType"`
+	GitRefName    string            `bson:"gitRefName"`
 }
 
 func (item *ExecResultDbItem) ToExecResult() *project_cicd_api.ExecResult {
@@ -47,6 +49,8 @@ func (item *ExecResultDbItem) ToExecResult() *project_cicd_api.ExecResult {
 		ExecStopTime:  item.ExecStopTime,
 		ExecUserId:    item.ExecUserId,
 		ParamList:     paramList,
+		GitRefType:    project_cicd_api.GIT_REF_TYPE(item.GitRefType),
+		GitRefName:    item.GitRefName,
 	}
 }
 

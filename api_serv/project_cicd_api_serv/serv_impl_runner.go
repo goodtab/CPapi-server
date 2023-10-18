@@ -476,6 +476,8 @@ func (apiImpl *ProjectCiCdApiImpl) StartExecByRunner(ctx context.Context, req *p
 			ExecStopTime:  0,
 			ExecUserId:    req.ExecUserId,
 			ParamList:     paramList,
+			GitRefType:    uint32(req.GitRefType),
+			GitRefName:    req.GitRefName,
 		})
 		if err != nil {
 			return nil, err
