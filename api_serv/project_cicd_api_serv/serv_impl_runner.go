@@ -131,6 +131,7 @@ func (apiImpl *ProjectCiCdApiImpl) KeepAliveByRunner(ctx context.Context, req *p
 		err = cicd_dao.RunnerDao.Insert(ctx, &cicd_dao.ExecRunnerDbItem{
 			RunnerId:     req.RunnerId,
 			ProjectId:    req.ProjectId,
+			Hostname:     req.Hostname,
 			ServAddr:     req.ServAddr,
 			PlatFormType: uint32(req.PlatFormType),
 			TimeStamp:    nowTime,
@@ -139,8 +140,8 @@ func (apiImpl *ProjectCiCdApiImpl) KeepAliveByRunner(ctx context.Context, req *p
 			return nil, err
 		}
 	} else {
-		if runnerItem.ServAddr != req.ServAddr || runnerItem.PlatFormType == uint32(req.PlatFormType) {
-			err = cicd_dao.RunnerDao.Update(ctx, req.ProjectId, req.RunnerId, req.ServAddr, uint32(req.PlatFormType))
+		if runnerItem.ServAddr != req.ServAddr || runnerItem.Hostname != req.Hostname || runnerItem.PlatFormType == uint32(req.PlatFormType) {
+			err = cicd_dao.RunnerDao.Update(ctx, req.ProjectId, req.RunnerId, req.Hostname, req.ServAddr, uint32(req.PlatFormType))
 			if err != nil {
 				return nil, err
 			}

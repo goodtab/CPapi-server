@@ -13,6 +13,7 @@ import (
 type ExecRunnerDbItem struct {
 	RunnerId     string `bson:"_id"`
 	ProjectId    string `bson:"projectId"`
+	Hostname     string `bson:"hostname"`
 	ServAddr     string `bson:"servAddr"`
 	PlatFormType uint32 `bson:"platFormType"`
 	TimeStamp    int64  `bson:"timeStamp"`
@@ -21,6 +22,7 @@ type ExecRunnerDbItem struct {
 func (item *ExecRunnerDbItem) ToExecRunner() *project_cicd_api.ExecRunner {
 	return &project_cicd_api.ExecRunner{
 		RunnerId:     item.RunnerId,
+		Hostname:     item.Hostname,
 		ServAddr:     item.ServAddr,
 		PlatFormType: project_cicd_api.PLATFORM_TYPE(item.PlatFormType),
 	}
@@ -57,8 +59,9 @@ func (db *_RunnerDao) Get(ctx context.Context, projectId, runnerId string) (*Exe
 	return retItem, err
 }
 
-func (db *_RunnerDao) Update(ctx context.Context, projectId, runnerId, servAddr string, platFormType uint32) error {
+func (db *_RunnerDao) Update(ctx context.Context, projectId, runnerId, hostname, servAddr string, platFormType uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": runnerId}, bson.M{"$set": bson.M{
+		"hostname":     hostname,
 		"servAddr":     servAddr,
 		"platFormType": platFormType,
 	}})
