@@ -303,7 +303,7 @@ func (apiImpl *ProjectCiCdApiImpl) GetPipeLineByRunner(ctx context.Context, req 
 		}, nil
 	}
 
-	indexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.PipeLineId, req.PipeLineId)
+	indexItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
 	if err != nil {
 		return &project_cicd_api.GetPipeLineByRunnerResponse{
 			Code:     project_cicd_api.GetPipeLineByRunnerResponse_CODE_NO_PIPELINE,
