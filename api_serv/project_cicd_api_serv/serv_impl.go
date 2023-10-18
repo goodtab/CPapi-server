@@ -186,6 +186,75 @@ func (apiImpl *ProjectCiCdApiImpl) ListExecResult(ctx context.Context, req *proj
 	}, nil
 }
 
+func (apiImpl *ProjectCiCdApiImpl) GetExecResult(ctx context.Context, req *project_cicd_api.GetExecResultRequest) (*project_cicd_api.GetExecResultResponse, error) {
+	emptyResult := &project_cicd_api.ExecResult{
+		ParamList: []*project_cicd_api.ExecParam{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_cicd_api.GetExecResultResponse{
+			Code:   project_cicd_api.GetExecResultResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Result: emptyResult,
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_cicd_api.GetExecResultResponse{
+			Code:   project_cicd_api.GetExecResultResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Result: emptyResult,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_cicd_api.GetExecResultResponse{
+			Code:   project_cicd_api.GetExecResultResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Result: emptyResult,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	execResultItem, err := cicd_dao.ExecResultDao.Get(ctx, req.ExecId, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.GetExecResultResponse{
+			Code:   project_cicd_api.GetExecResultResponse_CODE_NO_EXEC,
+			ErrMsg: "运行结果不存在",
+			Result: emptyResult,
+		}, nil
+	}
+	pipeLineItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.GetExecResultResponse{
+			Code:   project_cicd_api.GetExecResultResponse_CODE_NO_PIPELINE,
+			ErrMsg: "流水线不存在",
+			Result: emptyResult,
+		}, nil
+	}
+	runnerItem, err := cicd_dao.RunnerDao.Get(ctx, req.ProjectId, execResultItem.RunnerId)
+	if err != nil {
+		return nil, err
+	}
+	userItem, err := user_dao.UserInfoDao.Get(ctx, execResultItem.ExecUserId)
+	if err != nil {
+		return nil, err
+	}
+	result := execResultItem.ToExecResult()
+	result.RunnerServAddr = runnerItem.ServAddr
+	result.RunnerPlatForm = project_cicd_api.PLATFORM_TYPE(runnerItem.PlatFormType)
+	result.RunnerHostname = runnerItem.Hostname
+	result.PipeLineName = pipeLineItem.PipeLineName
+	result.ExecDisplayName = userItem.BasicInfo.DisplayName
+	result.ExecLogoUri = userItem.BasicInfo.LogoUri
+
+	return &project_cicd_api.GetExecResultResponse{
+		Code:   project_cicd_api.GetExecResultResponse_CODE_OK,
+		Result: result,
+	}, nil
+}
+
 func (apiImpl *ProjectCiCdApiImpl) CalcReqSign(ctx context.Context, req *project_cicd_api.CalcReqSignRequest) (*project_cicd_api.CalcReqSignResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
