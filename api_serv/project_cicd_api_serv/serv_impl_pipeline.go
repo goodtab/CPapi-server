@@ -115,6 +115,8 @@ func (apiImpl *ProjectCiCdApiImpl) CreatePipeLine(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addCreatePipeLineEvent(sessionItem, req, projectItem, pipeLineId, nowTime)
 	return ret.(*project_cicd_api.CreatePipeLineResponse), nil
 }
 
@@ -763,6 +765,15 @@ func (apiImpl *ProjectCiCdApiImpl) RemovePipeLine(ctx context.Context, req *proj
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
+	pipeLineItem, err := cicd_dao.PipeLineIndexDao.Get(ctx, req.ProjectId, req.PipeLineId)
+	if err != nil {
+		return &project_cicd_api.RemovePipeLineResponse{
+			Code:   project_cicd_api.RemovePipeLineResponse_CODE_NO_PIPELINE,
+			ErrMsg: "流水线不存在",
+		}, nil
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -790,5 +801,7 @@ func (apiImpl *ProjectCiCdApiImpl) RemovePipeLine(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addRemovePipeLineEvent(sessionItem, projectItem, pipeLineItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_cicd_api.RemovePipeLineResponse), nil
 }
