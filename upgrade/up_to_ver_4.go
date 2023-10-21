@@ -1,4 +1,4 @@
-package dao
+package upgrade
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
@@ -24,21 +25,21 @@ func (up *UpToVer4) Exec(ctx context.Context) error {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 4)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 4)
 }
 
-//处理项目需求存储空间
+// 处理项目需求存储空间
 func (up *UpToVer4) processFs(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem) error {
 	if projectItem.RequireMentFsId != "" {
 		return nil
 	}
 	projectItem.RequireMentFsId = uuid.NewString()
 
-	dbSess, err := StartSession()
+	dbSess, err := dao.StartSession()
 	if err != nil {
 		return err
 	}
-	defer EndSession(dbSess)
+	defer dao.EndSession(dbSess)
 
 	_, err = dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err2 := fs_dao.FsInfoDao.Insert(sessCtx, &fs_dao.FsInfoDbItem{

@@ -1,28 +1,30 @@
-package dao
+package upgrade
 
 import (
 	"context"
 	"fmt"
+
+	"jihulab.com/linksaas/server/api-server/dao"
 )
 
 const (
-	SCHEAM_VERSION = uint32(18)
+	SCHEAM_VERSION = uint32(19)
 )
 
-func upgradeDb() error {
+func UpgradeDb() error {
 	ctx := context.Background()
-	exist, err := VersionDao.Exist(ctx, VERSION_KEY_SCHEMA)
+	exist, err := dao.VersionDao.Exist(ctx, dao.VERSION_KEY_SCHEMA)
 	if err != nil {
 		return err
 	}
 	if !exist {
-		err = VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 1)
+		err = dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 1)
 		if err != nil {
 			return err
 		}
 	}
 	for {
-		versionItem, err := VersionDao.Get(ctx, VERSION_KEY_SCHEMA)
+		versionItem, err := dao.VersionDao.Get(ctx, dao.VERSION_KEY_SCHEMA)
 		if err != nil {
 			return err
 		}
@@ -138,6 +140,12 @@ func execUpgrade(ctx context.Context, version uint32) error {
 		}
 	} else if version == 17 {
 		uper := &UpToVer18{}
+		err := uper.Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else if version == 18 {
+		uper := &UpToVer19{}
 		err := uper.Exec(ctx)
 		if err != nil {
 			return err

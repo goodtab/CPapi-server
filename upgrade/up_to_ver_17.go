@@ -1,10 +1,11 @@
-package dao
+package upgrade
 
 import (
 	"context"
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
@@ -34,5 +35,5 @@ func (up *UpToVer17) Exec(ctx context.Context) error {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 17)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 17)
 }

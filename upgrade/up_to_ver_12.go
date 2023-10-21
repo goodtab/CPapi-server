@@ -1,10 +1,11 @@
-package dao
+package upgrade
 
 import (
 	"context"
 	"math"
 
 	"github.com/dchest/uniuri"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
@@ -31,5 +32,5 @@ func (up *UpToVer12) Exec(ctx context.Context) error {
 			}
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 12)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 12)
 }
