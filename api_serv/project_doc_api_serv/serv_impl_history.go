@@ -10,7 +10,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -390,15 +389,7 @@ func (apiImpl *ProjectDocApiImpl) RecoverDocInHistory(ctx context.Context, req *
 			api_common.SendNoticeToUser(ctx, userId, notice)
 		}
 	}
-	go search_dao.DocIndexDao.Update(req.DocId, &search_dao.DocIndexDbItem{
-		ProjectId:     req.ProjectId,
-		TimeStamp:     time.Now().UnixNano() / 1e6,
-		Title:         docItem.BaseInfo.Title,
-		Content:       historyItem.Content,
-		DocSpaceId:    req.DocSpaceId,
-		ReadForAll:    docItem.BaseInfo.DocPerm.ReadForAll,
-		ExtraUserList: docItem.BaseInfo.DocPerm.ExtraReadUserIdList,
-	})
+
 	return ret.(*project_doc_api.RecoverDocInHistoryResponse), nil
 }
 

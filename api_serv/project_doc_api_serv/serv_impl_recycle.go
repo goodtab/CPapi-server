@@ -11,7 +11,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -455,10 +454,6 @@ func (apiImpl *ProjectDocApiImpl) RecoverDocInRecycle(ctx context.Context, req *
 			ErrMsg: "文档不存在",
 		}, nil
 	}
-	contentItem, err := project_doc_dao.DocContentDao.Get(ctx, req.DocId)
-	if err != nil {
-		return nil, err
-	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -508,15 +503,5 @@ func (apiImpl *ProjectDocApiImpl) RecoverDocInRecycle(ctx context.Context, req *
 			api_common.SendNoticeToUser(ctx, userId, notice)
 		}
 	}
-	//更新搜索索引
-	go search_dao.DocIndexDao.Update(req.DocId, &search_dao.DocIndexDbItem{
-		ProjectId:     req.ProjectId,
-		TimeStamp:     docItem.UpdateTime,
-		Title:         docItem.BaseInfo.Title,
-		Content:       contentItem.Content,
-		DocSpaceId:    docItem.DocSpaceId,
-		ReadForAll:    docItem.BaseInfo.DocPerm.ReadForAll,
-		ExtraUserList: docItem.BaseInfo.DocPerm.ExtraReadUserIdList,
-	})
 	return ret.(*project_doc_api.RecoverDocInRecycleResponse), nil
 }

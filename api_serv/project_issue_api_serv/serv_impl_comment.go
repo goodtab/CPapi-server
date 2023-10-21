@@ -6,14 +6,10 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -25,7 +21,7 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_issue_api.AddCommentResponse{
 			Code:   project_issue_api.AddCommentResponse_CODE_NO_PROJECT,
@@ -40,8 +36,11 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 		return nil, err
 	}
 	//检查issue是否存在
-	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
+	exist, err := issue_dao.IssueDao.Exist(ctx, req.ProjectId, req.IssueId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_issue_api.AddCommentResponse{
 			Code:   project_issue_api.AddCommentResponse_CODE_NO_ISSUE,
 			ErrMsg: "工单不存在",
@@ -60,14 +59,7 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 			}, nil
 		}
 	}
-	watchUserIdList, err := issue_dao.IssueWatchDao.DistinctByIssue(ctx, req.ProjectId, req.IssueId)
-	if err != nil {
-		return nil, err
-	}
-	memberUserItemList, err := project_dao.MemberInfoDao.ListMemberById(ctx, req.ProjectId, watchUserIdList)
-	if err != nil {
-		return nil, err
-	}
+
 	//添加评论
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -80,11 +72,10 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = dao.MsgDataDao.Insert(sessCtx, &dao.MsgDataDBItem{
-			MsgId:          commentId,
-			Content:        req.Comment.CommentData,
-			CreateUserId:   sessionItem.UserId,
-			CreateUserType: int32(project_channel_api.SENDER_TYPE_SENDER_TYPE_MEMBER),
-			CreateTime:     nowTime,
+			MsgId:        commentId,
+			Content:      req.Comment.CommentData,
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -106,21 +97,6 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 		if err != nil {
 			return nil, err
 		}
-		//处理reminder
-		linkType := project_channel_api.MSG_LINK_TYPE_MSG_LINK_TASK
-		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
-			linkType = project_channel_api.MSG_LINK_TYPE_MSG_LINK_BUG
-		}
-		if len(watchUserIdList) > 0 {
-			remindInfo := channel_dao.MsgReminderInfoDbItem{
-				ReminderAll:       false,
-				ExtraReminderList: watchUserIdList,
-			}
-			err = api_common.AddReminderMsg(sessCtx, commentId, sessionItem.UserId, memberUserItemList, remindInfo, linkType, req.IssueId, false)
-			if err != nil {
-				return nil, err
-			}
-		}
 
 		return &project_issue_api.AddCommentResponse{
 			Code:      project_issue_api.AddCommentResponse_CODE_OK,
@@ -130,24 +106,7 @@ func (apiImpl *ProjectIssueApiImpl) AddComment(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//发送reminder通知
-	linkType := int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_TASK)
-	if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
-		linkType = int32(project_channel_api.MSG_LINK_TYPE_MSG_LINK_BUG)
-	}
-	for _, memberUserItem := range memberUserItemList {
-		//skip error check
-		api_common.SendNoticeToUser(ctx, memberUserItem.MemberUserId, &notices_project.NewMsgNotice{
-			ProjectId: memberUserItem.ProjectId,
-			ChannelId: memberUserItem.ReminderChannelId,
-		})
 
-		api_common.SendNoticeToUser(ctx, memberUserItem.MemberUserId, &notices_project.ReminderNotice{
-			ProjectName: projectItem.BasicInfo.ProjectName,
-			LinkType:    linkType,
-			LinkTitle:   issueItem.BasicInfo.Title,
-		})
-	}
 	return ret.(*project_issue_api.AddCommentResponse), nil
 }
 

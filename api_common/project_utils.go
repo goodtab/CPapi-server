@@ -5,7 +5,6 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
@@ -88,16 +87,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
-	channelFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      channelFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
+
 	issueFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      issueFsId,
@@ -171,7 +161,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	}
 
 	//创建项目
-	channelId := uuid.NewString()
 	projectItem := &project_dao.ProjectInfoDbItem{
 		ProjectId: projectId,
 		BasicInfo: project_dao.BasicProjectInfoDbItem{
@@ -182,10 +171,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		UpdateTime:        nowTime,
 		Closed:            false,
 		OwnerUserId:       createUserId,
-		DefaultChannelId:  channelId,
 		DefaultRoleId:     roleId,
 		DefaultDocSpaceId: docSpaceId,
-		ChannelFsId:       channelFsId,
 		IssueFsId:         issueFsId,
 		ProjectFsId:       projectFsId,
 		DocFsId:           docFsId,
@@ -202,11 +189,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableApiCollection:    false,
 			DisableCodeComment:      false,
 			DisableCiCd:             false,
-			DisableChat:             false,
 			DisableKb:               false,
 			DisableWorkPlan:         false,
-			MinPureTextLenInChat:    0,
-			DisableWidgetInChat:     false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,
@@ -216,7 +200,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideWatchWalkPlan:       false,
 			HideWatchTask:           false,
 			HideWatchBug:            false,
-			HideWatchChannel:        false,
 		},
 		TipList: []string{},
 	}
@@ -226,15 +209,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	}
 	//增加项目成员
 	err = AddMember(ctx, nowTime, projectItem, createUserId, adminRoleId)
-	if err != nil {
-		return err
-	}
-	//创建默认channel
-	err = AddChannel(ctx, true, false, nowTime, createUserId, channelId, projectId,
-		&project_channel_api.BasicChannelInfo{
-			ChannelName: "全体成员",
-			PubChannel:  true,
-		}, []string{})
 	if err != nil {
 		return err
 	}

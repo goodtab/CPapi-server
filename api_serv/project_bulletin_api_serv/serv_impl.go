@@ -8,7 +8,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
@@ -80,11 +79,10 @@ func (apiImpl *ProjectBulletinApiImpl) Create(ctx context.Context, req *project_
 			return nil, err
 		}
 		err = dao.MsgDataDao.Insert(sessCtx, &dao.MsgDataDBItem{
-			MsgId:          bulletInId,
-			Content:        req.Content,
-			CreateUserId:   sessionItem.UserId,
-			CreateUserType: int32(project_channel_api.SENDER_TYPE_SENDER_TYPE_MEMBER),
-			CreateTime:     nowTime,
+			MsgId:        bulletInId,
+			Content:      req.Content,
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   nowTime,
 		})
 		if err != nil {
 			return nil, err

@@ -124,35 +124,5 @@ func processSpritEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		return true, nil
 	}
 
-	linkChannelEvent := &events_sprit.LinkChannelEvent{}
-	if event.EventData.MessageIs(linkChannelEvent) {
-		err = event.EventData.UnmarshalTo(linkChannelEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 关联迭代 %s 和频道 %s。", event.UserDisplayName, event.ProjectName, linkChannelEvent.SpritTitle, linkChannelEvent.ChannelTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.SpritEvCfg.LinkChannel {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	cancelLinkChannelEvent := &events_sprit.CancelLinkChannelEvent{}
-	if event.EventData.MessageIs(cancelLinkChannelEvent) {
-		err = event.EventData.UnmarshalTo(cancelLinkChannelEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 取消迭代 %s 和频道 %s 关联。", event.UserDisplayName, event.ProjectName, cancelLinkChannelEvent.SpritTitle, cancelLinkChannelEvent.ChannelTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.SpritEvCfg.CancelLinkChannel {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	return false, nil
 }

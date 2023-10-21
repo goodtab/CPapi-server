@@ -3,23 +3,19 @@ package dao
 import (
 	"context"
 
-	"github.com/elastic/go-elasticsearch/v7"
 	"github.com/go-redis/redis/v8"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.uber.org/zap"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
-	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -29,7 +25,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/rss_dao"
-	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -44,7 +39,7 @@ var BgTaskDao *_BgTaskDao
 var MsgDataDao *_MsgDataDao
 var VersionDao *_VersionDao
 
-func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.Client, searchLogger *zap.Logger) (err error) {
+func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	_mongoClient = mgoDb.Client()
 	CacheDao, err = newCacheDao(rdb)
 	if err != nil {
@@ -83,10 +78,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
-	err = channel_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
 	err = user_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -103,10 +94,7 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 	if err != nil {
 		return
 	}
-	err = expert_qa_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
+
 	err = client_cfg_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -187,10 +175,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 
-	err = search_dao.InitDao(esClient, searchLogger)
-	if err != nil {
-		return
-	}
 	return
 }
 

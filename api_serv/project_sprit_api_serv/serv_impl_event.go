@@ -13,7 +13,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
@@ -285,92 +284,6 @@ func (apiImpl *ProjectSpritApiImpl) addCancelLinkDocEvent(
 		SpritTitle: spritItem.BasicInfo.Title,
 		DocId:      docItem.DocId,
 		DocTitle:   docItem.BaseInfo.Title,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	eventTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       spritItem.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritItem.SpritId,
-			EventData:       eventData,
-		}, false, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
-func (apiImpl *ProjectSpritApiImpl) addLinkChannelEvent(
-	sessionItem *dao.SessionDbItem,
-	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-	chanItem *channel_dao.ChannelInfoDbItem,
-) {
-	eventData, err := anypb.New(&events_sprit.LinkChannelEvent{
-		SpritId:      spritItem.SpritId,
-		SpritTitle:   spritItem.BasicInfo.Title,
-		ChannelId:    chanItem.ChannelId,
-		ChannelTitle: chanItem.BasicInfo.ChannelName,
-	})
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-
-	eventTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return
-	}
-	defer dao.EndSession(dbSess)
-	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := api_common.AddEvent(sessCtx, &events_api.Event{
-			EventId:         uuid.NewString(),
-			UserId:          sessionItem.UserId,
-			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       spritItem.ProjectId,
-			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritItem.SpritId,
-			EventData:       eventData,
-		}, false, "", "")
-		if err != nil {
-			fmt.Println(err)
-		}
-		return nil, err
-	})
-}
-
-func (apiImpl *ProjectSpritApiImpl) addCancelLinkChannelEvent(
-	sessionItem *dao.SessionDbItem,
-	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-	chanItem *channel_dao.ChannelInfoDbItem,
-) {
-	eventData, err := anypb.New(&events_sprit.CancelLinkChannelEvent{
-		SpritId:      spritItem.SpritId,
-		SpritTitle:   spritItem.BasicInfo.Title,
-		ChannelId:    chanItem.ChannelId,
-		ChannelTitle: chanItem.BasicInfo.ChannelName,
 	})
 	if err != nil {
 		fmt.Println(err)

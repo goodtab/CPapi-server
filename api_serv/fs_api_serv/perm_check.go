@@ -6,7 +6,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
@@ -34,9 +33,7 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 }
 
 func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
-	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHANNEL) {
-		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, fileItem.OwnerId, userId)
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
+	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
@@ -164,9 +161,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	if !memberExist {
 		return false, nil
 	}
-	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHANNEL {
-		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, ownerId, userId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
+	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
 		return issue_dao.IssueDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
 		return true, nil

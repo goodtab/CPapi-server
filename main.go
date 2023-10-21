@@ -10,7 +10,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/elastic/go-elasticsearch/v7"
 	"github.com/go-redis/redis/v8"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
@@ -39,11 +38,9 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
-	"jihulab.com/linksaas/proto-gen-go/project_expert_qa_api"
 	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_member_api"
@@ -51,7 +48,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/proto-gen-go/pub_search_api"
 	"jihulab.com/linksaas/proto-gen-go/rss_api"
-	"jihulab.com/linksaas/proto-gen-go/search_api"
 	"jihulab.com/linksaas/proto-gen-go/short_note_api"
 	"jihulab.com/linksaas/proto-gen-go/user_api"
 	"jihulab.com/linksaas/proto-gen-go/user_app_api"
@@ -84,11 +80,9 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_channel_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_cicd_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_expert_qa_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_idea_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_issue_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_member_api_serv"
@@ -96,7 +90,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_sprit_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/pub_search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/rss_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/search_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/short_note_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/user_app_api_serv"
@@ -137,10 +130,9 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	)
-	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.Admin.Enable, len(servCfg.DataBase.Es.Addrs) > 0, &servCfg.ClientCfg))
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.Admin.Enable, &servCfg.ClientCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
-	project_channel_api.RegisterProjectChannelApiServer(grpcServer, &project_channel_api_serv.ProjectChannelApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	fs_api.RegisterFsApiServer(grpcServer, fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	events_api.RegisterEventsApiServer(grpcServer, &events_api_serv.EventsApiImpl{})
@@ -149,10 +141,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
 	project_appraise_api.RegisterProjectAppraiseApiServer(grpcServer, &project_appraise_api_serv.ProjectAppraiseApiImpl{})
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
-	project_expert_qa_api.RegisterProjectExpertQaApiServer(grpcServer, &project_expert_qa_api_serv.ProjectExpertQaApiImpl{})
 	user_kb_api.RegisterUserKbApiServer(grpcServer, &user_kb_api_serv.UserKbApiImpl{})
 	link_aux_api.RegisterLinkAuxApiServer(grpcServer, &link_aux_api_serv.LinkAuxApiImpl{})
-	search_api.RegisterSearchApiServer(grpcServer, &search_api_serv.SearchApiImpl{})
 	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
@@ -283,19 +273,8 @@ func main() {
 		Addr:     servCfg.DataBase.Redis.Addr,
 		Password: servCfg.DataBase.Redis.PassWord,
 	})
-	var esClient *elasticsearch.Client
-	if len(servCfg.DataBase.Es.Addrs) > 0 {
-		esClient, err = elasticsearch.NewClient(elasticsearch.Config{
-			Addresses: servCfg.DataBase.Es.Addrs,
-			Username:  servCfg.DataBase.Es.UserName,
-			Password:  servCfg.DataBase.Es.Password,
-		})
-		if err != nil {
-			fmt.Println(err)
-			return
-		}
-	}
-	err = dao.InitDao(mongoDb, rdb, esClient, searchLogger)
+
+	err = dao.InitDao(mongoDb, rdb)
 	if err != nil {
 		fmt.Println(err)
 		return

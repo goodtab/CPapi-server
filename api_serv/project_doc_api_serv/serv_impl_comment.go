@@ -6,7 +6,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -14,7 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
-//增加评论
+// 增加评论
 func (apiImpl *ProjectDocApiImpl) AddComment(ctx context.Context, req *project_doc_api.AddCommentRequest) (*project_doc_api.AddCommentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -108,11 +107,10 @@ func (apiImpl *ProjectDocApiImpl) AddComment(ctx context.Context, req *project_d
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = dao.MsgDataDao.Insert(sessCtx, &dao.MsgDataDBItem{
-			MsgId:          commentId,
-			Content:        req.Comment.CommentData,
-			CreateUserId:   sessionItem.UserId,
-			CreateUserType: int32(project_channel_api.SENDER_TYPE_SENDER_TYPE_MEMBER),
-			CreateTime:     nowTime,
+			MsgId:        commentId,
+			Content:      req.Comment.CommentData,
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -148,7 +146,7 @@ func (apiImpl *ProjectDocApiImpl) AddComment(ctx context.Context, req *project_d
 	return ret.(*project_doc_api.AddCommentResponse), nil
 }
 
-//列出评论
+// 列出评论
 func (apiImpl *ProjectDocApiImpl) ListComment(ctx context.Context, req *project_doc_api.ListCommentRequest) (*project_doc_api.ListCommentResponse, error) {
 	emptyList := []*project_doc_api.Comment{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -284,7 +282,7 @@ func (apiImpl *ProjectDocApiImpl) ListComment(ctx context.Context, req *project_
 	}, nil
 }
 
-//删除评论
+// 删除评论
 func (apiImpl *ProjectDocApiImpl) RemoveComment(ctx context.Context, req *project_doc_api.RemoveCommentRequest) (*project_doc_api.RemoveCommentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

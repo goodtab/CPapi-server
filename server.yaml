@@ -26,10 +26,6 @@ dataBase:
     remoteAddr: "mail:5003"
   sms:
     remoteAddr: "sms:5004"
-  es:
-    addrs: []
-    userName: ""
-    password: ""
 clientCfg:
   brokerAddr: "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"

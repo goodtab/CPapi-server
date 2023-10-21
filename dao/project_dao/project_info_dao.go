@@ -30,13 +30,13 @@ type SettingDbItem struct {
 	DisableCodeComment   bool `bson:"disableCodeComment"`
 	DisableCiCd          bool `bson:"disableCiCd"`
 
-	DisableChat     bool `bson:"disableChat"`
+	// DisableChat     bool `bson:"disableChat"`
 	DisableKb       bool `bson:"disableKb"`
 	DisableWorkPlan bool `bson:"disableWorkPlan"`
 
 	//沟通相关配置
-	MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
-	DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
+	// MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
+	// DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
 
 	//自定义事件相关
 	HideCustomEvent         bool `bson:"hideCustomEvent"`
@@ -50,23 +50,23 @@ type SettingDbItem struct {
 	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
 	HideWatchTask     bool `bson:"hideWatchTask"`
 	HideWatchBug      bool `bson:"hideWatchBug"`
-	HideWatchChannel  bool `bson:"hideWatchChannel"`
+	// HideWatchChannel  bool `bson:"hideWatchChannel"`
 }
 
 type ProjectInfoDbItem struct {
-	ProjectId         string                 `bson:"_id"`
-	BasicInfo         BasicProjectInfoDbItem `bson:"basicInfo"`
-	CreateTime        int64                  `bson:"createTime"`
-	UpdateTime        int64                  `bson:"updateTime"`
-	Closed            bool                   `bson:"closed"`
-	OwnerUserId       string                 `bson:"ownerUserId"`
-	DefaultChannelId  string                 `bson:"defaultChannelId"`
-	DefaultRoleId     string                 `bson:"defaultRoleId"`
-	DefaultDocSpaceId string                 `bson:"defaultDocSpaceId"`
-	ChannelFsId       string                 `bson:"channelFsId"`
-	ProjectFsId       string                 `bson:"projectFsId"`
-	IssueFsId         string                 `bson:"issueFsId"`
-	DocFsId           string                 `bson:"docFsId"`
+	ProjectId   string                 `bson:"_id"`
+	BasicInfo   BasicProjectInfoDbItem `bson:"basicInfo"`
+	CreateTime  int64                  `bson:"createTime"`
+	UpdateTime  int64                  `bson:"updateTime"`
+	Closed      bool                   `bson:"closed"`
+	OwnerUserId string                 `bson:"ownerUserId"`
+	// DefaultChannelId  string                 `bson:"defaultChannelId"`
+	DefaultRoleId     string `bson:"defaultRoleId"`
+	DefaultDocSpaceId string `bson:"defaultDocSpaceId"`
+	// ChannelFsId       string                 `bson:"channelFsId"`
+	ProjectFsId string `bson:"projectFsId"`
+	IssueFsId   string `bson:"issueFsId"`
+	DocFsId     string `bson:"docFsId"`
 	// EbookFsId         string                 `bson:"ebookFsId"`
 	// ArtifactFsId      string                 `bson:"artifactFsId"`
 	// MinAppFsId      string        `bson:"minAppFsId"`
@@ -95,10 +95,8 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		UpdateTime:        item.UpdateTime,
 		Closed:            item.Closed,
 		OwnerUserId:       item.OwnerUserId,
-		DefaultChannelId:  item.DefaultChannelId,
 		DefaultRoleId:     item.DefaultRoleId,
 		DefaultDocSpaceId: item.DefaultDocSpaceId,
-		ChannelFsId:       item.ChannelFsId,
 		IssueFsId:         item.IssueFsId,
 		ProjectFsId:       item.ProjectFsId,
 		DocFsId:           item.DocFsId,
@@ -115,12 +113,9 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
 			DisableCodeComment:      item.Setting.DisableCodeComment,
-			DisableChat:             item.Setting.DisableChat,
 			DisableKb:               item.Setting.DisableKb,
 			DisableWorkPlan:         item.Setting.DisableWorkPlan,
 			DisableCiCd:             item.Setting.DisableCiCd,
-			MinPureTextLenInChat:    item.Setting.MinPureTextLenInChat,
-			DisableWidgetInChat:     item.Setting.DisableWidgetInChat,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         item.Setting.HideProjectInfo,
@@ -130,7 +125,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
-			HideWatchChannel:        item.Setting.HideWatchChannel,
+			// HideWatchChannel:        item.Setting.HideWatchChannel,
 		},
 		TipList: tipList,
 	}

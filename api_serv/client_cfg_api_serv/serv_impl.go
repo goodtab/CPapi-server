@@ -12,7 +12,6 @@ import (
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
 	enableAdmin        bool
-	enableSearch       bool
 	clientCfg          *config.ClientCfg
 	appStoreFsId       string
 	dockerTemplateFsId string
@@ -20,7 +19,7 @@ type ClientCfgApiImpl struct {
 	pubSearchFsId      string
 }
 
-func NewClientCfgApiImpl(enableAdmin, enableSearch bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(enableAdmin bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
 	ctx := context.Background()
 
 	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
@@ -30,7 +29,6 @@ func NewClientCfgApiImpl(enableAdmin, enableSearch bool, clientCfg *config.Clien
 
 	return &ClientCfgApiImpl{
 		enableAdmin:        enableAdmin,
-		enableSearch:       enableSearch,
 		clientCfg:          clientCfg,
 		appStoreFsId:       appStoreFsId,
 		dockerTemplateFsId: dockerTemplateFsId,
@@ -72,7 +70,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		CanInvite:               apiImpl.clientCfg.CanInvite,
 		CanRegister:             apiImpl.clientCfg.CanRegister,
 		EnableAdmin:             apiImpl.enableAdmin,
-		EnableSearch:            apiImpl.enableSearch,
 		EnablePubAppStore:       apiImpl.clientCfg.EnablePubAppStore,
 		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
 		EnableRss:               apiImpl.clientCfg.EnableRss,

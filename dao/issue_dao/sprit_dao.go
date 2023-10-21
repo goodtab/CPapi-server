@@ -22,22 +22,21 @@ type BasicSpritInfoDbItem struct {
 	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
 	HideStatPanel     bool    `bson:"hideStatPanel"`
 	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
-	HideChannel       bool    `bson:"hideChannel"`
+	// HideChannel       bool    `bson:"hideChannel"`
 }
 
 type SpritInfoDbItem struct {
-	SpritId       string               `bson:"_id"`
-	BasicInfo     BasicSpritInfoDbItem `bson:"basicInfo"`
-	ProjectId     string               `bson:"projectId"`
-	CreateTime    int64                `bson:"createTime"`
-	UpdateTime    int64                `bson:"updateTime"`
-	CreateUserId  string               `bson:"createUserId"`
-	UpdateUserId  string               `bson:"updateUserId"`
-	LinkChannelId string               `bson:"linkChannelId"`
-	SummaryState  uint32               `bson:"summaryState"`
+	SpritId      string               `bson:"_id"`
+	BasicInfo    BasicSpritInfoDbItem `bson:"basicInfo"`
+	ProjectId    string               `bson:"projectId"`
+	CreateTime   int64                `bson:"createTime"`
+	UpdateTime   int64                `bson:"updateTime"`
+	CreateUserId string               `bson:"createUserId"`
+	UpdateUserId string               `bson:"updateUserId"`
+	SummaryState uint32               `bson:"summaryState"`
 }
 
-func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitle string) *project_sprit_api.SpritInfo {
+func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32) *project_sprit_api.SpritInfo {
 	return &project_sprit_api.SpritInfo{
 		SpritId: item.SpritId,
 		BasicInfo: &project_sprit_api.BasicSpritInfo{
@@ -51,18 +50,15 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32, channelTitl
 			HideBurndownPanel: item.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     item.BasicInfo.HideStatPanel,
 			HideSummaryPanel:  item.BasicInfo.HideSummaryPanel,
-			HideChannel:       item.BasicInfo.HideChannel,
 		},
-		ProjectId:        item.ProjectId,
-		CreateTime:       item.CreateTime,
-		UpdateTime:       item.UpdateTime,
-		CreateUserId:     item.CreateUserId,
-		UpdateUserId:     item.UpdateUserId,
-		TaskCount:        taskCount,
-		BugCount:         bugCount,
-		LinkChannelId:    item.LinkChannelId,
-		LinkChannelTitle: channelTitle,
-		SummaryState:     project_sprit_api.SUMMARY_STATE(item.SummaryState),
+		ProjectId:    item.ProjectId,
+		CreateTime:   item.CreateTime,
+		UpdateTime:   item.UpdateTime,
+		CreateUserId: item.CreateUserId,
+		UpdateUserId: item.UpdateUserId,
+		TaskCount:    taskCount,
+		BugCount:     bugCount,
+		SummaryState: project_sprit_api.SUMMARY_STATE(item.SummaryState),
 	}
 }
 

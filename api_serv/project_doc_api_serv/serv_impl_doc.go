@@ -16,7 +16,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -205,16 +204,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 		ProjectId:  req.ProjectId,
 		DocSpaceId: req.DocSpaceId,
 	})
-	//更新搜索索引
-	go search_dao.DocIndexDao.Update(docId, &search_dao.DocIndexDbItem{
-		ProjectId:     req.ProjectId,
-		TimeStamp:     nowTime,
-		Title:         req.BaseInfo.Title,
-		Content:       req.BaseInfo.Content,
-		DocSpaceId:    req.DocSpaceId,
-		ReadForAll:    req.BaseInfo.DocPerm.ReadForAll,
-		ExtraUserList: req.BaseInfo.DocPerm.ExtraReadUserIdList,
-	})
 	return ret.(*project_doc_api.CreateDocResponse), nil
 }
 
@@ -311,11 +300,6 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocPerm(ctx context.Context, req *projec
 		req.DocPerm.ExtraWriteUserIdList = newUserIdList
 	}
 
-	contentItem, err := project_doc_dao.DocContentDao.Get(ctx, req.DocId)
-	if err != nil {
-		return nil, err
-	}
-
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -351,16 +335,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocPerm(ctx context.Context, req *projec
 			api_common.SendNoticeToUser(ctx, userId, notice)
 		}
 	}
-	//更新搜索索引
-	go search_dao.DocIndexDao.Update(req.DocId, &search_dao.DocIndexDbItem{
-		ProjectId:     req.ProjectId,
-		TimeStamp:     time.Now().UnixNano() / 1e6,
-		Title:         docItem.BaseInfo.Title,
-		Content:       contentItem.Content,
-		DocSpaceId:    req.DocSpaceId,
-		ReadForAll:    req.DocPerm.ReadForAll,
-		ExtraUserList: req.DocPerm.ExtraReadUserIdList,
-	})
+
 	return ret.(*project_doc_api.UpdateDocPermResponse), nil
 }
 
@@ -513,18 +488,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 		}
 	}
 	dao.CacheDao.RemoveDocEdit(ctx, req.DocId)
-	//更新搜索索引
-	if req.Content != docContentItem.Content {
-		go search_dao.DocIndexDao.Update(req.DocId, &search_dao.DocIndexDbItem{
-			ProjectId:     req.ProjectId,
-			TimeStamp:     time.Now().UnixNano() / 1e6,
-			Title:         docItem.BaseInfo.Title,
-			Content:       req.Content,
-			DocSpaceId:    req.DocSpaceId,
-			ReadForAll:    docItem.BaseInfo.DocPerm.ReadForAll,
-			ExtraUserList: docItem.BaseInfo.DocPerm.ExtraReadUserIdList,
-		})
-	}
+
 	return ret.(*project_doc_api.UpdateDocContentResponse), nil
 }
 
@@ -1218,8 +1182,6 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 		ProjectId:  req.ProjectId,
 		DocSpaceId: req.DocSpaceId,
 	})
-	//删除搜索索引
-	go search_dao.DocIndexDao.Remove(req.DocId)
 	return ret.(*project_doc_api.RemoveDocResponse), nil
 }
 

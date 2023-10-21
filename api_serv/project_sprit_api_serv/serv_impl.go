@@ -11,7 +11,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -70,7 +69,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 				HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 				HideStatPanel:     req.BasicInfo.HideStatPanel,
 				HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
-				HideChannel:       req.BasicInfo.HideChannel,
 			},
 			ProjectId:    req.ProjectId,
 			CreateTime:   nowTime,
@@ -159,7 +157,6 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     req.BasicInfo.HideStatPanel,
 			HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
-			HideChannel:       req.BasicInfo.HideChannel,
 		}, nowTime, sessionItem.UserId)
 		if err != nil {
 			return nil, err
@@ -252,14 +249,10 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 
 	spritIdList := []string{}
 	memberUserIdList := []string{}
-	channelIdList := []string{}
 	for _, spritItem := range spritItemList {
 		spritIdList = append(spritIdList, spritItem.SpritId)
 		memberUserIdList = append(memberUserIdList, spritItem.CreateUserId)
 		memberUserIdList = append(memberUserIdList, spritItem.UpdateUserId)
-		if spritItem.LinkChannelId != "" {
-			channelIdList = append(channelIdList, spritItem.LinkChannelId)
-		}
 	}
 	//获取状态信息
 	stateItemList, err := apiImpl.listState(ctx, req.ProjectId, spritIdList)
@@ -269,15 +262,6 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 	stateItemMap := map[string]*issue_dao.SpritStateDbItem{}
 	for _, stateItem := range stateItemList {
 		stateItemMap[stateItem.SpritId] = stateItem
-	}
-	//补充频道信息
-	channelItemList, err := channel_dao.ChannelInfoDao.ListById(ctx, req.ProjectId, channelIdList)
-	if err != nil {
-		return nil, err
-	}
-	channelItemMap := map[string]*channel_dao.ChannelInfoDbItem{}
-	for _, channelItem := range channelItemList {
-		channelItemMap[channelItem.ChannelId] = channelItem
 	}
 
 	//补充成员信息
@@ -298,12 +282,8 @@ func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit
 			taskCount = stateItem.TaskCount
 			bugCount = stateItem.BugCount
 		}
-		chanTitle := ""
-		chanItem, ok := channelItemMap[spritItem.LinkChannelId]
-		if ok {
-			chanTitle = chanItem.BasicInfo.ChannelName
-		}
-		info := spritItem.ToSpritInfo(taskCount, bugCount, chanTitle)
+
+		info := spritItem.ToSpritInfo(taskCount, bugCount)
 		createMember, ok := memberInfoMap[spritItem.CreateUserId]
 		if ok {
 			info.CreateDisplayName = createMember.DisplayName
@@ -427,23 +407,13 @@ func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_
 		taskCount = stateItemList[0].TaskCount
 		bugCount = stateItemList[0].BugCount
 	}
-	chanTitle := ""
-	if spritItem.LinkChannelId != "" {
-		chanItemList, err := channel_dao.ChannelInfoDao.ListById(ctx, req.ProjectId, []string{spritItem.LinkChannelId})
-		if err != nil {
-			return nil, err
-		}
-		if len(chanItemList) > 0 {
-			chanTitle = chanItemList[0].BasicInfo.ChannelName
-		}
-	}
 
 	myWatch, err := issue_dao.WatchSpritInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.SpritId)
 	if err != nil {
 		return nil, err
 	}
 
-	info := spritItem.ToSpritInfo(taskCount, bugCount, chanTitle)
+	info := spritItem.ToSpritInfo(taskCount, bugCount)
 	createMember, ok := memberInfoMap[spritItem.CreateUserId]
 	if ok {
 		info.CreateDisplayName = createMember.DisplayName

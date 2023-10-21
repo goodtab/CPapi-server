@@ -5,7 +5,6 @@ import (
 
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -30,25 +29,6 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessProject(ctx context.Context, req *link
 	}
 	return &link_aux_api.CheckAccessProjectResponse{
 		Code:      link_aux_api.CheckAccessProjectResponse_CODE_OK,
-		CanAccess: exist,
-	}, nil
-}
-
-func (apiImpl *LinkAuxApiImpl) CheckAccessChannel(ctx context.Context, req *link_aux_api.CheckAccessChannelRequest) (*link_aux_api.CheckAccessChannelResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &link_aux_api.CheckAccessChannelResponse{
-			Code:   link_aux_api.CheckAccessChannelResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查是否是频道成员
-	exist, err := channel_dao.ChannelMemberInfoDao.Exist(ctx, req.ProjectId, req.ChannelId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	return &link_aux_api.CheckAccessChannelResponse{
-		Code:      link_aux_api.CheckAccessChannelResponse_CODE_OK,
 		CanAccess: exist,
 	}, nil
 }

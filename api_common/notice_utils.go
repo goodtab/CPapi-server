@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/notice_serv"
 )
@@ -29,7 +28,7 @@ func SendNoticeToProjectScope(ctx context.Context, projectId string, notice prot
 	return nil
 }
 
-//只发送给管理员
+// 只发送给管理员
 func SendNoticeToProjectAdminScope(ctx context.Context, projectId string, notice proto.Message) error {
 	userIdMap := map[string]bool{}
 	projectItem, err := project_dao.ProjectInfoDao.Get(ctx, projectId)
@@ -60,21 +59,6 @@ func SendNoticeToProjectAdminScope(ctx context.Context, projectId string, notice
 	}
 	for userId, _ := range userIdMap {
 		err = notice_serv.PublishToUser(userId, notice)
-		if err != nil {
-			fmt.Println(err)
-			return err
-		}
-	}
-	return nil
-}
-
-func SendNoticeToChannelScope(ctx context.Context, projectId, channelId string, notice proto.Message) error {
-	memberItemList, err := channel_dao.ChannelMemberInfoDao.ListMember(ctx, projectId, channelId)
-	if err != nil {
-		return err
-	}
-	for _, memberItem := range memberItemList {
-		err = notice_serv.PublishToUser(memberItem.MemberUserId, notice)
 		if err != nil {
 			fmt.Println(err)
 			return err

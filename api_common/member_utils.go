@@ -3,11 +3,8 @@ package api_common
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
-	"jihulab.com/linksaas/server/api-server/dao/expert_qa_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
@@ -37,86 +34,18 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 		if projectItem.OwnerUserId == memberUserId && adminRoleId != "" {
 			roleId = adminRoleId
 		}
-		reminderChannelId := uuid.NewString()
 
 		err = project_dao.MemberInfoDao.Insert(ctx, &project_dao.MemberInfoDbItem{
-			ProjectId:         projectItem.ProjectId,
-			MemberUserId:      memberUserId,
-			RoleId:            roleId,
-			CreateTime:        nowTime,
-			UpdateTime:        nowTime,
-			Leaved:            false,
-			ReminderChannelId: reminderChannelId,
-			ExtraStateInfo:    project_dao.ExtraStateInfoDbItem{},
-		})
-		if err != nil {
-			return err
-		}
-	}
-	//处理reminder channel
-	memberInfo, err := project_dao.MemberInfoDao.Get(ctx, projectItem.ProjectId, memberUserId, true, false)
-	if err != nil {
-		return err
-	}
-	if memberInfo.ReminderChannelId == "" {
-		memberInfo.ReminderChannelId = uuid.NewString()
-		err = project_dao.MemberInfoDao.UpdateByAdmin(ctx, memberInfo)
-		if err != nil {
-			return err
-		}
-	}
-	exist, err = channel_dao.ChannelInfoDao.Exist(ctx, projectItem.ProjectId, memberInfo.ReminderChannelId)
-	if err != nil {
-		return err
-	}
-	if !exist {
-		err = channel_dao.ChannelInfoDao.Insert(ctx, &channel_dao.ChannelInfoDbItem{
-			ChannelId: memberInfo.ReminderChannelId,
-			ProjectId: projectItem.ProjectId,
-			BasicInfo: channel_dao.BasicChannelInfoDbItem{
-				ChannelName: "提到我的",
-				PubChannel:  false,
-			},
-			CreateTime:    nowTime,
-			UpdateTime:    nowTime,
-			Closed:        false,
-			OwnerUserId:   memberUserId,
-			SystemChannel: true,
-			ReadOnly:      true,
-			TopWeight:     0,
-			Orphan:        false,
-		})
-		if err != nil {
-			return err
-		}
-	}
-	exist, err = channel_dao.ChannelMemberInfoDao.Exist(ctx, projectItem.ProjectId, memberInfo.ReminderChannelId, memberUserId)
-	if err != nil {
-		return err
-	}
-	if !exist {
-		err = channel_dao.ChannelMemberInfoDao.Insert(ctx, &channel_dao.ChannelMemberInfoDbItem{
-			ChannelId:      memberInfo.ReminderChannelId,
-			MemberUserId:   memberUserId,
 			ProjectId:      projectItem.ProjectId,
-			JoinTime:       nowTime,
-			UnReadMsgCount: 0,
+			MemberUserId:   memberUserId,
+			RoleId:         roleId,
+			CreateTime:     nowTime,
+			UpdateTime:     nowTime,
+			Leaved:         false,
+			ExtraStateInfo: project_dao.ExtraStateInfoDbItem{},
 		})
 		if err != nil {
 			return err
-		}
-	}
-	exist, err = channel_dao.ChannelStateDao.Exist(ctx, memberInfo.ReminderChannelId)
-	if err != nil {
-		return nil
-	}
-	if !exist {
-		err = channel_dao.ChannelStateDao.Insert(ctx, &channel_dao.ChannelStateDbItem{
-			ChannelId: memberInfo.ReminderChannelId,
-			LastMsgId: "",
-		})
-		if err != nil {
-			return nil
 		}
 	}
 
@@ -159,49 +88,7 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 			return err
 		}
 	}
-	//所有公开频道增加成员
-	channelItemList, err := channel_dao.ChannelInfoDao.ListPub(ctx, projectItem.ProjectId)
-	if err != nil {
-		return err
-	}
-	for _, channelItem := range channelItemList {
-		exist, err = channel_dao.ChannelMemberInfoDao.Exist(ctx, channelItem.ProjectId, channelItem.ChannelId, memberUserId)
-		if err != nil {
-			return err
-		}
-		if !exist {
-			err = channel_dao.ChannelMemberInfoDao.Insert(ctx, &channel_dao.ChannelMemberInfoDbItem{
-				ChannelId:      channelItem.ChannelId,
-				MemberUserId:   memberUserId,
-				ProjectId:      channelItem.ProjectId,
-				JoinTime:       nowTime,
-				UnReadMsgCount: 0,
-			})
-			if err != nil {
-				return err
-			}
-		}
-	}
-	//创建专家问答状态
-	exist, err = expert_qa_dao.MemberStatusDao.Exist(ctx, projectItem.ProjectId, memberUserId)
-	if err != nil {
-		return err
-	}
-	if exist {
-		err = expert_qa_dao.MemberStatusDao.ClearNeedAnswerCount(ctx, projectItem.ProjectId, memberUserId)
-		if err != nil {
-			return err
-		}
-	} else {
-		err = expert_qa_dao.MemberStatusDao.Insert(ctx, &expert_qa_dao.MemberStatusDbItem{
-			ProjectId:       projectItem.ProjectId,
-			MemberUserId:    memberUserId,
-			NeedAnswerCount: 0,
-		})
-		if err != nil {
-			return err
-		}
-	}
+
 	return nil
 }
 
@@ -246,18 +133,8 @@ func ListMemberInfo(ctx context.Context, projectId string, filterLeave, leaveFla
 }
 
 func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId string) error {
-	//所有频道删除用户
-	err := channel_dao.ChannelMemberInfoDao.RemoveByMember(ctx, projectId, memberUserId)
-	if err != nil {
-		return err
-	}
-	//取消所有频道关注
-	err = channel_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
-	if err != nil {
-		return err
-	}
 	//取消所有文档关注
-	err = project_doc_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
+	err := project_doc_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
 	if err != nil {
 		return err
 	}

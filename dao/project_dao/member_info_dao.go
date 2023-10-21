@@ -20,29 +20,29 @@ type ExtraStateInfoDbItem struct {
 }
 
 type MemberInfoDbItem struct {
-	MemberId          string               `bson:"_id"`
-	ProjectId         string               `bson:"projectId"`
-	MemberUserId      string               `bson:"memberUserId"`
-	RoleId            string               `bson:"roleId"`
-	CreateTime        int64                `bson:"createTime"`
-	UpdateTime        int64                `bson:"updateTime"`
-	Leaved            bool                 `bson:"leaved"`
-	LastEventId       string               `bson:"lastEventId"`
-	ReminderChannelId string               `bson:"reminderChannelId"`
-	ExtraStateInfo    ExtraStateInfoDbItem `bson:"extraStateInfo"`
+	MemberId     string `bson:"_id"`
+	ProjectId    string `bson:"projectId"`
+	MemberUserId string `bson:"memberUserId"`
+	RoleId       string `bson:"roleId"`
+	CreateTime   int64  `bson:"createTime"`
+	UpdateTime   int64  `bson:"updateTime"`
+	Leaved       bool   `bson:"leaved"`
+	LastEventId  string `bson:"lastEventId"`
+	// ReminderChannelId string               `bson:"reminderChannelId"`
+	ExtraStateInfo ExtraStateInfoDbItem `bson:"extraStateInfo"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project_member_api.MemberInfo {
 	return &project_member_api.MemberInfo{
-		ProjectId:         item.ProjectId,
-		MemberUserId:      item.MemberUserId,
-		RoleId:            item.RoleId,
-		CreateTime:        item.CreateTime,
-		UpdateTime:        item.UpdateTime,
-		LastEventId:       item.LastEventId,
-		ReminderChannelId: item.ReminderChannelId,
-		LogoUri:           logoUri,
-		DisplayName:       displayName,
+		ProjectId:    item.ProjectId,
+		MemberUserId: item.MemberUserId,
+		RoleId:       item.RoleId,
+		CreateTime:   item.CreateTime,
+		UpdateTime:   item.UpdateTime,
+		LastEventId:  item.LastEventId,
+		// ReminderChannelId: item.ReminderChannelId,
+		LogoUri:     logoUri,
+		DisplayName: displayName,
 		ExtraStateInfo: &project_member_api.ExtraStateInfo{
 			StateDesc:       item.ExtraStateInfo.StateDesc,
 			StateEndTime:    item.ExtraStateInfo.StateEndTime,

@@ -6,7 +6,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/project_channel_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -74,11 +73,10 @@ func (apiImpl *ProjectRequirementApiImpl) AddComment(ctx context.Context, req *p
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = dao.MsgDataDao.Insert(sessCtx, &dao.MsgDataDBItem{
-			MsgId:          commentId,
-			Content:        req.Comment.CommentData,
-			CreateUserId:   sessionItem.UserId,
-			CreateUserType: int32(project_channel_api.SENDER_TYPE_SENDER_TYPE_MEMBER),
-			CreateTime:     nowTime,
+			MsgId:        commentId,
+			Content:      req.Comment.CommentData,
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   nowTime,
 		})
 		if err != nil {
 			return nil, err
