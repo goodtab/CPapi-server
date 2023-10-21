@@ -1,24 +1,25 @@
-package dao
+package upgrade
 
 import (
 	"context"
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
-type UpToVer16 struct{}
+type UpToVer6 struct{}
 
-func (up *UpToVer16) Exec(ctx context.Context) error {
-	exist, err := fs_dao.GlobalFsDao.ExistRssFs(ctx)
+func (up *UpToVer6) Exec(ctx context.Context) error {
+	exist, err := fs_dao.GlobalFsDao.ExistAppStoreFs(ctx)
 	if err != nil {
 		return err
 	}
 	if !exist {
-		dtFsId := uuid.NewString()
+		appStoreFsId := uuid.NewString()
 		err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-			FsId:      dtFsId,
+			FsId:      appStoreFsId,
 			OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL),
 			OwnerId:   "",
 			Status: fs_dao.FsStatusDbItem{
@@ -29,10 +30,11 @@ func (up *UpToVer16) Exec(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		err = fs_dao.GlobalFsDao.InsertRssFs(ctx, dtFsId)
+		err = fs_dao.GlobalFsDao.InsertAppStoreFs(ctx, appStoreFsId)
 		if err != nil {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 16)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 6)
+
 }

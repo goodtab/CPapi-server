@@ -1,8 +1,9 @@
-package dao
+package upgrade
 
 import (
 	"context"
 
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 )
 
@@ -13,5 +14,5 @@ func (up *UpToVer18) Exec(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 18)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 18)
 }

@@ -1,4 +1,4 @@
-package dao
+package upgrade
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
@@ -26,7 +27,7 @@ func (up *UpToVer5) Exec(ctx context.Context) error {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 5)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 5)
 }
 
 func (up *UpToVer5) processDefaultKbSpace(ctx context.Context, userItem *user_dao.UserInfoDbItem) error {

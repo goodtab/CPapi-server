@@ -2,8 +2,6 @@ package dao
 
 import (
 	"context"
-	"fmt"
-	"os"
 
 	"github.com/elastic/go-elasticsearch/v7"
 	"github.com/go-redis/redis/v8"
@@ -15,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
+	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
@@ -183,18 +182,15 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client, esClient *elasticsearch.C
 		return
 	}
 
-	err = search_dao.InitDao(esClient, searchLogger)
+	err = cicd_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
 
-	go func() {
-		upErr := upgradeDb()
-		if upErr != nil {
-			fmt.Println(upErr)
-			os.Exit(1)
-		}
-	}()
+	err = search_dao.InitDao(esClient, searchLogger)
+	if err != nil {
+		return
+	}
 	return
 }
 

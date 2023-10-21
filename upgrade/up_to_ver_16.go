@@ -1,17 +1,18 @@
-package dao
+package upgrade
 
 import (
 	"context"
 
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
-type UpToVer14 struct{}
+type UpToVer16 struct{}
 
-func (up *UpToVer14) Exec(ctx context.Context) error {
-	exist, err := fs_dao.GlobalFsDao.ExistDockerTemplateFs(ctx)
+func (up *UpToVer16) Exec(ctx context.Context) error {
+	exist, err := fs_dao.GlobalFsDao.ExistRssFs(ctx)
 	if err != nil {
 		return err
 	}
@@ -29,10 +30,10 @@ func (up *UpToVer14) Exec(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		err = fs_dao.GlobalFsDao.InsertDockerTemplateFs(ctx, dtFsId)
+		err = fs_dao.GlobalFsDao.InsertRssFs(ctx, dtFsId)
 		if err != nil {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 14)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 16)
 }

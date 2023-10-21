@@ -21,8 +21,8 @@ type FsApiImpl struct {
 	remoteAddr  string
 }
 
-func NewProjectFsApiImpl(remoteAddr string) (*FsApiImpl, error) {
-	return &FsApiImpl{remoteAddr: remoteAddr, fsPermCheck: &_FsPermCheck{}}, nil
+func NewProjectFsApiImpl(remoteAddr string) *FsApiImpl {
+	return &FsApiImpl{remoteAddr: remoteAddr, fsPermCheck: &_FsPermCheck{}}
 }
 
 func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequest) (*fs_api.StatFileResponse, error) {

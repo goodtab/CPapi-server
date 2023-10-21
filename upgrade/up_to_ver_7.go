@@ -1,4 +1,4 @@
-package dao
+package upgrade
 
 import (
 	"context"
@@ -7,13 +7,14 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
 
-type UpToVer13 struct{}
+type UpToVer7 struct{}
 
-func (up *UpToVer13) Exec(ctx context.Context) error {
+func (up *UpToVer7) Exec(ctx context.Context) error {
 	prjList, err := project_dao.ProjectInfoDao.ListAll(ctx, 0, math.MaxInt64)
 	if err != nil {
 		return err
@@ -24,25 +25,24 @@ func (up *UpToVer13) Exec(ctx context.Context) error {
 			return err
 		}
 	}
-	return VersionDao.Set(ctx, VERSION_KEY_SCHEMA, 13)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 7)
 }
 
-func (up *UpToVer13) processFs(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem) error {
-	if projectItem.DataAnnoFsId != "" {
+func (up *UpToVer7) processFs(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem) error {
+	if projectItem.IdeaFsId != "" {
 		return nil
 	}
+	projectItem.IdeaFsId = uuid.NewString()
 
-	projectItem.DataAnnoFsId = uuid.NewString()
-
-	dbSess, err := StartSession()
+	dbSess, err := dao.StartSession()
 	if err != nil {
 		return err
 	}
-	defer EndSession(dbSess)
+	defer dao.EndSession(dbSess)
 
 	_, err = dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err2 := fs_dao.FsInfoDao.Insert(sessCtx, &fs_dao.FsInfoDbItem{
-			FsId:      projectItem.DataAnnoFsId,
+			FsId:      projectItem.IdeaFsId,
 			OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
 			OwnerId:   projectItem.ProjectId,
 			Status:    fs_dao.FsStatusDbItem{},
