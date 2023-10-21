@@ -387,10 +387,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDocInRecycle(ctx context.Context, req *p
 		if err != nil {
 			return nil, err
 		}
-		err = project_doc_dao.WatchInfoDao.RemoveByDoc(sessCtx, req.ProjectId, req.DocId)
-		if err != nil {
-			return nil, err
-		}
+
 		return &project_doc_api.RemoveDocInRecycleResponse{
 			Code: project_doc_api.RemoveDocInRecycleResponse_CODE_OK,
 		}, nil

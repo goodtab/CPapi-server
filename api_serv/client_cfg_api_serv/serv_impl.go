@@ -60,7 +60,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		AdList:   adList,
 		ServerCap: &client_cfg_api.ServerCap{
 			ProjectDoc:     true,
-			ExpertQa:       true,
 			Sprit:          true,
 			Appraise:       true,
 			Issue:          true,

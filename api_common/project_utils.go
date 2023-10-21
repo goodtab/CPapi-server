@@ -196,8 +196,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideProjectInfo:         false,
 			HideBulletin:            false,
 			HideExtraInfo:           false,
-			HideWatchDoc:            false,
-			HideWatchWalkPlan:       false,
 			HideWatchTask:           false,
 			HideWatchBug:            false,
 		},

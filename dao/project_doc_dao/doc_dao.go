@@ -88,11 +88,11 @@ type ListDocParam struct {
 	DocSpaceId         string
 	CurUserId          string
 	SkipPermCheck      bool
-	FilterByWatch      bool
-	Watch              bool
-	FilterByTagIdList  bool
-	TagIdList          []string
-	WatchDocIdList     []string
+	// FilterByWatch      bool
+	// Watch              bool
+	FilterByTagIdList bool
+	TagIdList         []string
+	// WatchDocIdList    []string
 }
 
 func (param *ListDocParam) GenQuery() bson.M {
@@ -111,13 +111,6 @@ func (param *ListDocParam) GenQuery() bson.M {
 	}
 	if param.FilterByTagIdList {
 		andList = append(andList, bson.M{"baseInfo.tagIdList": bson.M{"$in": param.TagIdList}})
-	}
-	if param.FilterByWatch {
-		if param.Watch {
-			andList = append(andList, bson.M{"_id": bson.M{"$in": param.WatchDocIdList}})
-		} else {
-			andList = append(andList, bson.M{"_id": bson.M{"$nin": param.WatchDocIdList}})
-		}
 	}
 	return bson.M{"$and": andList}
 }

@@ -162,38 +162,6 @@ func processDocEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 		return true, nil
 	}
 
-	watchDocEvent := &events_doc.WatchDocEvent{}
-	if event.EventData.MessageIs(watchDocEvent) {
-		err = event.EventData.UnmarshalTo(watchDocEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 关注 文档 %s。", event.UserDisplayName, event.ProjectName,
-			watchDocEvent.DocSpaceName, watchDocEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.DocEvCfg.WatchDoc {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	unWatchDocEvent := &events_doc.UnWatchDocEvent{}
-	if event.EventData.MessageIs(unWatchDocEvent) {
-		err = event.EventData.UnmarshalTo(unWatchDocEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 在文档空间 %s 取消关注 文档 %s。", event.UserDisplayName, event.ProjectName,
-			unWatchDocEvent.DocSpaceName, unWatchDocEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.DocEvCfg.UnWatchDoc {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	moveDocEvent := &events_doc.MoveDocEvent{}
 	if event.EventData.MessageIs(moveDocEvent) {
 		err = event.EventData.UnmarshalTo(moveDocEvent)

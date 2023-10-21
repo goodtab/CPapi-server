@@ -525,17 +525,7 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 		skipCheckPerm = true
 	}
-	watchDocIdList := []string{}
-	if req.ListParam.FilterByWatch {
-		//处理watch列表
-		watchItemList, err := project_doc_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId, req.FilterByDocSpaceId, req.DocSpaceId)
-		if err != nil {
-			return nil, err
-		}
-		for _, watchItem := range watchItemList {
-			watchDocIdList = append(watchDocIdList, watchItem.DocId)
-		}
-	}
+
 	listParam := &project_doc_dao.ListDocParam{
 		ProjectId:          req.ProjectId,
 		FilterByDocSpaceId: req.FilterByDocSpaceId,
@@ -544,9 +534,6 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 		SkipPermCheck:      skipCheckPerm,
 		FilterByTagIdList:  req.ListParam.FilterByTagId,
 		TagIdList:          req.ListParam.TagIdList,
-		FilterByWatch:      req.ListParam.FilterByWatch,
-		Watch:              req.ListParam.Watch,
-		WatchDocIdList:     watchDocIdList,
 	}
 	count, err := project_doc_dao.DocDao.Count(ctx, listParam)
 	if err != nil {
@@ -569,15 +556,6 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 	memberInfoMap := map[string]api_common.CommonMemberInfo{}
 	for _, memberInfo := range memberInfoList {
 		memberInfoMap[memberInfo.MemberUserId] = memberInfo
-	}
-	//补全watch信息
-	watchItemList, err := project_doc_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId, req.FilterByDocSpaceId, req.DocSpaceId)
-	if err != nil {
-		return nil, err
-	}
-	watchDocIdMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchDocIdMap[watchItem.DocId] = true
 	}
 	//获取标签信息
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC)
@@ -603,7 +581,6 @@ func (apiImpl *ProjectDocApiImpl) ListDocKey(ctx context.Context, req *project_d
 			docKey.UpdateDisplayName = updateMemberInfo.DisplayName
 			docKey.UpdateLogoUri = updateMemberInfo.LogoUri
 		}
-		docKey.MyWatch = watchDocIdMap[docItem.DocId]
 		tagInfoList := []*project_doc_api.DocTag{}
 		for _, tagId := range docItem.BaseInfo.TagIdList {
 			tagItem, ok := tagItemMap[tagId]
@@ -716,10 +693,6 @@ func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_do
 		tagItemMap[tagItem.TagId] = tagItem
 	}
 
-	watchExist, err := project_doc_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, docItem.DocSpaceId, docItem.DocId)
-	if err != nil {
-		return nil, err
-	}
 	userPerm := apiImpl.calcUserPerm(sessionItem.UserId, projectItem, roleItem, docItem)
 	docKey := docItem.ToDocKey(userPerm)
 	createMemberInfo, ok := memberInfoMap[docItem.CreateUserId]
@@ -744,7 +717,6 @@ func (apiImpl *ProjectDocApiImpl) GetDocKey(ctx context.Context, req *project_do
 		}
 	}
 	docKey.TagInfoList = tagInfoList
-	docKey.MyWatch = watchExist
 	return &project_doc_api.GetDocKeyResponse{
 		Code:   project_doc_api.GetDocKeyResponse_CODE_OK,
 		DocKey: docKey,
@@ -932,12 +904,6 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 		}
 	}
 	doc.TagInfoList = tagInfoList
-	//设置关注信息
-	exist, err := project_doc_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, docItem.DocSpaceId, req.DocId)
-	if err != nil {
-		return nil, err
-	}
-	doc.MyWatch = exist
 
 	return &project_doc_api.GetDocResponse{
 		Code: project_doc_api.GetDocResponse_CODE_OK,
@@ -1035,11 +1001,6 @@ func (apiImpl *ProjectDocApiImpl) MoveDoc(ctx context.Context, req *project_doc_
 				Code: project_doc_api.MoveDocResponse_CODE_OK,
 			}, nil
 		}
-		//更新watchInfo
-		err = project_doc_dao.WatchInfoDao.ChangeDocSpace(sessCtx, sessionItem.UserId, req.ProjectId, req.DocSpaceId, req.DocId, req.DestDocSpaceId)
-		if err != nil {
-			return nil, err
-		}
 		//减少源空间文档数
 		err = project_doc_dao.DocSpaceDao.DecDocCount(sessCtx, req.ProjectId, req.DocSpaceId)
 		if err != nil {
@@ -1132,11 +1093,6 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//写入回收站
 		err = project_doc_dao.DocRecycleDao.Insert(sessCtx, docItem)
-		if err != nil {
-			return nil, err
-		}
-		//取消关注
-		err = project_doc_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.DocSpaceId, req.DocId)
 		if err != nil {
 			return nil, err
 		}

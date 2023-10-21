@@ -5,7 +5,6 @@ import "go.mongodb.org/mongo-driver/mongo"
 var DocSpaceDao *_DocSpaceDao
 var DocDao *_DocDao
 var DocContentDao *_DocContentDao
-var WatchInfoDao *_WatchInfoDao
 var ContentHistoryDao *_ContentHistoryDao
 var DocRecycleDao *_DocRecycleDao
 var LastViewDocDao *_LastViewDocDao
@@ -23,10 +22,7 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return nil
 	}
-	WatchInfoDao, err = newWatchInfoDao(mgoDb)
-	if err != nil {
-		return nil
-	}
+
 	ContentHistoryDao, err = newContentHistoryDao(mgoDb)
 	if err != nil {
 		return nil

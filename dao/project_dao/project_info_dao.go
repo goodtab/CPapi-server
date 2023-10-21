@@ -43,13 +43,13 @@ type SettingDbItem struct {
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
 
 	// 项目概览页面相关
-	HideProjectInfo   bool `bson:"hideProjectInfo"`
-	HideBulletin      bool `bson:"hideBulletin"`
-	HideExtraInfo     bool `bson:"hideExtraInfo"`
-	HideWatchDoc      bool `bson:"hideWatchDoc"`
-	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
-	HideWatchTask     bool `bson:"hideWatchTask"`
-	HideWatchBug      bool `bson:"hideWatchBug"`
+	HideProjectInfo bool `bson:"hideProjectInfo"`
+	HideBulletin    bool `bson:"hideBulletin"`
+	HideExtraInfo   bool `bson:"hideExtraInfo"`
+	// HideWatchDoc      bool `bson:"hideWatchDoc"`
+	// HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
+	HideWatchTask bool `bson:"hideWatchTask"`
+	HideWatchBug  bool `bson:"hideWatchBug"`
 	// HideWatchChannel  bool `bson:"hideWatchChannel"`
 }
 
@@ -121,11 +121,8 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideProjectInfo:         item.Setting.HideProjectInfo,
 			HideBulletin:            item.Setting.HideBulletin,
 			HideExtraInfo:           item.Setting.HideExtraInfo,
-			HideWatchDoc:            item.Setting.HideWatchDoc,
-			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
-			// HideWatchChannel:        item.Setting.HideWatchChannel,
 		},
 		TipList: tipList,
 	}

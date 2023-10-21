@@ -7,7 +7,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
@@ -133,13 +132,8 @@ func ListMemberInfo(ctx context.Context, projectId string, filterLeave, leaveFla
 }
 
 func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId string) error {
-	//取消所有文档关注
-	err := project_doc_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
-	if err != nil {
-		return err
-	}
 	//标记为离开状态
-	err = project_dao.MemberInfoDao.UpdateLeaveFlag(ctx, projectId, memberUserId, true, defaultRoleId)
+	err := project_dao.MemberInfoDao.UpdateLeaveFlag(ctx, projectId, memberUserId, true, defaultRoleId)
 	if err != nil {
 		return err
 	}
