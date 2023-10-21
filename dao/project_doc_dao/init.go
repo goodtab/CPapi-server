@@ -8,7 +8,6 @@ var DocContentDao *_DocContentDao
 var WatchInfoDao *_WatchInfoDao
 var ContentHistoryDao *_ContentHistoryDao
 var DocRecycleDao *_DocRecycleDao
-var DocCommentDao *_DocCommentDao
 var LastViewDocDao *_LastViewDocDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
@@ -33,10 +32,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return nil
 	}
 	DocRecycleDao, err = newDocRecycleDao(mgoDb)
-	if err != nil {
-		return nil
-	}
-	DocCommentDao, err = newDocCommentDao(mgoDb)
 	if err != nil {
 		return nil
 	}

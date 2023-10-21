@@ -32,7 +32,6 @@ type RequirementInfoDbItem struct {
 	ProjectId           string                    `bson:"projectId"`
 	BaseInfo            BaseRequirementInfoDbItem `bson:"baseInfo"`
 	IssueLinkCount      uint32                    `bson:"issueLinkCount"`
-	CommentCount        uint32                    `bson:"commentCount"`
 	Closed              bool                      `bson:"closed"`
 	KanoStat            KanoStatDbItem            `bson:"kanoStat"`
 	KanoBetter          float32                   `bson:"kanoBetter"`
@@ -58,7 +57,6 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 			TagIdList: tagIdList,
 		},
 		IssueLinkCount:      item.IssueLinkCount,
-		CommentCount:        item.CommentCount,
 		CreateUserId:        item.CreateUserId,
 		CreateTime:          item.CreateTime,
 		UpdateUserId:        item.UpdateUserId,
@@ -203,12 +201,6 @@ func (db *_RequirementInfoDao) UpdateTagIdList(ctx context.Context, projectId, r
 func (db *_RequirementInfoDao) UpdateIssueLinkCount(ctx context.Context, projectId, requirementId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
 		bson.M{"$set": bson.M{"issueLinkCount": count}})
-	return err
-}
-
-func (db *_RequirementInfoDao) UpdateCommentCount(ctx context.Context, projectId, requirementId string, count uint32) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": requirementId, "projectId": projectId},
-		bson.M{"$set": bson.M{"commentCount": count}})
 	return err
 }
 
