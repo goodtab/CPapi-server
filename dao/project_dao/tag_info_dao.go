@@ -22,6 +22,7 @@ type TagInfoDbItem struct {
 	UseInReq          bool   `bson:"useInReq"`
 	UseInIdea         bool   `bson:"useInIdea"`
 	UseInSpritSummary bool   `bson:"useInSpritSummary"`
+	UseInEntry        bool   `bson:"useInEntry"`
 }
 
 func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
@@ -36,6 +37,7 @@ func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
 		UseInReq:          item.UseInReq,
 		UseInIdea:         item.UseInIdea,
 		UseInSpritSummary: item.UseInSpritSummary,
+		UseInEntry:        item.UseInEntry,
 	}
 }
 
@@ -94,6 +96,8 @@ func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType 
 		query["useInIdea"] = true
 	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_SPRIT_SUMMARY {
 		query["useInSpritSummary"] = true
+	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY {
+		query["useInEntry"] = true
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {

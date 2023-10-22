@@ -69,6 +69,7 @@ func (apiImpl *ProjectApiImpl) AddTag(ctx context.Context, req *project_api.AddT
 			UseInReq:          req.UseInReq,
 			UseInIdea:         req.UseInIdea,
 			UseInSpritSummary: req.UseInSpritSummary,
+			UseInEntry:        req.UseInEntry,
 		})
 		if err != nil {
 			return nil, err
@@ -154,6 +155,7 @@ func (apiImpl *ProjectApiImpl) UpdateTag(ctx context.Context, req *project_api.U
 			UseInReq:          req.UseInReq,
 			UseInIdea:         req.UseInIdea,
 			UseInSpritSummary: req.UseInSpritSummary,
+			UseInEntry:        req.UseInEntry,
 		})
 		if err != nil {
 			return nil, err

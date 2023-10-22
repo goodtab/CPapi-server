@@ -1,0 +1,662 @@
+package project_entry_api_serv
+
+import (
+	"context"
+
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
+	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/utils"
+)
+
+type ProjectEntryApiImpl struct {
+	project_entry_api.UnimplementedProjectEntryApiServer
+}
+
+func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry_api.ListRequest) (*project_entry_api.ListResponse, error) {
+	emptyList := []*project_entry_api.EntryInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.ListResponse{
+			Code:      project_entry_api.ListResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			EntryList: emptyList,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.ListResponse{
+			Code:      project_entry_api.ListResponse_CODE_NO_PROJECT,
+			ErrMsg:    "项目不存在",
+			EntryList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.ListResponse{
+			Code:      project_entry_api.ListResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			EntryList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	watchEntryIdList := []string{}
+	if req.ListParam.FilterByWatch {
+		watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		for _, watchItem := range watchItemList {
+			watchEntryIdList = append(watchEntryIdList, watchItem.EntryId)
+		}
+	}
+
+	count, err := project_entry_dao.EntryDao.Count(ctx, req.ProjectId, req.ListParam, watchEntryIdList)
+	if err != nil {
+		return nil, err
+	}
+	entryItemList, err := project_entry_dao.EntryDao.List(ctx, req.ProjectId, req.ListParam, watchEntryIdList, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+	//补充用户信息
+	userIdList := []string{}
+	for _, entryItem := range entryItemList {
+		userIdList = append(userIdList, entryItem.CreateUserId)
+		userIdList = append(userIdList, entryItem.UpdateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+
+	//生成结果
+	entryList := []*project_entry_api.EntryInfo{}
+	for _, entryItem := range entryItemList {
+		tagList := []*project_entry_api.EntryTag{}
+		for _, tagId := range entryItem.TagIdList {
+			tagItem, ok := tagItemMap[tagId]
+			if ok {
+				tagList = append(tagList, &project_entry_api.EntryTag{
+					TagId:   tagItem.TagId,
+					TagName: tagItem.TagName,
+					BgColor: tagItem.BgColor,
+				})
+			}
+		}
+		entry := entryItem.ToEntryInfo(tagList)
+		createUser, ok := userItemMap[entryItem.CreateUserId]
+		if ok {
+			entry.CreateDisplayName = createUser.BasicInfo.DisplayName
+			entry.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		updateUser, ok := userItemMap[entryItem.UpdateUserId]
+		if ok {
+			entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entryList = append(entryList, entry)
+	}
+
+	return &project_entry_api.ListResponse{
+		Code:       project_entry_api.ListResponse_CODE_OK,
+		TotalCount: count,
+		EntryList:  entryList,
+	}, nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_api.GetRequest) (*project_entry_api.GetResponse, error) {
+	emptyEntry := &project_entry_api.EntryInfo{
+		TagList: []*project_entry_api.EntryTag{},
+		EntryPerm: &project_entry_api.EntryPerm{
+			ExtraUpdateUserIdList: []string{},
+		},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.GetResponse{
+			Code:   project_entry_api.GetResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Entry:  emptyEntry,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.GetResponse{
+			Code:   project_entry_api.GetResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Entry:  emptyEntry,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.GetResponse{
+			Code:   project_entry_api.GetResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Entry:  emptyEntry,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.GetResponse{
+			Code:   project_entry_api.GetResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+			Entry:  emptyEntry,
+		}, nil
+	}
+	//补充用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{entryItem.CreateUserId, entryItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//获取标签信息
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
+	if err != nil {
+		return nil, err
+	}
+	tagItemMap := map[string]*project_dao.TagInfoDbItem{}
+	for _, tagItem := range tagItemList {
+		tagItemMap[tagItem.TagId] = tagItem
+	}
+	//生成结果
+	tagList := []*project_entry_api.EntryTag{}
+	for _, tagId := range entryItem.TagIdList {
+		tagItem, ok := tagItemMap[tagId]
+		if ok {
+			tagList = append(tagList, &project_entry_api.EntryTag{
+				TagId:   tagItem.TagId,
+				TagName: tagItem.TagName,
+				BgColor: tagItem.BgColor,
+			})
+		}
+	}
+	entry := entryItem.ToEntryInfo(tagList)
+	createUser, ok := userItemMap[entryItem.CreateUserId]
+	if ok {
+		entry.CreateDisplayName = createUser.BasicInfo.DisplayName
+		entry.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[entryItem.UpdateUserId]
+	if ok {
+		entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+	entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+	return &project_entry_api.GetResponse{
+		Code:  project_entry_api.GetResponse_CODE_OK,
+		Entry: entry,
+	}, nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) checkCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
+	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		return true
+	}
+	if entryItem.CreateUserId == sessionItem.UserId {
+		return true
+	}
+	if entryItem.EntryPerm.UpdateForAll {
+		return true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			return true
+		}
+	}
+	return false
+}
+
+func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entry_api.WatchRequest) (*project_entry_api.WatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.WatchResponse{
+			Code:   project_entry_api.WatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.WatchResponse{
+			Code:   project_entry_api.WatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.WatchResponse{
+			Code:   project_entry_api.WatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_entry_api.WatchResponse{
+			Code:   project_entry_api.WatchResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	//检查是否已关注
+	exist, err = project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &project_entry_api.WatchResponse{
+			Code: project_entry_api.WatchResponse_CODE_OK,
+		}, nil
+	}
+
+	//更新关注
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.WatchInfoDao.Insert(sessCtx, &project_entry_dao.WatchInfoDbItem{
+			UserId:    sessionItem.UserId,
+			ProjectId: req.ProjectId,
+			EntryId:   req.EntryId,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.WatchResponse{
+			Code: project_entry_api.WatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.WatchResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_entry_api.UnwatchRequest) (*project_entry_api.UnwatchResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UnwatchResponse{
+			Code:   project_entry_api.UnwatchResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UnwatchResponse{
+			Code:   project_entry_api.UnwatchResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UnwatchResponse{
+			Code:   project_entry_api.UnwatchResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_entry_api.UnwatchResponse{
+			Code:   project_entry_api.UnwatchResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	//检查是否已关注
+	exist, err = project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_entry_api.UnwatchResponse{
+			Code: project_entry_api.UnwatchResponse_CODE_OK,
+		}, nil
+	}
+
+	//更新关注
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UnwatchResponse{
+			Code: project_entry_api.UnwatchResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UnwatchResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_entry_api.UpdateTagRequest) (*project_entry_api.UpdateTagResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UpdateTagResponse{
+			Code:   project_entry_api.UpdateTagResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UpdateTagResponse{
+			Code:   project_entry_api.UpdateTagResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UpdateTagResponse{
+			Code:   project_entry_api.UpdateTagResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.UpdateTagResponse{
+			Code:   project_entry_api.UpdateTagResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_entry_api.UpdateTagResponse{
+			Code:   project_entry_api.UpdateTagResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查标签是否存在
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
+	if err != nil {
+		return nil, err
+	}
+	tagIdMap := map[string]bool{}
+	for _, tagItem := range tagItemList {
+		tagIdMap[tagItem.TagId] = true
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok := tagIdMap[tagId]
+		if !ok {
+			return &project_entry_api.UpdateTagResponse{
+				Code:   project_entry_api.UpdateTagResponse_CODE_NO_TAG,
+				ErrMsg: "部分标签不存在",
+			}, nil
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.EntryDao.UpdateTag(sessCtx, req.EntryId, req.ProjectId, req.TagIdList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UpdateTagResponse{
+			Code: project_entry_api.UpdateTagResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UpdateTagResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) UpdateTitle(ctx context.Context, req *project_entry_api.UpdateTitleRequest) (*project_entry_api.UpdateTitleResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UpdateTitleResponse{
+			Code:   project_entry_api.UpdateTitleResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UpdateTitleResponse{
+			Code:   project_entry_api.UpdateTitleResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UpdateTitleResponse{
+			Code:   project_entry_api.UpdateTitleResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.UpdateTitleResponse{
+			Code:   project_entry_api.UpdateTitleResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_entry_api.UpdateTitleResponse{
+			Code:   project_entry_api.UpdateTitleResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.EntryDao.UpdateTitle(sessCtx, req.EntryId, req.ProjectId, req.Title)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UpdateTitleResponse{
+			Code: project_entry_api.UpdateTitleResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UpdateTitleResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project_entry_api.UpdatePermRequest) (*project_entry_api.UpdatePermResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UpdatePermResponse{
+			Code:   project_entry_api.UpdatePermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UpdatePermResponse{
+			Code:   project_entry_api.UpdatePermResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UpdatePermResponse{
+			Code:   project_entry_api.UpdatePermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.UpdatePermResponse{
+			Code:   project_entry_api.UpdatePermResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_entry_api.UpdatePermResponse{
+			Code:   project_entry_api.UpdatePermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	//检查目标成员是否属于项目
+	if len(req.EntryPerm.ExtraUpdateUserIdList) > 0 {
+		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+		if err != nil {
+			return nil, err
+		}
+		memberUserIdMap := map[string]bool{}
+		for _, memberUserId := range memberUserIdList {
+			memberUserIdMap[memberUserId] = true
+		}
+		for _, userId := range req.EntryPerm.ExtraUpdateUserIdList {
+			_, ok := memberUserIdMap[userId]
+			if !ok {
+				return &project_entry_api.UpdatePermResponse{
+					Code:   project_entry_api.UpdatePermResponse_CODE_NO_TARGET_MEMBER,
+					ErrMsg: "项目成员不存在",
+				}, nil
+			}
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.EntryDao.UpdatePerm(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.EntryPermDbItem{
+			UpdateForAll:          req.EntryPerm.UpdateForAll,
+			ExtraUpdateUserIdList: req.EntryPerm.ExtraUpdateUserIdList,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UpdatePermResponse{
+			Code: project_entry_api.UpdatePermResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UpdatePermResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *project_entry_api.UpdateMarkRemoveRequest) (*project_entry_api.UpdateMarkRemoveResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.EntryDao.UpdateMarkRemove(sessCtx, req.EntryId, req.ProjectId, req.MarkRemove)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UpdateMarkRemoveResponse{
+			Code: project_entry_api.UpdateMarkRemoveResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
+}
