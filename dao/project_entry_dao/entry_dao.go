@@ -28,7 +28,6 @@ type EntryInfoDbItem struct {
 	ProjectId      string                `bson:"projectId"`
 	EntryType      uint32                `bson:"entryType"`
 	EntryTitle     string                `bson:"entryTitle"`
-	MyWatch        bool                  `bson:"myWatch"`
 	MarkRemove     bool                  `bson:"markRemove"`
 	TagIdList      []string              `bson:"tagIdList"`
 	EntryPerm      EntryPermDbItem       `bson:"entryPerm"`
@@ -40,11 +39,10 @@ type EntryInfoDbItem struct {
 }
 
 func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) *project_entry_api.EntryInfo {
-	return &project_entry_api.EntryInfo{
+	retItem := &project_entry_api.EntryInfo{
 		EntryId:    item.EntryId,
 		EntryType:  project_entry_api.ENTRY_TYPE(item.EntryType),
 		EntryTitle: item.EntryTitle,
-		MyWatch:    item.MyWatch,
 		MarkRemove: item.MarkRemove,
 		TagList:    tagList,
 		EntryPerm: &project_entry_api.EntryPerm{
@@ -56,6 +54,16 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 		UpdateUserId: item.UpdateUserId,
 		UpdateTime:   item.UpdateTime,
 	}
+	if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraSpritInfo{
+			ExtraSpritInfo: &project_entry_api.ExtraSpritInfo{
+				StartTime:      item.ExtraSpritInfo.StartTime,
+				EndTime:        item.ExtraSpritInfo.EndTime,
+				NonWorkDayList: item.ExtraSpritInfo.NonWorkDayList,
+			},
+		}
+	}
+	return retItem
 }
 
 type _EntryDao struct {

@@ -89,6 +89,15 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 	for _, tagItem := range tagItemList {
 		tagItemMap[tagItem.TagId] = tagItem
 	}
+	//获取关注信息
+	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	watchMap := map[string]bool{}
+	for _, watchItem := range watchItemList {
+		watchMap[watchItem.EntryId] = true
+	}
 
 	//生成结果
 	entryList := []*project_entry_api.EntryInfo{}
@@ -116,6 +125,7 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.MyWatch = watchMap[entryItem.EntryId]
 		entryList = append(entryList, entry)
 	}
 
@@ -186,6 +196,13 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 	for _, tagItem := range tagItemList {
 		tagItemMap[tagItem.TagId] = tagItem
 	}
+
+	//获取关注信息
+	myWatch, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	if err != nil {
+		return nil, err
+	}
+
 	//生成结果
 	tagList := []*project_entry_api.EntryTag{}
 	for _, tagId := range entryItem.TagIdList {
@@ -210,7 +227,7 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
 	entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-
+	entry.MyWatch = myWatch
 	return &project_entry_api.GetResponse{
 		Code:  project_entry_api.GetResponse_CODE_OK,
 		Entry: entry,
