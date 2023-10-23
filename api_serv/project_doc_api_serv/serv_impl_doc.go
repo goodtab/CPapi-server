@@ -9,7 +9,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -350,11 +349,6 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 		}
 		//删除历史
 		err = project_doc_dao.ContentHistoryDao.RemoveByDoc(sessCtx, req.DocId)
-		if err != nil {
-			return nil, err
-		}
-		//删除文档在外面的引用
-		err = issue_dao.SpritLinkDocDao.RemoveByDoc(sessCtx, req.ProjectId, req.DocId)
 		if err != nil {
 			return nil, err
 		}

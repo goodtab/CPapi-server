@@ -10,16 +10,17 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 // 列出文档历史版本
-func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *project_doc_api.ListDocKeyHistoryRequest) (*project_doc_api.ListDocKeyHistoryResponse, error) {
-	emptyList := []*project_doc_api.DocKeyHistory{}
+func (apiImpl *ProjectDocApiImpl) ListDocHistory(ctx context.Context, req *project_doc_api.ListDocHistoryRequest) (*project_doc_api.ListDocHistoryResponse, error) {
+	emptyList := []*project_doc_api.DocHistory{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_doc_api.ListDocKeyHistoryResponse{
-			Code:        project_doc_api.ListDocKeyHistoryResponse_CODE_WRONG_SESSION,
+		return &project_doc_api.ListDocHistoryResponse{
+			Code:        project_doc_api.ListDocHistoryResponse_CODE_WRONG_SESSION,
 			ErrMsg:      "会话不存在",
 			HistoryList: emptyList,
 		}, nil
@@ -27,14 +28,14 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *pr
 	//检查权限
 	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_doc_api.ListDocKeyHistoryResponse{
-			Code:        project_doc_api.ListDocKeyHistoryResponse_CODE_NO_PROJECT,
+		return &project_doc_api.ListDocHistoryResponse{
+			Code:        project_doc_api.ListDocHistoryResponse_CODE_NO_PROJECT,
 			ErrMsg:      "项目不存在",
 			HistoryList: emptyList,
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_doc_api.ListDocKeyHistoryResponse{
-			Code:        project_doc_api.ListDocKeyHistoryResponse_CODE_NO_PERMISSION,
+		return &project_doc_api.ListDocHistoryResponse{
+			Code:        project_doc_api.ListDocHistoryResponse_CODE_NO_PERMISSION,
 			ErrMsg:      "没有权限",
 			HistoryList: emptyList,
 		}, nil
@@ -44,14 +45,14 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *pr
 
 	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.DocId, req.ProjectId)
 	if err != nil {
-		return &project_doc_api.ListDocKeyHistoryResponse{
-			Code:   project_doc_api.ListDocKeyHistoryResponse_CODE_NO_DOC,
+		return &project_doc_api.ListDocHistoryResponse{
+			Code:   project_doc_api.ListDocHistoryResponse_CODE_NO_DOC,
 			ErrMsg: "文档不存在",
 		}, nil
 	}
 	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
-		return &project_doc_api.ListDocKeyHistoryResponse{
-			Code:   project_doc_api.ListDocKeyHistoryResponse_CODE_NO_DOC,
+		return &project_doc_api.ListDocHistoryResponse{
+			Code:   project_doc_api.ListDocHistoryResponse_CODE_NO_DOC,
 			ErrMsg: "文档不存在",
 		}, nil
 	}
@@ -62,17 +63,36 @@ func (apiImpl *ProjectDocApiImpl) ListDocKeyHistory(ctx context.Context, req *pr
 		return nil, err
 	}
 
-	historyList := []*project_doc_api.DocKeyHistory{}
+	//补充用户信息
+	userIdList := []string{}
 	for _, item := range itemList {
-		historyItem := &project_doc_api.DocKeyHistory{
+		userIdList = append(userIdList, item.UpdateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	historyList := []*project_doc_api.DocHistory{}
+	for _, item := range itemList {
+		historyItem := &project_doc_api.DocHistory{
 			HistoryId:    item.HistoryId,
 			TimeStamp:    item.TimeStamp,
 			UpdateUserId: item.UpdateUserId,
 		}
+		userItem, ok := userItemMap[item.UpdateUserId]
+		if ok {
+			historyItem.UpdateDisplayName = userItem.BasicInfo.DisplayName
+			historyItem.UpdateLogoUri = userItem.BasicInfo.LogoUri
+		}
 		historyList = append(historyList, historyItem)
 	}
-	return &project_doc_api.ListDocKeyHistoryResponse{
-		Code:        project_doc_api.ListDocKeyHistoryResponse_CODE_OK,
+	return &project_doc_api.ListDocHistoryResponse{
+		Code:        project_doc_api.ListDocHistoryResponse_CODE_OK,
 		HistoryList: historyList,
 	}, nil
 }

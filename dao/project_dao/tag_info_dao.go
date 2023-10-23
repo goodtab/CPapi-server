@@ -16,7 +16,6 @@ type TagInfoDbItem struct {
 	TagName           string `bson:"tagName"`
 	CreateTime        int64  `bson:"createTime"`
 	BgColor           string `bson:"bgColor"`
-	UseInDoc          bool   `bson:"useInDoc"`
 	UseInTask         bool   `bson:"useInTask"`
 	UseInBug          bool   `bson:"useInBug"`
 	UseInReq          bool   `bson:"useInReq"`
@@ -31,7 +30,6 @@ func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
 		TagName:           item.TagName,
 		CreateTime:        item.CreateTime,
 		BgColor:           item.BgColor,
-		UseInDoc:          item.UseInDoc,
 		UseInTask:         item.UseInTask,
 		UseInBug:          item.UseInBug,
 		UseInReq:          item.UseInReq,
@@ -84,9 +82,7 @@ func (db *_TagInfoDao) Get(ctx context.Context, projectId, tagId string) (*TagIn
 
 func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType project_api.TAG_SCOPE_TYPE) ([]*TagInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
-	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC {
-		query["useInDoc"] = true
-	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK {
+	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK {
 		query["useInTask"] = true
 	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG {
 		query["useInBug"] = true

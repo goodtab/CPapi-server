@@ -337,10 +337,6 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 		if err != nil {
 			return nil, err
 		}
-		err = issue_dao.SpritLinkDocDao.RemoveBySprit(sessCtx, req.ProjectId, req.SpritId)
-		if err != nil {
-			return nil, err
-		}
 		err = issue_dao.SummaryItemDao.RemoveBySprit(sessCtx, req.SpritId)
 		if err != nil {
 			return nil, err
