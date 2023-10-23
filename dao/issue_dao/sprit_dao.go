@@ -12,38 +12,39 @@ import (
 )
 
 type BasicSpritInfoDbItem struct {
-	Title             string  `bson:"title"`
-	StartTime         int64   `bson:"startTime"`
-	EndTime           int64   `bson:"endTime"`
-	NonWorkDayList    []int64 `bson:"nonWorkDayList"`
-	IssueListType     uint32  `bson:"issueListType"`
-	HideDocPanel      bool    `bson:"hideDocPanel"`
-	HideGanttPanel    bool    `bson:"hideGanttPanel"`
-	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
-	HideStatPanel     bool    `bson:"hideStatPanel"`
-	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
+	IssueListType     uint32 `bson:"issueListType"`
+	HideDocPanel      bool   `bson:"hideDocPanel"`
+	HideGanttPanel    bool   `bson:"hideGanttPanel"`
+	HideBurndownPanel bool   `bson:"hideBurndownPanel"`
+	HideStatPanel     bool   `bson:"hideStatPanel"`
+	HideSummaryPanel  bool   `bson:"hideSummaryPanel"`
 	// HideChannel       bool    `bson:"hideChannel"`
+
+	//后续删除，数据迁移使用字段
+	Title          string  `bson:"title"`
+	StartTime      int64   `bson:"startTime"`
+	EndTime        int64   `bson:"endTime"`
+	NonWorkDayList []int64 `bson:"nonWorkDayList"`
 }
 
 type SpritInfoDbItem struct {
 	SpritId      string               `bson:"_id"`
 	BasicInfo    BasicSpritInfoDbItem `bson:"basicInfo"`
 	ProjectId    string               `bson:"projectId"`
-	CreateTime   int64                `bson:"createTime"`
-	UpdateTime   int64                `bson:"updateTime"`
-	CreateUserId string               `bson:"createUserId"`
-	UpdateUserId string               `bson:"updateUserId"`
 	SummaryState uint32               `bson:"summaryState"`
+
+	//后续删除，数据迁移使用字段
+	CreateTime   int64  `bson:"createTime"`
+	UpdateTime   int64  `bson:"updateTime"`
+	CreateUserId string `bson:"createUserId"`
+	UpdateUserId string `bson:"updateUserId"`
 }
 
 func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32) *project_sprit_api.SpritInfo {
 	return &project_sprit_api.SpritInfo{
 		SpritId: item.SpritId,
 		BasicInfo: &project_sprit_api.BasicSpritInfo{
-			Title:             item.BasicInfo.Title,
-			StartTime:         item.BasicInfo.StartTime,
-			EndTime:           item.BasicInfo.EndTime,
-			NonWorkDayList:    item.BasicInfo.NonWorkDayList,
+
 			IssueListType:     project_sprit_api.ISSUE_LIST_TYPE(item.BasicInfo.IssueListType),
 			HideDocPanel:      item.BasicInfo.HideDocPanel,
 			HideGanttPanel:    item.BasicInfo.HideGanttPanel,
@@ -52,10 +53,6 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32) *project_sp
 			HideSummaryPanel:  item.BasicInfo.HideSummaryPanel,
 		},
 		ProjectId:    item.ProjectId,
-		CreateTime:   item.CreateTime,
-		UpdateTime:   item.UpdateTime,
-		CreateUserId: item.CreateUserId,
-		UpdateUserId: item.UpdateUserId,
 		TaskCount:    taskCount,
 		BugCount:     bugCount,
 		SummaryState: project_sprit_api.SUMMARY_STATE(item.SummaryState),
@@ -68,12 +65,6 @@ type _SpritDao struct {
 
 func newSpritDao(db *mongo.Database) (*_SpritDao, error) {
 	mc := db.Collection(db_ns.DB_NS_ISSUE + "sprit")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"projectId", 1}, {"updateTime", 1}},
-	})
-	if err != nil {
-		return nil, err
-	}
 	return &_SpritDao{mc: mc}, nil
 }
 
@@ -98,32 +89,27 @@ func (db *_SpritDao) Remove(ctx context.Context, projectId, spritId string) erro
 	return err
 }
 
-func (db *_SpritDao) Update(ctx context.Context, projectId, spritId string, basicItem *BasicSpritInfoDbItem, nowTime int64, updateUserId string) error {
+func (db *_SpritDao) Update(ctx context.Context, projectId, spritId string, basicItem *BasicSpritInfoDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spritId, "projectId": projectId},
-		bson.M{"$set": bson.M{"basicInfo": basicItem, "updateUserId": updateUserId, "updateTime": nowTime}})
+		bson.M{"$set": bson.M{"basicInfo": basicItem}})
 	return err
 }
 
-func (db *_SpritDao) UpdateSummaryState(ctx context.Context, projectId, spritId string, summaryState uint32, nowTime int64, updateUserId string) error {
+func (db *_SpritDao) UpdateSummaryState(ctx context.Context, projectId, spritId string, summaryState uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spritId, "projectId": projectId},
-		bson.M{"$set": bson.M{"summaryState": summaryState, "updateUserId": updateUserId, "updateTime": nowTime}})
+		bson.M{"$set": bson.M{"summaryState": summaryState}})
 	return err
 }
 
-func (db *_SpritDao) SetLinkChannelId(ctx context.Context, projectId, spritId, channelId string, nowTime int64, updateUserId string) error {
+func (db *_SpritDao) SetLinkChannelId(ctx context.Context, projectId, spritId, channelId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": spritId, "projectId": projectId},
-		bson.M{"$set": bson.M{"linkChannelId": channelId, "updateUserId": updateUserId, "updateTime": nowTime}})
+		bson.M{"$set": bson.M{"linkChannelId": channelId}})
 	return err
-}
-
-func (db *_SpritDao) Count(ctx context.Context, projectId string) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"projectId": projectId})
-	return uint32(count), err
 }
 
 func (db *_SpritDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*SpritInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId},
-		options.Find().SetSort(bson.M{"updateTime": -1}).SetSkip(offset).SetLimit(limit))
+		options.Find().SetSkip(offset).SetLimit(limit))
 	if err != nil {
 		return nil, err
 	}
@@ -175,10 +161,4 @@ func (db *_SpritDao) ListMapByProjectAndId(ctx context.Context, projectIdList []
 		retMap[key] = item
 	}
 	return retMap, nil
-}
-
-func (db *_SpritDao) ClearChannelId(ctx context.Context, projectId, channelId string, nowTime int64, updateUserId string) error {
-	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId, "linkChannelId": channelId},
-		bson.M{"$set": bson.M{"linkChannelId": "", "updateUserId": updateUserId, "updateTime": nowTime}})
-	return err
 }

@@ -7,7 +7,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 )
 
 func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64) error {
@@ -44,24 +43,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		CreateTime:  nowTime,
 		UpdateTime:  nowTime,
 		DefaultRole: false,
-	})
-	if err != nil {
-		return err
-	}
-	//创建默认文档空间
-	docSpaceId := uuid.NewString()
-	err = project_doc_dao.DocSpaceDao.Insert(ctx, &project_doc_dao.DocSpaceDbItem{
-		DocSpaceId: docSpaceId,
-		BaseInfo: project_doc_dao.BaseDocSpaceDbItem{
-			Title: "项目文档",
-		},
-		ProjectId:      projectId,
-		CreateTime:     nowTime,
-		UpdateTime:     nowTime,
-		CreateUserId:   createUserId,
-		DocCount:       0,
-		SystemDocSpace: true,
-		Removed:        false,
 	})
 	if err != nil {
 		return err
@@ -167,21 +148,20 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			ProjectName: projectName,
 			ProjectDesc: projectDesc,
 		},
-		CreateTime:        nowTime,
-		UpdateTime:        nowTime,
-		Closed:            false,
-		OwnerUserId:       createUserId,
-		DefaultRoleId:     roleId,
-		DefaultDocSpaceId: docSpaceId,
-		IssueFsId:         issueFsId,
-		ProjectFsId:       projectFsId,
-		DocFsId:           docFsId,
-		RequireMentFsId:   requireMentFsId,
-		IdeaFsId:          ideaFsId,
-		BulletinFsId:      bulletinFsId,
-		DataAnnoFsId:      dataAnnoFsId,
-		ApiCollFsId:       apiCollFsId,
-		CiCdFsId:          ciCdFsId,
+		CreateTime:      nowTime,
+		UpdateTime:      nowTime,
+		Closed:          false,
+		OwnerUserId:     createUserId,
+		DefaultRoleId:   roleId,
+		IssueFsId:       issueFsId,
+		ProjectFsId:     projectFsId,
+		DocFsId:         docFsId,
+		RequireMentFsId: requireMentFsId,
+		IdeaFsId:        ideaFsId,
+		BulletinFsId:    bulletinFsId,
+		DataAnnoFsId:    dataAnnoFsId,
+		ApiCollFsId:     apiCollFsId,
+		CiCdFsId:        ciCdFsId,
 		Setting: project_dao.SettingDbItem{
 			DisableMemberAppraise:   false,
 			DisableExtEvent:         false,
@@ -189,8 +169,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableApiCollection:    false,
 			DisableCodeComment:      false,
 			DisableCiCd:             false,
-			DisableKb:               false,
-			DisableWorkPlan:         false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,

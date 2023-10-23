@@ -2,7 +2,6 @@ package events_subscribe
 
 import (
 	"fmt"
-	"time"
 
 	"jihulab.com/linksaas/proto-gen-go/events/events_sprit"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
@@ -11,56 +10,6 @@ import (
 func processSpritEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
 	var err error
 	var msg string
-
-	createEvent := &events_sprit.CreateEvent{}
-	if event.EventData.MessageIs(createEvent) {
-		err = event.EventData.UnmarshalTo(createEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建迭代 %s,从 %s 至 %s。", event.UserDisplayName, event.ProjectName, createEvent.Title,
-			time.Unix(createEvent.StartTime/1000, 0).Format("2006-01-02"), time.Unix(createEvent.EndTime/1000, 0).Format("2006-01-02"))
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.SpritEvCfg.Create {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	updateEvent := &events_sprit.UpdateEvent{}
-	if event.EventData.MessageIs(updateEvent) {
-		err = event.EventData.UnmarshalTo(updateEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新迭代 %s(原标题 %s),开始时间从%s调整到%s,结束时间从%s调整到%s。", event.UserDisplayName, event.ProjectName,
-			updateEvent.NewTitle, updateEvent.OldTitle,
-			time.Unix(updateEvent.OldStartTime/1000, 0).Format("2006-01-02"), time.Unix(updateEvent.NewStartTime/1000, 0).Format("2006-01-02"),
-			time.Unix(updateEvent.OldEndTime/1000, 0).Format("2006-01-02"), time.Unix(updateEvent.NewEndTime/1000, 0).Format("2006-01-02"))
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.SpritEvCfg.Update {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	removeEvent := &events_sprit.RemoveEvent{}
-	if event.EventData.MessageIs(removeEvent) {
-		err = event.EventData.UnmarshalTo(removeEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除迭代 %s(%s至%s)。", event.UserDisplayName, event.ProjectName, removeEvent.Title,
-			time.Unix(removeEvent.StartTime/1000, 0).Format("2006-01-02"), time.Unix(removeEvent.EndTime/1000, 0).Format("2006-01-02"))
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.SpritEvCfg.Remove {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
 
 	linkDocEvent := &events_sprit.LinkDocEvent{}
 	if event.EventData.MessageIs(linkDocEvent) {

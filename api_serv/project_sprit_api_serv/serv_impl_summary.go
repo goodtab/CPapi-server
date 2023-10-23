@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -72,7 +73,11 @@ func (apiImpl *ProjectSpritApiImpl) SetSummaryState(ctx context.Context, req *pr
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.SpritDao.UpdateSummaryState(sessCtx, req.ProjectId, req.SpritId, uint32(req.SummaryState), nowTime, sessionItem.UserId)
+		err = issue_dao.SpritDao.UpdateSummaryState(sessCtx, req.ProjectId, req.SpritId, uint32(req.SummaryState))
+		if err != nil {
+			return nil, err
+		}
+		err = project_entry_dao.EntryDao.SetUpdateInfo(sessCtx, req.SpritId, req.ProjectId, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}

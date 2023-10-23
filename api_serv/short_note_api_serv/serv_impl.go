@@ -11,6 +11,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -55,7 +56,7 @@ func (apiImpl *ShortNoteApiImpl) Add(ctx context.Context, req *short_note_api.Ad
 			}, nil
 		}
 	} else if req.ShortNoteType == short_note_api.SHORT_NOTE_TYPE_SHORT_NOTE_DOC {
-		exist, err := project_doc_dao.DocDao.Exist(ctx, req.ProjectId, "", req.TargetId)
+		exist, err := project_doc_dao.DocContentDao.Exist(ctx, req.TargetId)
 		if err != nil {
 			return nil, err
 		}
@@ -183,6 +184,9 @@ func (apiImpl *ShortNoteApiImpl) ListMy(ctx context.Context, req *short_note_api
 	}
 
 	projectItemList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, false, false)
+	if err != nil {
+		return nil, err
+	}
 	projectNameMap := map[string]string{}
 	for _, projectItem := range projectItemList {
 		projectNameMap[projectItem.ProjectId] = projectItem.BasicInfo.ProjectName
@@ -225,12 +229,12 @@ func (apiImpl *ShortNoteApiImpl) getTitleMap(ctx context.Context, shortNoteItemL
 	}
 	//列出doc
 	docTitleMap := map[string]string{}
-	docItemList, err := project_doc_dao.DocDao.ListByIdOnly(ctx, docIdList)
+	entryItemList, err := project_entry_dao.EntryDao.ListById(ctx, docIdList)
 	if err != nil {
 		return nil, nil, err
 	}
-	for _, docItem := range docItemList {
-		docTitleMap[docItem.DocId] = docItem.BaseInfo.Title
+	for _, entryItem := range entryItemList {
+		docTitleMap[entryItem.EntryId] = entryItem.EntryTitle
 	}
 	return issueTitleMap, docTitleMap, nil
 }

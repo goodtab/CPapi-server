@@ -12,6 +12,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -48,7 +49,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 		}, nil
 	}
 	spritId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -59,10 +59,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 		err = issue_dao.SpritDao.Insert(sessCtx, &issue_dao.SpritInfoDbItem{
 			SpritId: spritId,
 			BasicInfo: issue_dao.BasicSpritInfoDbItem{
-				Title:             req.BasicInfo.Title,
-				StartTime:         req.BasicInfo.StartTime,
-				EndTime:           req.BasicInfo.EndTime,
-				NonWorkDayList:    req.BasicInfo.NonWorkDayList,
 				IssueListType:     uint32(req.BasicInfo.IssueListType),
 				HideDocPanel:      req.BasicInfo.HideDocPanel,
 				HideGanttPanel:    req.BasicInfo.HideGanttPanel,
@@ -71,10 +67,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 				HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
 			},
 			ProjectId:    req.ProjectId,
-			CreateTime:   nowTime,
-			UpdateTime:   nowTime,
-			CreateUserId: sessionItem.UserId,
-			UpdateUserId: sessionItem.UserId,
 			SummaryState: uint32(project_sprit_api.SUMMARY_STATE_SUMMARY_COLLECT),
 		})
 		if err != nil {
@@ -98,7 +90,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCreateEvent(sessionItem, req, projectItem, spritId, nowTime)
 	return ret.(*project_sprit_api.CreateResponse), nil
 }
 
@@ -124,8 +115,11 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 	} else if err != nil {
 		return nil, err
 	}
-	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
+	exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_sprit_api.UpdateResponse{
 			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
 			ErrMsg: "迭代不存在",
@@ -146,22 +140,21 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := issue_dao.SpritDao.Update(sessCtx, req.ProjectId, req.SpritId, &issue_dao.BasicSpritInfoDbItem{
-			Title:             req.BasicInfo.Title,
-			StartTime:         req.BasicInfo.StartTime,
-			EndTime:           req.BasicInfo.EndTime,
-			NonWorkDayList:    req.BasicInfo.NonWorkDayList,
+		err = issue_dao.SpritDao.Update(sessCtx, req.ProjectId, req.SpritId, &issue_dao.BasicSpritInfoDbItem{
 			IssueListType:     uint32(req.BasicInfo.IssueListType),
 			HideDocPanel:      req.BasicInfo.HideDocPanel,
 			HideGanttPanel:    req.BasicInfo.HideGanttPanel,
 			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     req.BasicInfo.HideStatPanel,
 			HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
-		}, nowTime, sessionItem.UserId)
+		})
 		if err != nil {
 			return nil, err
 		}
-
+		err = project_entry_dao.EntryDao.SetUpdateInfo(sessCtx, req.SpritId, req.ProjectId, sessionItem.UserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
 		return &project_sprit_api.UpdateResponse{
 			Code: project_sprit_api.UpdateResponse_CODE_OK,
 		}, nil
@@ -173,101 +166,7 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 		ProjectId: req.ProjectId,
 		SpritId:   req.SpritId,
 	})
-	apiImpl.addUpdateEvent(sessionItem, req, projectItem, spritItem, nowTime)
 	return ret.(*project_sprit_api.UpdateResponse), nil
-}
-
-func (apiImpl *ProjectSpritApiImpl) List(ctx context.Context, req *project_sprit_api.ListRequest) (*project_sprit_api.ListResponse, error) {
-	emptyList := []*project_sprit_api.SpritInfo{}
-
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_sprit_api.ListResponse{
-			Code:     project_sprit_api.ListResponse_CODE_WRONG_SESSION,
-			ErrMsg:   "会话不存在",
-			InfoList: emptyList,
-		}, nil
-	}
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_sprit_api.ListResponse{
-			Code:     project_sprit_api.ListResponse_CODE_NO_PROJECT,
-			ErrMsg:   "项目不存在",
-			InfoList: emptyList,
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_sprit_api.ListResponse{
-			Code:     project_sprit_api.ListResponse_CODE_NO_PERMISSION,
-			ErrMsg:   "没有权限",
-			InfoList: emptyList,
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	count, err := issue_dao.SpritDao.Count(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-
-	spritItemList, err := issue_dao.SpritDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
-	if err != nil {
-		return nil, err
-	}
-
-	spritIdList := []string{}
-	memberUserIdList := []string{}
-	for _, spritItem := range spritItemList {
-		spritIdList = append(spritIdList, spritItem.SpritId)
-		memberUserIdList = append(memberUserIdList, spritItem.CreateUserId)
-		memberUserIdList = append(memberUserIdList, spritItem.UpdateUserId)
-	}
-	//获取状态信息
-	stateItemList, err := apiImpl.listState(ctx, req.ProjectId, spritIdList)
-	if err != nil {
-		return nil, err
-	}
-	stateItemMap := map[string]*issue_dao.SpritStateDbItem{}
-	for _, stateItem := range stateItemList {
-		stateItemMap[stateItem.SpritId] = stateItem
-	}
-
-	//补充成员信息
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
-	if err != nil {
-		return nil, err
-	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
-	}
-	infoList := []*project_sprit_api.SpritInfo{}
-	for _, spritItem := range spritItemList {
-		taskCount := uint32(0)
-		bugCount := uint32(0)
-		stateItem, ok := stateItemMap[spritItem.SpritId]
-		if ok {
-			taskCount = stateItem.TaskCount
-			bugCount = stateItem.BugCount
-		}
-
-		info := spritItem.ToSpritInfo(taskCount, bugCount)
-		createMember, ok := memberInfoMap[spritItem.CreateUserId]
-		if ok {
-			info.CreateDisplayName = createMember.DisplayName
-			info.CreateLogoUri = createMember.LogoUri
-		}
-		updateMember, ok := memberInfoMap[spritItem.UpdateUserId]
-		if ok {
-			info.UpdateDisplayName = updateMember.DisplayName
-			info.UpdateLogoUri = updateMember.LogoUri
-		}
-		infoList = append(infoList, info)
-	}
-	return &project_sprit_api.ListResponse{
-		Code:       project_sprit_api.ListResponse_CODE_OK,
-		TotalCount: count,
-		InfoList:   infoList,
-	}, nil
 }
 
 func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId string, spritIdList []string) ([]*issue_dao.SpritStateDbItem, error) {
@@ -316,9 +215,7 @@ func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId str
 
 func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_api.GetRequest) (*project_sprit_api.GetResponse, error) {
 	emptyInfo := &project_sprit_api.SpritInfo{
-		BasicInfo: &project_sprit_api.BasicSpritInfo{
-			NonWorkDayList: []int64{},
-		},
+		BasicInfo: &project_sprit_api.BasicSpritInfo{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -358,14 +255,6 @@ func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_
 	if err != nil {
 		return nil, err
 	}
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{spritItem.CreateUserId, spritItem.UpdateUserId})
-	if err != nil {
-		return nil, err
-	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
-	}
 
 	taskCount := uint32(0)
 	bugCount := uint32(0)
@@ -375,16 +264,6 @@ func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_
 	}
 
 	info := spritItem.ToSpritInfo(taskCount, bugCount)
-	createMember, ok := memberInfoMap[spritItem.CreateUserId]
-	if ok {
-		info.CreateDisplayName = createMember.DisplayName
-		info.CreateLogoUri = createMember.LogoUri
-	}
-	updateMember, ok := memberInfoMap[spritItem.UpdateUserId]
-	if ok {
-		info.UpdateDisplayName = updateMember.DisplayName
-		info.UpdateLogoUri = updateMember.LogoUri
-	}
 
 	return &project_sprit_api.GetResponse{
 		Code: project_sprit_api.GetResponse_CODE_OK,
@@ -427,8 +306,11 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 		}, nil
 	}
 
-	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
+	exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_sprit_api.RemoveResponse{
 			Code:   project_sprit_api.RemoveResponse_CODE_NO_SPRIT,
 			ErrMsg: "迭代不存在",
@@ -470,7 +352,5 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 	if err != nil {
 		return nil, err
 	}
-	//记录事件
-	apiImpl.addRemoveEvent(sessionItem, projectItem, spritItem)
 	return ret.(*project_sprit_api.RemoveResponse), nil
 }

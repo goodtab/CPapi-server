@@ -2,12 +2,15 @@ package project_entry_api_serv
 
 import (
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -15,6 +18,157 @@ import (
 
 type ProjectEntryApiImpl struct {
 	project_entry_api.UnimplementedProjectEntryApiServer
+}
+
+func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_entry_api.CreateRequest) (*project_entry_api.CreateResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.CreateResponse{
+			Code:   project_entry_api.CreateResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.CreateResponse{
+			Code:   project_entry_api.CreateResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.CreateResponse{
+			Code:   project_entry_api.CreateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查是否存在入口
+	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &project_entry_api.CreateResponse{
+			Code:   project_entry_api.CreateResponse_CODE_EXIST_ENTRY,
+			ErrMsg: "入口记录已存在",
+		}, nil
+	}
+	//检查类型
+	if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC {
+		exist, err = project_doc_dao.DocContentDao.Exist(ctx, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
+				ErrMsg: "对应内容不存在",
+			}, nil
+		}
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT {
+		exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
+				ErrMsg: "对应内容不存在",
+			}, nil
+		}
+	} else {
+		return &project_entry_api.CreateResponse{
+			Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
+			ErrMsg: "对应内容不存在",
+		}, nil
+	}
+
+	//检查标签
+	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
+	if err != nil {
+		return nil, err
+	}
+	tagIdMap := map[string]bool{}
+	for _, tagItem := range tagItemList {
+		tagIdMap[tagItem.TagId] = true
+	}
+	for _, tagId := range req.TagIdList {
+		_, ok := tagIdMap[tagId]
+		if !ok {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_TAG,
+				ErrMsg: "部分标签不存在",
+			}, nil
+		}
+	}
+	//检查权限成员
+	if len(req.EntryPerm.ExtraUpdateUserIdList) > 0 {
+		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+		if err != nil {
+			return nil, err
+		}
+		memberUserIdMap := map[string]bool{}
+		for _, memberUserId := range memberUserIdList {
+			memberUserIdMap[memberUserId] = true
+		}
+		for _, userId := range req.EntryPerm.ExtraUpdateUserIdList {
+			_, ok := memberUserIdMap[userId]
+			if !ok {
+				return &project_entry_api.CreateResponse{
+					Code:   project_entry_api.CreateResponse_CODE_NO_TARGET_MEMBER,
+					ErrMsg: "项目成员不存在",
+				}, nil
+			}
+		}
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		entryItem := &project_entry_dao.EntryInfoDbItem{
+			EntryId:    req.EntryId,
+			ProjectId:  req.ProjectId,
+			EntryType:  uint32(req.EntryType),
+			EntryTitle: req.EntryTitle,
+			MarkRemove: false,
+			TagIdList:  req.TagIdList,
+			EntryPerm: project_entry_dao.EntryPermDbItem{
+				UpdateForAll:          req.EntryPerm.UpdateForAll,
+				ExtraUpdateUserIdList: req.EntryPerm.ExtraUpdateUserIdList,
+			},
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   nowTime,
+			UpdateUserId: sessionItem.UserId,
+			UpdateTime:   nowTime,
+		}
+		if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT {
+			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraSpritInfo)
+			entryItem.ExtraSpritInfo = &project_entry_dao.ExtraSpritInfoDbItem{
+				StartTime:      extraInfo.ExtraSpritInfo.StartTime,
+				EndTime:        extraInfo.ExtraSpritInfo.EndTime,
+				NonWorkDayList: entryItem.ExtraSpritInfo.NonWorkDayList,
+			}
+		}
+		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.CreateResponse{
+			Code: project_entry_api.CreateResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.CreateResponse), nil
 }
 
 func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry_api.ListRequest) (*project_entry_api.ListResponse, error) {

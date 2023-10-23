@@ -114,6 +114,16 @@ func (db *_EntryDao) List(ctx context.Context, projectId string, param *project_
 	return retList, err
 }
 
+func (db *_EntryDao) ListById(ctx context.Context, entryIdList []string) ([]*EntryInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": entryIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*EntryInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.ListParam, watchEntryIdList []string) bson.M {
 	query := bson.M{
 		"projectId": projectId,
@@ -160,6 +170,11 @@ func (db *_EntryDao) UpdateTitle(ctx context.Context, entryId, projectId, entryT
 
 func (db *_EntryDao) UpdatePerm(ctx context.Context, entryId, projectId string, entryPerm *EntryPermDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"entryPerm": entryPerm}})
+	return err
+}
+
+func (db *_EntryDao) SetUpdateInfo(ctx context.Context, entryId, projectId, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"updateUserId": updateUserId, "updateTime": updateTime}})
 	return err
 }
 

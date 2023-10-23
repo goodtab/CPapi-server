@@ -6,11 +6,12 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_doc"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -60,8 +61,14 @@ func (apiImpl *ProjectSpritApiImpl) LinkDoc(ctx context.Context, req *project_sp
 		}, nil
 	}
 	//检查文档是否存在
-	docKeyItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, "", req.DocId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.DocId, req.ProjectId)
 	if err != nil {
+		return &project_sprit_api.LinkDocResponse{
+			Code:   project_sprit_api.LinkDocResponse_CODE_NO_DOC,
+			ErrMsg: "文档不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
 		return &project_sprit_api.LinkDocResponse{
 			Code:   project_sprit_api.LinkDocResponse_CODE_NO_DOC,
 			ErrMsg: "文档不存在",
@@ -94,7 +101,7 @@ func (apiImpl *ProjectSpritApiImpl) LinkDoc(ctx context.Context, req *project_sp
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkDocEvent(sessionItem, projectItem, spritItem, docKeyItem)
+	apiImpl.addLinkDocEvent(sessionItem, projectItem, spritItem, entryItem)
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_doc.LinkSpritNotice{
 		ProjectId: req.ProjectId,
 		SpritId:   req.SpritId,
@@ -150,11 +157,17 @@ func (apiImpl *ProjectSpritApiImpl) CancelLinkDoc(ctx context.Context, req *proj
 	}
 
 	//检查文档是否存在
-	docKeyItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, "", req.DocId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.DocId, req.ProjectId)
 	if err != nil {
 		return &project_sprit_api.CancelLinkDocResponse{
 			Code:   project_sprit_api.CancelLinkDocResponse_CODE_NO_DOC,
-			ErrMsg: "没有权限",
+			ErrMsg: "文档不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
+		return &project_sprit_api.CancelLinkDocResponse{
+			Code:   project_sprit_api.CancelLinkDocResponse_CODE_NO_DOC,
+			ErrMsg: "文档不存在",
 		}, nil
 	}
 
@@ -177,7 +190,7 @@ func (apiImpl *ProjectSpritApiImpl) CancelLinkDoc(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCancelLinkDocEvent(sessionItem, projectItem, spritItem, docKeyItem)
+	apiImpl.addCancelLinkDocEvent(sessionItem, projectItem, spritItem, entryItem)
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_doc.CancelLinkSpritNotice{
 		ProjectId: req.ProjectId,
 		SpritId:   req.SpritId,
@@ -236,14 +249,19 @@ func (apiImpl *ProjectSpritApiImpl) ListLinkDoc(ctx context.Context, req *projec
 		docIdList = append(docIdList, linkDocItem.DocId)
 		memberUserIdList = append(memberUserIdList, linkDocItem.LinkUserId)
 	}
-	docItemList, err := project_doc_dao.DocDao.ListById(ctx, req.ProjectId, docIdList)
+
+	entryItemList, err := project_entry_dao.EntryDao.ListById(ctx, docIdList)
 	if err != nil {
 		return nil, err
 	}
-	docItemMap := map[string]*project_doc_dao.DocDbItem{}
-	for _, docItem := range docItemList {
-		docItemMap[docItem.DocId] = docItem
+	entryItemMap := map[string]*project_entry_dao.EntryInfoDbItem{}
+	for _, entryItem := range entryItemList {
+		if entryItem.ProjectId != req.ProjectId {
+			continue
+		}
+		entryItemMap[entryItem.EntryId] = entryItem
 	}
+
 	//获取成员信息
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
 	if err != nil {
@@ -256,11 +274,11 @@ func (apiImpl *ProjectSpritApiImpl) ListLinkDoc(ctx context.Context, req *projec
 
 	infoList := []*project_sprit_api.LinkDocInfo{}
 	for _, linkDocItem := range linkDocItemList {
-		docItem, ok := docItemMap[linkDocItem.DocId]
+		entryItem, ok := entryItemMap[linkDocItem.DocId]
 		if !ok {
 			continue
 		}
-		info := linkDocItem.ToLinkDocInfo(docItem.BaseInfo.Title)
+		info := linkDocItem.ToLinkDocInfo(entryItem.EntryTitle)
 		memberInfo, ok := memberInfoMap[linkDocItem.LinkUserId]
 		if ok {
 			info.LinkDisplayName = memberInfo.DisplayName
@@ -322,8 +340,15 @@ func (apiImpl *ProjectSpritApiImpl) GetLinkDoc(ctx context.Context, req *project
 			Info:   emptyInfo,
 		}, nil
 	}
-	docItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, "", req.DocId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.DocId, req.ProjectId)
 	if err != nil {
+		return &project_sprit_api.GetLinkDocResponse{
+			Code:   project_sprit_api.GetLinkDocResponse_CODE_NO_DOC,
+			ErrMsg: "文档不存在",
+			Info:   emptyInfo,
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
 		return &project_sprit_api.GetLinkDocResponse{
 			Code:   project_sprit_api.GetLinkDocResponse_CODE_NO_DOC,
 			ErrMsg: "文档不存在",
@@ -335,7 +360,7 @@ func (apiImpl *ProjectSpritApiImpl) GetLinkDoc(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	info := linkDocItem.ToLinkDocInfo(docItem.BaseInfo.Title)
+	info := linkDocItem.ToLinkDocInfo(entryItem.EntryTitle)
 	if len(memberInfoList) > 0 {
 		info.LinkDisplayName = memberInfoList[0].DisplayName
 		info.LinkLogoUri = memberInfoList[0].LogoUri
