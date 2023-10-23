@@ -60,7 +60,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 			SpritId: spritId,
 			BasicInfo: issue_dao.BasicSpritInfoDbItem{
 				IssueListType:     uint32(req.BasicInfo.IssueListType),
-				HideDocPanel:      req.BasicInfo.HideDocPanel,
 				HideGanttPanel:    req.BasicInfo.HideGanttPanel,
 				HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 				HideStatPanel:     req.BasicInfo.HideStatPanel,
@@ -142,7 +141,6 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = issue_dao.SpritDao.Update(sessCtx, req.ProjectId, req.SpritId, &issue_dao.BasicSpritInfoDbItem{
 			IssueListType:     uint32(req.BasicInfo.IssueListType),
-			HideDocPanel:      req.BasicInfo.HideDocPanel,
 			HideGanttPanel:    req.BasicInfo.HideGanttPanel,
 			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     req.BasicInfo.HideStatPanel,

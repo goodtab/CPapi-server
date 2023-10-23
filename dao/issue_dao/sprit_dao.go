@@ -12,12 +12,12 @@ import (
 )
 
 type BasicSpritInfoDbItem struct {
-	IssueListType     uint32 `bson:"issueListType"`
-	HideDocPanel      bool   `bson:"hideDocPanel"`
-	HideGanttPanel    bool   `bson:"hideGanttPanel"`
-	HideBurndownPanel bool   `bson:"hideBurndownPanel"`
-	HideStatPanel     bool   `bson:"hideStatPanel"`
-	HideSummaryPanel  bool   `bson:"hideSummaryPanel"`
+	IssueListType uint32 `bson:"issueListType"`
+	// HideDocPanel      bool   `bson:"hideDocPanel"`
+	HideGanttPanel    bool `bson:"hideGanttPanel"`
+	HideBurndownPanel bool `bson:"hideBurndownPanel"`
+	HideStatPanel     bool `bson:"hideStatPanel"`
+	HideSummaryPanel  bool `bson:"hideSummaryPanel"`
 	// HideChannel       bool    `bson:"hideChannel"`
 
 	//后续删除，数据迁移使用字段
@@ -44,9 +44,7 @@ func (item *SpritInfoDbItem) ToSpritInfo(taskCount, bugCount uint32) *project_sp
 	return &project_sprit_api.SpritInfo{
 		SpritId: item.SpritId,
 		BasicInfo: &project_sprit_api.BasicSpritInfo{
-
 			IssueListType:     project_sprit_api.ISSUE_LIST_TYPE(item.BasicInfo.IssueListType),
-			HideDocPanel:      item.BasicInfo.HideDocPanel,
 			HideGanttPanel:    item.BasicInfo.HideGanttPanel,
 			HideBurndownPanel: item.BasicInfo.HideBurndownPanel,
 			HideStatPanel:     item.BasicInfo.HideStatPanel,
