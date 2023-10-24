@@ -8,6 +8,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
@@ -323,6 +324,12 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 			ErrMsg: "文档不存在",
 		}, nil
 	}
+	if !entryItem.MarkRemove {
+		return &project_doc_api.RemoveDocResponse{
+			Code:   project_doc_api.RemoveDocResponse_CODE_NO_PERMISSION,
+			ErrMsg: "文档未关闭",
+		}, nil
+	}
 	//只有管理员和文档创建者可以删除
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
 		return &project_doc_api.RemoveDocResponse{
@@ -359,6 +366,8 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_doc_api.RemoveDocResponse), nil
 }
 

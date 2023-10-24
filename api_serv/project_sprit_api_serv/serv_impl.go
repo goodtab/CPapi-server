@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
@@ -304,6 +305,26 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 		}, nil
 	}
 
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.RemoveResponse{
+			Code:   project_sprit_api.RemoveResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.RemoveResponse{
+			Code:   project_sprit_api.RemoveResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if !entryItem.MarkRemove {
+		return &project_sprit_api.RemoveResponse{
+			Code:   project_sprit_api.RemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "迭代未关闭",
+		}, nil
+	}
+
 	exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
 		return nil, err
@@ -339,6 +360,10 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 		if err != nil {
 			return nil, err
 		}
+		err = project_entry_dao.EntryDao.Remove(sessCtx, req.SpritId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_sprit_api.RemoveResponse{
 			Code: project_sprit_api.RemoveResponse_CODE_OK,
 		}, nil
@@ -346,5 +371,7 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_sprit_api.RemoveResponse), nil
 }

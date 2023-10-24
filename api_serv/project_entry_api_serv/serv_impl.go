@@ -29,7 +29,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_entry_api.CreateResponse{
 			Code:   project_entry_api.CreateResponse_CODE_NO_PROJECT,
@@ -168,6 +168,8 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addCreateEvent(sessionItem, req, projectItem, nowTime)
 	return ret.(*project_entry_api.CreateResponse), nil
 }
 
@@ -416,7 +418,7 @@ func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entr
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_entry_api.WatchResponse{
 			Code:   project_entry_api.WatchResponse_CODE_NO_PROJECT,
@@ -432,18 +434,15 @@ func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entr
 	}
 
 	//检查内容入口是否存在
-	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_entry_api.WatchResponse{
 			Code:   project_entry_api.WatchResponse_CODE_NO_ENTRY,
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
 	//检查是否已关注
-	exist, err = project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
 	if err != nil {
 		return nil, err
 	}
@@ -476,6 +475,8 @@ func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entr
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addWatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_entry_api.WatchResponse), nil
 }
 
@@ -488,7 +489,7 @@ func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_en
 		}, nil
 	}
 	//检查权限
-	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_entry_api.UnwatchResponse{
 			Code:   project_entry_api.UnwatchResponse_CODE_NO_PROJECT,
@@ -504,18 +505,15 @@ func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_en
 	}
 
 	//检查内容入口是否存在
-	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_entry_api.UnwatchResponse{
 			Code:   project_entry_api.UnwatchResponse_CODE_NO_ENTRY,
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
 	//检查是否已关注
-	exist, err = project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
 	if err != nil {
 		return nil, err
 	}
@@ -544,6 +542,8 @@ func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_en
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addUnwatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_entry_api.UnwatchResponse), nil
 }
 
@@ -828,6 +828,12 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *p
 	})
 	if err != nil {
 		return nil, err
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	if req.MarkRemove {
+		apiImpl.addCloseEvent(sessionItem, req, projectItem, entryItem, nowTime)
+	} else {
+		apiImpl.addOpenEvent(sessionItem, req, projectItem, entryItem, nowTime)
 	}
 	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
 }
