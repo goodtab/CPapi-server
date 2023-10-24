@@ -612,7 +612,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.EntryDao.UpdateTag(sessCtx, req.EntryId, req.ProjectId, req.TagIdList)
+		err = project_entry_dao.EntryDao.UpdateTag(sessCtx, req.EntryId, req.ProjectId, req.TagIdList, sessionItem.UserId, time.Now().UnixNano()/1e6)
 		if err != nil {
 			return nil, err
 		}
@@ -673,7 +673,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTitle(ctx context.Context, req *projec
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.EntryDao.UpdateTitle(sessCtx, req.EntryId, req.ProjectId, req.Title)
+		err = project_entry_dao.EntryDao.UpdateTitle(sessCtx, req.EntryId, req.ProjectId, req.Title, sessionItem.UserId, time.Now().UnixNano()/1e6)
 		if err != nil {
 			return nil, err
 		}
@@ -757,7 +757,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 		err = project_entry_dao.EntryDao.UpdatePerm(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.EntryPermDbItem{
 			UpdateForAll:          req.EntryPerm.UpdateForAll,
 			ExtraUpdateUserIdList: req.EntryPerm.ExtraUpdateUserIdList,
-		})
+		}, sessionItem.UserId, time.Now().UnixNano()/1e6)
 		if err != nil {
 			return nil, err
 		}
@@ -830,4 +830,84 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *p
 		return nil, err
 	}
 	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *project_entry_api.UpdateExtraInfoRequest) (*project_entry_api.UpdateExtraInfoResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//检查内容入口是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_ENTRY,
+			ErrMsg: "内容入口不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
+			ErrMsg: "错误的内容入口类型",
+		}, nil
+	}
+
+	extraInfo, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraSpritInfo)
+	if !ok {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
+			ErrMsg: "错误的内容入口类型",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_entry_dao.EntryDao.UpdateExtraSpritInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraSpritInfoDbItem{
+			StartTime:      extraInfo.ExtraSpritInfo.StartTime,
+			EndTime:        extraInfo.ExtraSpritInfo.EndTime,
+			NonWorkDayList: extraInfo.ExtraSpritInfo.NonWorkDayList,
+		}, sessionItem.UserId, time.Now().UnixNano()/1e6)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code: project_entry_api.UpdateExtraInfoResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_entry_api.UpdateExtraInfoResponse), nil
 }

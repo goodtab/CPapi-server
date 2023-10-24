@@ -158,18 +158,39 @@ func (db *_EntryDao) UpdateMarkRemove(ctx context.Context, entryId, projectId st
 	return err
 }
 
-func (db *_EntryDao) UpdateTag(ctx context.Context, entryId, projectId string, tagIdList []string) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"tagIdList": tagIdList}})
+func (db *_EntryDao) UpdateTag(ctx context.Context, entryId, projectId string, tagIdList []string, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"tagIdList":    tagIdList,
+		"updateUserId": updateUserId,
+		"updateTime":   updateTime,
+	}})
 	return err
 }
 
-func (db *_EntryDao) UpdateTitle(ctx context.Context, entryId, projectId, entryTitle string) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"entryTitle": entryTitle}})
+func (db *_EntryDao) UpdateTitle(ctx context.Context, entryId, projectId, entryTitle string, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"entryTitle":   entryTitle,
+		"updateUserId": updateUserId,
+		"updateTime":   updateTime,
+	}})
 	return err
 }
 
-func (db *_EntryDao) UpdatePerm(ctx context.Context, entryId, projectId string, entryPerm *EntryPermDbItem) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"entryPerm": entryPerm}})
+func (db *_EntryDao) UpdatePerm(ctx context.Context, entryId, projectId string, entryPerm *EntryPermDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"entryPerm":    entryPerm,
+		"updateUserId": updateUserId,
+		"updateTime":   updateTime,
+	}})
+	return err
+}
+
+func (db *_EntryDao) UpdateExtraSpritInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraSpritInfoDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"extraSpritInfo": extraInfo,
+		"updateUserId":   updateUserId,
+		"updateTime":     updateTime,
+	}})
 	return err
 }
 
