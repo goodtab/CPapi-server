@@ -36,25 +36,7 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
-		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
-		if err != nil {
-			return false, err
-		}
-		if !exist {
-			return false, nil
-		}
-		docItem, err := project_doc_dao.DocDao.Get(ctx, projectId, "", fileItem.OwnerId)
-		if err != nil {
-			return false, err
-		}
-		if docItem.BaseInfo.DocPerm.ReadForAll {
-			return true, nil
-		}
-		for _, readUserId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
-			if readUserId == userId {
-				return true, nil
-			}
-		}
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 		if err != nil {
@@ -166,7 +148,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
 		return true, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC {
-		return project_doc_dao.DocDao.Exist(ctx, projectId, "", ownerId)
+		return project_doc_dao.DocContentDao.Exist(ctx, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {
 		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_IDEA {

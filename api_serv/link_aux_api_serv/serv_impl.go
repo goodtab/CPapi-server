@@ -88,27 +88,13 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessDoc(ctx context.Context, req *link_aux
 		}, nil
 	}
 	//检查文档的权限
-	docItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, "", req.DocId)
+	exist, err := project_doc_dao.DocContentDao.Exist(ctx, req.DocId)
 	if err != nil {
-		return &link_aux_api.CheckAccessDocResponse{
-			Code:      link_aux_api.CheckAccessDocResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	}
-	allow := false
-	if docItem.BaseInfo.DocPerm.ReadForAll {
-		allow = true
-	} else {
-		for _, memberUserId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
-			if memberUserId == sessionItem.UserId {
-				allow = true
-				break
-			}
-		}
+		return nil, err
 	}
 	return &link_aux_api.CheckAccessDocResponse{
 		Code:      link_aux_api.CheckAccessDocResponse_CODE_OK,
-		CanAccess: allow,
+		CanAccess: exist,
 	}, nil
 }
 

@@ -4,7 +4,6 @@ import "go.mongodb.org/mongo-driver/mongo"
 
 var SpritDao *_SpritDao
 var SpritStateDao *_SpritStateDao
-var SpritLinkDocDao *_SpritLinkDocDao
 var IssueDao *_IssueDao
 var RemoveIssueDao *_RemoveIssueDao
 var SubIssueDao *_SubIssueDao
@@ -19,10 +18,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	SpritStateDao, err = newSpritStateDao(mgoDb)
-	if err != nil {
-		return
-	}
-	SpritLinkDocDao, err = newSpritLinkDocDao(mgoDb)
 	if err != nil {
 		return
 	}

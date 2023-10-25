@@ -31,8 +31,8 @@ type SettingDbItem struct {
 	DisableCiCd          bool `bson:"disableCiCd"`
 
 	// DisableChat     bool `bson:"disableChat"`
-	DisableKb       bool `bson:"disableKb"`
-	DisableWorkPlan bool `bson:"disableWorkPlan"`
+	// DisableKb       bool `bson:"disableKb"`
+	// DisableWorkPlan bool `bson:"disableWorkPlan"`
 
 	//沟通相关配置
 	// MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
@@ -61,8 +61,8 @@ type ProjectInfoDbItem struct {
 	Closed      bool                   `bson:"closed"`
 	OwnerUserId string                 `bson:"ownerUserId"`
 	// DefaultChannelId  string                 `bson:"defaultChannelId"`
-	DefaultRoleId     string `bson:"defaultRoleId"`
-	DefaultDocSpaceId string `bson:"defaultDocSpaceId"`
+	DefaultRoleId string `bson:"defaultRoleId"`
+	// DefaultDocSpaceId string `bson:"defaultDocSpaceId"`
 	// ChannelFsId       string                 `bson:"channelFsId"`
 	ProjectFsId string `bson:"projectFsId"`
 	IssueFsId   string `bson:"issueFsId"`
@@ -91,30 +91,27 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			ProjectName: item.BasicInfo.ProjectName,
 			ProjectDesc: item.BasicInfo.ProjectDesc,
 		},
-		CreateTime:        item.CreateTime,
-		UpdateTime:        item.UpdateTime,
-		Closed:            item.Closed,
-		OwnerUserId:       item.OwnerUserId,
-		DefaultRoleId:     item.DefaultRoleId,
-		DefaultDocSpaceId: item.DefaultDocSpaceId,
-		IssueFsId:         item.IssueFsId,
-		ProjectFsId:       item.ProjectFsId,
-		DocFsId:           item.DocFsId,
-		RequireMentFsId:   item.RequireMentFsId,
-		IdeaFsId:          item.IdeaFsId,
-		BulletinFsId:      item.BulletinFsId,
-		DataAnnoFsId:      item.DataAnnoFsId,
-		ApiCollFsId:       item.ApiCollFsId,
-		CiCdFsId:          item.CiCdFsId,
-		UserProjectPerm:   userProjectPerm,
+		CreateTime:      item.CreateTime,
+		UpdateTime:      item.UpdateTime,
+		Closed:          item.Closed,
+		OwnerUserId:     item.OwnerUserId,
+		DefaultRoleId:   item.DefaultRoleId,
+		IssueFsId:       item.IssueFsId,
+		ProjectFsId:     item.ProjectFsId,
+		DocFsId:         item.DocFsId,
+		RequireMentFsId: item.RequireMentFsId,
+		IdeaFsId:        item.IdeaFsId,
+		BulletinFsId:    item.BulletinFsId,
+		DataAnnoFsId:    item.DataAnnoFsId,
+		ApiCollFsId:     item.ApiCollFsId,
+		CiCdFsId:        item.CiCdFsId,
+		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
 			DisableCodeComment:      item.Setting.DisableCodeComment,
-			DisableKb:               item.Setting.DisableKb,
-			DisableWorkPlan:         item.Setting.DisableWorkPlan,
 			DisableCiCd:             item.Setting.DisableCiCd,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,

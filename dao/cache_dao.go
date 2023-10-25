@@ -40,7 +40,6 @@ type AdminSessionDbItem struct {
 
 type DocEditDbItem struct {
 	ProjectId  string `json:"projectId"`
-	DocSpaceId string `json:"docSpaceId"`
 	DocId      string `json:"docId"`
 	EditUserId string `json:"editUserId"`
 }

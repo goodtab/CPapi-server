@@ -16,12 +16,12 @@ type TagInfoDbItem struct {
 	TagName           string `bson:"tagName"`
 	CreateTime        int64  `bson:"createTime"`
 	BgColor           string `bson:"bgColor"`
-	UseInDoc          bool   `bson:"useInDoc"`
 	UseInTask         bool   `bson:"useInTask"`
 	UseInBug          bool   `bson:"useInBug"`
 	UseInReq          bool   `bson:"useInReq"`
 	UseInIdea         bool   `bson:"useInIdea"`
 	UseInSpritSummary bool   `bson:"useInSpritSummary"`
+	UseInEntry        bool   `bson:"useInEntry"`
 }
 
 func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
@@ -30,12 +30,12 @@ func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
 		TagName:           item.TagName,
 		CreateTime:        item.CreateTime,
 		BgColor:           item.BgColor,
-		UseInDoc:          item.UseInDoc,
 		UseInTask:         item.UseInTask,
 		UseInBug:          item.UseInBug,
 		UseInReq:          item.UseInReq,
 		UseInIdea:         item.UseInIdea,
 		UseInSpritSummary: item.UseInSpritSummary,
+		UseInEntry:        item.UseInEntry,
 	}
 }
 
@@ -82,9 +82,7 @@ func (db *_TagInfoDao) Get(ctx context.Context, projectId, tagId string) (*TagIn
 
 func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType project_api.TAG_SCOPE_TYPE) ([]*TagInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
-	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_DOC {
-		query["useInDoc"] = true
-	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK {
+	if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_TASK {
 		query["useInTask"] = true
 	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_BUG {
 		query["useInBug"] = true
@@ -94,6 +92,8 @@ func (db *_TagInfoDao) List(ctx context.Context, projectId string, tagScopeType 
 		query["useInIdea"] = true
 	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_SPRIT_SUMMARY {
 		query["useInSpritSummary"] = true
+	} else if tagScopeType == project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY {
+		query["useInEntry"] = true
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {

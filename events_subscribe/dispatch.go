@@ -56,14 +56,6 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 
-	ok, err = processDocEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
 	ok, err = processExtEvent(event, cfgItemList)
 	if err != nil {
 		return err
@@ -89,14 +81,6 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processIssueEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processSpritEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
@@ -153,6 +137,14 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processAtomGitEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
+	ok, err = processEntryEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}

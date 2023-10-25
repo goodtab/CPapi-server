@@ -1,40 +1,39 @@
-package project_sprit_api_serv
+package project_entry_api_serv
 
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/proto-gen-go/events/events_sprit"
+	"jihulab.com/linksaas/proto-gen-go/events/events_entry"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 )
 
-func (apiImpl *ProjectSpritApiImpl) addCreateEvent(
+func (apiImpl *ProjectEntryApiImpl) addCreateEvent(
 	sessionItem *dao.SessionDbItem,
-	req *project_sprit_api.CreateRequest,
+	req *project_entry_api.CreateRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	spritId string, nowTime int64) {
-	eventData, err := anypb.New(&events_sprit.CreateEvent{
-		SpritId:   spritId,
-		Title:     req.BasicInfo.Title,
-		StartTime: req.BasicInfo.StartTime,
-		EndTime:   req.BasicInfo.EndTime,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_entry.CreateEvent{
+		EntryId:    req.EntryId,
+		EntryType:  uint32(req.EntryType),
+		EntryTitle: req.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
+		fmt.Println(err)
 		return
 	}
 	defer dao.EndSession(dbSess)
@@ -45,10 +44,10 @@ func (apiImpl *ProjectSpritApiImpl) addCreateEvent(
 			UserDisplayName: sessionItem.DisplayName,
 			ProjectId:       req.ProjectId,
 			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_ENTRY,
 			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritId,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {
@@ -58,21 +57,16 @@ func (apiImpl *ProjectSpritApiImpl) addCreateEvent(
 	})
 }
 
-func (apiImpl *ProjectSpritApiImpl) addUpdateEvent(
+func (apiImpl *ProjectEntryApiImpl) addOpenEvent(
 	sessionItem *dao.SessionDbItem,
-	req *project_sprit_api.UpdateRequest,
+	req *project_entry_api.UpdateMarkRemoveRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-	nowTime int64,
-) {
-	eventData, err := anypb.New(&events_sprit.UpdateEvent{
-		SpritId:      req.SpritId,
-		OldTitle:     spritItem.BasicInfo.Title,
-		NewTitle:     req.BasicInfo.Title,
-		OldStartTime: spritItem.BasicInfo.StartTime,
-		NewStartTime: req.BasicInfo.StartTime,
-		OldEndTime:   spritItem.BasicInfo.EndTime,
-		NewEndTime:   req.BasicInfo.EndTime,
+	entryItem *project_entry_dao.EntryInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_entry.OpenEvent{
+		EntryId:    req.EntryId,
+		EntryType:  entryItem.EntryType,
+		EntryTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -81,6 +75,7 @@ func (apiImpl *ProjectSpritApiImpl) addUpdateEvent(
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
+		fmt.Println(err)
 		return
 	}
 	defer dao.EndSession(dbSess)
@@ -91,10 +86,10 @@ func (apiImpl *ProjectSpritApiImpl) addUpdateEvent(
 			UserDisplayName: sessionItem.DisplayName,
 			ProjectId:       req.ProjectId,
 			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_ENTRY,
 			EventTime:       nowTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           req.SpritId,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {
@@ -104,25 +99,25 @@ func (apiImpl *ProjectSpritApiImpl) addUpdateEvent(
 	})
 }
 
-func (apiImpl *ProjectSpritApiImpl) addRemoveEvent(
+func (apiImpl *ProjectEntryApiImpl) addCloseEvent(
 	sessionItem *dao.SessionDbItem,
+	req *project_entry_api.UpdateMarkRemoveRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-) {
-	eventData, err := anypb.New(&events_sprit.RemoveEvent{
-		SpritId:   spritItem.SpritId,
-		Title:     spritItem.BasicInfo.Title,
-		StartTime: spritItem.BasicInfo.StartTime,
-		EndTime:   spritItem.BasicInfo.EndTime,
+	entryItem *project_entry_dao.EntryInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_entry.CloseEvent{
+		EntryId:    req.EntryId,
+		EntryType:  entryItem.EntryType,
+		EntryTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	eventTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
+		fmt.Println(err)
 		return
 	}
 	defer dao.EndSession(dbSess)
@@ -131,12 +126,12 @@ func (apiImpl *ProjectSpritApiImpl) addRemoveEvent(
 			EventId:         uuid.NewString(),
 			UserId:          sessionItem.UserId,
 			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       spritItem.ProjectId,
+			ProjectId:       req.ProjectId,
 			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritItem.SpritId,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_ENTRY,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {
@@ -146,26 +141,25 @@ func (apiImpl *ProjectSpritApiImpl) addRemoveEvent(
 	})
 }
 
-func (apiImpl *ProjectSpritApiImpl) addLinkDocEvent(
+func (apiImpl *ProjectEntryApiImpl) addWatchEvent(
 	sessionItem *dao.SessionDbItem,
+	req *project_entry_api.WatchRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-	docItem *project_doc_dao.DocDbItem,
-) {
-	eventData, err := anypb.New(&events_sprit.LinkDocEvent{
-		SpritId:    spritItem.SpritId,
-		SpritTitle: spritItem.BasicInfo.Title,
-		DocId:      docItem.DocId,
-		DocTitle:   docItem.BaseInfo.Title,
+	entryItem *project_entry_dao.EntryInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_entry.WatchEvent{
+		EntryId:    req.EntryId,
+		EntryType:  entryItem.EntryType,
+		EntryTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	eventTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
+		fmt.Println(err)
 		return
 	}
 	defer dao.EndSession(dbSess)
@@ -174,12 +168,12 @@ func (apiImpl *ProjectSpritApiImpl) addLinkDocEvent(
 			EventId:         uuid.NewString(),
 			UserId:          sessionItem.UserId,
 			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       spritItem.ProjectId,
+			ProjectId:       req.ProjectId,
 			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritItem.SpritId,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_ENTRY,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {
@@ -189,26 +183,25 @@ func (apiImpl *ProjectSpritApiImpl) addLinkDocEvent(
 	})
 }
 
-func (apiImpl *ProjectSpritApiImpl) addCancelLinkDocEvent(
+func (apiImpl *ProjectEntryApiImpl) addUnwatchEvent(
 	sessionItem *dao.SessionDbItem,
+	req *project_entry_api.UnwatchRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem,
-	docItem *project_doc_dao.DocDbItem,
-) {
-	eventData, err := anypb.New(&events_sprit.CancelLinkDocEvent{
-		SpritId:    spritItem.SpritId,
-		SpritTitle: spritItem.BasicInfo.Title,
-		DocId:      docItem.DocId,
-		DocTitle:   docItem.BaseInfo.Title,
+	entryItem *project_entry_dao.EntryInfoDbItem,
+	nowTime int64) {
+	eventData, err := anypb.New(&events_entry.UnwatchEvent{
+		EntryId:    req.EntryId,
+		EntryType:  entryItem.EntryType,
+		EntryTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	eventTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
+		fmt.Println(err)
 		return
 	}
 	defer dao.EndSession(dbSess)
@@ -217,12 +210,12 @@ func (apiImpl *ProjectSpritApiImpl) addCancelLinkDocEvent(
 			EventId:         uuid.NewString(),
 			UserId:          sessionItem.UserId,
 			UserDisplayName: sessionItem.DisplayName,
-			ProjectId:       spritItem.ProjectId,
+			ProjectId:       req.ProjectId,
 			ProjectName:     projectItem.BasicInfo.ProjectName,
-			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_SPRIT,
-			EventTime:       eventTime,
-			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_SPRIT,
-			RefId:           spritItem.SpritId,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_ENTRY,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
 			EventData:       eventData,
 		}, false, "", "")
 		if err != nil {

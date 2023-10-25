@@ -63,12 +63,12 @@ func (apiImpl *ProjectApiImpl) AddTag(ctx context.Context, req *project_api.AddT
 			TagName:           req.TagName,
 			CreateTime:        nowTime,
 			BgColor:           req.BgColor,
-			UseInDoc:          req.UseInDoc,
 			UseInTask:         req.UseInTask,
 			UseInBug:          req.UseInBug,
 			UseInReq:          req.UseInReq,
 			UseInIdea:         req.UseInIdea,
 			UseInSpritSummary: req.UseInSpritSummary,
+			UseInEntry:        req.UseInEntry,
 		})
 		if err != nil {
 			return nil, err
@@ -148,12 +148,12 @@ func (apiImpl *ProjectApiImpl) UpdateTag(ctx context.Context, req *project_api.U
 			TagName:           req.TagName,
 			CreateTime:        nowTime,
 			BgColor:           req.BgColor,
-			UseInDoc:          req.UseInDoc,
 			UseInTask:         req.UseInTask,
 			UseInBug:          req.UseInBug,
 			UseInReq:          req.UseInReq,
 			UseInIdea:         req.UseInIdea,
 			UseInSpritSummary: req.UseInSpritSummary,
+			UseInEntry:        req.UseInEntry,
 		})
 		if err != nil {
 			return nil, err
