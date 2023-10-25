@@ -15,6 +15,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
@@ -408,13 +409,13 @@ func (apiImpl *ProjectIssueApiImpl) addLinkSpritEvent(
 	req *project_issue_api.LinkSpritRequest,
 	projectItem *project_dao.ProjectInfoDbItem,
 	issueItem *issue_dao.IssueInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem) {
+	entryItem *project_entry_dao.EntryInfoDbItem) {
 	eventData, err := anypb.New(&events_issue.LinkSpritEvent{
 		IssueId:    req.IssueId,
 		IssueType:  issueItem.IssueType,
 		Title:      issueItem.BasicInfo.Title,
 		SpritId:    req.SpritId,
-		SpritTitle: spritItem.BasicInfo.Title,
+		SpritTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -456,13 +457,13 @@ func (apiImpl *ProjectIssueApiImpl) addCancelLinkSpritEvent(
 	sessionItem *dao.SessionDbItem,
 	projectItem *project_dao.ProjectInfoDbItem,
 	issueItem *issue_dao.IssueInfoDbItem,
-	spritItem *issue_dao.SpritInfoDbItem) {
+	entryItem *project_entry_dao.EntryInfoDbItem) {
 	eventData, err := anypb.New(&events_issue.CancelLinkSpritEvent{
 		IssueId:    issueItem.IssueId,
 		IssueType:  issueItem.IssueType,
 		Title:      issueItem.BasicInfo.Title,
-		SpritId:    spritItem.SpritId,
-		SpritTitle: spritItem.BasicInfo.Title,
+		SpritId:    entryItem.EntryId,
+		SpritTitle: entryItem.EntryTitle,
 	})
 	if err != nil {
 		fmt.Println(err)

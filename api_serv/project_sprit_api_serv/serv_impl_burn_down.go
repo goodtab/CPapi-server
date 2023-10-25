@@ -50,14 +50,6 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 		}, nil
 	}
 
-	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
-	if err != nil {
-		return &project_sprit_api.UpdateBurnDownResponse{
-			Code:   project_sprit_api.UpdateBurnDownResponse_CODE_NO_SPRIT,
-			ErrMsg: "迭代不存在",
-		}, nil
-	}
-
 	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
 	if err != nil {
 		return &project_sprit_api.UpdateBurnDownResponse{
@@ -93,8 +85,8 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 		}, nil
 	}
 
-	startDayStr := time.UnixMilli(spritItem.BasicInfo.StartTime).Format("20060102")
-	endDayStr := time.UnixMilli(spritItem.BasicInfo.EndTime).Format("20060102")
+	startDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.StartTime).Format("20060102")
+	endDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.EndTime).Format("20060102")
 	startDay, err := strconv.Atoi(startDayStr)
 	if err != nil {
 		return nil, err
@@ -110,7 +102,7 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 		}, nil
 	}
 	//检查休息日
-	for _, nonWorkDayTime := range spritItem.BasicInfo.NonWorkDayList {
+	for _, nonWorkDayTime := range entryItem.ExtraSpritInfo.NonWorkDayList {
 		nonWorkDayStr := time.UnixMilli(nonWorkDayTime).Format("20060102")
 		nonWorkDay, err := strconv.Atoi(nonWorkDayStr)
 		if err != nil {
