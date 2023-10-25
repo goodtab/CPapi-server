@@ -132,6 +132,41 @@ func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_spr
 		}, nil
 	}
 
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.UpdateResponse{
+			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.UpdateResponse{
+			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.UpdateResponse{
+			Code:   project_sprit_api.UpdateResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
