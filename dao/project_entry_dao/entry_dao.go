@@ -18,9 +18,14 @@ type EntryPermDbItem struct {
 }
 
 type ExtraSpritInfoDbItem struct {
-	StartTime      int64   `bson:"startTime"`
-	EndTime        int64   `bson:"endTime"`
-	NonWorkDayList []int64 `bson:"nonWorkDayList"`
+	StartTime         int64   `bson:"startTime"`
+	EndTime           int64   `bson:"endTime"`
+	NonWorkDayList    []int64 `bson:"nonWorkDayList"`
+	IssueListType     uint32  `bson:"issueListType"`
+	HideGanttPanel    bool    `bson:"hideGanttPanel"`
+	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
+	HideStatPanel     bool    `bson:"hideStatPanel"`
+	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
 }
 
 type EntryInfoDbItem struct {
@@ -57,9 +62,14 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 	if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraSpritInfo{
 			ExtraSpritInfo: &project_entry_api.ExtraSpritInfo{
-				StartTime:      item.ExtraSpritInfo.StartTime,
-				EndTime:        item.ExtraSpritInfo.EndTime,
-				NonWorkDayList: item.ExtraSpritInfo.NonWorkDayList,
+				StartTime:         item.ExtraSpritInfo.StartTime,
+				EndTime:           item.ExtraSpritInfo.EndTime,
+				NonWorkDayList:    item.ExtraSpritInfo.NonWorkDayList,
+				IssueListType:     project_entry_api.ISSUE_LIST_TYPE(item.ExtraSpritInfo.IssueListType),
+				HideGanttPanel:    item.ExtraSpritInfo.HideGanttPanel,
+				HideBurndownPanel: item.ExtraSpritInfo.HideBurndownPanel,
+				HideStatPanel:     item.ExtraSpritInfo.HideStatPanel,
+				HideSummaryPanel:  item.ExtraSpritInfo.HideSummaryPanel,
 			},
 		}
 	}
