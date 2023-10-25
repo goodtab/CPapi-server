@@ -6,7 +6,6 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
@@ -58,14 +57,7 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = issue_dao.SpritDao.Insert(sessCtx, &issue_dao.SpritInfoDbItem{
-			SpritId: spritId,
-			BasicInfo: issue_dao.BasicSpritInfoDbItem{
-				IssueListType:     uint32(req.BasicInfo.IssueListType),
-				HideGanttPanel:    req.BasicInfo.HideGanttPanel,
-				HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
-				HideStatPanel:     req.BasicInfo.HideStatPanel,
-				HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
-			},
+			SpritId:      spritId,
 			ProjectId:    req.ProjectId,
 			SummaryState: uint32(project_sprit_api.SUMMARY_STATE_SUMMARY_COLLECT),
 		})
@@ -91,116 +83,6 @@ func (apiImpl *ProjectSpritApiImpl) Create(ctx context.Context, req *project_spr
 		return nil, err
 	}
 	return ret.(*project_sprit_api.CreateResponse), nil
-}
-
-func (apiImpl *ProjectSpritApiImpl) Update(ctx context.Context, req *project_sprit_api.UpdateRequest) (*project_sprit_api.UpdateResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.SpritId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
-			ErrMsg: "迭代不存在",
-		}, nil
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
-	if err != nil {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
-			ErrMsg: "迭代不存在",
-		}, nil
-	}
-	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_SPRIT,
-			ErrMsg: "迭代不存在",
-		}, nil
-	}
-
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
-
-	if !hasUpdatePerm {
-		return &project_sprit_api.UpdateResponse{
-			Code:   project_sprit_api.UpdateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.SpritDao.Update(sessCtx, req.ProjectId, req.SpritId, &issue_dao.BasicSpritInfoDbItem{
-			IssueListType:     uint32(req.BasicInfo.IssueListType),
-			HideGanttPanel:    req.BasicInfo.HideGanttPanel,
-			HideBurndownPanel: req.BasicInfo.HideBurndownPanel,
-			HideStatPanel:     req.BasicInfo.HideStatPanel,
-			HideSummaryPanel:  req.BasicInfo.HideSummaryPanel,
-		})
-		if err != nil {
-			return nil, err
-		}
-		err = project_entry_dao.EntryDao.SetUpdateInfo(sessCtx, req.SpritId, req.ProjectId, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_sprit_api.UpdateResponse{
-			Code: project_sprit_api.UpdateResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateSpritNotice{
-		ProjectId: req.ProjectId,
-		SpritId:   req.SpritId,
-	})
-	return ret.(*project_sprit_api.UpdateResponse), nil
 }
 
 func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId string, spritIdList []string) ([]*issue_dao.SpritStateDbItem, error) {
@@ -248,9 +130,7 @@ func (apiImpl *ProjectSpritApiImpl) listState(ctx context.Context, projectId str
 }
 
 func (apiImpl *ProjectSpritApiImpl) Get(ctx context.Context, req *project_sprit_api.GetRequest) (*project_sprit_api.GetResponse, error) {
-	emptyInfo := &project_sprit_api.SpritInfo{
-		BasicInfo: &project_sprit_api.BasicSpritInfo{},
-	}
+	emptyInfo := &project_sprit_api.SpritInfo{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
