@@ -171,21 +171,13 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableApiCollection:    req.Setting.DisableApiCollection,
 			DisableCodeComment:      req.Setting.DisableCodeComment,
 			DisableCiCd:             req.Setting.DisableCiCd,
-			DisableChat:             req.Setting.DisableChat,
-			DisableKb:               req.Setting.DisableKb,
-			DisableWorkPlan:         req.Setting.DisableWorkPlan,
-			MinPureTextLenInChat:    req.Setting.MinPureTextLenInChat,
-			DisableWidgetInChat:     req.Setting.DisableWidgetInChat,
 			HideCustomEvent:         req.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         req.Setting.HideProjectInfo,
 			HideBulletin:            req.Setting.HideBulletin,
 			HideExtraInfo:           req.Setting.HideExtraInfo,
-			HideWatchDoc:            req.Setting.HideWatchDoc,
-			HideWatchWalkPlan:       req.Setting.HideWatchWalkPlan,
 			HideWatchTask:           req.Setting.HideWatchTask,
 			HideWatchBug:            req.Setting.HideWatchBug,
-			HideWatchChannel:        req.Setting.HideWatchChannel,
 		})
 		if err != nil {
 			return nil, err

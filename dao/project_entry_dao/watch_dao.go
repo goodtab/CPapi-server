@@ -1,4 +1,4 @@
-package channel_dao
+package project_entry_dao
 
 import (
 	"context"
@@ -13,7 +13,7 @@ type WatchInfoDbItem struct {
 	WatchInfoId string `bson:"_id"`
 	UserId      string `bson:"userId"`
 	ProjectId   string `bson:"projectId"`
-	ChannelId   string `bson:"channelId"`
+	EntryId     string `bson:"entryId"`
 }
 
 type _WatchInfoDao struct {
@@ -21,13 +21,13 @@ type _WatchInfoDao struct {
 }
 
 func newWatchInfoDao(db *mongo.Database) (*_WatchInfoDao, error) {
-	mc := db.Collection(db_ns.DB_NS_CHANNEL + "watch_info")
+	mc := db.Collection(db_ns.DB_NS_PROJECT_ENTRY + "watch_info")
 	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
 		{
 			Keys: bson.D{{"userId", 1}, {"projectId", 1}},
 		},
 		{
-			Keys: bson.D{{"channelId", 1}},
+			Keys: bson.D{{"entryId", 1}},
 		},
 	})
 	if err != nil {
@@ -37,34 +37,36 @@ func newWatchInfoDao(db *mongo.Database) (*_WatchInfoDao, error) {
 }
 
 func (db *_WatchInfoDao) Insert(ctx context.Context, dbItem *WatchInfoDbItem) error {
-	dbItem.WatchInfoId = db.genWatchInfoId(dbItem.UserId, dbItem.ChannelId)
+	dbItem.WatchInfoId = db.genWatchInfoId(dbItem.UserId, dbItem.EntryId)
 	_, err := db.mc.InsertOne(ctx, dbItem)
 	return err
 }
 
-func (db *_WatchInfoDao) genWatchInfoId(userId, channelId string) string {
-	return fmt.Sprintf("%s:%s", userId, channelId)
+func (db *_WatchInfoDao) genWatchInfoId(userId, entryId string) string {
+	return fmt.Sprintf("%s:%s", userId, entryId)
 }
 
-func (db *_WatchInfoDao) Exist(ctx context.Context, userId, projectId, channelId string) (bool, error) {
-	watchInfoId := db.genWatchInfoId(userId, channelId)
+func (db *_WatchInfoDao) Exist(ctx context.Context, userId, projectId, entryId string) (bool, error) {
+	watchInfoId := db.genWatchInfoId(userId, entryId)
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": watchInfoId, "projectId": projectId})
 	return count > 0, err
 }
 
-func (db *_WatchInfoDao) Remove(ctx context.Context, userId, projectId, channelId string) error {
-	watchInfoId := db.genWatchInfoId(userId, channelId)
-	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": watchInfoId, "projectId": projectId})
+func (db *_WatchInfoDao) Remove(ctx context.Context, userId, projectId, entryId string) error {
+	watchInfoId := db.genWatchInfoId(userId, entryId)
+	query := bson.M{"_id": watchInfoId, "projectId": projectId}
+	_, err := db.mc.DeleteOne(ctx, query)
 	return err
 }
 
 func (db *_WatchInfoDao) RemoveByUser(ctx context.Context, userId, projectId string) error {
-	_, err := db.mc.DeleteMany(ctx, bson.M{"userId": userId, "projectId": projectId})
+	query := bson.M{"userId": userId, "projectId": projectId}
+	_, err := db.mc.DeleteMany(ctx, query)
 	return err
 }
 
-func (db *_WatchInfoDao) RemoveByChannel(ctx context.Context, projectId, channelId string) error {
-	_, err := db.mc.DeleteMany(ctx, bson.M{"channelId": channelId, "projectId": projectId})
+func (db *_WatchInfoDao) RemoveByEntry(ctx context.Context, projectId, entryId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"entryId": entryId, "projectId": projectId})
 	return err
 }
 

@@ -9,11 +9,10 @@ import (
 )
 
 type MsgDataDBItem struct {
-	MsgId          string `bson:"_id"`
-	Content        string `bson:"content"`
-	CreateUserId   string `bson:"createUserId"`
-	CreateUserType int32  `bson:"CreateUserType"` //对应 project_channel_api.SENDER_TYPE
-	CreateTime     int64  `bson:"createTime"`
+	MsgId        string `bson:"_id"`
+	Content      string `bson:"content"`
+	CreateUserId string `bson:"createUserId"`
+	CreateTime   int64  `bson:"createTime"`
 }
 
 type _MsgDataDao struct {

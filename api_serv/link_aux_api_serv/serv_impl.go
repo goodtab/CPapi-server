@@ -5,7 +5,6 @@ import (
 
 	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
 	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -30,25 +29,6 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessProject(ctx context.Context, req *link
 	}
 	return &link_aux_api.CheckAccessProjectResponse{
 		Code:      link_aux_api.CheckAccessProjectResponse_CODE_OK,
-		CanAccess: exist,
-	}, nil
-}
-
-func (apiImpl *LinkAuxApiImpl) CheckAccessChannel(ctx context.Context, req *link_aux_api.CheckAccessChannelRequest) (*link_aux_api.CheckAccessChannelResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &link_aux_api.CheckAccessChannelResponse{
-			Code:   link_aux_api.CheckAccessChannelResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查是否是频道成员
-	exist, err := channel_dao.ChannelMemberInfoDao.Exist(ctx, req.ProjectId, req.ChannelId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	return &link_aux_api.CheckAccessChannelResponse{
-		Code:      link_aux_api.CheckAccessChannelResponse_CODE_OK,
 		CanAccess: exist,
 	}, nil
 }
@@ -108,27 +88,13 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessDoc(ctx context.Context, req *link_aux
 		}, nil
 	}
 	//检查文档的权限
-	docItem, err := project_doc_dao.DocDao.Get(ctx, req.ProjectId, "", req.DocId)
+	exist, err := project_doc_dao.DocContentDao.Exist(ctx, req.DocId)
 	if err != nil {
-		return &link_aux_api.CheckAccessDocResponse{
-			Code:      link_aux_api.CheckAccessDocResponse_CODE_OK,
-			CanAccess: false,
-		}, nil
-	}
-	allow := false
-	if docItem.BaseInfo.DocPerm.ReadForAll {
-		allow = true
-	} else {
-		for _, memberUserId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
-			if memberUserId == sessionItem.UserId {
-				allow = true
-				break
-			}
-		}
+		return nil, err
 	}
 	return &link_aux_api.CheckAccessDocResponse{
 		Code:      link_aux_api.CheckAccessDocResponse_CODE_OK,
-		CanAccess: allow,
+		CanAccess: exist,
 	}, nil
 }
 

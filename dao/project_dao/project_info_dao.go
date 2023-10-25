@@ -30,43 +30,43 @@ type SettingDbItem struct {
 	DisableCodeComment   bool `bson:"disableCodeComment"`
 	DisableCiCd          bool `bson:"disableCiCd"`
 
-	DisableChat     bool `bson:"disableChat"`
-	DisableKb       bool `bson:"disableKb"`
-	DisableWorkPlan bool `bson:"disableWorkPlan"`
+	// DisableChat     bool `bson:"disableChat"`
+	// DisableKb       bool `bson:"disableKb"`
+	// DisableWorkPlan bool `bson:"disableWorkPlan"`
 
 	//沟通相关配置
-	MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
-	DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
+	// MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
+	// DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
 
 	//自定义事件相关
 	HideCustomEvent         bool `bson:"hideCustomEvent"`
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
 
 	// 项目概览页面相关
-	HideProjectInfo   bool `bson:"hideProjectInfo"`
-	HideBulletin      bool `bson:"hideBulletin"`
-	HideExtraInfo     bool `bson:"hideExtraInfo"`
-	HideWatchDoc      bool `bson:"hideWatchDoc"`
-	HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
-	HideWatchTask     bool `bson:"hideWatchTask"`
-	HideWatchBug      bool `bson:"hideWatchBug"`
-	HideWatchChannel  bool `bson:"hideWatchChannel"`
+	HideProjectInfo bool `bson:"hideProjectInfo"`
+	HideBulletin    bool `bson:"hideBulletin"`
+	HideExtraInfo   bool `bson:"hideExtraInfo"`
+	// HideWatchDoc      bool `bson:"hideWatchDoc"`
+	// HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
+	HideWatchTask bool `bson:"hideWatchTask"`
+	HideWatchBug  bool `bson:"hideWatchBug"`
+	// HideWatchChannel  bool `bson:"hideWatchChannel"`
 }
 
 type ProjectInfoDbItem struct {
-	ProjectId         string                 `bson:"_id"`
-	BasicInfo         BasicProjectInfoDbItem `bson:"basicInfo"`
-	CreateTime        int64                  `bson:"createTime"`
-	UpdateTime        int64                  `bson:"updateTime"`
-	Closed            bool                   `bson:"closed"`
-	OwnerUserId       string                 `bson:"ownerUserId"`
-	DefaultChannelId  string                 `bson:"defaultChannelId"`
-	DefaultRoleId     string                 `bson:"defaultRoleId"`
-	DefaultDocSpaceId string                 `bson:"defaultDocSpaceId"`
-	ChannelFsId       string                 `bson:"channelFsId"`
-	ProjectFsId       string                 `bson:"projectFsId"`
-	IssueFsId         string                 `bson:"issueFsId"`
-	DocFsId           string                 `bson:"docFsId"`
+	ProjectId   string                 `bson:"_id"`
+	BasicInfo   BasicProjectInfoDbItem `bson:"basicInfo"`
+	CreateTime  int64                  `bson:"createTime"`
+	UpdateTime  int64                  `bson:"updateTime"`
+	Closed      bool                   `bson:"closed"`
+	OwnerUserId string                 `bson:"ownerUserId"`
+	// DefaultChannelId  string                 `bson:"defaultChannelId"`
+	DefaultRoleId string `bson:"defaultRoleId"`
+	// DefaultDocSpaceId string `bson:"defaultDocSpaceId"`
+	// ChannelFsId       string                 `bson:"channelFsId"`
+	ProjectFsId string `bson:"projectFsId"`
+	IssueFsId   string `bson:"issueFsId"`
+	DocFsId     string `bson:"docFsId"`
 	// EbookFsId         string                 `bson:"ebookFsId"`
 	// ArtifactFsId      string                 `bson:"artifactFsId"`
 	// MinAppFsId      string        `bson:"minAppFsId"`
@@ -91,46 +91,35 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			ProjectName: item.BasicInfo.ProjectName,
 			ProjectDesc: item.BasicInfo.ProjectDesc,
 		},
-		CreateTime:        item.CreateTime,
-		UpdateTime:        item.UpdateTime,
-		Closed:            item.Closed,
-		OwnerUserId:       item.OwnerUserId,
-		DefaultChannelId:  item.DefaultChannelId,
-		DefaultRoleId:     item.DefaultRoleId,
-		DefaultDocSpaceId: item.DefaultDocSpaceId,
-		ChannelFsId:       item.ChannelFsId,
-		IssueFsId:         item.IssueFsId,
-		ProjectFsId:       item.ProjectFsId,
-		DocFsId:           item.DocFsId,
-		RequireMentFsId:   item.RequireMentFsId,
-		IdeaFsId:          item.IdeaFsId,
-		BulletinFsId:      item.BulletinFsId,
-		DataAnnoFsId:      item.DataAnnoFsId,
-		ApiCollFsId:       item.ApiCollFsId,
-		CiCdFsId:          item.CiCdFsId,
-		UserProjectPerm:   userProjectPerm,
+		CreateTime:      item.CreateTime,
+		UpdateTime:      item.UpdateTime,
+		Closed:          item.Closed,
+		OwnerUserId:     item.OwnerUserId,
+		DefaultRoleId:   item.DefaultRoleId,
+		IssueFsId:       item.IssueFsId,
+		ProjectFsId:     item.ProjectFsId,
+		DocFsId:         item.DocFsId,
+		RequireMentFsId: item.RequireMentFsId,
+		IdeaFsId:        item.IdeaFsId,
+		BulletinFsId:    item.BulletinFsId,
+		DataAnnoFsId:    item.DataAnnoFsId,
+		ApiCollFsId:     item.ApiCollFsId,
+		CiCdFsId:        item.CiCdFsId,
+		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
 			DisableCodeComment:      item.Setting.DisableCodeComment,
-			DisableChat:             item.Setting.DisableChat,
-			DisableKb:               item.Setting.DisableKb,
-			DisableWorkPlan:         item.Setting.DisableWorkPlan,
 			DisableCiCd:             item.Setting.DisableCiCd,
-			MinPureTextLenInChat:    item.Setting.MinPureTextLenInChat,
-			DisableWidgetInChat:     item.Setting.DisableWidgetInChat,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         item.Setting.HideProjectInfo,
 			HideBulletin:            item.Setting.HideBulletin,
 			HideExtraInfo:           item.Setting.HideExtraInfo,
-			HideWatchDoc:            item.Setting.HideWatchDoc,
-			HideWatchWalkPlan:       item.Setting.HideWatchWalkPlan,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
-			HideWatchChannel:        item.Setting.HideWatchChannel,
 		},
 		TipList: tipList,
 	}

@@ -167,5 +167,6 @@ func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, er
 		}
 		return true, nil
 	}
+
 	return false, nil
 }

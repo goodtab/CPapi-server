@@ -16,7 +16,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
-	"jihulab.com/linksaas/server/api-server/dao/search_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -172,14 +171,7 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 		IssueId:      issueId,
 		CreateUserId: sessionItem.UserId,
 	})
-	//更新搜索索引
-	go search_dao.IssueIndexDao.Update(issueId, &search_dao.IssueIndexDbItem{
-		ProjectId: req.ProjectId,
-		TimeStamp: timeNow,
-		Title:     req.BasicInfo.Title,
-		Content:   req.BasicInfo.Content,
-		IssueType: int8(req.IssueType),
-	})
+
 	return ret.(*project_issue_api.CreateResponse), nil
 }
 
@@ -264,14 +256,6 @@ func (apiImpl *ProjectIssueApiImpl) afterUpdate(ctx context.Context, sessionItem
 	if newTitle != "" {
 		issueItem.BasicInfo.Title = newTitle
 	}
-	//更新搜索索引
-	go search_dao.IssueIndexDao.Update(issueItem.IssueId, &search_dao.IssueIndexDbItem{
-		ProjectId: projectItem.ProjectId,
-		TimeStamp: time.Now().UnixNano() / 1e6,
-		Title:     issueItem.BasicInfo.Title,
-		Content:   issueItem.BasicInfo.Content,
-		IssueType: int8(issueItem.IssueType),
-	})
 }
 
 func (apiImpl *ProjectIssueApiImpl) Update(ctx context.Context, req *project_issue_api.UpdateRequest) (*project_issue_api.UpdateResponse, error) {
@@ -1652,7 +1636,7 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 	if err != nil {
 		return nil, err
 	}
-	search_dao.IssueIndexDao.Remove(req.IssueId) //skip err check
+
 	//记录事件
 	apiImpl.addRemoveEvent(sessionItem, req, projectItem, issueItem)
 	//发送通知

@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -55,6 +57,42 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 			ErrMsg: "迭代不存在",
 		}, nil
 	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.UpdateBurnDownResponse{
+			Code:   project_sprit_api.UpdateBurnDownResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.UpdateBurnDownResponse{
+			Code:   project_sprit_api.UpdateBurnDownResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.UpdateBurnDownResponse{
+			Code:   project_sprit_api.UpdateBurnDownResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	startDayStr := time.UnixMilli(spritItem.BasicInfo.StartTime).Format("20060102")
 	endDayStr := time.UnixMilli(spritItem.BasicInfo.EndTime).Format("20060102")
 	startDay, err := strconv.Atoi(startDayStr)

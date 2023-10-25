@@ -62,6 +62,11 @@ func (db *_ContentHistoryDao) RemoveByTimeStamp(ctx context.Context, docId strin
 	return err
 }
 
+func (db *_ContentHistoryDao) RemoveByDoc(ctx context.Context, docId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"docId": docId})
+	return err
+}
+
 func (db *_ContentHistoryDao) ListLastTimeStamp(ctx context.Context, docId string, limit int64) ([]HistoryAndTimeStamp, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"docId": docId}, options.Find().SetProjection(bson.M{"_id": 1, "timeStamp": 1, "updateUserId": 1}).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {

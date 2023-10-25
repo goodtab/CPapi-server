@@ -6,7 +6,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/channel_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
@@ -34,30 +33,10 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 }
 
 func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
-	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHANNEL) {
-		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, fileItem.OwnerId, userId)
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
+	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
-		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
-		if err != nil {
-			return false, err
-		}
-		if !exist {
-			return false, nil
-		}
-		docItem, err := project_doc_dao.DocDao.Get(ctx, projectId, "", fileItem.OwnerId)
-		if err != nil {
-			return false, err
-		}
-		if docItem.BaseInfo.DocPerm.ReadForAll {
-			return true, nil
-		}
-		for _, readUserId := range docItem.BaseInfo.DocPerm.ExtraReadUserIdList {
-			if readUserId == userId {
-				return true, nil
-			}
-		}
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 		if err != nil {
@@ -164,14 +143,12 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	if !memberExist {
 		return false, nil
 	}
-	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHANNEL {
-		return channel_dao.ChannelMemberInfoDao.Exist(ctx, projectId, ownerId, userId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
+	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE {
 		return issue_dao.IssueDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT {
 		return true, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC {
-		return project_doc_dao.DocDao.Exist(ctx, projectId, "", ownerId)
+		return project_doc_dao.DocContentDao.Exist(ctx, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {
 		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_IDEA {

@@ -27,11 +27,6 @@ type RedisCfg struct {
 type ExtensionServerCfg struct {
 	RemoteAddr string `yaml:"remoteAddr"`
 }
-type EsCfg struct {
-	Addrs    []string `yaml:"addrs"`
-	UserName string   `yaml:"userName"`
-	Password string   `yaml:"password"`
-}
 
 type DataBaseCfg struct {
 	Mongo     MongoCfg           `yaml:"mongo"`
@@ -40,7 +35,6 @@ type DataBaseCfg struct {
 	Redis     RedisCfg           `yaml:"redis"`
 	Mail      ExtensionServerCfg `yaml:"mail"`
 	Sms       ExtensionServerCfg `yaml:"sms"`
-	Es        EsCfg              `yaml:"es"`
 }
 
 type ClientCfg struct {
