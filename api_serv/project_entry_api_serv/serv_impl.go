@@ -154,7 +154,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			entryItem.ExtraSpritInfo = &project_entry_dao.ExtraSpritInfoDbItem{
 				StartTime:      extraInfo.ExtraSpritInfo.StartTime,
 				EndTime:        extraInfo.ExtraSpritInfo.EndTime,
-				NonWorkDayList: entryItem.ExtraSpritInfo.NonWorkDayList,
+				NonWorkDayList: extraInfo.ExtraSpritInfo.NonWorkDayList,
 			}
 		}
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
