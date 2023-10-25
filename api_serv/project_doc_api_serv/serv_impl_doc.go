@@ -143,6 +143,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 			ErrMsg: "文档不存在",
 		}, nil
 	}
+
 	hasUpdatePerm := false
 	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
 		hasUpdatePerm = true
@@ -152,6 +153,9 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 			hasUpdatePerm = true
 			break
 		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
 	}
 
 	if !hasUpdatePerm {
@@ -419,6 +423,9 @@ func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *proje
 			canUpdate = true
 			break
 		}
+	}
+	if entryItem.MarkRemove {
+		canUpdate = false
 	}
 
 	if !canUpdate {

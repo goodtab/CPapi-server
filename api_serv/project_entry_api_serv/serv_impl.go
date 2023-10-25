@@ -392,6 +392,9 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 
 func (apiImpl *ProjectEntryApiImpl) checkCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
 	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
+	if entryItem.MarkRemove {
+		return false
+	}
 	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 		return true
 	}

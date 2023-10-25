@@ -8,6 +8,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
@@ -103,7 +104,7 @@ func (apiImpl *ProjectSpritApiImpl) AddSummaryItem(ctx context.Context, req *pro
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_sprit_api.AddSummaryItemResponse{
 			Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_PROJECT,
@@ -123,6 +124,42 @@ func (apiImpl *ProjectSpritApiImpl) AddSummaryItem(ctx context.Context, req *pro
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.AddSummaryItemResponse{
+			Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.AddSummaryItemResponse{
+			Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.AddSummaryItemResponse{
+			Code:   project_sprit_api.AddSummaryItemResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
 		return &project_sprit_api.AddSummaryItemResponse{
@@ -194,7 +231,7 @@ func (apiImpl *ProjectSpritApiImpl) UpdateSummaryItem(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_sprit_api.UpdateSummaryItemResponse{
 			Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_PROJECT,
@@ -214,6 +251,42 @@ func (apiImpl *ProjectSpritApiImpl) UpdateSummaryItem(ctx context.Context, req *
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.UpdateSummaryItemResponse{
+			Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.UpdateSummaryItemResponse{
+			Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.UpdateSummaryItemResponse{
+			Code:   project_sprit_api.UpdateSummaryItemResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
 		return &project_sprit_api.UpdateSummaryItemResponse{
@@ -409,6 +482,41 @@ func (apiImpl *ProjectSpritApiImpl) RemoveSummaryItem(ctx context.Context, req *
 		}, nil
 	}
 
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.RemoveSummaryItemResponse{
+			Code:   project_sprit_api.RemoveSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.RemoveSummaryItemResponse{
+			Code:   project_sprit_api.RemoveSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.RemoveSummaryItemResponse{
+			Code:   project_sprit_api.RemoveSummaryItemResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	summaryItem, err := issue_dao.SummaryItemDao.Get(ctx, req.SpritId, req.SummaryItemId)
 	if err != nil {
 		return &project_sprit_api.RemoveSummaryItemResponse{
@@ -473,6 +581,42 @@ func (apiImpl *ProjectSpritApiImpl) GroupSummaryItem(ctx context.Context, req *p
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
+	if err != nil {
+		return &project_sprit_api.GroupSummaryItemResponse{
+			Code:   project_sprit_api.GroupSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_sprit_api.GroupSummaryItemResponse{
+			Code:   project_sprit_api.GroupSummaryItemResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
+			break
+		}
+	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
+		return &project_sprit_api.GroupSummaryItemResponse{
+			Code:   project_sprit_api.GroupSummaryItemResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
 	if err != nil {
 		return &project_sprit_api.GroupSummaryItemResponse{
