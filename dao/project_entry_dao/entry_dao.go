@@ -34,6 +34,7 @@ type EntryInfoDbItem struct {
 	EntryType      uint32                `bson:"entryType"`
 	EntryTitle     string                `bson:"entryTitle"`
 	MarkRemove     bool                  `bson:"markRemove"`
+	MarkSys        bool                  `bson:"markSys"`
 	TagIdList      []string              `bson:"tagIdList"`
 	EntryPerm      EntryPermDbItem       `bson:"entryPerm"`
 	ExtraSpritInfo *ExtraSpritInfoDbItem `bson:"extraSpritInfo"`
@@ -49,6 +50,7 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 		EntryType:  project_entry_api.ENTRY_TYPE(item.EntryType),
 		EntryTitle: item.EntryTitle,
 		MarkRemove: item.MarkRemove,
+		MarkSys:    item.MarkSys,
 		TagList:    tagList,
 		EntryPerm: &project_entry_api.EntryPerm{
 			UpdateForAll:          item.EntryPerm.UpdateForAll,
@@ -124,6 +126,20 @@ func (db *_EntryDao) List(ctx context.Context, projectId string, param *project_
 	return retList, err
 }
 
+func (db *_EntryDao) ListSys(ctx context.Context, projectId string) ([]*EntryInfoDbItem, error) {
+	query := bson.M{
+		"projectId": projectId,
+		"markSys":   true,
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*EntryInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_EntryDao) ListById(ctx context.Context, entryIdList []string) ([]*EntryInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": entryIdList}})
 	if err != nil {
@@ -165,6 +181,11 @@ func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.Lis
 
 func (db *_EntryDao) UpdateMarkRemove(ctx context.Context, entryId, projectId string, markRemove bool) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"markRemove": markRemove}})
+	return err
+}
+
+func (db *_EntryDao) UpdateMarkSys(ctx context.Context, entryId, projectId string, markSys bool) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"markSys": markSys}})
 	return err
 }
 
