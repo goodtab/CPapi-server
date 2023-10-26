@@ -6,10 +6,12 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -83,8 +85,14 @@ func (apiImpl *ProjectIssueApiImpl) LinkSprit(ctx context.Context, req *project_
 			ErrMsg: "工单不存在",
 		}, nil
 	}
-	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, req.SpritId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.SpritId, req.ProjectId)
 	if err != nil {
+		return &project_issue_api.LinkSpritResponse{
+			Code:   project_issue_api.LinkSpritResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
 		return &project_issue_api.LinkSpritResponse{
 			Code:   project_issue_api.LinkSpritResponse_CODE_NO_SPRIT,
 			ErrMsg: "迭代不存在",
@@ -92,13 +100,15 @@ func (apiImpl *ProjectIssueApiImpl) LinkSprit(ctx context.Context, req *project_
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.IssueDao.SetSprit(sessCtx, req.ProjectId, req.IssueId, req.SpritId, spritItem.CreateTime, nowTime)
+		err = issue_dao.IssueDao.SetSprit(sessCtx, req.ProjectId, req.IssueId, req.SpritId, entryItem.CreateTime, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -121,7 +131,7 @@ func (apiImpl *ProjectIssueApiImpl) LinkSprit(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkSpritEvent(sessionItem, req, projectItem, issueItem, spritItem)
+	apiImpl.addLinkSpritEvent(sessionItem, req, projectItem, issueItem, entryItem)
 
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
@@ -178,9 +188,19 @@ func (apiImpl *ProjectIssueApiImpl) CancelLinkSprit(ctx context.Context, req *pr
 			Code: project_issue_api.CancelLinkSpritResponse_CODE_OK,
 		}, nil
 	}
-	spritItem, err := issue_dao.SpritDao.Get(ctx, req.ProjectId, issueItem.SpritId)
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, issueItem.SpritId, req.ProjectId)
 	if err != nil {
-		return nil, err
+		return &project_issue_api.CancelLinkSpritResponse{
+			Code:   project_issue_api.CancelLinkSpritResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		return &project_issue_api.CancelLinkSpritResponse{
+			Code:   project_issue_api.CancelLinkSpritResponse_CODE_NO_SPRIT,
+			ErrMsg: "迭代不存在",
+		}, nil
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -196,12 +216,12 @@ func (apiImpl *ProjectIssueApiImpl) CancelLinkSprit(ctx context.Context, req *pr
 			return nil, err
 		}
 		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
-			err = issue_dao.SpritStateDao.MarkTaskCountDirty(sessCtx, spritItem.SpritId)
+			err = issue_dao.SpritStateDao.MarkTaskCountDirty(sessCtx, entryItem.EntryId)
 			if err != nil {
 				return nil, err
 			}
 		} else if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
-			err = issue_dao.SpritStateDao.MarkBugCountDirty(sessCtx, spritItem.SpritId)
+			err = issue_dao.SpritStateDao.MarkBugCountDirty(sessCtx, entryItem.EntryId)
 			if err != nil {
 				return nil, err
 			}
@@ -214,7 +234,7 @@ func (apiImpl *ProjectIssueApiImpl) CancelLinkSprit(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCancelLinkSpritEvent(sessionItem, projectItem, issueItem, spritItem)
+	apiImpl.addCancelLinkSpritEvent(sessionItem, projectItem, issueItem, entryItem)
 
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,

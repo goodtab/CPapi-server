@@ -2,7 +2,6 @@ package project_issue_api_serv
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -10,11 +9,13 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
@@ -1079,9 +1080,21 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	for sprintId := range spritIdMap {
 		spritIdList = append(spritIdList, sprintId)
 	}
-	spritItemMap, err := issue_dao.SpritDao.ListMapById(ctx, projectItem.ProjectId, spritIdList)
+
+	//获取entryItemMap
+	entryItemList, err := project_entry_dao.EntryDao.ListById(ctx, spritIdList)
 	if err != nil {
 		return nil, err
+	}
+	entryItemMap := map[string]*project_entry_dao.EntryInfoDbItem{}
+	for _, entryItem := range entryItemList {
+		if entryItem.ProjectId != projectItem.ProjectId {
+			continue
+		}
+		if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+			continue
+		}
+		entryItemMap[entryItem.EntryId] = entryItem
 	}
 
 	//获取用户信息
@@ -1121,9 +1134,9 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	for _, issueItem := range issueItemList {
 		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, subIssueStatusMap[issueItem.IssueId])
 		sprintName := ""
-		sprintItem, ok := spritItemMap[issueItem.SpritId]
+		entryItem, ok := entryItemMap[issueItem.SpritId]
 		if ok {
-			sprintName = sprintItem.BasicInfo.Title
+			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
 		info.WatchUserList = []*project_issue_api.WatchUser{}
@@ -1351,9 +1364,16 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 			}
 		}
 	}
-	spritItemMap, err := issue_dao.SpritDao.ListMapByProjectAndId(ctx, projectIdList, spritIdList)
+	entryItemList, err := project_entry_dao.EntryDao.ListById(ctx, spritIdList)
 	if err != nil {
 		return nil, err
+	}
+	entryItemMap := map[string]*project_entry_dao.EntryInfoDbItem{}
+	for _, entryItem := range entryItemList {
+		if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+			continue
+		}
+		entryItemMap[entryItem.EntryId] = entryItem
 	}
 	//获取项目信息
 	projectItemList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, false, false)
@@ -1402,10 +1422,9 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		roleItem := roleItemMap[issueItem.ProjectId]
 		userPerm := apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, issueItem, subIssueStatusMap[issueItem.IssueId])
 		sprintName := ""
-		key := fmt.Sprintf("%s:%s", issueItem.ProjectId, issueItem.SpritId)
-		sprintItem, ok := spritItemMap[key]
+		entryItem, ok := entryItemMap[issueItem.SpritId]
 		if ok {
-			sprintName = sprintItem.BasicInfo.Title
+			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
 		info.WatchUserList = []*project_issue_api.WatchUser{}

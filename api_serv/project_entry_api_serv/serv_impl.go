@@ -152,9 +152,14 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 		if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT {
 			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraSpritInfo)
 			entryItem.ExtraSpritInfo = &project_entry_dao.ExtraSpritInfoDbItem{
-				StartTime:      extraInfo.ExtraSpritInfo.StartTime,
-				EndTime:        extraInfo.ExtraSpritInfo.EndTime,
-				NonWorkDayList: extraInfo.ExtraSpritInfo.NonWorkDayList,
+				StartTime:         extraInfo.ExtraSpritInfo.StartTime,
+				EndTime:           extraInfo.ExtraSpritInfo.EndTime,
+				NonWorkDayList:    extraInfo.ExtraSpritInfo.NonWorkDayList,
+				IssueListType:     uint32(extraInfo.ExtraSpritInfo.IssueListType),
+				HideGanttPanel:    extraInfo.ExtraSpritInfo.HideGanttPanel,
+				HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
+				HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
+				HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
 			}
 		}
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
@@ -904,9 +909,14 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_entry_dao.EntryDao.UpdateExtraSpritInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraSpritInfoDbItem{
-			StartTime:      extraInfo.ExtraSpritInfo.StartTime,
-			EndTime:        extraInfo.ExtraSpritInfo.EndTime,
-			NonWorkDayList: extraInfo.ExtraSpritInfo.NonWorkDayList,
+			StartTime:         extraInfo.ExtraSpritInfo.StartTime,
+			EndTime:           extraInfo.ExtraSpritInfo.EndTime,
+			NonWorkDayList:    extraInfo.ExtraSpritInfo.NonWorkDayList,
+			IssueListType:     uint32(extraInfo.ExtraSpritInfo.IssueListType),
+			HideGanttPanel:    extraInfo.ExtraSpritInfo.HideGanttPanel,
+			HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
+			HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
+			HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
 		}, sessionItem.UserId, time.Now().UnixNano()/1e6)
 		if err != nil {
 			return nil, err
