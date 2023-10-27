@@ -2,6 +2,7 @@ package project_watch_api_serv
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"time"
 
@@ -61,11 +62,8 @@ func (apiImpl *ProjectWatchApiImpl) Watch(ctx context.Context, req *project_watc
 		}, nil
 	}
 	//检查目标是否存在
-	exist, err = apiImpl.checkTargetExist(ctx, req.ProjectId, req.TargetType, req.TargetId)
+	targetTitle, err := apiImpl.getTargetTitle(ctx, req.ProjectId, req.TargetType, req.TargetId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_watch_api.WatchResponse{
 			Code:   project_watch_api.WatchResponse_CODE_NO_TARGET,
 			ErrMsg: "关注目标不存在",
@@ -98,30 +96,55 @@ func (apiImpl *ProjectWatchApiImpl) Watch(ctx context.Context, req *project_watc
 	if err != nil {
 		return nil, err
 	}
-
+	//记录事件
+	apiImpl.addWatchEvent(sessionItem, req, projectItem, targetTitle, nowTime)
 	return ret.(*project_watch_api.WatchResponse), nil
 }
 
-func (apiImpl *ProjectWatchApiImpl) checkTargetExist(ctx context.Context, projectId string, targetType project_watch_api.WATCH_TARGET_TYPE, targetId string) (bool, error) {
+func (apiImpl *ProjectWatchApiImpl) getTargetTitle(ctx context.Context, projectId string, targetType project_watch_api.WATCH_TARGET_TYPE, targetId string) (string, error) {
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY {
-		return project_entry_dao.EntryDao.Exist(ctx, targetId, projectId)
+		item, err := project_entry_dao.EntryDao.Get(ctx, targetId, projectId)
+		if err != nil {
+			return "", err
+		}
+		return item.EntryTitle, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT {
-		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, targetId)
+		item, err := requirement_dao.RequirementInfoDao.Get(ctx, projectId, targetId)
+		if err != nil {
+			return "", err
+		}
+		return item.BaseInfo.Title, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK || targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG {
-		return issue_dao.IssueDao.Exist(ctx, projectId, targetId)
+		item, err := issue_dao.IssueDao.Get(ctx, projectId, targetId)
+		if err != nil {
+			return "", err
+		}
+		return item.BasicInfo.Title, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD {
-		return cicd_dao.PipeLineIndexDao.Exist(ctx, projectId, targetId)
+		item, err := cicd_dao.PipeLineIndexDao.Get(ctx, projectId, targetId)
+		if err != nil {
+			return "", err
+		}
+		return item.PipeLineName, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL {
-		return api_coll_dao.InfoDao.Exist(ctx, projectId, targetId)
+		item, err := api_coll_dao.InfoDao.Get(ctx, projectId, targetId)
+		if err != nil {
+			return "", err
+		}
+		return item.Name, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO {
-		return data_anno_dao.AnnoProjectDao.Exist(ctx, projectId, targetId)
+		item, err := data_anno_dao.AnnoProjectDao.Get(ctx, projectId, targetId)
+		if err != nil {
+			return "", err
+		}
+		return item.BaseInfo.Name, nil
 	}
-	return false, nil
+	return "", fmt.Errorf("unkwown target type")
 }
 
 func (apiImpl *ProjectWatchApiImpl) Unwatch(ctx context.Context, req *project_watch_api.UnwatchRequest) (*project_watch_api.UnwatchResponse, error) {
@@ -162,6 +185,7 @@ func (apiImpl *ProjectWatchApiImpl) Unwatch(ctx context.Context, req *project_wa
 			Code: project_watch_api.UnwatchResponse_CODE_OK,
 		}, nil
 	}
+	targetTitle, _ := apiImpl.getTargetTitle(ctx, req.ProjectId, req.TargetType, req.TargetId) //skip error check
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -182,6 +206,8 @@ func (apiImpl *ProjectWatchApiImpl) Unwatch(ctx context.Context, req *project_wa
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
+	apiImpl.addUnwatchEvent(sessionItem, req, projectItem, targetTitle, time.Now().UnixNano()/1e6)
 	return ret.(*project_watch_api.UnwatchResponse), nil
 }
 
