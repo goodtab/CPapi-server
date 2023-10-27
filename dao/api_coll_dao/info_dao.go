@@ -110,6 +110,16 @@ func (db *_InfoDao) List(ctx context.Context, projectId string, offset, limit in
 	return retList, err
 }
 
+func (db *_InfoDao) ListById(ctx context.Context, projectId string, apiCollIdList []string) ([]*ApiCollInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": apiCollIdList}, "projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ApiCollInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_InfoDao) Remove(ctx context.Context, projectId, apiCollId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": apiCollId, "projectId": projectId})
 	return err

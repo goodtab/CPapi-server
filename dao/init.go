@@ -30,6 +30,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 )
 
 var _mongoClient *mongo.Client
@@ -180,6 +181,12 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	if err != nil {
 		return
 	}
+
+	err = watch_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
 	return
 }
 
