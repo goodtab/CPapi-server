@@ -484,9 +484,9 @@ func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam, watchI
 	if listParam.FilterByTagIdList {
 		condList = append(condList, bson.M{"basicInfo.tagIdList": bson.M{"$in": listParam.TagIdList}})
 	}
-	if listParam.FilterByWatch && listParam.Watch {
-		condList = append(condList, bson.M{"_id": bson.M{"$in": watchIssueIdList}})
-	}
+	// if listParam.FilterByWatch && listParam.Watch {
+	// 	condList = append(condList, bson.M{"_id": bson.M{"$in": watchIssueIdList}})
+	// }
 	if len(condList) > 0 {
 		return bson.M{"$and": condList}
 	} else {

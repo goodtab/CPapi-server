@@ -209,15 +209,15 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 	}
 
 	watchEntryIdList := []string{}
-	if req.ListParam.FilterByWatch {
-		watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
-		if err != nil {
-			return nil, err
-		}
-		for _, watchItem := range watchItemList {
-			watchEntryIdList = append(watchEntryIdList, watchItem.EntryId)
-		}
-	}
+	// if req.ListParam.FilterByWatch {
+	// 	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	// 	if err != nil {
+	// 		return nil, err
+	// 	}
+	// 	for _, watchItem := range watchItemList {
+	// 		watchEntryIdList = append(watchEntryIdList, watchItem.EntryId)
+	// 	}
+	// }
 
 	count, err := project_entry_dao.EntryDao.Count(ctx, req.ProjectId, req.ListParam, watchEntryIdList)
 	if err != nil {
@@ -252,14 +252,14 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 		tagItemMap[tagItem.TagId] = tagItem
 	}
 	//获取关注信息
-	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	watchMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchMap[watchItem.EntryId] = true
-	}
+	// watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// watchMap := map[string]bool{}
+	// for _, watchItem := range watchItemList {
+	// 	watchMap[watchItem.EntryId] = true
+	// }
 
 	//生成结果
 	entryList := []*project_entry_api.EntryInfo{}
@@ -287,7 +287,7 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-		entry.MyWatch = watchMap[entryItem.EntryId]
+		// entry.MyWatch = watchMap[entryItem.EntryId]
 		entryList = append(entryList, entry)
 	}
 
@@ -356,14 +356,14 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 		tagItemMap[tagItem.TagId] = tagItem
 	}
 	//获取关注信息
-	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	watchMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchMap[watchItem.EntryId] = true
-	}
+	// watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// watchMap := map[string]bool{}
+	// for _, watchItem := range watchItemList {
+	// 	watchMap[watchItem.EntryId] = true
+	// }
 
 	//生成结果
 	entryList := []*project_entry_api.EntryInfo{}
@@ -391,7 +391,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-		entry.MyWatch = watchMap[entryItem.EntryId]
+		// entry.MyWatch = watchMap[entryItem.EntryId]
 		entryList = append(entryList, entry)
 	}
 
@@ -463,10 +463,10 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 	}
 
 	//获取关注信息
-	myWatch, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
-	if err != nil {
-		return nil, err
-	}
+	// myWatch, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	// if err != nil {
+	// 	return nil, err
+	// }
 
 	//生成结果
 	tagList := []*project_entry_api.EntryTag{}
@@ -492,7 +492,7 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
 	entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-	entry.MyWatch = myWatch
+	// entry.MyWatch = myWatch
 	return &project_entry_api.GetResponse{
 		Code:  project_entry_api.GetResponse_CODE_OK,
 		Entry: entry,
@@ -519,144 +519,6 @@ func (apiImpl *ProjectEntryApiImpl) checkCanUpdate(sessionItem *dao.SessionDbIte
 		}
 	}
 	return false
-}
-
-func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entry_api.WatchRequest) (*project_entry_api.WatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	//检查是否已关注
-	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
-	if err != nil {
-		return nil, err
-	}
-	if exist {
-		return &project_entry_api.WatchResponse{
-			Code: project_entry_api.WatchResponse_CODE_OK,
-		}, nil
-	}
-
-	//更新关注
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.WatchInfoDao.Insert(sessCtx, &project_entry_dao.WatchInfoDbItem{
-			UserId:    sessionItem.UserId,
-			ProjectId: req.ProjectId,
-			EntryId:   req.EntryId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.WatchResponse{
-			Code: project_entry_api.WatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	apiImpl.addWatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
-	return ret.(*project_entry_api.WatchResponse), nil
-}
-
-func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_entry_api.UnwatchRequest) (*project_entry_api.UnwatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	//检查是否已关注
-	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_entry_api.UnwatchResponse{
-			Code: project_entry_api.UnwatchResponse_CODE_OK,
-		}, nil
-	}
-
-	//更新关注
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.EntryId)
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.UnwatchResponse{
-			Code: project_entry_api.UnwatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	apiImpl.addUnwatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
-	return ret.(*project_entry_api.UnwatchResponse), nil
 }
 
 func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_entry_api.UpdateTagRequest) (*project_entry_api.UpdateTagResponse, error) {

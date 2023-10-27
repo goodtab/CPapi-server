@@ -154,13 +154,13 @@ func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.Lis
 	query := bson.M{
 		"projectId": projectId,
 	}
-	if param.FilterByWatch {
-		if param.Watch {
-			query["_id"] = bson.M{"$in": watchEntryIdList}
-		} else {
-			query["_id"] = bson.M{"$nin": watchEntryIdList}
-		}
-	}
+	// if param.FilterByWatch {
+	// 	if param.Watch {
+	// 		query["_id"] = bson.M{"$in": watchEntryIdList}
+	// 	} else {
+	// 		query["_id"] = bson.M{"$nin": watchEntryIdList}
+	// 	}
+	// }
 	if param.FilterByKeyword {
 		query["entryTitle"] = primitive.Regex{
 			Pattern: regexp.QuoteMeta(param.Keyword),

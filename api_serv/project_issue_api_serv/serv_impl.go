@@ -149,15 +149,15 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 			return nil, err
 		}
 		//创建者自动关注
-		err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-			ProjectId: req.ProjectId,
-			IssueType: int32(req.IssueType),
-			IssueId:   issueId,
-			UserId:    sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
+		// err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
+		// 	ProjectId: req.ProjectId,
+		// 	IssueType: int32(req.IssueType),
+		// 	IssueId:   issueId,
+		// 	UserId:    sessionItem.UserId,
+		// })
+		// if err != nil {
+		// 	return nil, err
+		// }
 		return &project_issue_api.CreateResponse{
 			Code:    project_issue_api.CreateResponse_CODE_OK,
 			IssueId: issueId,
@@ -634,21 +634,21 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 		}
 
 		//添加关注
-		exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-				ProjectId: req.ProjectId,
-				IssueType: issueItem.IssueType,
-				IssueId:   req.IssueId,
-				UserId:    req.ExecUserId,
-			})
-			if err != nil {
-				return nil, err
-			}
-		}
+		// exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId)
+		// if err != nil {
+		// 	return nil, err
+		// }
+		// if !exist {
+		// 	err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
+		// 		ProjectId: req.ProjectId,
+		// 		IssueType: issueItem.IssueType,
+		// 		IssueId:   req.IssueId,
+		// 		UserId:    req.ExecUserId,
+		// 	})
+		// 	if err != nil {
+		// 		return nil, err
+		// 	}
+		// }
 
 		return &project_issue_api.AssignExecUserResponse{
 			Code: project_issue_api.AssignExecUserResponse_CODE_OK,
@@ -754,21 +754,21 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 		}
 
 		//添加关注
-		exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.CheckUserId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-				ProjectId: req.ProjectId,
-				IssueType: issueItem.IssueType,
-				IssueId:   req.IssueId,
-				UserId:    req.CheckUserId,
-			})
-			if err != nil {
-				return nil, err
-			}
-		}
+		// exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.CheckUserId)
+		// if err != nil {
+		// 	return nil, err
+		// }
+		// if !exist {
+		// 	err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
+		// 		ProjectId: req.ProjectId,
+		// 		IssueType: issueItem.IssueType,
+		// 		IssueId:   req.IssueId,
+		// 		UserId:    req.CheckUserId,
+		// 	})
+		// 	if err != nil {
+		// 		return nil, err
+		// 	}
+		// }
 
 		return &project_issue_api.AssignCheckUserResponse{
 			Code: project_issue_api.AssignCheckUserResponse_CODE_OK,
@@ -1038,12 +1038,12 @@ func (apiImpl *ProjectIssueApiImpl) List(ctx context.Context, req *project_issue
 		return nil, err
 	}
 	watchIssueIdList := []string{}
-	if req.ListParam.FilterByWatch && req.ListParam.Watch {
-		watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-	}
+	// if req.ListParam.FilterByWatch && req.ListParam.Watch {
+	// 	watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
+	// 	if err != nil {
+	// 		return nil, err
+	// 	}
+	// }
 	count, err := issue_dao.IssueDao.Count(ctx, req.ProjectId, req.ListParam, watchIssueIdList)
 	if err != nil {
 		return nil, err
@@ -1112,19 +1112,19 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	for _, issueItem := range issueItemList {
 		issueIdList = append(issueIdList, issueItem.IssueId)
 	}
-	watchItemList, err := issue_dao.IssueWatchDao.ListByIssue(ctx, projectItem.ProjectId, issueIdList)
-	if err != nil {
-		return nil, err
-	}
-	issueWatchMap := map[string][]string{}
-	for _, watchItem := range watchItemList {
-		oldList, ok := issueWatchMap[watchItem.IssueId]
-		if !ok {
-			oldList = []string{}
-		}
-		oldList = append(oldList, watchItem.UserId)
-		issueWatchMap[watchItem.IssueId] = oldList
-	}
+	// watchItemList, err := issue_dao.IssueWatchDao.ListByIssue(ctx, projectItem.ProjectId, issueIdList)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// issueWatchMap := map[string][]string{}
+	// for _, watchItem := range watchItemList {
+	// 	oldList, ok := issueWatchMap[watchItem.IssueId]
+	// 	if !ok {
+	// 		oldList = []string{}
+	// 	}
+	// 	oldList = append(oldList, watchItem.UserId)
+	// 	issueWatchMap[watchItem.IssueId] = oldList
+	// }
 	//获取子任务状态
 	subIssueStatusMap, err := apiImpl.calcSubIssueStatusMap(ctx, projectItem.ProjectId, issueIdList)
 	if err != nil {
@@ -1139,22 +1139,22 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
-		info.WatchUserList = []*project_issue_api.WatchUser{}
-		myWatch := false
-		watchUserIdList := issueWatchMap[issueItem.IssueId]
-		for _, watchUserId := range watchUserIdList {
-			watchUser := &project_issue_api.WatchUser{MemberUserId: watchUserId}
-			memberItem, ok := memberItemMap[watchUserId]
-			if ok {
-				watchUser.DisplayName = memberItem.DisplayName
-				watchUser.LogoUri = memberItem.LogoUri
-			}
-			if watchUserId == sessionItem.UserId {
-				myWatch = true
-			}
-			info.WatchUserList = append(info.WatchUserList, watchUser)
-		}
-		info.MyWatch = myWatch
+		// info.WatchUserList = []*project_issue_api.WatchUser{}
+		// myWatch := false
+		// watchUserIdList := issueWatchMap[issueItem.IssueId]
+		// for _, watchUserId := range watchUserIdList {
+		// 	watchUser := &project_issue_api.WatchUser{MemberUserId: watchUserId}
+		// 	memberItem, ok := memberItemMap[watchUserId]
+		// 	if ok {
+		// 		watchUser.DisplayName = memberItem.DisplayName
+		// 		watchUser.LogoUri = memberItem.LogoUri
+		// 	}
+		// 	if watchUserId == sessionItem.UserId {
+		// 		myWatch = true
+		// 	}
+		// 	info.WatchUserList = append(info.WatchUserList, watchUser)
+		// }
+		// info.MyWatch = myWatch
 		infoList = append(infoList, info)
 	}
 
@@ -1257,12 +1257,12 @@ func (apiImpl *ProjectIssueApiImpl) ListId(ctx context.Context, req *project_iss
 		return nil, err
 	}
 	watchIssueIdList := []string{}
-	if req.ListParam.FilterByWatch && req.ListParam.Watch {
-		watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-	}
+	// if req.ListParam.FilterByWatch && req.ListParam.Watch {
+	// 	watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
+	// 	if err != nil {
+	// 		return nil, err
+	// 	}
+	// }
 	issueIdList, err := issue_dao.IssueDao.ListId(ctx, req.ProjectId, req.ListParam, watchIssueIdList, req.SortKey, req.SortType, int64(req.MaxCount))
 	if err != nil {
 		return nil, err
@@ -1427,8 +1427,8 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
-		info.WatchUserList = []*project_issue_api.WatchUser{}
-		info.MyWatch = false
+		// info.WatchUserList = []*project_issue_api.WatchUser{}
+		// info.MyWatch = false
 		infoList = append(infoList, info)
 	}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -1664,155 +1664,6 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.RemoveResponse), nil
-}
-
-func (apiImpl *ProjectIssueApiImpl) Watch(ctx context.Context, req *project_issue_api.WatchRequest) (*project_issue_api.WatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_issue_api.WatchResponse{
-			Code:   project_issue_api.WatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_issue_api.WatchResponse{
-			Code:   project_issue_api.WatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_issue_api.WatchResponse{
-			Code:   project_issue_api.WatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_issue_api.WatchResponse{
-			Code:   project_issue_api.WatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.IssueId)
-	if err != nil {
-		return &project_issue_api.WatchResponse{
-			Code:   project_issue_api.WatchResponse_CODE_NO_ISSUE,
-			ErrMsg: "工单不存在",
-		}, nil
-	}
-
-	exist, err := issue_dao.IssueWatchDao.Exist(ctx, req.ProjectId, req.IssueId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if exist {
-		return &project_issue_api.WatchResponse{
-			Code: project_issue_api.WatchResponse_CODE_OK,
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-			ProjectId: req.ProjectId,
-			IssueType: issueItem.IssueType,
-			IssueId:   req.IssueId,
-			UserId:    sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		return &project_issue_api.WatchResponse{
-			Code: project_issue_api.WatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
-		ProjectId: projectItem.ProjectId,
-		IssueId:   req.IssueId,
-	})
-	return ret.(*project_issue_api.WatchResponse), nil
-}
-
-func (apiImpl *ProjectIssueApiImpl) Unwatch(ctx context.Context, req *project_issue_api.UnwatchRequest) (*project_issue_api.UnwatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_issue_api.UnwatchResponse{
-			Code:   project_issue_api.UnwatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_issue_api.UnwatchResponse{
-			Code:   project_issue_api.UnwatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_issue_api.UnwatchResponse{
-			Code:   project_issue_api.UnwatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_issue_api.UnwatchResponse{
-			Code:   project_issue_api.UnwatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	exist, err := issue_dao.IssueDao.Exist(ctx, req.ProjectId, req.IssueId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_issue_api.UnwatchResponse{
-			Code:   project_issue_api.UnwatchResponse_CODE_NO_ISSUE,
-			ErrMsg: "工单不存在",
-		}, nil
-	}
-	exist, err = issue_dao.IssueWatchDao.Exist(ctx, req.ProjectId, req.IssueId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_issue_api.UnwatchResponse{
-			Code: project_issue_api.UnwatchResponse_CODE_OK,
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.IssueWatchDao.Remove(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-		return &project_issue_api.UnwatchResponse{
-			Code: project_issue_api.UnwatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
-		ProjectId: projectItem.ProjectId,
-		IssueId:   req.IssueId,
-	})
-	return ret.(*project_issue_api.UnwatchResponse), nil
 }
 
 func (apiImpl *ProjectIssueApiImpl) calcSubIssueStatusMap(ctx context.Context, projectId string, issueIdList []string) (map[string]*project_issue_api.SubIssueStatus, error) {
