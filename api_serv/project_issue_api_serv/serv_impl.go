@@ -616,6 +616,7 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId,
 			int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
@@ -636,21 +637,26 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 		}
 
 		//添加关注
-		// exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.ExecUserId)
-		// if err != nil {
-		// 	return nil, err
-		// }
-		// if !exist {
-		// 	err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-		// 		ProjectId: req.ProjectId,
-		// 		IssueType: issueItem.IssueType,
-		// 		IssueId:   req.IssueId,
-		// 		UserId:    req.ExecUserId,
-		// 	})
-		// 	if err != nil {
-		// 		return nil, err
-		// 	}
-		// }
+		targetType := uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK)
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			targetType = uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG)
+		}
+		exist, err = watch_dao.MyWatchDao.Exist(sessCtx, req.ProjectId, req.ExecUserId, req.IssueId, targetType)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			err = watch_dao.MyWatchDao.Insert(sessCtx, &watch_dao.MyWatchInfoDbItem{
+				ProjectId:  req.ProjectId,
+				UserId:     req.ExecUserId,
+				TargetId:   req.IssueId,
+				TargetType: targetType,
+				WatchTime:  nowTime,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
 
 		return &project_issue_api.AssignExecUserResponse{
 			Code: project_issue_api.AssignExecUserResponse_CODE_OK,
@@ -756,21 +762,26 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 		}
 
 		//添加关注
-		// exist, err = issue_dao.IssueWatchDao.Exist(sessCtx, req.ProjectId, req.IssueId, req.CheckUserId)
-		// if err != nil {
-		// 	return nil, err
-		// }
-		// if !exist {
-		// 	err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-		// 		ProjectId: req.ProjectId,
-		// 		IssueType: issueItem.IssueType,
-		// 		IssueId:   req.IssueId,
-		// 		UserId:    req.CheckUserId,
-		// 	})
-		// 	if err != nil {
-		// 		return nil, err
-		// 	}
-		// }
+		targetType := uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK)
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			targetType = uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG)
+		}
+		exist, err = watch_dao.MyWatchDao.Exist(sessCtx, req.ProjectId, req.CheckUserId, req.IssueId, targetType)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			err = watch_dao.MyWatchDao.Insert(sessCtx, &watch_dao.MyWatchInfoDbItem{
+				ProjectId:  req.ProjectId,
+				UserId:     req.CheckUserId,
+				TargetId:   req.IssueId,
+				TargetType: targetType,
+				WatchTime:  nowTime,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
 
 		return &project_issue_api.AssignCheckUserResponse{
 			Code: project_issue_api.AssignCheckUserResponse_CODE_OK,
