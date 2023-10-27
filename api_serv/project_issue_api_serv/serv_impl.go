@@ -11,6 +11,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -18,6 +19,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -1037,13 +1039,25 @@ func (apiImpl *ProjectIssueApiImpl) List(ctx context.Context, req *project_issue
 	} else if err != nil {
 		return nil, err
 	}
+
 	watchIssueIdList := []string{}
-	// if req.ListParam.FilterByWatch && req.ListParam.Watch {
-	// 	watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
-	// 	if err != nil {
-	// 		return nil, err
-	// 	}
-	// }
+	if req.ListParam.FilterByWatch {
+		if (!req.ListParam.FilterByIssueType) || (req.ListParam.FilterByIssueType && req.ListParam.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+			tmpIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK))
+			if err != nil {
+				return nil, err
+			}
+			watchIssueIdList = append(watchIssueIdList, tmpIdList...)
+		}
+		if (!req.ListParam.FilterByIssueType) || (req.ListParam.FilterByIssueType && req.ListParam.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			tmpIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG))
+			if err != nil {
+				return nil, err
+			}
+			watchIssueIdList = append(watchIssueIdList, tmpIdList...)
+		}
+	}
+
 	count, err := issue_dao.IssueDao.Count(ctx, req.ProjectId, req.ListParam, watchIssueIdList)
 	if err != nil {
 		return nil, err
@@ -1097,34 +1111,51 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		entryItemMap[entryItem.EntryId] = entryItem
 	}
 
-	//获取用户信息
-	memberItemList, err := api_common.ListMemberInfo(ctx, projectItem.ProjectId, false, false)
-	if err != nil {
-		return nil, err
-	}
-	memberItemMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberItem := range memberItemList {
-		memberItemMap[memberItem.MemberUserId] = memberItem
-	}
-
 	//获取关注信息
 	issueIdList := []string{}
 	for _, issueItem := range issueItemList {
 		issueIdList = append(issueIdList, issueItem.IssueId)
 	}
-	// watchItemList, err := issue_dao.IssueWatchDao.ListByIssue(ctx, projectItem.ProjectId, issueIdList)
-	// if err != nil {
-	// 	return nil, err
-	// }
-	// issueWatchMap := map[string][]string{}
-	// for _, watchItem := range watchItemList {
-	// 	oldList, ok := issueWatchMap[watchItem.IssueId]
-	// 	if !ok {
-	// 		oldList = []string{}
-	// 	}
-	// 	oldList = append(oldList, watchItem.UserId)
-	// 	issueWatchMap[watchItem.IssueId] = oldList
-	// }
+	watchItemMap := map[string][]string{}
+	watchUserIdList := []string{}
+	tmpWatchItemMap, tmpWatchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, projectItem.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK), issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	for k, v := range tmpWatchItemMap {
+		watchItemMap[k] = v
+	}
+	watchUserIdList = append(watchUserIdList, tmpWatchUserIdList...)
+	tmpWatchItemMap, tmpWatchUserIdList, err = watch_dao.MyWatchDao.CalcWatchUserMap(ctx, projectItem.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG), issueIdList)
+	if err != nil {
+		return nil, err
+	}
+	for k, v := range tmpWatchItemMap {
+		watchItemMap[k] = v
+	}
+	watchUserIdList = append(watchUserIdList, tmpWatchUserIdList...)
+
+	//获取用户信息
+	userIdList := []string{}
+	for _, issueItem := range issueItemList {
+		userIdList = append(userIdList, issueItem.CreateUserId)
+		if issueItem.ExecUserId != "" {
+			userIdList = append(userIdList, issueItem.ExecUserId)
+		}
+		if issueItem.CheckUserId != "" {
+			userIdList = append(userIdList, issueItem.CheckUserId)
+		}
+	}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
 	//获取子任务状态
 	subIssueStatusMap, err := apiImpl.calcSubIssueStatusMap(ctx, projectItem.ProjectId, issueIdList)
 	if err != nil {
@@ -1139,22 +1170,6 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
-		// info.WatchUserList = []*project_issue_api.WatchUser{}
-		// myWatch := false
-		// watchUserIdList := issueWatchMap[issueItem.IssueId]
-		// for _, watchUserId := range watchUserIdList {
-		// 	watchUser := &project_issue_api.WatchUser{MemberUserId: watchUserId}
-		// 	memberItem, ok := memberItemMap[watchUserId]
-		// 	if ok {
-		// 		watchUser.DisplayName = memberItem.DisplayName
-		// 		watchUser.LogoUri = memberItem.LogoUri
-		// 	}
-		// 	if watchUserId == sessionItem.UserId {
-		// 		myWatch = true
-		// 	}
-		// 	info.WatchUserList = append(info.WatchUserList, watchUser)
-		// }
-		// info.MyWatch = myWatch
 		infoList = append(infoList, info)
 	}
 
@@ -1184,17 +1199,17 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 	}
 	//生成结果
 	for _, info := range infoList {
-		createUser, ok := memberItemMap[info.CreateUserId]
+		createUser, ok := userItemMap[info.CreateUserId]
 		if ok {
-			info.CreateDisplayName = createUser.DisplayName
+			info.CreateDisplayName = createUser.BasicInfo.DisplayName
 		}
-		execUser, ok := memberItemMap[info.ExecUserId]
+		execUser, ok := userItemMap[info.ExecUserId]
 		if ok {
-			info.ExecDisplayName = execUser.DisplayName
+			info.ExecDisplayName = execUser.BasicInfo.DisplayName
 		}
-		checkUser, ok := memberItemMap[info.CheckUserId]
+		checkUser, ok := userItemMap[info.CheckUserId]
 		if ok {
-			info.CheckDisplayName = checkUser.DisplayName
+			info.CheckDisplayName = checkUser.BasicInfo.DisplayName
 		}
 		//补充标签信息
 		tagInfoList := []*project_issue_api.IssueTag{}
@@ -1224,6 +1239,22 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 			reqTitle, ok := reqTitleMap[linkItem.RequirementId]
 			if ok {
 				info.RequirementTitle = reqTitle
+			}
+		}
+		watchUserIdList, ok := watchItemMap[info.IssueId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					info.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					info.WatchUserList = append(info.WatchUserList, &project_issue_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
 			}
 		}
 	}
@@ -1256,13 +1287,25 @@ func (apiImpl *ProjectIssueApiImpl) ListId(ctx context.Context, req *project_iss
 	} else if err != nil {
 		return nil, err
 	}
+
 	watchIssueIdList := []string{}
-	// if req.ListParam.FilterByWatch && req.ListParam.Watch {
-	// 	watchIssueIdList, err = issue_dao.IssueWatchDao.DistinctByUser(ctx, req.ProjectId, sessionItem.UserId)
-	// 	if err != nil {
-	// 		return nil, err
-	// 	}
-	// }
+	if req.ListParam.FilterByWatch {
+		if (!req.ListParam.FilterByIssueType) || (req.ListParam.FilterByIssueType && req.ListParam.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+			tmpIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK))
+			if err != nil {
+				return nil, err
+			}
+			watchIssueIdList = append(watchIssueIdList, tmpIdList...)
+		}
+		if (!req.ListParam.FilterByIssueType) || (req.ListParam.FilterByIssueType && req.ListParam.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			tmpIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG))
+			if err != nil {
+				return nil, err
+			}
+			watchIssueIdList = append(watchIssueIdList, tmpIdList...)
+		}
+	}
+
 	issueIdList, err := issue_dao.IssueDao.ListId(ctx, req.ProjectId, req.ListParam, watchIssueIdList, req.SortKey, req.SortType, int64(req.MaxCount))
 	if err != nil {
 		return nil, err
@@ -1427,8 +1470,7 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 			sprintName = entryItem.EntryTitle
 		}
 		info := issueItem.ToIssueInfo(sprintName, userPerm, subIssueStatusMap[issueItem.IssueId])
-		// info.WatchUserList = []*project_issue_api.WatchUser{}
-		// info.MyWatch = false
+		//TODO 补充关注信息
 		infoList = append(infoList, info)
 	}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -1495,6 +1537,7 @@ func (apiImpl *ProjectIssueApiImpl) Get(ctx context.Context, req *project_issue_
 		UserIssuePerm: &project_issue_api.UserIssuePerm{
 			NextStateList: []project_issue_api.ISSUE_STATE{},
 		},
+		WatchUserList: []*project_issue_api.WatchUser{},
 	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -1644,6 +1687,19 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 				return nil, err
 			}
 			err = requirement_dao.RequirementInfoDao.UpdateIssueLinkCount(sessCtx, req.ProjectId, requirementId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//删除关注
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+			err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK), req.IssueId)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG), req.IssueId)
 			if err != nil {
 				return nil, err
 			}

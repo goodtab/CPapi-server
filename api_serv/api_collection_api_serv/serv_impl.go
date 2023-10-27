@@ -6,9 +6,11 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/api_collection_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -263,20 +265,44 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 		return nil, err
 	}
 
-	count, err := api_coll_dao.InfoDao.Count(ctx, req.ProjectId)
+	watchApiCollIdList := []string{}
+	if req.FilterByWatch {
+		watchApiCollIdList, err = watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL))
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	count := uint32(len(watchApiCollIdList))
+	if !req.FilterByWatch {
+		count, err = api_coll_dao.InfoDao.Count(ctx, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	infoItemList, err := api_coll_dao.InfoDao.List(ctx, req.ProjectId, req.FilterByWatch, watchApiCollIdList, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
-	infoItemList, err := api_coll_dao.InfoDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+
+	//获取关注信息
+	apiCollIdList := []string{}
+	for _, infoItem := range infoItemList {
+		apiCollIdList = append(apiCollIdList, infoItem.ApiCollId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL), apiCollIdList)
 	if err != nil {
 		return nil, err
 	}
+
 	//补充用户信息
 	userIdList := []string{}
 	for _, infoItem := range infoItemList {
 		userIdList = append(userIdList, infoItem.CreateUserId)
 		userIdList = append(userIdList, infoItem.UpdateUserId)
 	}
+	userIdList = append(userIdList, watchUserIdList...)
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
@@ -307,6 +333,22 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 				info.CanUpdate = true
 			}
 		}
+		watchUserIdList, ok := watchItemMap[infoItem.ApiCollId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					info.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					info.WatchUserList = append(info.WatchUserList, &api_collection_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
+			}
+		}
 		infoList = append(infoList, info)
 	}
 	return &api_collection_api.ListResponse{
@@ -317,7 +359,9 @@ func (apiImpl *ApiCollectionApiImpl) List(ctx context.Context, req *api_collecti
 }
 
 func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collection_api.GetRequest) (*api_collection_api.GetResponse, error) {
-	emptyInfo := &api_collection_api.ApiCollInfo{}
+	emptyInfo := &api_collection_api.ApiCollInfo{
+		WatchUserList: []*api_collection_api.WatchUser{},
+	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &api_collection_api.GetResponse{
@@ -351,8 +395,16 @@ func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collectio
 			Info:   emptyInfo,
 		}, nil
 	}
+	//获取关注信息
+
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL), []string{req.ApiCollId})
+	if err != nil {
+		return nil, err
+	}
 	//补充用户信息
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{infoItem.CreateUserId, infoItem.UpdateUserId})
+	userIdList := []string{infoItem.CreateUserId, infoItem.UpdateUserId}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -378,6 +430,22 @@ func (apiImpl *ApiCollectionApiImpl) Get(ctx context.Context, req *api_collectio
 	for _, memberUserId := range infoItem.EditMemberUserIdList {
 		if memberUserId == sessionItem.UserId {
 			info.CanUpdate = true
+		}
+	}
+	watchUserIdList, ok = watchItemMap[infoItem.ApiCollId]
+	if ok {
+		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId {
+				info.MyWatch = true
+			}
+			userItem, ok := userItemMap[watchUserId]
+			if ok {
+				info.WatchUserList = append(info.WatchUserList, &api_collection_api.WatchUser{
+					MemberUserId: userItem.UserId,
+					DisplayName:  userItem.BasicInfo.DisplayName,
+					LogoUri:      userItem.BasicInfo.LogoUri,
+				})
+			}
 		}
 	}
 
@@ -463,6 +531,11 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 			}
 		}
 		err = api_coll_dao.InfoDao.Remove(sessCtx, req.ProjectId, req.ApiCollId)
+		if err != nil {
+			return nil, err
+		}
+		//删除关注
+		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL), req.ApiCollId)
 		if err != nil {
 			return nil, err
 		}

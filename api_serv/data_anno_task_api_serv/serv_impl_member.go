@@ -6,10 +6,12 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -335,6 +337,13 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		if err != nil {
 			return nil, err
 		}
+
+		//去除关注
+		err = watch_dao.MyWatchDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, req.AnnoProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO))
+		if err != nil {
+			return nil, err
+		}
+		//TODO 去除未读评论
 
 		return &data_anno_task_api.RemoveMemberResponse{
 			Code: data_anno_task_api.RemoveMemberResponse_CODE_OK,

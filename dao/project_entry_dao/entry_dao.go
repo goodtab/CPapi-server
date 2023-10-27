@@ -56,10 +56,12 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 			UpdateForAll:          item.EntryPerm.UpdateForAll,
 			ExtraUpdateUserIdList: item.EntryPerm.ExtraUpdateUserIdList,
 		},
-		CreateUserId: item.CreateUserId,
-		CreateTime:   item.CreateTime,
-		UpdateUserId: item.UpdateUserId,
-		UpdateTime:   item.UpdateTime,
+		CreateUserId:  item.CreateUserId,
+		CreateTime:    item.CreateTime,
+		UpdateUserId:  item.UpdateUserId,
+		UpdateTime:    item.UpdateTime,
+		MyWatch:       false,
+		WatchUserList: []*project_entry_api.WatchUser{},
 	}
 	if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraSpritInfo{
@@ -154,13 +156,9 @@ func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.Lis
 	query := bson.M{
 		"projectId": projectId,
 	}
-	// if param.FilterByWatch {
-	// 	if param.Watch {
-	// 		query["_id"] = bson.M{"$in": watchEntryIdList}
-	// 	} else {
-	// 		query["_id"] = bson.M{"$nin": watchEntryIdList}
-	// 	}
-	// }
+	if param.FilterByWatch {
+		query["_id"] = bson.M{"$in": watchEntryIdList}
+	}
 	if param.FilterByKeyword {
 		query["entryTitle"] = primitive.Regex{
 			Pattern: regexp.QuoteMeta(param.Keyword),

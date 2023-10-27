@@ -7,10 +7,12 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -583,11 +585,22 @@ func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *projec
 		return nil, err
 	}
 
-	count, err := cicd_dao.PipeLineIndexDao.Count(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
+	//获取关注信息
+	watchPipeLineIdList := []string{}
+	if req.FilterByWatch {
+		watchPipeLineIdList, err = watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD))
+		if err != nil {
+			return nil, err
+		}
 	}
-	pipeLineIndexItemList, err := cicd_dao.PipeLineIndexDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+	count := uint32(len(watchPipeLineIdList))
+	if !req.FilterByWatch {
+		count, err = cicd_dao.PipeLineIndexDao.Count(ctx, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+	}
+	pipeLineIndexItemList, err := cicd_dao.PipeLineIndexDao.List(ctx, req.ProjectId, req.FilterByWatch, watchPipeLineIdList, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -614,12 +627,24 @@ func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *projec
 		}
 		pipeLineList = append(pipeLineList, pipeLineDataItem.ToPipeLine(pipeLineIndexItem))
 	}
+
+	//获取关注信息
+	pipeLineIdList := []string{}
+	for _, pipeLineIndexItem := range pipeLineIndexItemList {
+		pipeLineIdList = append(pipeLineIdList, pipeLineIndexItem.PipeLineId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD), pipeLineIdList)
+	if err != nil {
+		return nil, err
+	}
+
 	//获取成员信息
 	userIdList := []string{}
 	for _, pipeLine := range pipeLineList {
 		userIdList = append(userIdList, pipeLine.CreateUserId)
 		userIdList = append(userIdList, pipeLine.UpdateUserId)
 	}
+	userIdList = append(userIdList, watchUserIdList...)
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
@@ -639,6 +664,22 @@ func (apiImpl *ProjectCiCdApiImpl) ListPipeLine(ctx context.Context, req *projec
 			pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
+		watchUserIdList, ok := watchItemMap[pipeLine.PipeLineId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					pipeLine.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					pipeLine.WatchUserList = append(pipeLine.WatchUserList, &project_cicd_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
+			}
+		}
 	}
 	return &project_cicd_api.ListPipeLineResponse{
 		Code:         project_cicd_api.ListPipeLineResponse_CODE_OK,
@@ -655,6 +696,7 @@ func (apiImpl *ProjectCiCdApiImpl) GetPipeLine(ctx context.Context, req *project
 			ExtraUpdateUserIdList: []string{},
 			ExtraExecUserIdList:   []string{},
 		},
+		WatchUserList: []*project_cicd_api.WatchUser{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -707,9 +749,17 @@ func (apiImpl *ProjectCiCdApiImpl) GetPipeLine(ctx context.Context, req *project
 		}, nil
 	}
 
+	//获取关注信息
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD), []string{req.PipeLineId})
+	if err != nil {
+		return nil, err
+	}
+
 	pipeLine := pipeLineDataItem.ToPipeLine(pipeLineIndexItem)
 	//获取用户信息
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{pipeLine.CreateUserId, pipeLine.UpdateUserId})
+	userIdList := []string{pipeLine.CreateUserId, pipeLine.UpdateUserId}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -727,6 +777,22 @@ func (apiImpl *ProjectCiCdApiImpl) GetPipeLine(ctx context.Context, req *project
 	if ok {
 		pipeLine.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		pipeLine.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+	watchUserIdList, ok = watchItemMap[pipeLine.PipeLineId]
+	if ok {
+		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId {
+				pipeLine.MyWatch = true
+			}
+			userItem, ok := userItemMap[watchUserId]
+			if ok {
+				pipeLine.WatchUserList = append(pipeLine.WatchUserList, &project_cicd_api.WatchUser{
+					MemberUserId: userItem.UserId,
+					DisplayName:  userItem.BasicInfo.DisplayName,
+					LogoUri:      userItem.BasicInfo.LogoUri,
+				})
+			}
+		}
 	}
 
 	return &project_cicd_api.GetPipeLineResponse{
@@ -791,6 +857,11 @@ func (apiImpl *ProjectCiCdApiImpl) RemovePipeLine(ctx context.Context, req *proj
 			return nil, err
 		}
 		err = cicd_dao.PipeLineDataDao.RemoveByPipeLine(sessCtx, req.PipeLineId)
+		if err != nil {
+			return nil, err
+		}
+		//删除关注
+		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD), req.PipeLineId)
 		if err != nil {
 			return nil, err
 		}

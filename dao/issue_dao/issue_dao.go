@@ -100,6 +100,7 @@ func (item *IssueInfoDbItem) ToIssueInfo(spritName string, userPerm *project_iss
 		ReOpenCount:        item.ReOpenCount,
 		TagInfoList:        []*project_issue_api.IssueTag{},
 		SubIssueStatus:     subIssueStatus,
+		WatchUserList:      []*project_issue_api.WatchUser{},
 	}
 	if item.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) && item.ExtraTaskInfo != nil {
 		ret.ExtraInfo = &project_issue_api.IssueInfo_ExtraTaskInfo{
@@ -484,9 +485,9 @@ func (db *_IssueDao) genListQuery(listParam *project_issue_api.ListParam, watchI
 	if listParam.FilterByTagIdList {
 		condList = append(condList, bson.M{"basicInfo.tagIdList": bson.M{"$in": listParam.TagIdList}})
 	}
-	// if listParam.FilterByWatch && listParam.Watch {
-	// 	condList = append(condList, bson.M{"_id": bson.M{"$in": watchIssueIdList}})
-	// }
+	if listParam.FilterByWatch {
+		condList = append(condList, bson.M{"_id": bson.M{"$in": watchIssueIdList}})
+	}
 	if len(condList) > 0 {
 		return bson.M{"$and": condList}
 	} else {

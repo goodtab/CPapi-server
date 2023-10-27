@@ -71,6 +71,7 @@ func (item *RequirementInfoDbItem) ToRequirementInfo() *project_requirement_api.
 		FourQUrgencyValue:   item.FourQUrgencyValue,
 		FourQImportantValue: item.FourQImportantValue,
 		TagInfoList:         []*project_requirement_api.RequirementTag{},
+		WatchUserList:       []*project_requirement_api.WatchUser{},
 	}
 }
 
@@ -84,6 +85,8 @@ type LinkRequirementParam struct {
 	Closed               bool
 	FilterByTagIdList    bool
 	TagIdList            []string
+	FilterByWatch        bool
+	WatchReqIdList       []string
 }
 
 func (param *LinkRequirementParam) genQuery() bson.M {
@@ -106,6 +109,9 @@ func (param *LinkRequirementParam) genQuery() bson.M {
 	}
 	if param.FilterByTagIdList {
 		query["baseInfo.tagIdList"] = bson.M{"$in": param.TagIdList}
+	}
+	if param.FilterByWatch {
+		query["_id"] = bson.M{"$in": param.WatchReqIdList}
 	}
 	return query
 }

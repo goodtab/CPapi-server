@@ -8,6 +8,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 )
 
 func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.ProjectInfoDbItem, memberUserId, adminRoleId string) error {
@@ -146,7 +147,12 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 	if err != nil {
 		return err
 	}
-	//TODO 取消所有关注
+	//取消所有关注
+	err = watch_dao.MyWatchDao.RemoveByUser(ctx, projectId, memberUserId)
+	if err != nil {
+		return err
+	}
+	//TODO 删除未读评论信息
 	return nil
 }
 

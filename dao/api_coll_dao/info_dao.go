@@ -34,6 +34,7 @@ func (item *ApiCollInfoDbItem) ToApiCollInfo() *api_collection_api.ApiCollInfo {
 		UpdateTime:           item.UpdateTime,
 		UpdateUserId:         item.UpdateUserId,
 		EditMemberUserIdList: item.EditMemberUserIdList,
+		WatchUserList:        []*api_collection_api.WatchUser{},
 	}
 }
 
@@ -100,8 +101,12 @@ func (db *_InfoDao) Count(ctx context.Context, projectId string) (uint32, error)
 	return uint32(count), err
 }
 
-func (db *_InfoDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*ApiCollInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+func (db *_InfoDao) List(ctx context.Context, projectId string, filterByWatch bool, watchApiCollIdList []string, offset, limit int64) ([]*ApiCollInfoDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByWatch {
+		query["_id"] = bson.M{"$in": watchApiCollIdList}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
 		return nil, err
 	}

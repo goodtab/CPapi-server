@@ -68,8 +68,12 @@ func (db *_PipeLineIndexDao) Count(ctx context.Context, projectId string) (uint3
 	return uint32(count), err
 }
 
-func (db *_PipeLineIndexDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*PipeLineIndexDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+func (db *_PipeLineIndexDao) List(ctx context.Context, projectId string, filterByWatch bool, watchPipeLineIdList []string, offset, limit int64) ([]*PipeLineIndexDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByWatch {
+		query["_id"] = bson.M{"$in": watchPipeLineIdList}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
 		return nil, err
 	}

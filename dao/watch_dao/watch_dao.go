@@ -35,8 +35,13 @@ type _MyWatchDao struct {
 
 func newMyWatchDao(db *mongo.Database) (*_MyWatchDao, error) {
 	mc := db.Collection(db_ns.DB_NS_WATCH + "my_watch")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"projectId", 1}, {"userId", 1}, {"targetType", 1}, {"watchTime", -1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"projectId", 1}, {"userId", 1}, {"targetType", 1}, {"watchTime", -1}},
+		},
+		{
+			Keys: bson.D{{"projectId", 1}, {"targetType", 1}, {"targetId", -1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -73,6 +78,16 @@ func (db *_MyWatchDao) Remove(ctx context.Context, projectId, userId, targetId s
 	return err
 }
 
+func (db *_MyWatchDao) RemoveByTarget(ctx context.Context, projectId string, targetType uint32, targetId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "targetType": targetType, "targetId": targetId})
+	return err
+}
+
+func (db *_MyWatchDao) RemoveByUser(ctx context.Context, projectId, userId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "userId": userId})
+	return err
+}
+
 func (db *_MyWatchDao) Count(ctx context.Context, projectId, userId string, filterByType bool, targetType uint32) (uint32, error) {
 	query := bson.M{
 		"projectId": projectId,
@@ -100,4 +115,47 @@ func (db *_MyWatchDao) List(ctx context.Context, projectId, userId string, filte
 	retList := []*MyWatchInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_MyWatchDao) CalcWatchUserMap(ctx context.Context, projectId string, targetType uint32, targetIdList []string) (map[string][]string, []string, error) {
+	query := bson.M{
+		"projectId":  projectId,
+		"targetType": targetType,
+		"targetId":   bson.M{"$in": targetIdList},
+	}
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, nil, err
+	}
+	itemList := []*MyWatchInfoDbItem{}
+	err = cursor.All(ctx, &itemList)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	targetMap := map[string][]string{}
+	allUserList := []string{}
+	for _, item := range itemList {
+		tmpList, ok := targetMap[item.TargetId]
+		if !ok {
+			tmpList = []string{}
+		}
+		tmpList = append(tmpList, item.UserId)
+		targetMap[item.TargetId] = tmpList
+		allUserList = append(allUserList, item.UserId)
+	}
+
+	return targetMap, allUserList, nil
+}
+
+func (db *_MyWatchDao) DistinctTargetId(ctx context.Context, projectId, userId string, targetType uint32) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "targetId", bson.M{"projectId": projectId, "userId": userId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
 }
