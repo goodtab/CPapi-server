@@ -6,7 +6,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_comment"
 	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -109,7 +111,13 @@ func (apiImpl *ProjectCommentApiImpl) AddComment(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送新评论通知
+	//发送新评论通知
+	for _, watchUserId := range watchUserIdList {
+		api_common.SendNoticeToUser(ctx, watchUserId, &notices_comment.AddCommentNotice{
+			ProjectId: req.ProjectId,
+			CommentId: commentId,
+		})
+	}
 	return ret.(*project_comment_api.AddCommentResponse), nil
 }
 
@@ -260,7 +268,11 @@ func (apiImpl *ProjectCommentApiImpl) UpdateComment(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送更新通知
+	//发送更新通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_comment.UpdateCommentNotice{
+		ProjectId: req.ProjectId,
+		CommentId: req.CommentId,
+	})
 	return ret.(*project_comment_api.UpdateCommentResponse), nil
 }
 
@@ -324,6 +336,10 @@ func (apiImpl *ProjectCommentApiImpl) RemoveComment(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送删除通知
+	//发送删除通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_comment.RemoveCommentNotice{
+		ProjectId: req.ProjectId,
+		CommentId: req.CommentId,
+	})
 	return ret.(*project_comment_api.RemoveCommentResponse), nil
 }
