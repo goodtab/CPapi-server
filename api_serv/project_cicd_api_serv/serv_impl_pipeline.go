@@ -7,9 +7,11 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
@@ -862,6 +864,11 @@ func (apiImpl *ProjectCiCdApiImpl) RemovePipeLine(ctx context.Context, req *proj
 		}
 		//删除关注
 		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD), req.PipeLineId)
+		if err != nil {
+			return nil, err
+		}
+		//删除未读评论通知
+		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_CI_CD), req.PipeLineId)
 		if err != nil {
 			return nil, err
 		}

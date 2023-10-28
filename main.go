@@ -40,6 +40,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
@@ -84,6 +85,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_cicd_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/project_comment_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_entry_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_idea_api_serv"
@@ -167,6 +169,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	user_rss_api.RegisterUserRssApiServer(grpcServer, &user_rss_api_serv.UserRssApiImpl{})
 	pub_search_api.RegisterPubSearchApiServer(grpcServer, pub_search_api_serv.NewPubSearchApiImpl(searchLogger))
 	project_watch_api.RegisterProjectWatchApiServer(grpcServer, &project_watch_api_serv.ProjectWatchApiImpl{})
+	project_comment_api.RegisterProjectCommentApiServer(grpcServer, &project_comment_api_serv.ProjectCommentApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))

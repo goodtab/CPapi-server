@@ -6,11 +6,13 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -367,6 +369,11 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 		}
 		//删除关注
 		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), req.DocId)
+		if err != nil {
+			return nil, err
+		}
+		//删除未读评论通知
+		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.DocId)
 		if err != nil {
 			return nil, err
 		}

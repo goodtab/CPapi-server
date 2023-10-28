@@ -11,6 +11,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -198,7 +199,12 @@ func (apiImpl *ProjectWatchApiImpl) Unwatch(ctx context.Context, req *project_wa
 		if err != nil {
 			return nil, err
 		}
-		//TODO 删除未读评论信息
+		//删除未读评论信息
+		commentTargetType := convertTargetType(req.TargetType)
+		err = comment_dao.UnReadDao.Remove(sessCtx, req.ProjectId, sessionItem.UserId, uint32(commentTargetType), req.TargetId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_watch_api.UnwatchResponse{
 			Code: project_watch_api.UnwatchResponse_CODE_OK,
 		}, nil

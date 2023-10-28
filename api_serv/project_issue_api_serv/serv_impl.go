@@ -9,11 +9,13 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
 	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
 	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -1708,9 +1710,17 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 			if err != nil {
 				return nil, err
 			}
+			err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TASK), req.IssueId)
+			if err != nil {
+				return nil, err
+			}
 		}
 		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
 			err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG), req.IssueId)
+			if err != nil {
+				return nil, err
+			}
+			err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG), req.IssueId)
 			if err != nil {
 				return nil, err
 			}

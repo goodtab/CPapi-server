@@ -5,6 +5,7 @@ import (
 
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -152,7 +153,11 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 	if err != nil {
 		return err
 	}
-	//TODO 删除未读评论信息
+	//删除未读评论信息
+	err = comment_dao.UnReadDao.RemoveByUser(ctx, projectId, memberUserId)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 

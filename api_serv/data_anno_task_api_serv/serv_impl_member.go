@@ -6,8 +6,10 @@ import (
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -343,8 +345,11 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		if err != nil {
 			return nil, err
 		}
-		//TODO 去除未读评论
-
+		//去除未读评论
+		err = comment_dao.UnReadDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO), req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
 		return &data_anno_task_api.RemoveMemberResponse{
 			Code: data_anno_task_api.RemoveMemberResponse_CODE_OK,
 		}, nil

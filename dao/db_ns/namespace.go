@@ -30,4 +30,5 @@ const (
 	DB_NS_RSS                  = "rss_"
 	DB_NS_PUB_SEARCH           = "pubsearch_"
 	DB_NS_WATCH                = "watch_"
+	DB_NS_COMMENT              = "comment_"
 )

@@ -159,3 +159,15 @@ func (db *_MyWatchDao) DistinctTargetId(ctx context.Context, projectId, userId s
 	}
 	return retList, nil
 }
+
+func (db *_MyWatchDao) DistinctUserId(ctx context.Context, projectId string, targetType uint32, targetId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "userId", bson.M{"targetType": targetType, "targetId": targetId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}
