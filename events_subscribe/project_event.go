@@ -6,6 +6,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/events/events_project"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 )
 
 func getChatBotStr(chatBotType uint32) string {
@@ -15,6 +16,31 @@ func getChatBotStr(chatBotType uint32) string {
 		return "钉钉"
 	} else if chatBotType == uint32(events_subscribe_api.CHAT_BOT_TYPE_CHAT_BOT_FS) {
 		return "飞书"
+	}
+	return ""
+}
+
+func getWatchTargetStr(targetType uint32) string {
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY) {
+		return "内容"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT) {
+		return "需求"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK) {
+		return "任务"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG) {
+		return "缺陷"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD) {
+		return "CI/CD"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL) {
+		return "API集合"
+	}
+	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO) {
+		return "数据标注"
 	}
 	return ""
 }
@@ -368,6 +394,36 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		msg = fmt.Sprintf("%s 在项目 %s %s:%s", event.UserDisplayName, event.ProjectName, customEvent.EventType, customEvent.EventContent)
 		for _, cfgItem := range cfgItemList {
 			if cfgItem.eventCfg.ProjectEvCfg.CustomEvent {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	watchEvent := &events_project.WatchEvent{}
+	if event.EventData.MessageIs(watchEvent) {
+		err = event.EventData.UnmarshalTo(watchEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(watchEvent.TargetType), watchEvent.TargetTitle)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.Watch {
+				sendChatMsg(msg, cfgItem.subItem)
+			}
+		}
+		return true, nil
+	}
+
+	unwatchEvent := &events_project.UnwatchEvent{}
+	if event.EventData.MessageIs(unwatchEvent) {
+		err = event.EventData.UnmarshalTo(unwatchEvent)
+		if err != nil {
+			return false, err
+		}
+		msg = fmt.Sprintf("%s 在项目 %s 取消关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(unwatchEvent.TargetType), unwatchEvent.TargetTitle)
+		for _, cfgItem := range cfgItemList {
+			if cfgItem.eventCfg.ProjectEvCfg.Unwatch {
 				sendChatMsg(msg, cfgItem.subItem)
 			}
 		}

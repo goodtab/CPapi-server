@@ -50,6 +50,7 @@ func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.An
 		CreateUserId:  item.CreateUserId,
 		UpdateTime:    item.UpdateTime,
 		UpdateUserId:  item.UpdateUserId,
+		WatchUserList: []*data_anno_project_api.WatchUser{},
 	}
 }
 
@@ -78,8 +79,12 @@ func (db *_AnnoProjectDao) Count(ctx context.Context, projectId string) (uint32,
 	return uint32(count), err
 }
 
-func (db *_AnnoProjectDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*AnnoProjectInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+func (db *_AnnoProjectDao) List(ctx context.Context, projectId string, filterByWatch bool, watchAnnoProjectIdList []string, offset, limit int64) ([]*AnnoProjectInfoDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByWatch {
+		query["_id"] = bson.M{"$in": watchAnnoProjectIdList}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}

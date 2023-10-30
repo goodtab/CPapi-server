@@ -97,7 +97,8 @@ func (item *PipeLineDbItem) ToPipeLine(indexItem *PipeLineIndexDbItem) *project_
 			ExecForAll:            indexItem.PipeLinePerm.ExecForAll,
 			ExtraExecUserIdList:   indexItem.PipeLinePerm.ExtraExecUserIdList,
 		},
-		ExecCount: item.ExecCount,
+		WatchUserList: []*project_cicd_api.WatchUser{},
+		ExecCount:     item.ExecCount,
 	}
 	for _, jobItem := range item.ExecJobList {
 		envList := []*project_cicd_api.ExecEnv{}

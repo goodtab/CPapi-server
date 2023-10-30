@@ -7,9 +7,13 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -253,6 +257,16 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 		if err != nil {
 			return nil, err
 		}
+		//删除关注
+		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO), req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
+		//删除未读评论通知
+		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO), req.AnnoProjectId)
+		if err != nil {
+			return nil, err
+		}
 		return &data_anno_project_api.RemoveResponse{
 			Code: data_anno_project_api.RemoveResponse_CODE_OK,
 		}, nil
@@ -296,31 +310,51 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 
 	count := uint32(0)
 	annoProjectItemList := []*data_anno_dao.AnnoProjectInfoDbItem{}
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-		count, err = data_anno_dao.AnnoProjectDao.Count(ctx, req.ProjectId)
+	if req.FilterByWatch {
+		watchAnnoProjectIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO))
 		if err != nil {
 			return nil, err
 		}
-		annoProjectItemList, err = data_anno_dao.AnnoProjectDao.List(ctx, req.ProjectId, int64(req.Offset), int64(req.Limit))
+		count = uint32(len(watchAnnoProjectIdList))
+		tmpItemList, err := data_anno_dao.AnnoProjectDao.List(ctx, req.ProjectId, true, watchAnnoProjectIdList, int64(req.Offset), int64(req.Limit))
 		if err != nil {
 			return nil, err
 		}
+		annoProjectItemList = append(annoProjectItemList, tmpItemList...)
 	} else {
-		annoProjectIdList, err := data_anno_dao.AnnoMemberDao.DistinctProjectByMember(ctx, req.ProjectId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-		count = uint32(len(annoProjectIdList))
-		annoProjectItemList, err = data_anno_dao.AnnoProjectDao.ListById(ctx, req.ProjectId, annoProjectIdList, int64(req.Offset), int64(req.Limit))
-		if err != nil {
-			return nil, err
+		if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+			count, err = data_anno_dao.AnnoProjectDao.Count(ctx, req.ProjectId)
+			if err != nil {
+				return nil, err
+			}
+			tmpItemList, err := data_anno_dao.AnnoProjectDao.List(ctx, req.ProjectId, false, []string{}, int64(req.Offset), int64(req.Limit))
+			if err != nil {
+				return nil, err
+			}
+			annoProjectItemList = append(annoProjectItemList, tmpItemList...)
+		} else {
+			annoProjectIdList, err := data_anno_dao.AnnoMemberDao.DistinctProjectByMember(ctx, req.ProjectId, sessionItem.UserId)
+			if err != nil {
+				return nil, err
+			}
+			count = uint32(len(annoProjectIdList))
+			tmpItemList, err := data_anno_dao.AnnoProjectDao.ListById(ctx, req.ProjectId, annoProjectIdList, int64(req.Offset), int64(req.Limit))
+			if err != nil {
+				return nil, err
+			}
+			annoProjectItemList = append(annoProjectItemList, tmpItemList...)
 		}
 	}
-	//补充用户任务量
+	//获取关注信息
 	annoProjectIdList := []string{}
 	for _, annoProjectItem := range annoProjectItemList {
 		annoProjectIdList = append(annoProjectIdList, annoProjectItem.AnnoProjectId)
 	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO), annoProjectIdList)
+	if err != nil {
+		return nil, err
+	}
+	//补充用户任务量
 	memberItemList, err := data_anno_dao.AnnoMemberDao.ListByMember(ctx, annoProjectIdList, sessionItem.UserId)
 	if err != nil {
 		return nil, err
@@ -335,6 +369,7 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 		userIdList = append(userIdList, annoProjectItem.CreateUserId)
 		userIdList = append(userIdList, annoProjectItem.UpdateUserId)
 	}
+	userIdList = append(userIdList, watchUserIdList...)
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
@@ -362,6 +397,22 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 			info.MyTaskCount = memberItem.TaskCount
 			info.MyDoneCount = memberItem.DoneCount
 		}
+		watchUserIdList, ok := watchItemMap[annoProjectItem.AnnoProjectId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					info.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					info.WatchUserList = append(info.WatchUserList, &data_anno_project_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
+			}
+		}
 		infoList = append(infoList, info)
 	}
 	return &data_anno_project_api.ListResponse{
@@ -373,7 +424,8 @@ func (apiImpl *DataAnnoProjectApiImpl) List(ctx context.Context, req *data_anno_
 
 func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_project_api.GetRequest) (*data_anno_project_api.GetResponse, error) {
 	emptyItem := &data_anno_project_api.AnnoProjectInfo{
-		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{},
+		BaseInfo:      &data_anno_project_api.BaseAnnoProjectInfo{},
+		WatchUserList: []*data_anno_project_api.WatchUser{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -420,8 +472,17 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 			Info:   emptyItem,
 		}, nil
 	}
+
+	//获取关注信息
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO), []string{req.AnnoProjectId})
+	if err != nil {
+		return nil, err
+	}
+
 	//补充用户信息
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{annoProjectItem.CreateUserId, annoProjectItem.UpdateUserId})
+	userIdList := []string{annoProjectItem.CreateUserId, annoProjectItem.UpdateUserId}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -447,6 +508,22 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 	if memberItem != nil {
 		info.MyTaskCount = memberItem.TaskCount
 		info.MyDoneCount = memberItem.DoneCount
+	}
+	watchUserIdList, ok = watchItemMap[annoProjectItem.AnnoProjectId]
+	if ok {
+		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId {
+				info.MyWatch = true
+			}
+			userItem, ok := userItemMap[watchUserId]
+			if ok {
+				info.WatchUserList = append(info.WatchUserList, &data_anno_project_api.WatchUser{
+					MemberUserId: userItem.UserId,
+					DisplayName:  userItem.BasicInfo.DisplayName,
+					LogoUri:      userItem.BasicInfo.LogoUri,
+				})
+			}
+		}
 	}
 	return &data_anno_project_api.GetResponse{
 		Code: data_anno_project_api.GetResponse_CODE_OK,

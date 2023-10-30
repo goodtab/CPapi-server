@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
@@ -30,6 +31,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 )
 
 var _mongoClient *mongo.Client
@@ -180,6 +182,17 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	if err != nil {
 		return
 	}
+
+	err = watch_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = comment_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
 	return
 }
 
