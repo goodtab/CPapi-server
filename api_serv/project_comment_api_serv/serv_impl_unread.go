@@ -5,7 +5,9 @@ import (
 	"math"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_comment"
 	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
@@ -280,5 +282,8 @@ func (apiImpl *ProjectCommentApiImpl) RemoveUnRead(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
+	api_common.SendNoticeToUser(ctx, sessionItem.UserId, &notices_comment.RemoveUnReadNotice{
+		ProjectId: req.ProjectId,
+	})
 	return ret.(*project_comment_api.RemoveUnReadResponse), nil
 }
