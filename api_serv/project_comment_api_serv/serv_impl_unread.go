@@ -196,6 +196,39 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 	return retMap, nil
 }
 
+func (apiImpl *ProjectCommentApiImpl) CheckUnRead(ctx context.Context, req *project_comment_api.CheckUnReadRequest) (*project_comment_api.CheckUnReadResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_comment_api.CheckUnReadResponse{
+			Code:   project_comment_api.CheckUnReadResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_comment_api.CheckUnReadResponse{
+			Code:   project_comment_api.CheckUnReadResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_comment_api.CheckUnReadResponse{
+			Code:   project_comment_api.CheckUnReadResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := comment_dao.UnReadDao.Exist(ctx, req.ProjectId, sessionItem.UserId, uint32(req.TargetType), req.TargetId)
+	if err != nil {
+		return nil, err
+	}
+	return &project_comment_api.CheckUnReadResponse{
+		Code:      project_comment_api.CheckUnReadResponse_CODE_OK,
+		HasUnRead: exist,
+	}, nil
+}
+
 func (apiImpl *ProjectCommentApiImpl) RemoveUnRead(ctx context.Context, req *project_comment_api.RemoveUnReadRequest) (*project_comment_api.RemoveUnReadResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -204,7 +237,7 @@ func (apiImpl *ProjectCommentApiImpl) RemoveUnRead(ctx context.Context, req *pro
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_comment_api.RemoveUnReadResponse{
 			Code:   project_comment_api.RemoveUnReadResponse_CODE_NO_PROJECT,
@@ -217,12 +250,6 @@ func (apiImpl *ProjectCommentApiImpl) RemoveUnRead(ctx context.Context, req *pro
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_comment_api.RemoveUnReadResponse{
-			Code:   project_comment_api.RemoveUnReadResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
 	}
 
 	exist, err := comment_dao.UnReadDao.Exist(ctx, req.ProjectId, sessionItem.UserId, uint32(req.TargetType), req.TargetId)
