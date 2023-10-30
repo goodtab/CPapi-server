@@ -15,7 +15,6 @@ type ClientCfgApiImpl struct {
 	clientCfg          *config.ClientCfg
 	appStoreFsId       string
 	dockerTemplateFsId string
-	rssFsId            string
 	pubSearchFsId      string
 }
 
@@ -24,7 +23,6 @@ func NewClientCfgApiImpl(enableAdmin bool, clientCfg *config.ClientCfg) *ClientC
 
 	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
 	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
-	rssFsId, _ := fs_dao.GlobalFsDao.GetRssFs(ctx)                       //skip error check
 	pubSearchFsId, _ := fs_dao.GlobalFsDao.GetPubSearchFs(ctx)           //skip error check
 
 	return &ClientCfgApiImpl{
@@ -32,7 +30,6 @@ func NewClientCfgApiImpl(enableAdmin bool, clientCfg *config.ClientCfg) *ClientC
 		clientCfg:          clientCfg,
 		appStoreFsId:       appStoreFsId,
 		dockerTemplateFsId: dockerTemplateFsId,
-		rssFsId:            rssFsId,
 		pubSearchFsId:      pubSearchFsId,
 	}
 }
@@ -70,11 +67,9 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		EnableAdmin:             apiImpl.enableAdmin,
 		EnablePubAppStore:       apiImpl.clientCfg.EnablePubAppStore,
 		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
-		EnableRss:               apiImpl.clientCfg.EnableRss,
 		EnablePubSearch:         apiImpl.clientCfg.EnablePubSearch,
 		AppStoreFsId:            apiImpl.appStoreFsId,
 		DockerTemplateFsId:      apiImpl.dockerTemplateFsId,
-		RssFsId:                 apiImpl.rssFsId,
 		PubSearchFsId:           apiImpl.pubSearchFsId,
 	}, nil
 }

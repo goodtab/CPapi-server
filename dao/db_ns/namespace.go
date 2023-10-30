@@ -27,8 +27,8 @@ const (
 	DB_NS_DATA_ANNO            = "dataanno_"
 	DB_NS_DOCKER               = "docker_"
 	DB_NS_API_COLLECTION       = "apicoll_"
-	DB_NS_RSS                  = "rss_"
-	DB_NS_PUB_SEARCH           = "pubsearch_"
-	DB_NS_WATCH                = "watch_"
-	DB_NS_COMMENT              = "comment_"
+	// DB_NS_RSS                  = "rss_"
+	DB_NS_PUB_SEARCH = "pubsearch_"
+	DB_NS_WATCH      = "watch_"
+	DB_NS_COMMENT    = "comment_"
 )

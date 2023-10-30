@@ -54,11 +54,6 @@
       createTemplate: true
       removeTemplate: true
       removeComment: true
-    rss:
-      read: true
-      addCrawler: true
-      upateCrawler: true
-      removeCrawler: true
     pubSearch:
       read: true
       addCate: true
