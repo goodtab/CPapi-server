@@ -192,6 +192,60 @@ func (apiImpl *ProjectCommentApiImpl) ListComment(ctx context.Context, req *proj
 	}, nil
 }
 
+func (apiImpl *ProjectCommentApiImpl) GetComment(ctx context.Context, req *project_comment_api.GetCommentRequest) (*project_comment_api.GetCommentResponse, error) {
+	emptyComment := &project_comment_api.Comment{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_comment_api.GetCommentResponse{
+			Code:    project_comment_api.GetCommentResponse_CODE_WRONG_SESSION,
+			ErrMsg:  "会话不存在",
+			Comment: emptyComment,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_comment_api.GetCommentResponse{
+			Code:    project_comment_api.GetCommentResponse_CODE_NO_PROJECT,
+			ErrMsg:  "项目不存在",
+			Comment: emptyComment,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_comment_api.GetCommentResponse{
+			Code:    project_comment_api.GetCommentResponse_CODE_NO_PERMISSION,
+			ErrMsg:  "没有权限",
+			Comment: emptyComment,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	commentItem, err := comment_dao.CommentDao.Get(ctx, req.CommentId, req.ProjectId, uint32(req.TargetType), req.TargetId)
+	if err != nil {
+		return &project_comment_api.GetCommentResponse{
+			Code:    project_comment_api.GetCommentResponse_CODE_NO_COMMENT,
+			ErrMsg:  "评论不存在",
+			Comment: emptyComment,
+		}, nil
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{commentItem.SendUserId})
+	if err != nil {
+		return nil, err
+	}
+	//生成结果
+	comment := commentItem.ToComment()
+	if len(userItemList) > 0 {
+		comment.SendDisplayName = userItemList[0].BasicInfo.DisplayName
+		comment.SendLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+
+	return &project_comment_api.GetCommentResponse{
+		Code:    project_comment_api.GetCommentResponse_CODE_OK,
+		Comment: comment,
+	}, nil
+}
+
 func (apiImpl *ProjectCommentApiImpl) UpdateComment(ctx context.Context, req *project_comment_api.UpdateCommentRequest) (*project_comment_api.UpdateCommentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
