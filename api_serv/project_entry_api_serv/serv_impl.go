@@ -7,12 +7,14 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -210,12 +212,9 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 
 	watchEntryIdList := []string{}
 	if req.ListParam.FilterByWatch {
-		watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+		watchEntryIdList, err = watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY))
 		if err != nil {
 			return nil, err
-		}
-		for _, watchItem := range watchItemList {
-			watchEntryIdList = append(watchEntryIdList, watchItem.EntryId)
 		}
 	}
 
@@ -226,20 +225,6 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 	entryItemList, err := project_entry_dao.EntryDao.List(ctx, req.ProjectId, req.ListParam, watchEntryIdList, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
-	}
-	//补充用户信息
-	userIdList := []string{}
-	for _, entryItem := range entryItemList {
-		userIdList = append(userIdList, entryItem.CreateUserId)
-		userIdList = append(userIdList, entryItem.UpdateUserId)
-	}
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
 	}
 
 	//获取标签信息
@@ -252,13 +237,29 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 		tagItemMap[tagItem.TagId] = tagItem
 	}
 	//获取关注信息
-	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	entryIdList := []string{}
+	for _, entryItem := range entryItemList {
+		entryIdList = append(entryIdList, entryItem.EntryId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), entryIdList)
 	if err != nil {
 		return nil, err
 	}
-	watchMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchMap[watchItem.EntryId] = true
+
+	//补充用户信息
+	userIdList := []string{}
+	for _, entryItem := range entryItemList {
+		userIdList = append(userIdList, entryItem.CreateUserId)
+		userIdList = append(userIdList, entryItem.UpdateUserId)
+	}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
 	//生成结果
@@ -287,7 +288,22 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-		entry.MyWatch = watchMap[entryItem.EntryId]
+		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					entry.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					entry.WatchUserList = append(entry.WatchUserList, &project_entry_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
+			}
+		}
 		entryList = append(entryList, entry)
 	}
 
@@ -331,20 +347,6 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 	if err != nil {
 		return nil, err
 	}
-	//补充用户信息
-	userIdList := []string{}
-	for _, entryItem := range entryItemList {
-		userIdList = append(userIdList, entryItem.CreateUserId)
-		userIdList = append(userIdList, entryItem.UpdateUserId)
-	}
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
 
 	//获取标签信息
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
@@ -355,14 +357,31 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 	for _, tagItem := range tagItemList {
 		tagItemMap[tagItem.TagId] = tagItem
 	}
+
 	//获取关注信息
-	watchItemList, err := project_entry_dao.WatchInfoDao.ListByUser(ctx, sessionItem.UserId, req.ProjectId)
+	entryIdList := []string{}
+	for _, entryItem := range entryItemList {
+		entryIdList = append(entryIdList, entryItem.EntryId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), entryIdList)
 	if err != nil {
 		return nil, err
 	}
-	watchMap := map[string]bool{}
-	for _, watchItem := range watchItemList {
-		watchMap[watchItem.EntryId] = true
+
+	//补充用户信息
+	userIdList := []string{}
+	for _, entryItem := range entryItemList {
+		userIdList = append(userIdList, entryItem.CreateUserId)
+		userIdList = append(userIdList, entryItem.UpdateUserId)
+	}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
 	//生成结果
@@ -391,7 +410,22 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-		entry.MyWatch = watchMap[entryItem.EntryId]
+		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					entry.MyWatch = true
+				}
+				userItem, ok := userItemMap[watchUserId]
+				if ok {
+					entry.WatchUserList = append(entry.WatchUserList, &project_entry_api.WatchUser{
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
+					})
+				}
+			}
+		}
 		entryList = append(entryList, entry)
 	}
 
@@ -403,7 +437,8 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 
 func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_api.GetRequest) (*project_entry_api.GetResponse, error) {
 	emptyEntry := &project_entry_api.EntryInfo{
-		TagList: []*project_entry_api.EntryTag{},
+		TagList:       []*project_entry_api.EntryTag{},
+		WatchUserList: []*project_entry_api.WatchUser{},
 		EntryPerm: &project_entry_api.EntryPerm{
 			ExtraUpdateUserIdList: []string{},
 		},
@@ -443,15 +478,7 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 			Entry:  emptyEntry,
 		}, nil
 	}
-	//补充用户信息
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{entryItem.CreateUserId, entryItem.UpdateUserId})
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
+
 	//获取标签信息
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_ENTRY)
 	if err != nil {
@@ -463,9 +490,21 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 	}
 
 	//获取关注信息
-	myWatch, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), []string{req.EntryId})
 	if err != nil {
 		return nil, err
+	}
+
+	//补充用户信息
+	userIdList := []string{entryItem.CreateUserId, entryItem.UpdateUserId}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
 	//生成结果
@@ -492,7 +531,23 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
 	entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-	entry.MyWatch = myWatch
+	watchUserIdList, ok = watchItemMap[entryItem.EntryId]
+	if ok {
+		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId {
+				entry.MyWatch = true
+			}
+			userItem, ok := userItemMap[watchUserId]
+			if ok {
+				entry.WatchUserList = append(entry.WatchUserList, &project_entry_api.WatchUser{
+					MemberUserId: userItem.UserId,
+					DisplayName:  userItem.BasicInfo.DisplayName,
+					LogoUri:      userItem.BasicInfo.LogoUri,
+				})
+			}
+		}
+	}
+
 	return &project_entry_api.GetResponse{
 		Code:  project_entry_api.GetResponse_CODE_OK,
 		Entry: entry,
@@ -519,144 +574,6 @@ func (apiImpl *ProjectEntryApiImpl) checkCanUpdate(sessionItem *dao.SessionDbIte
 		}
 	}
 	return false
-}
-
-func (apiImpl *ProjectEntryApiImpl) Watch(ctx context.Context, req *project_entry_api.WatchRequest) (*project_entry_api.WatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.WatchResponse{
-			Code:   project_entry_api.WatchResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	//检查是否已关注
-	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
-	if err != nil {
-		return nil, err
-	}
-	if exist {
-		return &project_entry_api.WatchResponse{
-			Code: project_entry_api.WatchResponse_CODE_OK,
-		}, nil
-	}
-
-	//更新关注
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.WatchInfoDao.Insert(sessCtx, &project_entry_dao.WatchInfoDbItem{
-			UserId:    sessionItem.UserId,
-			ProjectId: req.ProjectId,
-			EntryId:   req.EntryId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.WatchResponse{
-			Code: project_entry_api.WatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	apiImpl.addWatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
-	return ret.(*project_entry_api.WatchResponse), nil
-}
-
-func (apiImpl *ProjectEntryApiImpl) Unwatch(ctx context.Context, req *project_entry_api.UnwatchRequest) (*project_entry_api.UnwatchResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.UnwatchResponse{
-			Code:   project_entry_api.UnwatchResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	//检查是否已关注
-	exist, err := project_entry_dao.WatchInfoDao.Exist(ctx, sessionItem.UserId, req.ProjectId, req.EntryId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_entry_api.UnwatchResponse{
-			Code: project_entry_api.UnwatchResponse_CODE_OK,
-		}, nil
-	}
-
-	//更新关注
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.WatchInfoDao.Remove(sessCtx, sessionItem.UserId, req.ProjectId, req.EntryId)
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.UnwatchResponse{
-			Code: project_entry_api.UnwatchResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	apiImpl.addUnwatchEvent(sessionItem, req, projectItem, entryItem, time.Now().UnixNano()/1e6)
-	return ret.(*project_entry_api.UnwatchResponse), nil
 }
 
 func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_entry_api.UpdateTagRequest) (*project_entry_api.UpdateTagResponse, error) {

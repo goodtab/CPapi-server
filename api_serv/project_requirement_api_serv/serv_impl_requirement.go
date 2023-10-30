@@ -9,11 +9,15 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
+	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
+	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -143,6 +147,14 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		return nil, err
 	}
 
+	watchReqIdList := []string{}
+	if req.FilterByWatch {
+		watchReqIdList, err = watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT))
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	listParam := &requirement_dao.LinkRequirementParam{
 		ProjectId:            req.ProjectId,
 		FilterByKeyword:      req.FilterByKeyword,
@@ -153,6 +165,8 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		Closed:               req.Closed,
 		FilterByTagIdList:    req.FilterByTagIdList,
 		TagIdList:            req.TagIdList,
+		FilterByWatch:        req.FilterByWatch,
+		WatchReqIdList:       watchReqIdList,
 	}
 
 	count, err := requirement_dao.RequirementInfoDao.Count(ctx, listParam)
@@ -163,12 +177,24 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+
+	//获取关注信息
+	reqIdList := []string{}
+	for _, reqItem := range reqItemList {
+		reqIdList = append(reqIdList, reqItem.RequirementId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT), reqIdList)
+	if err != nil {
+		return nil, err
+	}
+
 	//补全用户信息
 	memberUserIdList := []string{}
 	for _, reqItem := range reqItemList {
 		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
 		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
 	}
+	memberUserIdList = append(memberUserIdList, watchUserIdList...)
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
 	if err != nil {
 		return nil, err
@@ -213,6 +239,22 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 		}
 		info.TagInfoList = tagInfoList
 		info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
+		watchUserIdList, ok := watchItemMap[reqItem.RequirementId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					info.MyWatch = true
+				}
+				userItem, ok := memberInfoMap[watchUserId]
+				if ok {
+					info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
+						MemberUserId: userItem.MemberUserId,
+						DisplayName:  userItem.DisplayName,
+						LogoUri:      userItem.LogoUri,
+					})
+				}
+			}
+		}
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementResponse{
@@ -253,12 +295,24 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
+
+	//获取关注信息
+	reqIdList := []string{}
+	for _, reqItem := range reqItemList {
+		reqIdList = append(reqIdList, reqItem.RequirementId)
+	}
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT), reqIdList)
+	if err != nil {
+		return nil, err
+	}
+
 	//补全用户信息
 	memberUserIdList := []string{}
 	for _, reqItem := range reqItemList {
 		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
 		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
 	}
+	memberUserIdList = append(memberUserIdList, watchUserIdList...)
 	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
 	if err != nil {
 		return nil, err
@@ -303,6 +357,22 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 		}
 		info.TagInfoList = tagInfoList
 		info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
+		watchUserIdList, ok := watchItemMap[reqItem.RequirementId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					info.MyWatch = true
+				}
+				userItem, ok := memberInfoMap[watchUserId]
+				if ok {
+					info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
+						MemberUserId: userItem.MemberUserId,
+						DisplayName:  userItem.DisplayName,
+						LogoUri:      userItem.LogoUri,
+					})
+				}
+			}
+		}
 		infoList = append(infoList, info)
 	}
 	return &project_requirement_api.ListRequirementByIdResponse{
@@ -313,7 +383,8 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 
 func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, req *project_requirement_api.GetRequirementRequest) (*project_requirement_api.GetRequirementResponse, error) {
 	emptyInfo := &project_requirement_api.RequirementInfo{
-		BaseInfo: &project_requirement_api.BaseRequirementInfo{},
+		BaseInfo:      &project_requirement_api.BaseRequirementInfo{},
+		WatchUserList: []*project_requirement_api.WatchUser{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -349,8 +420,15 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 			Requirement: emptyInfo,
 		}, nil
 	}
+	//获取关注信息
+	watchItemMap, watchUserIdList, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT), []string{req.RequirementId})
+	if err != nil {
+		return nil, err
+	}
 	//补充用户信息
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, []string{reqItem.CreateUserId, reqItem.UpdateUserId})
+	memberUserIdList := []string{reqItem.CreateUserId, reqItem.UpdateUserId}
+	memberUserIdList = append(memberUserIdList, watchUserIdList...)
+	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -392,6 +470,22 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 	}
 	info.TagInfoList = tagInfoList
 	info.UserRequirementPerm = apiImpl.calcUserPerm(sessionItem, projectItem, roleItem, reqItem)
+	watchUserIdList, ok = watchItemMap[reqItem.RequirementId]
+	if ok {
+		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId {
+				info.MyWatch = true
+			}
+			userItem, ok := memberInfoMap[watchUserId]
+			if ok {
+				info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
+					MemberUserId: userItem.MemberUserId,
+					DisplayName:  userItem.DisplayName,
+					LogoUri:      userItem.LogoUri,
+				})
+			}
+		}
+	}
 
 	return &project_requirement_api.GetRequirementResponse{
 		Code:        project_requirement_api.GetRequirementResponse_CODE_OK,
@@ -664,6 +758,16 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 			return nil, err
 		}
 		err = requirement_dao.FourQInfoDao.Remove(sessCtx, req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		//删除关注
+		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT), req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		//删除未读评论通知
+		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_REQUIRE_MENT), req.RequirementId)
 		if err != nil {
 			return nil, err
 		}

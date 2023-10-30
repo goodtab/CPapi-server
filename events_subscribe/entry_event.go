@@ -92,40 +92,5 @@ func processEntryEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 		}
 		return true, nil
 	}
-
-	watchEvent := &events_entry.WatchEvent{}
-	if event.EventData.MessageIs(watchEvent) {
-		err = event.EventData.UnmarshalTo(watchEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 关注 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(watchEvent.EntryType), watchEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Watch {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	unwatchEvent := &events_entry.UnwatchEvent{}
-	if event.EventData.MessageIs(unwatchEvent) {
-		err = event.EventData.UnmarshalTo(unwatchEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 取消关注 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(unwatchEvent.EntryType), unwatchEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Unwatch {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	return false, nil
 }

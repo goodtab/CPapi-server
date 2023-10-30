@@ -5,11 +5,11 @@ import (
 
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
+	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 )
 
 func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.ProjectInfoDbItem, memberUserId, adminRoleId string) error {
@@ -148,13 +148,13 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 	if err != nil {
 		return err
 	}
-	//取消所有工单关注
-	err = issue_dao.IssueWatchDao.RemoveByUser(ctx, projectId, memberUserId)
+	//取消所有关注
+	err = watch_dao.MyWatchDao.RemoveByUser(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}
-	//取消所有入口关注
-	err = project_entry_dao.WatchInfoDao.RemoveByUser(ctx, memberUserId, projectId)
+	//删除未读评论信息
+	err = comment_dao.UnReadDao.RemoveByUser(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}
