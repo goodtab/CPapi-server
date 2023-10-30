@@ -88,6 +88,9 @@ func (apiImpl *ProjectCommentApiImpl) AddComment(ctx context.Context, req *proje
 		}
 		//更新关注用户未读信息
 		for _, watchUserId := range watchUserIdList {
+			if watchUserId == sessionItem.UserId { //不通知自己
+				continue
+			}
 			err = comment_dao.UnReadDao.Remove(sessCtx, req.ProjectId, watchUserId, uint32(req.TargetType), req.TargetId)
 			if err != nil {
 				return nil, err
@@ -113,6 +116,9 @@ func (apiImpl *ProjectCommentApiImpl) AddComment(ctx context.Context, req *proje
 	}
 	//发送新评论通知
 	for _, watchUserId := range watchUserIdList {
+		if watchUserId == sessionItem.UserId { //不通知自己
+			continue
+		}
 		api_common.SendNoticeToUser(ctx, watchUserId, &notices_comment.AddCommentNotice{
 			ProjectId:  req.ProjectId,
 			CommentId:  commentId,
