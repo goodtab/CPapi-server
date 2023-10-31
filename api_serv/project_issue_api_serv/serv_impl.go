@@ -152,16 +152,28 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 		if err != nil {
 			return nil, err
 		}
-		//创建者自动关注
-		// err = issue_dao.IssueWatchDao.Insert(sessCtx, &issue_dao.IssueWatchInfo{
-		// 	ProjectId: req.ProjectId,
-		// 	IssueType: int32(req.IssueType),
-		// 	IssueId:   issueId,
-		// 	UserId:    sessionItem.UserId,
-		// })
-		// if err != nil {
-		// 	return nil, err
-		// }
+		//添加关注
+		targetType := uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK)
+		if req.IssueType == project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG {
+			targetType = uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG)
+		}
+		exist, err := watch_dao.MyWatchDao.Exist(sessCtx, req.ProjectId, sessionItem.UserId, issueId, targetType)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			err = watch_dao.MyWatchDao.Insert(sessCtx, &watch_dao.MyWatchInfoDbItem{
+				ProjectId:  req.ProjectId,
+				UserId:     sessionItem.UserId,
+				TargetId:   issueId,
+				TargetType: targetType,
+				WatchTime:  timeNow,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+
 		return &project_issue_api.CreateResponse{
 			Code:    project_issue_api.CreateResponse_CODE_OK,
 			IssueId: issueId,
@@ -1366,6 +1378,29 @@ func (apiImpl *ProjectIssueApiImpl) ListById(ctx context.Context, req *project_i
 	return &project_issue_api.ListByIdResponse{
 		Code:     project_issue_api.ListByIdResponse_CODE_OK,
 		InfoList: infoList,
+	}, nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) GetMyTodoStatus(ctx context.Context, req *project_issue_api.GetMyTodoStatusRequest) (*project_issue_api.GetMyTodoStatusResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.GetMyTodoStatusResponse{
+			Code:   project_issue_api.GetMyTodoStatusResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	count, err := issue_dao.IssueDao.CountMyTodo(ctx, projectIdList, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+
+	return &project_issue_api.GetMyTodoStatusResponse{
+		Code:       project_issue_api.GetMyTodoStatusResponse_CODE_OK,
+		TotalCount: count,
 	}, nil
 }
 
