@@ -51,23 +51,6 @@ func AddEvent(ctx context.Context, event *events_api.Event, skipUserIndex bool, 
 			}
 		}()
 	}
-	//更新user index
-	if event.UserId != "" && !skipUserIndex {
-		err = event_dao.UserEventIndexDao.Insert(ctx, &event_dao.UserEventIndexDbItem{
-			UserId:          event.UserId,
-			UserDisplayName: event.UserDisplayName,
-			ProjectId:       event.ProjectId,
-			ProjectName:     event.ProjectName,
-			EventId:         event.EventId,
-			EventType:       uint32(event.EventType),
-			EventTime:       event.EventTime,
-			EventSourceId:   eventSourceId,
-			SourceUserName:  sourceUserName,
-		})
-		if err != nil {
-			return err
-		}
-	}
 	eventTime := time.Unix(event.EventTime/1e3, 0)
 	//更新project day status
 	day := eventTime.Year()*10000 + int(eventTime.Month())*100 + eventTime.Day()
@@ -96,27 +79,6 @@ func AddEvent(ctx context.Context, event *events_api.Event, skipUserIndex bool, 
 			if err != nil {
 				return err
 			}
-		}
-	}
-	//更新user day status
-	if event.UserId != "" && !skipUserIndex {
-		exist, err := event_dao.UserDayEventStatusDao.Exist(ctx, event.UserId, uint32(day), event.EventType)
-		if err != nil {
-			return err
-		}
-		if !exist {
-			err = event_dao.UserDayEventStatusDao.Insert(ctx, &event_dao.UserDayEventStatusItemDbItem{
-				UserId:    event.UserId,
-				Day:       uint32(day),
-				EventType: int32(event.EventType),
-			})
-			if err != nil {
-				return err
-			}
-		}
-		err = event_dao.UserDayEventStatusDao.Inc(ctx, event.UserId, uint32(day), int32(event.EventType))
-		if err != nil {
-			return err
 		}
 	}
 	//更新last event id

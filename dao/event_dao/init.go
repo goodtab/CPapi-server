@@ -3,9 +3,7 @@ package event_dao
 import "go.mongodb.org/mongo-driver/mongo"
 
 var ProjectDayEventStatusDao *_ProjectDayEventStatusDao
-var UserDayEventStatusDao *_UserDayEventStatusDao
 var ProjectEventIndexDao *_ProjectEventIndexDao
-var UserEventIndexDao *_UserEventIndexDao
 var EventInfoDao *_EventInfoDao
 
 var EventSourceDao *_EventSourceDao
@@ -22,15 +20,7 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	UserDayEventStatusDao, err = newUserDayEventStatusDao(mgoDb)
-	if err != nil {
-		return
-	}
 	ProjectEventIndexDao, err = newProjectEventIndexDao(mgoDb)
-	if err != nil {
-		return
-	}
-	UserEventIndexDao, err = newUserEventIndexDao(mgoDb)
 	if err != nil {
 		return
 	}
