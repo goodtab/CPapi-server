@@ -135,11 +135,3 @@ func (apiImpl *LinkAuxApiImpl) CheckAccessAppraise(ctx context.Context, req *lin
 		CanAccess: exist,
 	}, nil
 }
-
-func (apiImpl *LinkAuxApiImpl) CheckAccessUserKb(ctx context.Context, req *link_aux_api.CheckAccessUserKbRequest) (*link_aux_api.CheckAccessUserKbResponse, error) {
-	//TODO
-	return &link_aux_api.CheckAccessUserKbResponse{
-		Code:      link_aux_api.CheckAccessUserKbResponse_CODE_OK,
-		CanAccess: false,
-	}, nil
-}

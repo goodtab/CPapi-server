@@ -7,11 +7,9 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/proto-gen-go/user_kb_api"
 	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_kb_dao"
 )
 
 func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, passwd string) error {
@@ -23,24 +21,6 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER),
 		OwnerId:   userId,
 		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-	//创建默认文档空间
-	defaultSpaceId := uuid.NewString()
-	err = user_kb_dao.UserKbSpaceInfoDao.Insert(ctx, &user_kb_dao.KbSpaceInfoDbItem{
-		SpaceId: defaultSpaceId,
-		BasicInfo: user_kb_dao.BasicKbSpaceInfoDbItem{
-			SpaceName: "我的文档",
-		},
-		CreateTime:  nowTime,
-		UpdateTime:  nowTime,
-		Default:     true,
-		OwnerUserId: userId,
-		KbSpaceType: uint32(user_kb_api.KB_SPACE_TYPE_KB_SPACE_PRIVATE),
-		SshPubKey:   "",
-		DocCount:    0,
 	})
 	if err != nil {
 		return err
@@ -60,10 +40,9 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 			DisplayName: displayName,
 			LogoUri:     logoUri,
 		},
-		CreateTime:       nowTime,
-		UpdateTime:       nowTime,
-		UserFsId:         userFsId,
-		DefaultKbSpaceId: defaultSpaceId,
+		CreateTime: nowTime,
+		UpdateTime: nowTime,
+		UserFsId:   userFsId,
 	})
 	if err != nil {
 		return err
