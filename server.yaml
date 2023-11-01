@@ -33,7 +33,6 @@ clientCfg:
   canRegister: true
   enablePubAppStore: true
   enablePubDockerTemplate: true
-  enableRss: true
   enablePubSearch: true
 admin:
   enable: true
