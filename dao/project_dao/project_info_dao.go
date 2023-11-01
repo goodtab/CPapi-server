@@ -76,6 +76,7 @@ type ProjectInfoDbItem struct {
 	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
 	ApiCollFsId     string        `bson:"apiCollFsId"`
 	CiCdFsId        string        `bson:"ciCdFsId"`
+	PagesFsId       string        `bson:"pagesFsId"`
 	Setting         SettingDbItem `bson:"setting"`
 	TipList         []string      `bson:"tipList"`
 }
@@ -105,6 +106,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DataAnnoFsId:    item.DataAnnoFsId,
 		ApiCollFsId:     item.ApiCollFsId,
 		CiCdFsId:        item.CiCdFsId,
+		PagesFsId:       item.PagesFsId,
 		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
