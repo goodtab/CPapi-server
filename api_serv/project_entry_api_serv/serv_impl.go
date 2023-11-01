@@ -164,6 +164,11 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
 				HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
 			}
+		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES {
+			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraPagesInfo)
+			entryItem.ExtraPagesInfo = &project_entry_dao.ExtraPagesInfoDbItem{
+				FileId: extraInfo.ExtraPagesInfo.FileId,
+			}
 		}
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
 		if err != nil {
@@ -969,20 +974,30 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 		}, nil
 	}
 
-	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+	if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		_, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraSpritInfo)
+		if !ok {
+			return &project_entry_api.UpdateExtraInfoResponse{
+				Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
+				ErrMsg: "错误的内容入口类型",
+			}, nil
+		}
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
+		_, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraPagesInfo)
+		if !ok {
+			return &project_entry_api.UpdateExtraInfoResponse{
+				Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
+				ErrMsg: "错误的内容入口类型",
+			}, nil
+		}
+	} else {
 		return &project_entry_api.UpdateExtraInfoResponse{
 			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
 			ErrMsg: "错误的内容入口类型",
 		}, nil
 	}
 
-	extraInfo, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraSpritInfo)
-	if !ok {
-		return &project_entry_api.UpdateExtraInfoResponse{
-			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
-			ErrMsg: "错误的内容入口类型",
-		}, nil
-	}
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -991,18 +1006,29 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.EntryDao.UpdateExtraSpritInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraSpritInfoDbItem{
-			StartTime:         extraInfo.ExtraSpritInfo.StartTime,
-			EndTime:           extraInfo.ExtraSpritInfo.EndTime,
-			NonWorkDayList:    extraInfo.ExtraSpritInfo.NonWorkDayList,
-			IssueListType:     uint32(extraInfo.ExtraSpritInfo.IssueListType),
-			HideGanttPanel:    extraInfo.ExtraSpritInfo.HideGanttPanel,
-			HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
-			HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
-			HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
-		}, sessionItem.UserId, time.Now().UnixNano()/1e6)
-		if err != nil {
-			return nil, err
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraSpritInfo)
+			err = project_entry_dao.EntryDao.UpdateExtraSpritInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraSpritInfoDbItem{
+				StartTime:         extraInfo.ExtraSpritInfo.StartTime,
+				EndTime:           extraInfo.ExtraSpritInfo.EndTime,
+				NonWorkDayList:    extraInfo.ExtraSpritInfo.NonWorkDayList,
+				IssueListType:     uint32(extraInfo.ExtraSpritInfo.IssueListType),
+				HideGanttPanel:    extraInfo.ExtraSpritInfo.HideGanttPanel,
+				HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
+				HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
+				HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
+			}, sessionItem.UserId, nowTime)
+			if err != nil {
+				return nil, err
+			}
+		} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
+			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraPagesInfo)
+			err = project_entry_dao.EntryDao.UpdateExtraPagesInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraPagesInfoDbItem{
+				FileId: extraInfo.ExtraPagesInfo.FileId,
+			}, sessionItem.UserId, nowTime)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_entry_api.UpdateExtraInfoResponse{
 			Code: project_entry_api.UpdateExtraInfoResponse_CODE_OK,
