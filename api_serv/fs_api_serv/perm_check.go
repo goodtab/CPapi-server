@@ -13,6 +13,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 )
 
@@ -36,6 +37,8 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PAGES) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT) {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId, true, false)
@@ -96,11 +99,6 @@ func (fpc *_FsPermCheck) checkUserRead(ctx context.Context, userId, ownerUserId 
 	}
 	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO) {
 		return true, nil
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_DOC) {
-		if userId == ownerUserId {
-			return true, nil
-		}
-		//TODO 检查文档是否是公开的
 	}
 
 	return false, nil
@@ -127,7 +125,7 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 		if fileItem.OwnerType != int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_NONE) {
 			return false, nil
 		}
-		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO || ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_DOC {
+		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 			return userId == fsItem.OwnerId, nil
 		}
 		return fpc.checkAllowUserSetOwner(ctx, userId, fsItem.OwnerId, ownerType, ownerId)
@@ -149,6 +147,8 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return true, nil
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC {
 		return project_doc_dao.DocContentDao.Exist(ctx, ownerId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PAGES {
+		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_REQUIRE_MENT {
 		return requirement_dao.RequirementInfoDao.Exist(ctx, projectId, ownerId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_IDEA {
@@ -166,12 +166,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 }
 
 func (fpc *_FsPermCheck) checkAllowUserSetOwner(ctx context.Context, userId, ownerUserId string, ownerType fs_api.FILE_OWNER_TYPE, ownerId string) (bool, error) {
-	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_DOC {
-		if userId == ownerUserId {
-			return true, nil
-		}
-		//TODO 检查是否存在
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
+	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 		return userId == ownerUserId, nil
 	}
 	return false, nil

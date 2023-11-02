@@ -130,9 +130,21 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
+
 	ciCdFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      ciCdFsId,
+		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
+		OwnerId:   projectId,
+		Status:    fs_dao.FsStatusDbItem{},
+	})
+	if err != nil {
+		return err
+	}
+
+	pagesFsId := uuid.NewString()
+	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+		FsId:      pagesFsId,
 		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
 		OwnerId:   projectId,
 		Status:    fs_dao.FsStatusDbItem{},
@@ -162,6 +174,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DataAnnoFsId:    dataAnnoFsId,
 		ApiCollFsId:     apiCollFsId,
 		CiCdFsId:        ciCdFsId,
+		PagesFsId:       pagesFsId,
 		Setting: project_dao.SettingDbItem{
 			DisableMemberAppraise:   false,
 			DisableExtEvent:         false,

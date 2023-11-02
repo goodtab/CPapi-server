@@ -28,6 +28,10 @@ type ExtraSpritInfoDbItem struct {
 	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
 }
 
+type ExtraPagesInfoDbItem struct {
+	FileId string `bson:"fileId"`
+}
+
 type EntryInfoDbItem struct {
 	EntryId        string                `bson:"_id"`
 	ProjectId      string                `bson:"projectId"`
@@ -38,6 +42,7 @@ type EntryInfoDbItem struct {
 	TagIdList      []string              `bson:"tagIdList"`
 	EntryPerm      EntryPermDbItem       `bson:"entryPerm"`
 	ExtraSpritInfo *ExtraSpritInfoDbItem `bson:"extraSpritInfo"`
+	ExtraPagesInfo *ExtraPagesInfoDbItem `bson:"extraPagesInfo"`
 	CreateUserId   string                `bson:"createUserId"`
 	CreateTime     int64                 `bson:"createTime"`
 	UpdateUserId   string                `bson:"updateUserId"`
@@ -74,6 +79,12 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 				HideBurndownPanel: item.ExtraSpritInfo.HideBurndownPanel,
 				HideStatPanel:     item.ExtraSpritInfo.HideStatPanel,
 				HideSummaryPanel:  item.ExtraSpritInfo.HideSummaryPanel,
+			},
+		}
+	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
+		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraPagesInfo{
+			ExtraPagesInfo: &project_entry_api.ExtraPagesInfo{
+				FileId: item.ExtraPagesInfo.FileId,
 			},
 		}
 	}
@@ -217,6 +228,14 @@ func (db *_EntryDao) UpdatePerm(ctx context.Context, entryId, projectId string, 
 func (db *_EntryDao) UpdateExtraSpritInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraSpritInfoDbItem, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
 		"extraSpritInfo": extraInfo,
+		"updateUserId":   updateUserId,
+		"updateTime":     updateTime,
+	}})
+	return err
+}
+func (db *_EntryDao) UpdateExtraPagesInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraPagesInfoDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"extraPagesInfo": extraInfo,
 		"updateUserId":   updateUserId,
 		"updateTime":     updateTime,
 	}})
