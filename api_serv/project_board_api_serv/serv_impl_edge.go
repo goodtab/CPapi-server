@@ -4,7 +4,9 @@ import (
 	"context"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_board"
 	"jihulab.com/linksaas/proto-gen-go/project_board_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -97,7 +99,15 @@ func (apiImpl *ProjectBoardApiImpl) CreateEdge(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.CreateEdgeNotice{
+		ProjectId:    req.ProjectId,
+		BoardId:      req.BoardId,
+		FromNodeId:   req.Edge.EdgeKey.FromNodeId,
+		FromHandleId: req.Edge.EdgeKey.FromHandleId,
+		ToNodeId:     req.Edge.EdgeKey.ToNodeId,
+		ToHandleId:   req.Edge.EdgeKey.ToHandleId,
+	})
 	return ret.(*project_board_api.CreateEdgeResponse), nil
 }
 
@@ -167,7 +177,15 @@ func (apiImpl *ProjectBoardApiImpl) RemoveEdge(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.RemoveEdgeNotice{
+		ProjectId:    req.ProjectId,
+		BoardId:      req.BoardId,
+		FromNodeId:   req.EdgeKey.FromNodeId,
+		FromHandleId: req.EdgeKey.FromHandleId,
+		ToNodeId:     req.EdgeKey.ToNodeId,
+		ToHandleId:   req.EdgeKey.ToHandleId,
+	})
 	return ret.(*project_board_api.RemoveEdgeResponse), nil
 }
 
@@ -239,7 +257,15 @@ func (apiImpl *ProjectBoardApiImpl) UpdateEdge(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateEdgeNotice{
+		ProjectId:    req.ProjectId,
+		BoardId:      req.BoardId,
+		FromNodeId:   req.Edge.EdgeKey.FromNodeId,
+		FromHandleId: req.Edge.EdgeKey.FromHandleId,
+		ToNodeId:     req.Edge.EdgeKey.ToNodeId,
+		ToHandleId:   req.Edge.EdgeKey.ToHandleId,
+	})
 	return ret.(*project_board_api.UpdateEdgeResponse), nil
 }
 

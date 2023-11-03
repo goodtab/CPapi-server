@@ -5,7 +5,9 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/notices/notices_board"
 	"jihulab.com/linksaas/proto-gen-go/project_board_api"
+	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -99,7 +101,12 @@ func (apiImpl *ProjectBoardApiImpl) CreateNode(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.CreateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    nodeId,
+	})
 	return ret.(*project_board_api.CreateNodeResponse), nil
 }
 
