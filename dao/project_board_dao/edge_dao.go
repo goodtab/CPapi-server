@@ -11,7 +11,7 @@ import (
 )
 
 type EdgeDbItem struct {
-	EdgeId       string `bson:"_id"`
+	EdgeId       string `bson:"_id"` //自动生成
 	BoardId      string `bson:"boardId"`
 	ProjectId    string `bson:"projectId"`
 	FromNodeId   string `bson:"fromNodeId"`
