@@ -80,7 +80,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				ErrMsg: "对应内容不存在",
 			}, nil
 		}
-	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES {
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD {
 		//do nothing
 	} else {
 		return &project_entry_api.CreateResponse{

@@ -177,7 +177,12 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodePosition(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	//TODO发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
 	return ret.(*project_board_api.UpdateNodePositionResponse), nil
 }
 
@@ -247,7 +252,12 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeSize(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
 	return ret.(*project_board_api.UpdateNodeSizeResponse), nil
 }
 
@@ -316,7 +326,12 @@ func (apiImpl *ProjectBoardApiImpl) StartUpdateContent(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
 	return &project_board_api.StartUpdateContentResponse{
 		Code: project_board_api.StartUpdateContentResponse_CODE_OK,
 	}, nil
@@ -372,7 +387,12 @@ func (apiImpl *ProjectBoardApiImpl) EndUpdateContent(ctx context.Context, req *p
 	}
 
 	dao.CacheDao.RemoveBoardNodeEdit(ctx, req.NodeId)
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
 	return &project_board_api.EndUpdateContentResponse{
 		Code: project_board_api.EndUpdateContentResponse_CODE_OK,
 	}, nil
@@ -545,7 +565,12 @@ func (apiImpl *ProjectBoardApiImpl) RemoveNode(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.RemoveNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
 	return ret.(*project_board_api.RemoveNodeResponse), nil
 }
 
