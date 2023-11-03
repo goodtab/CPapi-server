@@ -21,6 +21,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/org_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -178,6 +179,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = comment_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = project_board_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

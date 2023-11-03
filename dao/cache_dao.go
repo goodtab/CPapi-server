@@ -10,15 +10,16 @@ import (
 )
 
 const (
-	_CACHE_PREFIX_SESS           = "sess:"
-	_CACHE_PREFIX_ADMIN_SESS     = "admSess:"
-	_CACHE_PREFIX_NOTICE_KEY     = "nk:"
-	_CACHE_PREFIX_AUTH_CODE      = "authcode:"
-	_CACHE_PREFIX_AUTH_CODE_TIME = "authcodetime:"
-	_CACHE_PREFIX_CAPTCHA        = "captcha:"
-	_CACHE_PREFIX_DOC_EDIT       = "docedit:"
-	_CACHE_PREFIX_APP_TOKEN      = "apptoken:"
-	_CACHE_PREFIX_CICD_RUNNER    = "cicdrunner:"
+	_CACHE_PREFIX_SESS            = "sess:"
+	_CACHE_PREFIX_ADMIN_SESS      = "admSess:"
+	_CACHE_PREFIX_NOTICE_KEY      = "nk:"
+	_CACHE_PREFIX_AUTH_CODE       = "authcode:"
+	_CACHE_PREFIX_AUTH_CODE_TIME  = "authcodetime:"
+	_CACHE_PREFIX_CAPTCHA         = "captcha:"
+	_CACHE_PREFIX_DOC_EDIT        = "docedit:"
+	_CACHE_PREFIX_BOARD_NODE_EDIT = "boardnodeedit:"
+	_CACHE_PREFIX_APP_TOKEN       = "apptoken:"
+	_CACHE_PREFIX_CICD_RUNNER     = "cicdrunner:"
 
 	CACHE_PREFIX_USER = "user:"
 )
@@ -41,6 +42,13 @@ type AdminSessionDbItem struct {
 type DocEditDbItem struct {
 	ProjectId  string `json:"projectId"`
 	DocId      string `json:"docId"`
+	EditUserId string `json:"editUserId"`
+}
+
+type BoardNodeEditDbItem struct {
+	ProjectId  string `json:"projectId"`
+	BoardId    string `json:"boardId"`
+	NodeId     string `json:"nodeId"`
 	EditUserId string `json:"editUserId"`
 }
 
@@ -271,4 +279,41 @@ func (db *_CacheDao) GetCiCdRunner(ctx context.Context, runnerId string) (*CiCdR
 func (db *_CacheDao) ExistCiCdRunner(ctx context.Context, runnerId string) (bool, error) {
 	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_CICD_RUNNER+runnerId).Result()
 	return c > 0, err
+}
+
+func (db *_CacheDao) SetBoardNodeEdit(ctx context.Context, dbItem *BoardNodeEditDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return err
+	}
+	return db.rdb.SetEX(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+dbItem.NodeId, data, 1*time.Minute).Err()
+}
+
+func (db *_CacheDao) ExistBoardNodeEdit(ctx context.Context, nodeId string) (bool, error) {
+	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId).Result()
+	return c > 0, err
+}
+
+func (db *_CacheDao) GetBoardNodeEdit(ctx context.Context, nodeId string) (*BoardNodeEditDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &BoardNodeEditDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
+}
+
+func (db *_CacheDao) KeepBoardNodeEdit(ctx context.Context, nodeId string) {
+	ok, _ := db.ExistBoardNodeEdit(ctx, nodeId)
+	if ok {
+		db.rdb.Expire(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId, 1*time.Minute)
+	}
+}
+
+func (db *_CacheDao) RemoveBoardNodeEdit(ctx context.Context, nodeId string) {
+	db.rdb.Del(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId).Result()
 }
