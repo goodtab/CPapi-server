@@ -86,7 +86,6 @@ func (apiImpl *ProjectBoardApiImpl) CreateEdge(ctx context.Context, req *project
 			FromHandleId: req.Edge.EdgeKey.FromHandleId,
 			ToNodeId:     req.Edge.EdgeKey.ToNodeId,
 			ToHandleId:   req.Edge.EdgeKey.ToHandleId,
-			EdgeType:     uint32(req.Edge.EdgeType),
 			Label:        req.Edge.Label,
 		})
 		if err != nil {
@@ -246,7 +245,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateEdge(ctx context.Context, req *project
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_board_dao.EdgeDao.Update(sessCtx, req.BoardId, req.Edge.EdgeKey.FromNodeId, req.Edge.EdgeKey.FromHandleId, req.Edge.EdgeKey.ToNodeId, req.Edge.EdgeKey.ToHandleId,
-			uint32(req.Edge.EdgeType), req.Edge.Label)
+			req.Edge.Label)
 		if err != nil {
 			return nil, err
 		}

@@ -18,7 +18,6 @@ type EdgeDbItem struct {
 	FromHandleId string `bson:"fromHandleId"`
 	ToNodeId     string `bson:"toNodeId"`
 	ToHandleId   string `bson:"toHandleId"`
-	EdgeType     uint32 `bson:"edgeType"`
 	Label        string `bson:"label"`
 }
 
@@ -30,8 +29,7 @@ func (item *EdgeDbItem) ToEdge() *project_board_api.Edge {
 			ToNodeId:     item.ToNodeId,
 			ToHandleId:   item.ToHandleId,
 		},
-		EdgeType: project_board_api.EDGE_TYPE(item.EdgeType),
-		Label:    item.Label,
+		Label: item.Label,
 	}
 }
 
@@ -104,8 +102,8 @@ func (db *_EdgeDao) List(ctx context.Context, projectId, boardId string) ([]*Edg
 	return retList, err
 }
 
-func (db *_EdgeDao) Update(ctx context.Context, boardId, fromNodeId, fromHandleId, toNodeId, toHandleId string, edgeType uint32, label string) error {
+func (db *_EdgeDao) Update(ctx context.Context, boardId, fromNodeId, fromHandleId, toNodeId, toHandleId string, label string) error {
 	edgeId := db.genEdgeId(boardId, fromNodeId, fromHandleId, toNodeId, toHandleId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": edgeId, "boardId": boardId}, bson.M{"$set": bson.M{"edgeType": edgeType, "label": label}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": edgeId, "boardId": boardId}, bson.M{"$set": bson.M{"label": label}})
 	return err
 }
