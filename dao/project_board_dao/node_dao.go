@@ -27,8 +27,8 @@ type NodeDbItem struct {
 	BoardId       string               `bson:"boardId"`
 	ProjectId     string               `bson:"projectId"`
 	NodeType      uint32               `bson:"nodeType"`
-	X             uint32               `bson:"x"`
-	Y             uint32               `bson:"y"`
+	X             int32                `bson:"x"`
+	Y             int32                `bson:"y"`
 	W             uint32               `bson:"w"`
 	H             uint32               `bson:"h"`
 	NodeRefData   *NodeRefDataDbItem   `bson:"nodeRefData"`
@@ -115,7 +115,7 @@ func (db *_NodeDao) List(ctx context.Context, projectId, boardId string) ([]*Nod
 	return retList, err
 }
 
-func (db *_NodeDao) UpdatePosition(ctx context.Context, projectId, boardId, nodeId string, x, y uint32) error {
+func (db *_NodeDao) UpdatePosition(ctx context.Context, projectId, boardId, nodeId string, x, y int32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
 		bson.M{"$set": bson.M{"x": x, "y": y}})
 	return err
