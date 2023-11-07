@@ -233,7 +233,6 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 		return nil, err
 	}
 
-	dao.CacheDao.RemoveDocEdit(ctx, req.DocId)
 	return ret.(*project_doc_api.UpdateDocContentResponse), nil
 }
 
@@ -487,13 +486,15 @@ func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *projec
 	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
 	if !ok {
 		return &project_doc_api.KeepUpdateDocResponse{
-			Code:       project_doc_api.KeepUpdateDocResponse_CODE_OK,
+			Code:       project_doc_api.KeepUpdateDocResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
 			KeepUpdate: false,
 		}, nil
 	}
 	if editInfo.EditUserId != sessionItem.UserId {
 		return &project_doc_api.KeepUpdateDocResponse{
-			Code:       project_doc_api.KeepUpdateDocResponse_CODE_OK,
+			Code:       project_doc_api.KeepUpdateDocResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
 			KeepUpdate: false,
 		}, nil
 	}
@@ -501,5 +502,32 @@ func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *projec
 	return &project_doc_api.KeepUpdateDocResponse{
 		Code:       project_doc_api.KeepUpdateDocResponse_CODE_OK,
 		KeepUpdate: true,
+	}, nil
+}
+
+func (apiImpl *ProjectDocApiImpl) EndUpdateDoc(ctx context.Context, req *project_doc_api.EndUpdateDocRequest) (*project_doc_api.EndUpdateDocResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_doc_api.EndUpdateDocResponse{
+			Code:   project_doc_api.EndUpdateDocResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
+	if !ok {
+		return &project_doc_api.EndUpdateDocResponse{
+			Code: project_doc_api.EndUpdateDocResponse_CODE_OK,
+		}, nil
+	}
+
+	if editInfo.EditUserId != sessionItem.UserId {
+		return &project_doc_api.EndUpdateDocResponse{
+			Code:   project_doc_api.EndUpdateDocResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	dao.CacheDao.RemoveDocEdit(ctx, req.DocId)
+	return &project_doc_api.EndUpdateDocResponse{
+		Code: project_doc_api.EndUpdateDocResponse_CODE_OK,
 	}, nil
 }
