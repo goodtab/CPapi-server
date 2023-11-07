@@ -261,52 +261,6 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 		return true, nil
 	}
 
-	createAppraiseEvent := &events_project.CreateAppraiseEvent{}
-	if event.EventData.MessageIs(createAppraiseEvent) {
-		err = event.EventData.UnmarshalTo(createAppraiseEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建评估 %s。", event.UserDisplayName, event.ProjectName, createAppraiseEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CreateAppraise {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	updateAppraiseEvent := &events_project.UpdateAppraiseEvent{}
-	if event.EventData.MessageIs(updateAppraiseEvent) {
-		err = event.EventData.UnmarshalTo(updateAppraiseEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 修改评估 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
-			updateAppraiseEvent.NewTitle, updateAppraiseEvent.OldTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.UpdateAppraise {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
-	removeAppraiseEvent := &events_project.RemoveAppraiseEvent{}
-	if event.EventData.MessageIs(removeAppraiseEvent) {
-		err = event.EventData.UnmarshalTo(removeAppraiseEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除评估 %s。", event.UserDisplayName, event.ProjectName, removeAppraiseEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveAppraise {
-				sendChatMsg(msg, cfgItem.subItem)
-			}
-		}
-		return true, nil
-	}
-
 	changeOwnerEvent := &events_project.ChangeOwnerEvent{}
 	if event.EventData.MessageIs(changeOwnerEvent) {
 		err = event.EventData.UnmarshalTo(changeOwnerEvent)

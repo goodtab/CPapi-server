@@ -7,7 +7,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
@@ -69,10 +68,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 	err = project_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-	err = appraise_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

@@ -49,7 +49,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		ServerCap: &client_cfg_api.ServerCap{
 			ProjectDoc:     true,
 			Sprit:          true,
-			Appraise:       true,
 			Issue:          true,
 			ProjectSetting: true,
 		},

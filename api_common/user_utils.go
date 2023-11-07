@@ -7,7 +7,6 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
@@ -21,13 +20,6 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER),
 		OwnerId:   userId,
 		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-	//创建互评总得分对象
-	err = appraise_dao.UserScoreDao.Insert(ctx, &appraise_dao.UserScoreDbItem{
-		UserId: userId,
 	})
 	if err != nil {
 		return err
