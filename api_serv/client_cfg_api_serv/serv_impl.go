@@ -43,18 +43,9 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	for _, menuItem := range menuItemList {
 		itemList = append(itemList, menuItem.ToExtraMenuItem())
 	}
-	adItemList, err := client_cfg_dao.AdDao.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-	adList := []*client_cfg_api.AdItem{}
-	for _, adItem := range adItemList {
-		adList = append(adList, adItem.ToAdItem())
-	}
 
 	return &client_cfg_api.GetCfgResponse{
 		ItemList: itemList,
-		AdList:   adList,
 		ServerCap: &client_cfg_api.ServerCap{
 			ProjectDoc:     true,
 			Sprit:          true,
