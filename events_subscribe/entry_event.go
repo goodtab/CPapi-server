@@ -16,7 +16,7 @@ func getEntryTypeStr(entryType uint32) string {
 	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
 		return "静态网页"
 	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD) {
-		return "白板"
+		return "信息面板"
 	}
 	return ""
 }
