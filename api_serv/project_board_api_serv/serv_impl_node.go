@@ -70,6 +70,7 @@ func (apiImpl *ProjectBoardApiImpl) CreateNode(ctx context.Context, req *project
 			Y:         req.Y,
 			W:         req.W,
 			H:         req.H,
+			BgColor:   "white",
 		}
 		if req.NodeType == project_board_api.NODE_TYPE_NODE_TYPE_REF {
 			extraData := req.NodeData.(*project_board_api.CreateNodeRequest_NodeRefData)
@@ -259,6 +260,81 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeSize(ctx context.Context, req *pro
 		NodeId:    req.NodeId,
 	})
 	return ret.(*project_board_api.UpdateNodeSizeResponse), nil
+}
+
+func (apiImpl *ProjectBoardApiImpl) UpdateNodeBgColor(ctx context.Context, req *project_board_api.UpdateNodeBgColorRequest) (*project_board_api.UpdateNodeBgColorResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.BoardId, req.ProjectId)
+	if err != nil {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_BOARD,
+			ErrMsg: "信息面板不存在",
+		}, nil
+	}
+	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	if !canUpdate {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	exist, err := project_board_dao.NodeDao.Exist(ctx, req.ProjectId, req.BoardId, req.NodeId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_NODE,
+			ErrMsg: "节点不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_board_dao.NodeDao.UpdateBgColor(sessCtx, req.ProjectId, req.BoardId, req.NodeId, req.BgColor)
+		if err != nil {
+			return nil, err
+		}
+		return &project_board_api.UpdateNodeBgColorResponse{
+			Code: project_board_api.UpdateNodeBgColorResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		BoardId:   req.BoardId,
+		NodeId:    req.NodeId,
+	})
+	return ret.(*project_board_api.UpdateNodeBgColorResponse), nil
 }
 
 func (apiImpl *ProjectBoardApiImpl) StartUpdateContent(ctx context.Context, req *project_board_api.StartUpdateContentRequest) (*project_board_api.StartUpdateContentResponse, error) {

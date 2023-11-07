@@ -31,6 +31,7 @@ type NodeDbItem struct {
 	Y             int32                `bson:"y"`
 	W             uint32               `bson:"w"`
 	H             uint32               `bson:"h"`
+	BgColor       string               `bson:"bgColor"`
 	NodeRefData   *NodeRefDataDbItem   `bson:"nodeRefData"`
 	NodeTextData  *NodeTextDataDbItem  `bson:"nodeTextData"`
 	NodeImageData *NodeImageDataDbItem `bson:"nodeImageData"`
@@ -44,6 +45,7 @@ func (item *NodeDbItem) ToNode() *project_board_api.Node {
 		Y:        item.Y,
 		W:        item.W,
 		H:        item.H,
+		BgColor:  item.BgColor,
 	}
 	if item.NodeType == uint32(project_board_api.NODE_TYPE_NODE_TYPE_REF) {
 		ret.NodeData = &project_board_api.Node_NodeRefData{
@@ -124,6 +126,12 @@ func (db *_NodeDao) UpdatePosition(ctx context.Context, projectId, boardId, node
 func (db *_NodeDao) UpdateSize(ctx context.Context, projectId, boardId, nodeId string, w, h uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
 		bson.M{"$set": bson.M{"w": w, "h": h}})
+	return err
+}
+
+func (db *_NodeDao) UpdateBgColor(ctx context.Context, projectId, boardId, nodeId, bgColor string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
+		bson.M{"$set": bson.M{"bgColor": bgColor}})
 	return err
 }
 
