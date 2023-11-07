@@ -22,19 +22,24 @@ type NodeImageDataDbItem struct {
 	FileId string `bson:"fileId"`
 }
 
+type NodeMermaidDataDbItem struct {
+	Data string `bson:"data"`
+}
+
 type NodeDbItem struct {
-	NodeId        string               `bson:"_id"`
-	BoardId       string               `bson:"boardId"`
-	ProjectId     string               `bson:"projectId"`
-	NodeType      uint32               `bson:"nodeType"`
-	X             int32                `bson:"x"`
-	Y             int32                `bson:"y"`
-	W             uint32               `bson:"w"`
-	H             uint32               `bson:"h"`
-	BgColor       string               `bson:"bgColor"`
-	NodeRefData   *NodeRefDataDbItem   `bson:"nodeRefData"`
-	NodeTextData  *NodeTextDataDbItem  `bson:"nodeTextData"`
-	NodeImageData *NodeImageDataDbItem `bson:"nodeImageData"`
+	NodeId          string                 `bson:"_id"`
+	BoardId         string                 `bson:"boardId"`
+	ProjectId       string                 `bson:"projectId"`
+	NodeType        uint32                 `bson:"nodeType"`
+	X               int32                  `bson:"x"`
+	Y               int32                  `bson:"y"`
+	W               uint32                 `bson:"w"`
+	H               uint32                 `bson:"h"`
+	BgColor         string                 `bson:"bgColor"`
+	NodeRefData     *NodeRefDataDbItem     `bson:"nodeRefData"`
+	NodeTextData    *NodeTextDataDbItem    `bson:"nodeTextData"`
+	NodeImageData   *NodeImageDataDbItem   `bson:"nodeImageData"`
+	NodeMermaidData *NodeMermaidDataDbItem `bson:"nodeMermaidData"`
 }
 
 func (item *NodeDbItem) ToNode() *project_board_api.Node {
@@ -65,6 +70,12 @@ func (item *NodeDbItem) ToNode() *project_board_api.Node {
 		ret.NodeData = &project_board_api.Node_NodeImageData{
 			NodeImageData: &project_board_api.NodeImageData{
 				FileId: item.NodeImageData.FileId,
+			},
+		}
+	} else if item.NodeType == uint32(project_board_api.NODE_TYPE_NODE_TYPE_MERMAID) {
+		ret.NodeData = &project_board_api.Node_NodeMermaidData{
+			NodeMermaidData: &project_board_api.NodeMermaidData{
+				Data: item.NodeMermaidData.Data,
 			},
 		}
 	}
@@ -150,5 +161,11 @@ func (db *_NodeDao) UpdateNodeTextData(ctx context.Context, projectId, boardId, 
 func (db *_NodeDao) UpdateNodeImageData(ctx context.Context, projectId, boardId, nodeId string, dbItem *NodeImageDataDbItem) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
 		bson.M{"$set": bson.M{"nodeImageData": dbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateNodeMermaidData(ctx context.Context, projectId, boardId, nodeId string, dbItem *NodeMermaidDataDbItem) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
+		bson.M{"$set": bson.M{"nodeMermaidData": dbItem}})
 	return err
 }

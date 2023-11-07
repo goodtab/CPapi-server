@@ -88,6 +88,11 @@ func (apiImpl *ProjectBoardApiImpl) CreateNode(ctx context.Context, req *project
 			dbItem.NodeImageData = &project_board_dao.NodeImageDataDbItem{
 				FileId: extraData.NodeImageData.FileId,
 			}
+		} else if req.NodeType == project_board_api.NODE_TYPE_NODE_TYPE_MERMAID {
+			extraData := req.NodeData.(*project_board_api.CreateNodeRequest_NodeMermaidData)
+			dbItem.NodeMermaidData = &project_board_dao.NodeMermaidDataDbItem{
+				Data: extraData.NodeMermaidData.Data,
+			}
 		}
 		err = project_board_dao.NodeDao.Insert(sessCtx, dbItem)
 		if err != nil {
@@ -555,6 +560,12 @@ func (apiImpl *ProjectBoardApiImpl) UpdateContent(ctx context.Context, req *proj
 			if err != nil {
 				return nil, err
 			}
+		} else if nodeItem.NodeType == uint32(project_board_api.NODE_TYPE_NODE_TYPE_MERMAID) {
+			nodeData := req.NodeData.(*project_board_api.UpdateContentRequest_NodeMermaidData)
+			err = project_board_dao.NodeDao.UpdateNodeMermaidData(sessCtx, req.ProjectId, req.BoardId, req.NodeId,
+				&project_board_dao.NodeMermaidDataDbItem{
+					Data: nodeData.NodeMermaidData.Data,
+				})
 		}
 		return &project_board_api.UpdateContentResponse{
 			Code: project_board_api.UpdateContentResponse_CODE_OK,
