@@ -1,0 +1,60 @@
+package upgrade
+
+import (
+	"context"
+	"math"
+
+	"github.com/google/uuid"
+	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+	"jihulab.com/linksaas/server/api-server/dao/project_dao"
+)
+
+type UpToVer22 struct{}
+
+func (up *UpToVer22) Exec(ctx context.Context) error {
+	prjList, err := project_dao.ProjectInfoDao.ListAll(ctx, 0, math.MaxInt64)
+	if err != nil {
+		return err
+	}
+	for _, prj := range prjList {
+		err = up.processFs(ctx, prj)
+		if err != nil {
+			return err
+		}
+	}
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 22)
+}
+
+func (up *UpToVer22) processFs(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem) error {
+	if projectItem.BoardFsId != "" {
+		return nil
+	}
+	projectItem.BoardFsId = uuid.NewString()
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return err
+	}
+	defer dao.EndSession(dbSess)
+
+	_, err = dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err2 := fs_dao.FsInfoDao.Insert(sessCtx, &fs_dao.FsInfoDbItem{
+			FsId:      projectItem.BoardFsId,
+			OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
+			OwnerId:   projectItem.ProjectId,
+			Status:    fs_dao.FsStatusDbItem{},
+		})
+		if err2 != nil {
+			return nil, err2
+		}
+		err2 = project_dao.ProjectInfoDao.UpdateProject(sessCtx, projectItem)
+		if err2 != nil {
+			return nil, err2
+		}
+		return nil, nil
+	})
+
+	return err
+}
