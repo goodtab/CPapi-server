@@ -197,7 +197,7 @@ func processPolicyNone(ctx context.Context, eventStageItem *event_dao.EventStage
 func processPolicyMapping(ctx context.Context, eventStageItem *event_dao.EventStageDbItem, mapUserId string, eventObj *anypb.Any, logger *zap.Logger) error {
 	logger.Debug("process maping for event", zap.String("projectId", eventStageItem.ProjectId), zap.String("eventSourceId", eventStageItem.EventSourceId),
 		zap.String("sourceUserName", eventStageItem.SourceUserName))
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, eventStageItem.ProjectId, mapUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, eventStageItem.ProjectId, mapUserId)
 	if err != nil {
 		return err
 	}

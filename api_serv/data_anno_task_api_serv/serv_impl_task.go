@@ -52,7 +52,7 @@ func (apiImpl *DataAnnoTaskApiImpl) SetTaskCount(ctx context.Context, req *data_
 	}
 
 	//检查项目成员是否存在
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}

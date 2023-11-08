@@ -71,7 +71,7 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 		}, nil
 	}
 	//检查目标成员是否存在
-	exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +193,7 @@ func (apiImpl *DataAnnoTaskApiImpl) ListMember(ctx context.Context, req *data_an
 		userItemMap[userItem.UserId] = userItem
 	}
 	//获取项目成员列表
-	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}

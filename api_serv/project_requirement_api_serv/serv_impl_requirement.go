@@ -12,11 +12,11 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
@@ -189,19 +189,20 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	}
 
 	//补全用户信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, reqItem := range reqItemList {
-		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
-		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
+		userIdList = append(userIdList, reqItem.CreateUserId)
+		userIdList = append(userIdList, reqItem.UpdateUserId)
 	}
-	memberUserIdList = append(memberUserIdList, watchUserIdList...)
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	userIdList = append(userIdList, watchUserIdList...)
+
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//获取标签
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
@@ -216,15 +217,15 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 	infoList := []*project_requirement_api.RequirementInfo{}
 	for _, reqItem := range reqItemList {
 		info := reqItem.ToRequirementInfo()
-		createMember, ok := memberInfoMap[reqItem.CreateUserId]
+		createMember, ok := userItemMap[reqItem.CreateUserId]
 		if ok {
-			info.CreateDisplayName = createMember.DisplayName
-			info.CreateLogoUri = createMember.LogoUri
+			info.CreateDisplayName = createMember.BasicInfo.DisplayName
+			info.CreateLogoUri = createMember.BasicInfo.LogoUri
 		}
-		updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+		updateMember, ok := userItemMap[reqItem.UpdateUserId]
 		if ok {
-			info.UpdateDisplayName = updateMember.DisplayName
-			info.UpdateLogoUri = updateMember.LogoUri
+			info.UpdateDisplayName = updateMember.BasicInfo.DisplayName
+			info.UpdateLogoUri = updateMember.BasicInfo.LogoUri
 		}
 		tagInfoList := []*project_requirement_api.RequirementTag{}
 		for _, tagId := range reqItem.BaseInfo.TagIdList {
@@ -245,12 +246,12 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirement(ctx context.Context, r
 				if watchUserId == sessionItem.UserId {
 					info.MyWatch = true
 				}
-				userItem, ok := memberInfoMap[watchUserId]
+				userItem, ok := userItemMap[watchUserId]
 				if ok {
 					info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
-						MemberUserId: userItem.MemberUserId,
-						DisplayName:  userItem.DisplayName,
-						LogoUri:      userItem.LogoUri,
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
 					})
 				}
 			}
@@ -307,19 +308,19 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 	}
 
 	//补全用户信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, reqItem := range reqItemList {
-		memberUserIdList = append(memberUserIdList, reqItem.CreateUserId)
-		memberUserIdList = append(memberUserIdList, reqItem.UpdateUserId)
+		userIdList = append(userIdList, reqItem.CreateUserId)
+		userIdList = append(userIdList, reqItem.UpdateUserId)
 	}
-	memberUserIdList = append(memberUserIdList, watchUserIdList...)
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//获取标签
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
@@ -334,15 +335,15 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 	infoList := []*project_requirement_api.RequirementInfo{}
 	for _, reqItem := range reqItemList {
 		info := reqItem.ToRequirementInfo()
-		createMember, ok := memberInfoMap[reqItem.CreateUserId]
+		createMember, ok := userItemMap[reqItem.CreateUserId]
 		if ok {
-			info.CreateDisplayName = createMember.DisplayName
-			info.CreateLogoUri = createMember.LogoUri
+			info.CreateDisplayName = createMember.BasicInfo.DisplayName
+			info.CreateLogoUri = createMember.BasicInfo.LogoUri
 		}
-		updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+		updateMember, ok := userItemMap[reqItem.UpdateUserId]
 		if ok {
-			info.UpdateDisplayName = updateMember.DisplayName
-			info.UpdateLogoUri = updateMember.LogoUri
+			info.UpdateDisplayName = updateMember.BasicInfo.DisplayName
+			info.UpdateLogoUri = updateMember.BasicInfo.LogoUri
 		}
 		tagInfoList := []*project_requirement_api.RequirementTag{}
 		for _, tagId := range reqItem.BaseInfo.TagIdList {
@@ -363,12 +364,12 @@ func (apiImpl *ProjectRequirementApiImpl) ListRequirementById(ctx context.Contex
 				if watchUserId == sessionItem.UserId {
 					info.MyWatch = true
 				}
-				userItem, ok := memberInfoMap[watchUserId]
+				userItem, ok := userItemMap[watchUserId]
 				if ok {
 					info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
-						MemberUserId: userItem.MemberUserId,
-						DisplayName:  userItem.DisplayName,
-						LogoUri:      userItem.LogoUri,
+						MemberUserId: userItem.UserId,
+						DisplayName:  userItem.BasicInfo.DisplayName,
+						LogoUri:      userItem.BasicInfo.LogoUri,
 					})
 				}
 			}
@@ -426,15 +427,15 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 		return nil, err
 	}
 	//补充用户信息
-	memberUserIdList := []string{reqItem.CreateUserId, reqItem.UpdateUserId}
-	memberUserIdList = append(memberUserIdList, watchUserIdList...)
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	userIdList := []string{reqItem.CreateUserId, reqItem.UpdateUserId}
+	userIdList = append(userIdList, watchUserIdList...)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//获取标签
 	tagItemList, err := project_dao.TagInfoDao.List(ctx, req.ProjectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_REQ)
@@ -447,15 +448,15 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 	}
 	//生成结果
 	info := reqItem.ToRequirementInfo()
-	createMember, ok := memberInfoMap[reqItem.CreateUserId]
+	createMember, ok := userItemMap[reqItem.CreateUserId]
 	if ok {
-		info.CreateDisplayName = createMember.DisplayName
-		info.CreateLogoUri = createMember.LogoUri
+		info.CreateDisplayName = createMember.BasicInfo.DisplayName
+		info.CreateLogoUri = createMember.BasicInfo.LogoUri
 	}
-	updateMember, ok := memberInfoMap[reqItem.UpdateUserId]
+	updateMember, ok := userItemMap[reqItem.UpdateUserId]
 	if ok {
-		info.UpdateDisplayName = updateMember.DisplayName
-		info.UpdateLogoUri = updateMember.LogoUri
+		info.UpdateDisplayName = updateMember.BasicInfo.DisplayName
+		info.UpdateLogoUri = updateMember.BasicInfo.LogoUri
 	}
 	tagInfoList := []*project_requirement_api.RequirementTag{}
 	for _, tagId := range reqItem.BaseInfo.TagIdList {
@@ -476,12 +477,12 @@ func (apiImpl *ProjectRequirementApiImpl) GetRequirement(ctx context.Context, re
 			if watchUserId == sessionItem.UserId {
 				info.MyWatch = true
 			}
-			userItem, ok := memberInfoMap[watchUserId]
+			userItem, ok := userItemMap[watchUserId]
 			if ok {
 				info.WatchUserList = append(info.WatchUserList, &project_requirement_api.WatchUser{
-					MemberUserId: userItem.MemberUserId,
-					DisplayName:  userItem.DisplayName,
-					LogoUri:      userItem.LogoUri,
+					MemberUserId: userItem.UserId,
+					DisplayName:  userItem.BasicInfo.DisplayName,
+					LogoUri:      userItem.BasicInfo.LogoUri,
 				})
 			}
 		}

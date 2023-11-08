@@ -267,7 +267,7 @@ func (apiImpl *ProjectApiImpl) Get(ctx context.Context, req *project_api.GetRequ
 			Info:   emptyInfo,
 		}, nil
 	}
-	memberItem, err := project_dao.MemberInfoDao.Get(ctx, req.ProjectId, sessionItem.UserId, true, false)
+	memberItem, err := project_dao.MemberInfoDao.Get(ctx, req.ProjectId, sessionItem.UserId)
 	if err != nil {
 		return &project_api.GetResponse{
 			Code:   project_api.GetResponse_CODE_NO_PERMISSION,
@@ -299,13 +299,13 @@ func (apiImpl *ProjectApiImpl) Get(ctx context.Context, req *project_api.GetRequ
 	userProjectPerm := apiImpl.calcUserProjectPerm(ctx, infoItem, sessionItem.UserId, memberItemMap, roleItemMap)
 	info := infoItem.ToProjectInfo(userProjectPerm)
 	//补充成员信息
-	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, []string{infoItem.OwnerUserId})
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{infoItem.OwnerUserId})
 	if err != nil {
 		return nil, err
 	}
-	if len(memberInfoList) > 0 {
-		info.OwnerDisplayName = memberInfoList[0].DisplayName
-		info.OwnerLogoUri = memberInfoList[0].LogoUri
+	if len(userItemList) > 0 {
+		info.OwnerDisplayName = userItemList[0].BasicInfo.DisplayName
+		info.OwnerLogoUri = userItemList[0].BasicInfo.LogoUri
 	}
 	return &project_api.GetResponse{
 		Code: project_api.GetResponse_CODE_OK,
@@ -351,27 +351,27 @@ func (apiImpl *ProjectApiImpl) List(ctx context.Context, req *project_api.ListRe
 		roleItemMap[roleItem.RoleId] = roleItem
 	}
 	//补充成员信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, infoItem := range infoItemList {
-		memberUserIdList = append(memberUserIdList, infoItem.OwnerUserId)
+		userIdList = append(userIdList, infoItem.OwnerUserId)
 	}
-	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, memberUserIdList)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
 	infoList := []*project_api.ProjectInfo{}
 	for _, infoItem := range infoItemList {
 		userProjectPerm := apiImpl.calcUserProjectPerm(ctx, infoItem, sessionItem.UserId, memberItemMap, roleItemMap)
 		info := infoItem.ToProjectInfo(userProjectPerm)
-		memberInfo, ok := memberInfoMap[infoItem.OwnerUserId]
+		userItem, ok := userItemMap[infoItem.OwnerUserId]
 		if ok {
-			info.OwnerDisplayName = memberInfo.DisplayName
-			info.OwnerLogoUri = memberInfo.LogoUri
+			info.OwnerDisplayName = userItem.BasicInfo.DisplayName
+			info.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
 		infoList = append(infoList, info)
 	}
@@ -408,9 +408,6 @@ func (apiImpl *ProjectApiImpl) calcUserProjectPerm(ctx context.Context,
 	} else {
 		memberItem, ok := memberItemMap[projectItem.ProjectId]
 		if !ok {
-			return &project_api.UserProjectPerm{}
-		}
-		if memberItem.Leaved {
 			return &project_api.UserProjectPerm{}
 		}
 		roleItem, ok := roleItemMap[memberItem.RoleId]
@@ -595,10 +592,11 @@ func (apiImpl *ProjectApiImpl) Remove(ctx context.Context, req *project_api.Remo
 	}
 
 	//列出现有用户
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId, true, false)
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -606,7 +604,7 @@ func (apiImpl *ProjectApiImpl) Remove(ctx context.Context, req *project_api.Remo
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_dao.MemberInfoDao.UpdateLeaveFlagByProject(sessCtx, req.ProjectId, true)
+		err = project_dao.MemberInfoDao.RemoveByProject(sessCtx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}
@@ -662,7 +660,7 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 		}, nil
 	}
 
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}

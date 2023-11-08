@@ -9,7 +9,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"jihulab.com/linksaas/proto-gen-go/org_api"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
-	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/org_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
@@ -662,27 +661,27 @@ func (apiImpl *OrgAdminApiImpl) ListDepartMentUser(ctx context.Context, req *org
 		return nil, err
 	}
 	//补充成员信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, departUserItem := range departUserItemList {
-		memberUserIdList = append(memberUserIdList, departUserItem.UserId)
+		userIdList = append(userIdList, departUserItem.UserId)
 	}
-	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, memberUserIdList)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//生成结果
 	infoList := []*org_api.DepartMentUserInfo{}
 	for _, departUserItem := range departUserItemList {
 		info := departUserItem.ToDepartMentUserInfo()
 		info.DepartMentName = departItem.Name
-		memberInfo, ok := memberInfoMap[departUserItem.UserId]
+		userItem, ok := userItemMap[departUserItem.UserId]
 		if ok {
-			info.UserDisplayName = memberInfo.DisplayName
-			info.UserLogoUri = memberInfo.LogoUri
+			info.UserDisplayName = userItem.BasicInfo.DisplayName
+			info.UserLogoUri = userItem.BasicInfo.LogoUri
 		}
 		infoList = append(infoList, info)
 	}

@@ -267,7 +267,7 @@ func (apiImpl *ShortNoteApiImpl) ListByMember(ctx context.Context, req *short_no
 	} else if err != nil {
 		return nil, err
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -334,7 +334,7 @@ func (apiImpl *ShortNoteApiImpl) ListByProject(ctx context.Context, req *short_n
 		return nil, err
 	}
 
-	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}

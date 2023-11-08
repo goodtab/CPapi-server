@@ -16,19 +16,11 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 	if err != nil {
 		return err
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, projectItem.ProjectId, memberUserId, false, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, projectItem.ProjectId, memberUserId)
 	if err != nil {
 		return err
 	}
-	if exist {
-		memberInfo, err := project_dao.MemberInfoDao.Get(ctx, projectItem.ProjectId, memberUserId, false, false)
-		if err != nil {
-			return err
-		}
-		if memberInfo.Leaved {
-			project_dao.MemberInfoDao.UpdateLeaveFlag(ctx, projectItem.ProjectId, memberUserId, false, projectItem.DefaultRoleId)
-		}
-	} else {
+	if !exist {
 		roleId := projectItem.DefaultRoleId
 		if projectItem.OwnerUserId == memberUserId && adminRoleId != "" {
 			roleId = adminRoleId
@@ -40,7 +32,6 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 			RoleId:         roleId,
 			CreateTime:     nowTime,
 			UpdateTime:     nowTime,
-			Leaved:         false,
 			ExtraStateInfo: project_dao.ExtraStateInfoDbItem{},
 		})
 		if err != nil {
@@ -71,49 +62,9 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 	return nil
 }
 
-type CommonMemberInfo struct {
-	MemberUserId string
-	DisplayName  string
-	LogoUri      string
-	Leaved       bool
-}
-
-func ListMemberInfo(ctx context.Context, projectId string, filterLeave, leaveFlag bool) ([]CommonMemberInfo, error) {
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId, filterLeave, leaveFlag)
-	if err != nil {
-		return nil, err
-	}
-	userIdList := []string{}
-	for _, memberItem := range memberItemList {
-		userIdList = append(userIdList, memberItem.MemberUserId)
-	}
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
-	retList := []CommonMemberInfo{}
-	for _, memberItem := range memberItemList {
-		userItem, ok := userItemMap[memberItem.MemberUserId]
-		if !ok {
-			continue
-		}
-		retList = append(retList, CommonMemberInfo{
-			MemberUserId: memberItem.MemberUserId,
-			DisplayName:  userItem.BasicInfo.DisplayName,
-			LogoUri:      userItem.BasicInfo.LogoUri,
-			Leaved:       memberItem.Leaved,
-		})
-	}
-	return retList, nil
-}
-
-func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId string) error {
-	//标记为离开状态
-	err := project_dao.MemberInfoDao.UpdateLeaveFlag(ctx, projectId, memberUserId, true, defaultRoleId)
+func RemoveMember(ctx context.Context, projectId, memberUserId string) error {
+	//删除成员
+	err := project_dao.MemberInfoDao.Remove(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}
@@ -138,53 +89,4 @@ func RemoveMember(ctx context.Context, projectId, memberUserId, defaultRoleId st
 		return err
 	}
 	return nil
-}
-
-func ListMemberInfoById(ctx context.Context, projectId string, memberUserIdList []string) ([]CommonMemberInfo, error) {
-	if len(memberUserIdList) == 0 {
-		return []CommonMemberInfo{}, nil
-	}
-	memberItemList, err := project_dao.MemberInfoDao.ListMemberById(ctx, projectId, memberUserIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, memberUserIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
-	retList := []CommonMemberInfo{}
-	for _, memberItem := range memberItemList {
-		userItem, ok := userItemMap[memberItem.MemberUserId]
-		if !ok {
-			continue
-		}
-
-		retList = append(retList, CommonMemberInfo{
-			MemberUserId: memberItem.MemberUserId,
-			DisplayName:  userItem.BasicInfo.DisplayName,
-			LogoUri:      userItem.BasicInfo.LogoUri,
-			Leaved:       memberItem.Leaved,
-		})
-	}
-	return retList, nil
-}
-
-func ListMemberInfoByUserId(ctx context.Context, userIdList []string) ([]CommonMemberInfo, error) {
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
-	if err != nil {
-		return nil, err
-	}
-	retList := []CommonMemberInfo{}
-	for _, userItem := range userItemList {
-		retList = append(retList, CommonMemberInfo{
-			MemberUserId: userItem.UserId,
-			DisplayName:  userItem.BasicInfo.DisplayName,
-			LogoUri:      userItem.BasicInfo.LogoUri,
-		})
-	}
-	return retList, nil
 }

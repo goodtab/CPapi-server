@@ -169,7 +169,7 @@ func (apiImpl *ProjectIssueApiImpl) ListMemberState(ctx context.Context, req *pr
 			return nil, err
 		}
 	} else {
-		memberItemLit, err = project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId, true, false)
+		memberItemLit, err = project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}

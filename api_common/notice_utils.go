@@ -14,7 +14,7 @@ func SendNoticeToUser(ctx context.Context, userId string, notice proto.Message) 
 }
 
 func SendNoticeToProjectScope(ctx context.Context, projectId string, notice proto.Message) error {
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId, true, false)
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId)
 	if err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func SendNoticeToProjectAdminScope(ctx context.Context, projectId string, notice
 	for _, roleItem := range roleItemList {
 		roleItemMap[roleItem.RoleId] = roleItem
 	}
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId, true, false)
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId)
 	if err != nil {
 		return err
 	}

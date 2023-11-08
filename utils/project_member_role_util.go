@@ -15,11 +15,8 @@ func GetProjectMemberRole(ctx context.Context, projectId, memberUserId string) (
 	if err != nil {
 		return nil, nil, nil, ErrNoProject
 	}
-	memberItem, err := project_dao.MemberInfoDao.Get(ctx, projectId, memberUserId, true, false)
+	memberItem, err := project_dao.MemberInfoDao.Get(ctx, projectId, memberUserId)
 	if err != nil {
-		return projectItem, memberItem, nil, ErrNoRole
-	}
-	if memberItem.Leaved {
 		return projectItem, memberItem, nil, ErrNoRole
 	}
 	roleItem, err := project_dao.MemberRoleDao.Get(ctx, projectId, memberItem.RoleId)

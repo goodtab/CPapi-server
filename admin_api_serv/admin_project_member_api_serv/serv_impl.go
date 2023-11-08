@@ -131,7 +131,7 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 		roleItemMap[roleItem.RoleId] = roleItem
 	}
 	//列出成员
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId, true, false)
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
@@ -226,7 +226,7 @@ func (apiImpl *ProjectMemberAdminApiImpl) Add(ctx context.Context, req *project_
 			ErrMsg: "项目角色不存在",
 		}, nil
 	}
-	exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.UserId, true, false)
+	exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -302,15 +302,18 @@ func (apiImpl *ProjectMemberAdminApiImpl) Remove(ctx context.Context, req *proje
 		}, nil
 	}
 
-	projectItem, err := project_dao.ProjectInfoDao.Get(ctx, req.ProjectId)
+	exist, err := project_dao.ProjectInfoDao.Exist(ctx, req.ProjectId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_member_api.AdminRemoveResponse{
 			Code:   project_member_api.AdminRemoveResponse_CODE_NO_PROJECT,
 			ErrMsg: "项目不存在",
 		}, nil
 	}
 
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.UserId, true, false)
+	exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -328,7 +331,7 @@ func (apiImpl *ProjectMemberAdminApiImpl) Remove(ctx context.Context, req *proje
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.RemoveMember(sessCtx, req.ProjectId, req.UserId, projectItem.DefaultRoleId)
+		err = api_common.RemoveMember(sessCtx, req.ProjectId, req.UserId)
 		if err != nil {
 			return nil, err
 		}

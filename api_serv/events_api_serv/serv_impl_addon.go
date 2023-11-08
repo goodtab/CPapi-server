@@ -75,7 +75,7 @@ func (apiImpl *EventsApiImpl) GetDayAddonInfo(ctx context.Context, req *events_a
 			Info:   emptyInfo,
 		}, nil
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, sessionItem.UserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, sessionItem.UserId)
 	if err != nil {
 		return nil, err
 	}

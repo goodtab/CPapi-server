@@ -68,7 +68,7 @@ func processAppToken(c *gin.Context) {
 		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
 		return
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(c, tokenItem.ProjectId, tokenItem.UserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(c, tokenItem.ProjectId, tokenItem.UserId)
 	if err != nil {
 		metric_serv.HttpCount.WithLabelValues("apptoken", "500").Inc()
 		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))

@@ -133,21 +133,23 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 		return nil, err
 	}
 	eventIdList := []string{}
+	userIdList := []string{}
 	for _, eventItem := range eventItemList {
 		eventIdList = append(eventIdList, eventItem.EventId)
+		userIdList = append(userIdList, eventItem.UserId)
 	}
 	eventMap, err := event_dao.EventInfoDao.ListById(ctx, eventIdList)
 	if err != nil {
 		return nil, err
 	}
 
-	commUserInfoList, err := api_common.ListMemberInfo(ctx, req.ProjectId, false, false)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	commUserInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, commUserInfo := range commUserInfoList {
-		commUserInfoMap[commUserInfo.MemberUserId] = commUserInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	evList := []*events_api.Event{}
 	for _, eventItem := range eventItemList {
@@ -162,10 +164,10 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 		}
 		curDisplayName := ""
 		curLogoUri := ""
-		commUserInfo, ok := commUserInfoMap[eventItem.UserId]
+		userItem, ok := userItemMap[eventItem.UserId]
 		if ok {
-			curDisplayName = commUserInfo.DisplayName
-			curLogoUri = commUserInfo.LogoUri
+			curDisplayName = userItem.BasicInfo.DisplayName
+			curLogoUri = userItem.BasicInfo.LogoUri
 		}
 		evList = append(evList, eventItem.ToEvent(eventObj, curDisplayName, curLogoUri))
 	}
@@ -177,10 +179,10 @@ func (apiImpl *EventsApiImpl) ListProjectEvent(ctx context.Context, req *events_
 	addonList := []*events_api.DayAddonInfo{}
 	for _, addItem := range addonItemList {
 		addon := addItem.ToDayAddonInfo()
-		commUserInfo, ok := commUserInfoMap[addItem.UserId]
+		userItem, ok := userItemMap[addItem.UserId]
 		if ok {
-			addon.UserDisplayName = commUserInfo.DisplayName
-			addon.UserLogoUri = commUserInfo.LogoUri
+			addon.UserDisplayName = userItem.BasicInfo.DisplayName
+			addon.UserLogoUri = userItem.BasicInfo.LogoUri
 		}
 		addonList = append(addonList, addon)
 	}
@@ -219,20 +221,22 @@ func (apiImpl *EventsApiImpl) ListEventByRef(ctx context.Context, req *events_ap
 		return nil, err
 	}
 	eventIdList := []string{}
+	userIdList := []string{}
 	for _, eventItem := range eventItemList {
 		eventIdList = append(eventIdList, eventItem.EventId)
+		userIdList = append(userIdList, eventItem.UserId)
 	}
 	eventMap, err := event_dao.EventInfoDao.ListById(ctx, eventIdList)
 	if err != nil {
 		return nil, err
 	}
-	commUserInfoList, err := api_common.ListMemberInfo(ctx, req.ProjectId, false, false)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	commUserInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, commUserInfo := range commUserInfoList {
-		commUserInfoMap[commUserInfo.MemberUserId] = commUserInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	evList := []*events_api.Event{}
 	for _, eventItem := range eventItemList {
@@ -247,10 +251,10 @@ func (apiImpl *EventsApiImpl) ListEventByRef(ctx context.Context, req *events_ap
 		}
 		curDisplayName := ""
 		curLogoUri := ""
-		commUserInfo, ok := commUserInfoMap[eventItem.UserId]
+		userItem, ok := userItemMap[eventItem.UserId]
 		if ok {
-			curDisplayName = commUserInfo.DisplayName
-			curLogoUri = commUserInfo.LogoUri
+			curDisplayName = userItem.BasicInfo.DisplayName
+			curLogoUri = userItem.BasicInfo.LogoUri
 		}
 		evList = append(evList, eventItem.ToEvent(eventObj, curDisplayName, curLogoUri))
 	}
@@ -347,13 +351,17 @@ func (apiImpl *EventsApiImpl) ListEventById(ctx context.Context, req *events_api
 	if err != nil {
 		return nil, err
 	}
-	commUserInfoList, err := api_common.ListMemberInfo(ctx, req.ProjectId, false, false)
+	userIdList := []string{}
+	for _, prjEventIdxItem := range prjEventIdxItemList {
+		userIdList = append(userIdList, prjEventIdxItem.UserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	commUserInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, commUserInfo := range commUserInfoList {
-		commUserInfoMap[commUserInfo.MemberUserId] = commUserInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	evList := []*events_api.Event{}
 	for _, eventItem := range prjEventIdxItemList {
@@ -368,10 +376,10 @@ func (apiImpl *EventsApiImpl) ListEventById(ctx context.Context, req *events_api
 		}
 		curDisplayName := ""
 		curLogoUri := ""
-		commUserInfo, ok := commUserInfoMap[eventItem.UserId]
+		userItem, ok := userItemMap[eventItem.UserId]
 		if ok {
-			curDisplayName = commUserInfo.DisplayName
-			curLogoUri = commUserInfo.LogoUri
+			curDisplayName = userItem.BasicInfo.DisplayName
+			curLogoUri = userItem.BasicInfo.LogoUri
 		}
 		evList = append(evList, eventItem.ToEvent(eventObj, curDisplayName, curLogoUri))
 	}

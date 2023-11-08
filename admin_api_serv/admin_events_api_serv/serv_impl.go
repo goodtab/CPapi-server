@@ -65,7 +65,7 @@ func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *event
 		}, nil
 	}
 	if req.FilterByMemberUserId {
-		exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+		exist, err = project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 		if err != nil {
 			return nil, err
 		}

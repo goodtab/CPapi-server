@@ -331,7 +331,7 @@ func (apiImpl *ProjectMemberApiImpl) Leave(ctx context.Context, req *project_mem
 			ErrMsg: "项目创建人不能离开项目",
 		}, nil
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, sessionItem.UserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, sessionItem.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -348,7 +348,7 @@ func (apiImpl *ProjectMemberApiImpl) Leave(ctx context.Context, req *project_mem
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.RemoveMember(sessCtx, req.ProjectId, sessionItem.UserId, projectItem.DefaultRoleId)
+		err = api_common.RemoveMember(sessCtx, req.ProjectId, sessionItem.UserId)
 		if err != nil {
 			return nil, err
 		}
@@ -404,7 +404,7 @@ func (apiImpl *ProjectMemberApiImpl) RemoveMember(ctx context.Context, req *proj
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -422,7 +422,7 @@ func (apiImpl *ProjectMemberApiImpl) RemoveMember(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.RemoveMember(sessCtx, req.ProjectId, req.MemberUserId, projectItem.DefaultRoleId)
+		err = api_common.RemoveMember(sessCtx, req.ProjectId, req.MemberUserId)
 		if err != nil {
 			return nil, err
 		}
@@ -475,7 +475,7 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 			return nil, err
 		}
 	} else {
-		memberItemList, err = project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId, true, false)
+		memberItemList, err = project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}
@@ -575,7 +575,7 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 			Member: emptyMember,
 		}, nil
 	}
-	memberItem, err := project_dao.MemberInfoDao.Get(ctx, req.ProjectId, req.MemberUserId, true, false)
+	memberItem, err := project_dao.MemberInfoDao.Get(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return &project_member_api.GetMemberResponse{
 			Code:   project_member_api.GetMemberResponse_CODE_NO_MEMBER,

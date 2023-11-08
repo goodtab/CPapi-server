@@ -42,7 +42,7 @@ func sendNotice(userId string, notice proto.Message) {
 	}
 	tmpMap := map[string]bool{}
 	for _, projectId := range projectIdList {
-		memberItemList, err := project_dao.MemberInfoDao.ListMember(context.Background(), projectId, true, false)
+		memberItemList, err := project_dao.MemberInfoDao.ListMember(context.Background(), projectId)
 		if err != nil {
 			continue
 		}
