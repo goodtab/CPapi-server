@@ -32,11 +32,9 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/http_custom_api"
-	"jihulab.com/linksaas/proto-gen-go/link_aux_api"
 	"jihulab.com/linksaas/proto-gen-go/org_api"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
 	"jihulab.com/linksaas/proto-gen-go/project_api"
-	"jihulab.com/linksaas/proto-gen-go/project_appraise_api"
 	"jihulab.com/linksaas/proto-gen-go/project_board_api"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
 	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
@@ -75,10 +73,8 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/fs_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/http_custom_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/link_aux_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_alarm_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_appraise_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_board_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_cicd_api_serv"
@@ -140,10 +136,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	external_events_api.RegisterExternalEventsApiServer(grpcServer, external_events_api_serv.NewExternalEventsApiImpl(servCfg.WebAddr))
 	project_issue_api.RegisterProjectIssueApiServer(grpcServer, &project_issue_api_serv.ProjectIssueApiImpl{})
 	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
-	project_appraise_api.RegisterProjectAppraiseApiServer(grpcServer, &project_appraise_api_serv.ProjectAppraiseApiImpl{})
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
 	project_entry_api.RegisterProjectEntryApiServer(grpcServer, &project_entry_api_serv.ProjectEntryApiImpl{})
-	link_aux_api.RegisterLinkAuxApiServer(grpcServer, &link_aux_api_serv.LinkAuxApiImpl{})
 	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})

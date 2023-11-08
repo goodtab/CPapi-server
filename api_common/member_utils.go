@@ -3,7 +3,6 @@ package api_common
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/api-server/dao/appraise_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -69,26 +68,6 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 			return err
 		}
 	}
-	//增加互评项目维度记录
-	exist, err = appraise_dao.AppraiseScoreDao.Exist(ctx, projectItem.ProjectId, "", memberUserId)
-	if err != nil {
-		return err
-	}
-	if !exist {
-		err = appraise_dao.AppraiseScoreDao.Insert(ctx, &appraise_dao.AppraiseScoreDbItem{
-			ProjectId:  projectItem.ProjectId,
-			AppraiseId: "",
-			UserId:     memberUserId,
-			MinScore:   99,
-			MaxScore:   0,
-			TotalScore: 0,
-			VoteCount:  0,
-		})
-		if err != nil {
-			return err
-		}
-	}
-
 	return nil
 }
 

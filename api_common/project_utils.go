@@ -188,7 +188,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		PagesFsId:       pagesFsId,
 		BoardFsId:       boardFsId,
 		Setting: project_dao.SettingDbItem{
-			DisableMemberAppraise:   false,
 			DisableExtEvent:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,

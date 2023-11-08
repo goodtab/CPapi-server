@@ -19,7 +19,7 @@ type BasicProjectInfoDbItem struct {
 }
 
 type SettingDbItem struct {
-	DisableMemberAppraise bool `bson:"disableMemberAppraise"`
+	// DisableMemberAppraise bool `bson:"disableMemberAppraise"`
 	// DisableTestCase       bool   `bson:"disableTestCase"`
 	// DisableSprit         bool `bson:"disableSprit"`
 	// DisableServerAgent   bool `bson:"disableServerAgent"`
@@ -111,7 +111,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		BoardFsId:       item.BoardFsId,
 		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
-			DisableMemberAppraise:   item.Setting.DisableMemberAppraise,
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
