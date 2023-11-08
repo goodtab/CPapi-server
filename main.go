@@ -31,6 +31,9 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
 	"jihulab.com/linksaas/proto-gen-go/external_events_api"
 	"jihulab.com/linksaas/proto-gen-go/fs_api"
+	"jihulab.com/linksaas/proto-gen-go/group_api"
+	"jihulab.com/linksaas/proto-gen-go/group_member_api"
+	"jihulab.com/linksaas/proto-gen-go/group_post_api"
 	"jihulab.com/linksaas/proto-gen-go/http_custom_api"
 	"jihulab.com/linksaas/proto-gen-go/org_api"
 	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
@@ -57,6 +60,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_group_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_org_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
@@ -72,6 +76,9 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/external_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/fs_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/group_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/group_member_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/group_post_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/http_custom_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_alarm_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
@@ -101,8 +108,6 @@ import (
 )
 
 var grpcServer *grpc.Server
-var fsRemoteAddr string
-var fsServ *fs_api_serv.FsApiImpl
 
 func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
 	clientOpts := options.Client().ApplyURI(dbUrl).SetConnectTimeout(10 * time.Second)
@@ -157,6 +162,9 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_watch_api.RegisterProjectWatchApiServer(grpcServer, &project_watch_api_serv.ProjectWatchApiImpl{})
 	project_comment_api.RegisterProjectCommentApiServer(grpcServer, &project_comment_api_serv.ProjectCommentApiImpl{})
 	project_board_api.RegisterProjectBoardApiServer(grpcServer, &project_board_api_serv.ProjectBoardApiImpl{})
+	group_api.RegisterGroupApiServer(grpcServer, &group_api_serv.GroupApiImpl{})
+	group_member_api.RegisterGroupMemberApiServer(grpcServer, &group_member_api_serv.GroupMemberApiImpl{})
+	group_post_api.RegisterGroupPostApiServer(grpcServer, &group_post_api_serv.GroupPostApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
@@ -169,6 +177,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
+		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
@@ -232,7 +241,6 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	fsRemoteAddr = servCfg.DataBase.FileStore.RemoteAddr
 
 	//init logger
 	grpcLogger := initLogger(servCfg.Logging.Grpc, zap.WarnLevel)
