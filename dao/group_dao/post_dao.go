@@ -10,10 +10,10 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
-type PostInfoDbItem struct {
+type PostKeyInfoDbItem struct {
 	PostId       string   `bson:"_id"`
 	GroupId      string   `bson:"groupId"`
-	Content      string   `bson:"content"`
+	Title        string   `bson:"title"`
 	TagList      []string `bson:"tagList"`
 	Essence      bool     `bson:"essence"`
 	CommentCount uint32   `bson:"commentCount"`
@@ -23,10 +23,10 @@ type PostInfoDbItem struct {
 	UpdateTime   int64    `bson:"updateTime"`
 }
 
-func (item *PostInfoDbItem) ToPostInfo() *group_post_api.PostInfo {
-	return &group_post_api.PostInfo{
+func (item *PostKeyInfoDbItem) ToPostKeyInfo() *group_post_api.PostKeyInfo {
+	return &group_post_api.PostKeyInfo{
 		PostId:       item.PostId,
-		Content:      item.Content,
+		Title:        item.Title,
 		TagList:      item.TagList,
 		Essence:      item.Essence,
 		CommentCount: item.CommentCount,
@@ -57,7 +57,7 @@ func newPostDao(db *mongo.Database) (*_PostDao, error) {
 	return &_PostDao{mc: mc}, nil
 }
 
-func (db *_PostDao) Insert(ctx context.Context, dbItem *PostInfoDbItem) error {
+func (db *_PostDao) Insert(ctx context.Context, dbItem *PostKeyInfoDbItem) error {
 	_, err := db.mc.InsertOne(ctx, dbItem)
 	return err
 }
@@ -67,8 +67,8 @@ func (db *_PostDao) Exist(ctx context.Context, postId, groupId string) (bool, er
 	return count > 0, err
 }
 
-func (db *_PostDao) Get(ctx context.Context, postId, groupId string) (*PostInfoDbItem, error) {
-	retItem := &PostInfoDbItem{}
+func (db *_PostDao) Get(ctx context.Context, postId, groupId string) (*PostKeyInfoDbItem, error) {
+	retItem := &PostKeyInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": postId, "groupId": groupId}).Decode(retItem)
 	return retItem, err
 }
@@ -90,7 +90,7 @@ func (db *_PostDao) Count(ctx context.Context, groupId string, filterEssence, fi
 	return uint32(count), err
 }
 
-func (db *_PostDao) List(ctx context.Context, groupId string, filterEssence, filterByTag bool, tag string, offset, limit int64) ([]*PostInfoDbItem, error) {
+func (db *_PostDao) List(ctx context.Context, groupId string, filterEssence, filterByTag bool, tag string, offset, limit int64) ([]*PostKeyInfoDbItem, error) {
 	query := bson.M{"groupId": groupId}
 	if filterEssence {
 		query["essence"] = true
@@ -102,14 +102,14 @@ func (db *_PostDao) List(ctx context.Context, groupId string, filterEssence, fil
 	if err != nil {
 		return nil, err
 	}
-	retList := []*PostInfoDbItem{}
+	retList := []*PostKeyInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
 
-func (db *_PostDao) UpdateContent(ctx context.Context, postId, groupId, content, updateUserId string, updateTime int64) error {
+func (db *_PostDao) UpdateTitle(ctx context.Context, postId, groupId, title, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": postId, "groupId": groupId}, bson.M{"$set": bson.M{
-		"content":      content,
+		"title":        title,
 		"updateUserId": updateUserId,
 		"updateTime":   updateTime,
 	}})

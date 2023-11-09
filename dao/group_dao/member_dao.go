@@ -20,6 +20,7 @@ type GroupMemberPermDbItem struct {
 	CanUpdatePost    bool `bson:"canUpdatePost"`
 	CanRemovePost    bool `bson:"canRemovePost"`
 	CanMarkEssence   bool `bson:"canMarkEssence"`
+	CanAddComment    bool `bson:"canAddComment"`
 	CanRemoveComment bool `bson:"canRemoveComment"`
 	CanUpdateComment bool `bson:"canUpdateComment"`
 }
@@ -45,6 +46,7 @@ func (item *GroupMemberInfoDbItem) ToGroupMemberInfo() *group_member_api.GroupMe
 			CanUpdatePost:    item.Perm.CanUpdatePost,
 			CanRemovePost:    item.Perm.CanRemovePost,
 			CanMarkEssence:   item.Perm.CanMarkEssence,
+			CanAddComment:    item.Perm.CanAddComment,
 			CanRemoveComment: item.Perm.CanRemoveComment,
 			CanUpdateComment: item.Perm.CanUpdateComment,
 		},

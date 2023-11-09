@@ -35,18 +35,15 @@ func (apiImpl *GroupMemberApiImpl) Join(ctx context.Context, req *group_member_a
 		}, nil
 	}
 
-	exist, err := group_dao.GroupInfoDao.Exist(ctx, inviteItem.GroupId)
+	groupItem, err := group_dao.GroupInfoDao.Get(ctx, inviteItem.GroupId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &group_member_api.JoinResponse{
 			Code:   group_member_api.JoinResponse_CODE_NO_GROUP,
 			ErrMsg: "兴趣组不存在",
 		}, nil
 	}
 
-	exist, err = group_dao.MemberDao.Exist(ctx, inviteItem.GroupId, sessionItem.UserId)
+	exist, err := group_dao.MemberDao.Exist(ctx, inviteItem.GroupId, sessionItem.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -73,10 +70,11 @@ func (apiImpl *GroupMemberApiImpl) Join(ctx context.Context, req *group_member_a
 				CanListMember:    false,
 				CanRemoveMember:  false,
 				CanUpdateMember:  false,
-				CanAddPost:       true,
+				CanAddPost:       !groupItem.ReadOnlyForNewMember,
 				CanUpdatePost:    false,
 				CanRemovePost:    false,
 				CanMarkEssence:   false,
+				CanAddComment:    !groupItem.ReadOnlyForNewMember,
 				CanRemoveComment: false,
 				CanUpdateComment: false,
 			},
@@ -102,6 +100,90 @@ func (apiImpl *GroupMemberApiImpl) Join(ctx context.Context, req *group_member_a
 		return nil, err
 	}
 	return ret.(*group_member_api.JoinResponse), nil
+}
+
+func (apiImpl *GroupMemberApiImpl) JoinPub(ctx context.Context, req *group_member_api.JoinPubRequest) (*group_member_api.JoinPubResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &group_member_api.JoinPubResponse{
+			Code:   group_member_api.JoinPubResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+
+	exist, err := group_dao.MemberDao.Exist(ctx, req.GroupId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &group_member_api.JoinPubResponse{
+			Code: group_member_api.JoinPubResponse_CODE_OK,
+		}, nil
+	}
+
+	groupItem, err := group_dao.GroupInfoDao.Get(ctx, req.GroupId)
+	if err != nil {
+		return &group_member_api.JoinPubResponse{
+			Code:   group_member_api.JoinPubResponse_CODE_NO_GROUP,
+			ErrMsg: "兴趣组不存在",
+		}, nil
+	}
+
+	if !groupItem.PubGroup {
+		return &group_member_api.JoinPubResponse{
+			Code:   group_member_api.JoinPubResponse_CODE_NOT_ALLOW,
+			ErrMsg: "非公开兴趣组",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = group_dao.MemberDao.Insert(sessCtx, &group_dao.GroupMemberInfoDbItem{
+			MemberUserId: sessionItem.UserId,
+			GroupId:      req.GroupId,
+			Perm: group_dao.GroupMemberPermDbItem{
+				CanInvite:        false,
+				CanListMember:    false,
+				CanRemoveMember:  false,
+				CanUpdateMember:  false,
+				CanAddPost:       !groupItem.ReadOnlyForNewMember,
+				CanUpdatePost:    false,
+				CanRemovePost:    false,
+				CanMarkEssence:   false,
+				CanAddComment:    !groupItem.ReadOnlyForNewMember,
+				CanRemoveComment: false,
+				CanUpdateComment: false,
+			},
+			JoinTime:     nowTime,
+			LastViewTime: nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+		count, err := group_dao.MemberDao.CountByGroup(sessCtx, req.GroupId)
+		if err != nil {
+			return nil, err
+		}
+		err = group_dao.GroupInfoDao.UpdateMemberCount(sessCtx, req.GroupId, count)
+		if err != nil {
+			return nil, err
+		}
+		return &group_member_api.JoinPubResponse{
+			Code: group_member_api.JoinPubResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*group_member_api.JoinPubResponse), nil
+
 }
 
 func (apiImpl *GroupMemberApiImpl) Leave(ctx context.Context, req *group_member_api.LeaveRequest) (*group_member_api.LeaveResponse, error) {
@@ -377,6 +459,7 @@ func (apiImpl *GroupMemberApiImpl) UpdateMember(ctx context.Context, req *group_
 			CanUpdatePost:    req.Perm.CanUpdatePost,
 			CanRemovePost:    req.Perm.CanRemovePost,
 			CanMarkEssence:   req.Perm.CanMarkEssence,
+			CanAddComment:    req.Perm.CanAddComment,
 			CanRemoveComment: req.Perm.CanRemoveComment,
 			CanUpdateComment: req.Perm.CanUpdateComment,
 		})

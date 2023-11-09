@@ -13,32 +13,36 @@ import (
 )
 
 type GroupInfoDbItem struct {
-	GroupId      string `bson:"_id"`
-	GroupName    string `bson:"groupName"`
-	IconFileId   string `bson:"iconFileId"`
-	GroupDesc    string `bson:"groupDesc"`
-	PubGroup     bool   `bson:"pubGroup"`
-	MemberCount  uint32 `bson:"memberCount"`
-	PostCount    uint32 `bson:"postCount"`
-	OwnerUserId  string `bson:"ownerUserId"`
-	CreateTime   int64  `bson:"createTime"`
-	UpdateTime   int64  `bson:"updateTime"`
-	LastPostTime int64  `bson:"lastPostTime"`
+	GroupId              string `bson:"_id"`
+	GroupName            string `bson:"groupName"`
+	IconFileId           string `bson:"iconFileId"`
+	GroupDesc            string `bson:"groupDesc"`
+	PubGroup             bool   `bson:"pubGroup"`
+	FsId                 string `bson:"fsId"`
+	ReadOnlyForNewMember bool   `bson:"readOnlyForNewMember"`
+	MemberCount          uint32 `bson:"memberCount"`
+	PostCount            uint32 `bson:"postCount"`
+	OwnerUserId          string `bson:"ownerUserId"`
+	CreateTime           int64  `bson:"createTime"`
+	UpdateTime           int64  `bson:"updateTime"`
+	LastPostTime         int64  `bson:"lastPostTime"`
 }
 
 func (item *GroupInfoDbItem) ToGroupInfo() *group_api.GroupInfo {
 	return &group_api.GroupInfo{
-		GroupId:      item.GroupId,
-		GroupName:    item.GroupName,
-		IconFileId:   item.IconFileId,
-		GroupDesc:    item.GroupDesc,
-		PubGroup:     item.PubGroup,
-		MemberCount:  item.MemberCount,
-		PostCount:    item.PostCount,
-		OwnerUserId:  item.OwnerUserId,
-		CreateTime:   item.CreateTime,
-		UpdateTime:   item.UpdateTime,
-		LastPostTime: item.LastPostTime,
+		GroupId:              item.GroupId,
+		GroupName:            item.GroupName,
+		IconFileId:           item.IconFileId,
+		GroupDesc:            item.GroupDesc,
+		PubGroup:             item.PubGroup,
+		FsId:                 item.FsId,
+		ReadOnlyForNewMember: item.ReadOnlyForNewMember,
+		MemberCount:          item.MemberCount,
+		PostCount:            item.PostCount,
+		OwnerUserId:          item.OwnerUserId,
+		CreateTime:           item.CreateTime,
+		UpdateTime:           item.UpdateTime,
+		LastPostTime:         item.LastPostTime,
 	}
 }
 
@@ -128,12 +132,13 @@ func (db *_GroupInfoDao) UpdateOwner(ctx context.Context, groupId, ownerUserId s
 	return err
 }
 
-func (db *_GroupInfoDao) UpdateInfo(ctx context.Context, groupId, groupName, iconFileId, groupDesc string, updateTime int64) error {
+func (db *_GroupInfoDao) UpdateInfo(ctx context.Context, groupId, groupName, iconFileId, groupDesc string, readOnlyForNewMember bool, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": groupId}, bson.M{"$set": bson.M{
-		"groupName":  groupName,
-		"iconFileId": iconFileId,
-		"groupDesc":  groupDesc,
-		"updateTime": updateTime,
+		"groupName":            groupName,
+		"iconFileId":           iconFileId,
+		"groupDesc":            groupDesc,
+		"readOnlyForNewMember": readOnlyForNewMember,
+		"updateTime":           updateTime,
 	}})
 	return err
 }

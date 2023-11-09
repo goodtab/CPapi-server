@@ -7,6 +7,7 @@ var GroupInfoDao *_GroupInfoDao
 var MemberDao *_MemberDao
 var PostDao *_PostDao
 var CommentDao *_CommentDao
+var PostContentDao *_PostContentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	InviteDao, err = newInviteDao(mgoDb)
@@ -26,6 +27,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	CommentDao, err = newCommentDao(mgoDb)
+	if err != nil {
+		return
+	}
+	PostContentDao, err = newPostContentDao(mgoDb)
 	if err != nil {
 		return
 	}

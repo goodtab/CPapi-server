@@ -6,8 +6,10 @@ import (
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
+	"jihulab.com/linksaas/proto-gen-go/fs_api"
 	"jihulab.com/linksaas/proto-gen-go/group_api"
 	"jihulab.com/linksaas/server/api-server/dao"
+	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 	"jihulab.com/linksaas/server/api-server/dao/group_dao"
 	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
@@ -25,6 +27,7 @@ func (apiImpl *GroupApiImpl) Create(ctx context.Context, req *group_api.CreateRe
 		}, nil
 	}
 
+	fsId := uuid.NewString()
 	groupId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -35,18 +38,29 @@ func (apiImpl *GroupApiImpl) Create(ctx context.Context, req *group_api.CreateRe
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+			FsId:      fsId,
+			OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GROUP),
+			OwnerId:   groupId,
+			Status:    fs_dao.FsStatusDbItem{},
+		})
+		if err != nil {
+			return nil, err
+		}
 		err = group_dao.GroupInfoDao.Insert(sessCtx, &group_dao.GroupInfoDbItem{
-			GroupId:      groupId,
-			GroupName:    req.GroupName,
-			IconFileId:   "",
-			GroupDesc:    req.GroupDesc,
-			PubGroup:     false,
-			MemberCount:  1,
-			PostCount:    0,
-			OwnerUserId:  sessionItem.UserId,
-			CreateTime:   nowTime,
-			UpdateTime:   nowTime,
-			LastPostTime: 0,
+			GroupId:              groupId,
+			GroupName:            req.GroupName,
+			IconFileId:           "",
+			GroupDesc:            req.GroupDesc,
+			PubGroup:             false,
+			FsId:                 fsId,
+			ReadOnlyForNewMember: req.ReadOnlyForNewMember,
+			MemberCount:          1,
+			PostCount:            0,
+			OwnerUserId:          sessionItem.UserId,
+			CreateTime:           nowTime,
+			UpdateTime:           nowTime,
+			LastPostTime:         0,
 		})
 		if err != nil {
 			return nil, err
@@ -63,6 +77,7 @@ func (apiImpl *GroupApiImpl) Create(ctx context.Context, req *group_api.CreateRe
 				CanUpdatePost:    true,
 				CanRemovePost:    true,
 				CanMarkEssence:   true,
+				CanAddComment:    true,
 				CanRemoveComment: true,
 				CanUpdateComment: true,
 			},
@@ -220,7 +235,7 @@ func (apiImpl *GroupApiImpl) Update(ctx context.Context, req *group_api.UpdateRe
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = group_dao.GroupInfoDao.UpdateInfo(sessCtx, req.GroupId, req.GroupName, req.IconFileId, req.GroupDesc, nowTime)
+		err = group_dao.GroupInfoDao.UpdateInfo(sessCtx, req.GroupId, req.GroupName, req.IconFileId, req.GroupDesc, req.ReadOnlyForNewMember, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -332,6 +347,7 @@ func (apiImpl *GroupApiImpl) ChangeOwner(ctx context.Context, req *group_api.Cha
 			CanUpdatePost:    true,
 			CanRemovePost:    true,
 			CanMarkEssence:   true,
+			CanAddComment:    true,
 			CanRemoveComment: true,
 			CanUpdateComment: true,
 		})

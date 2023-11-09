@@ -61,6 +61,11 @@ func (db *_CommentDao) Remove(ctx context.Context, commentId, postId string) err
 	return err
 }
 
+func (db *_CommentDao) RemoveByPost(ctx context.Context, postId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"postId": postId})
+	return err
+}
+
 func (db *_CommentDao) Get(ctx context.Context, commentId, postId string) (*CommentInfoDbItem, error) {
 	retItem := &CommentInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": commentId, "postId": postId}).Decode(retItem)
