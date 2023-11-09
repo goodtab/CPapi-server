@@ -45,13 +45,6 @@ type MenuConfig struct {
 	SetWeight bool `yaml:"setWeight"`
 }
 
-type AdConfig struct {
-	Read      bool `yaml:"read"`
-	Add       bool `yaml:"add"`
-	Remove    bool `yaml:"remove"`
-	SetWeight bool `yaml:"setWeight"`
-}
-
 type AppStoreConfig struct {
 	Read          bool `yaml:"read"`
 	AddCate       bool `yaml:"addCate"`
@@ -86,16 +79,21 @@ type PubSearchPermConfig struct {
 	RemoveSite bool `yaml:"removeSite"`
 }
 
+type GroupConfig struct {
+	Read        bool `yaml:"read"`
+	UpdateGroup bool `yaml:"updateGroup"`
+}
+
 type AdminPermConfig struct {
 	Org            OrgPermConfig        `yaml:"org"`
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
 	ProjectMember  ProjectMemberConfig  `yaml:"projectMember"`
 	Menu           MenuConfig           `yaml:"menu"`
-	Ad             AdConfig             `yaml:"ad"`
 	AppStore       AppStoreConfig       `yaml:"appstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
+	Group          GroupConfig          `yaml:"group"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -133,12 +131,6 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			Remove:    perm.Menu.Remove,
 			SetWeight: perm.Menu.SetWeight,
 		},
-		AdPerm: &admin_auth_api.AdPerm{
-			Read:      perm.Ad.Read,
-			Add:       perm.Ad.Add,
-			Remove:    perm.Ad.Remove,
-			SetWeight: perm.Ad.SetWeight,
-		},
 		AppStorePerm: &admin_auth_api.AppStorePerm{
 			Read:          perm.AppStore.Read,
 			AddCate:       perm.AppStore.AddCate,
@@ -169,6 +161,10 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			AddSite:    perm.PubSearch.AddSite,
 			UpdateSite: perm.PubSearch.UpdateSite,
 			RemoveSite: perm.PubSearch.RemoveSite,
+		},
+		GroupPerm: &admin_auth_api.GroupPerm{
+			Read:        perm.Group.Read,
+			UpdateGroup: perm.Group.UpdateGroup,
 		},
 	}
 }

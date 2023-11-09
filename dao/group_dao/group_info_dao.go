@@ -132,6 +132,11 @@ func (db *_GroupInfoDao) UpdateOwner(ctx context.Context, groupId, ownerUserId s
 	return err
 }
 
+func (db *_GroupInfoDao) UpdatePub(ctx context.Context, groupId string, pubGroup bool) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": groupId}, bson.M{"$set": bson.M{"pubGroup": pubGroup}})
+	return err
+}
+
 func (db *_GroupInfoDao) UpdateInfo(ctx context.Context, groupId, groupName, iconFileId, groupDesc string, readOnlyForNewMember bool, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": groupId}, bson.M{"$set": bson.M{
 		"groupName":            groupName,

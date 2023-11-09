@@ -29,11 +29,6 @@
       add: true
       remove: true
       setWeight: true
-    ad:
-      read: true
-      add: true
-      remove: true
-      setWeight: true
     appstore:
       read: true
       addCate: true
@@ -62,3 +57,6 @@
       addSite: true
       updateSite: true
       removeSite: true
+    group:
+      read: true
+      updateGroup: true

@@ -83,6 +83,10 @@ func (apiImpl *GroupPostApiImpl) AddPost(ctx context.Context, req *group_post_ap
 		if err != nil {
 			return nil, err
 		}
+		err = group_dao.GroupInfoDao.UpdateLastPostTime(sessCtx, req.GroupId, nowTime)
+		if err != nil {
+			return nil, err
+		}
 		return &group_post_api.AddPostResponse{
 			Code:   group_post_api.AddPostResponse_CODE_OK,
 			PostId: postId,
@@ -365,7 +369,7 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 			PostKeyList: emptyList,
 		}, nil
 	}
-	_, _, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
 	if err == utils.ErrNoGroup {
 		return &group_post_api.ListPostKeyResponse{
 			Code:        group_post_api.ListPostKeyResponse_CODE_NO_GROUP,
@@ -389,6 +393,14 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 	postKeyItemList, err := group_dao.PostDao.List(ctx, req.GroupId, req.FilterEssence, req.FilterByTag, req.Tag, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
+	}
+
+	//更新访问时间
+	if groupItem.LastPostTime > memberItem.LastViewTime {
+		err = group_dao.MemberDao.UpdateLastViewTime(ctx, req.GroupId, sessionItem.UserId, time.Now().UnixNano()/1e6)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	//补全用户信息
