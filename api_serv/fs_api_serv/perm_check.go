@@ -9,6 +9,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+	"jihulab.com/linksaas/server/api-server/dao/group_dao"
 	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_dao"
@@ -29,6 +30,8 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 		return fpc.checkUserRead(ctx, userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
 		return true, nil
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GROUP) {
+		return group_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -111,6 +114,8 @@ func (fpc *_FsPermCheck) CheckAllowWrite(ctx context.Context, userId string, fsI
 		return project_dao.MemberInfoDao.Exist(ctx, fsItem.OwnerId, userId)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return userId == fsItem.OwnerId, nil
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GROUP) {
+		return group_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -131,6 +136,8 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 			return userId == fsItem.OwnerId, nil
 		}
 		return fpc.checkAllowUserSetOwner(ctx, userId, fsItem.OwnerId, ownerType, ownerId)
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GROUP) {
+		return group_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -181,6 +188,8 @@ func (fpc *_FsPermCheck) CheckAllowStatFs(ctx context.Context, userId string, fs
 		return project_dao.MemberInfoDao.Exist(ctx, fsItem.OwnerId, userId)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return userId == fsItem.OwnerId, nil
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GROUP) {
+		return group_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
