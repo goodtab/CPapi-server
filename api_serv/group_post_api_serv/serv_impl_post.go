@@ -75,7 +75,7 @@ func (apiImpl *GroupPostApiImpl) AddPost(ctx context.Context, req *group_post_ap
 		if err != nil {
 			return nil, err
 		}
-		count, err := group_dao.PostDao.Count(sessCtx, req.GroupId, false, false, "")
+		count, err := group_dao.PostDao.Count(sessCtx, req.GroupId, &group_post_api.ListPostParam{})
 		if err != nil {
 			return nil, err
 		}
@@ -340,7 +340,7 @@ func (apiImpl *GroupPostApiImpl) RemovePost(ctx context.Context, req *group_post
 		if err != nil {
 			return nil, err
 		}
-		count, err := group_dao.PostDao.Count(sessCtx, req.GroupId, false, false, "")
+		count, err := group_dao.PostDao.Count(sessCtx, req.GroupId, &group_post_api.ListPostParam{})
 		if err != nil {
 			return nil, err
 		}
@@ -386,11 +386,11 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 		return nil, err
 	}
 
-	count, err := group_dao.PostDao.Count(ctx, req.GroupId, req.FilterEssence, req.FilterByTag, req.Tag)
+	count, err := group_dao.PostDao.Count(ctx, req.GroupId, req.ListParam)
 	if err != nil {
 		return nil, err
 	}
-	postKeyItemList, err := group_dao.PostDao.List(ctx, req.GroupId, req.FilterEssence, req.FilterByTag, req.Tag, int64(req.Offset), int64(req.Limit))
+	postKeyItemList, err := group_dao.PostDao.List(ctx, req.GroupId, req.ListParam, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -432,6 +432,32 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 			postKey.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			postKey.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
+		canUpdatePost := false
+		canRemovePost := false
+		canMarkEssence := false
+		canAddComment := false
+		if sessionItem.UserId == groupItem.OwnerUserId {
+			canUpdatePost = true
+			canRemovePost = true
+			canMarkEssence = true
+			canAddComment = true
+		} else if sessionItem.UserId == postKey.CreateUserId {
+			canUpdatePost = true
+			canRemovePost = true
+			canMarkEssence = memberItem.Perm.CanMarkEssence
+			canAddComment = memberItem.Perm.CanAddComment
+		} else {
+			canUpdatePost = memberItem.Perm.CanUpdatePost
+			canRemovePost = memberItem.Perm.CanRemovePost
+			canMarkEssence = memberItem.Perm.CanMarkEssence
+			canAddComment = memberItem.Perm.CanAddComment
+		}
+		postKey.UserPerm = &group_post_api.UserPostPerm{
+			CanUpdatePost:  canUpdatePost,
+			CanRemovePost:  canRemovePost,
+			CanMarkEssence: canMarkEssence,
+			CanAddComment:  canAddComment,
+		}
 		postKeyList = append(postKeyList, postKey)
 	}
 
@@ -444,7 +470,8 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 
 func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_api.GetPostRequest) (*group_post_api.GetPostResponse, error) {
 	emptyPostKey := &group_post_api.PostKeyInfo{
-		TagList: []string{},
+		TagList:  []string{},
+		UserPerm: &group_post_api.UserPostPerm{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -455,7 +482,7 @@ func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_ap
 			PostKey: emptyPostKey,
 		}, nil
 	}
-	_, _, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
 	if err == utils.ErrNoGroup {
 		return &group_post_api.GetPostResponse{
 			Code:    group_post_api.GetPostResponse_CODE_NO_GROUP,
@@ -510,6 +537,34 @@ func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_ap
 	if ok {
 		postKey.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		postKey.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+
+	canUpdatePost := false
+	canRemovePost := false
+	canMarkEssence := false
+	canAddComment := false
+	if sessionItem.UserId == groupItem.OwnerUserId {
+		canUpdatePost = true
+		canRemovePost = true
+		canMarkEssence = true
+		canAddComment = true
+	} else if sessionItem.UserId == postKey.CreateUserId {
+		canUpdatePost = true
+		canRemovePost = true
+		canMarkEssence = memberItem.Perm.CanMarkEssence
+		canAddComment = memberItem.Perm.CanAddComment
+	} else {
+		canUpdatePost = memberItem.Perm.CanUpdatePost
+		canRemovePost = memberItem.Perm.CanRemovePost
+		canMarkEssence = memberItem.Perm.CanMarkEssence
+		canAddComment = memberItem.Perm.CanAddComment
+	}
+
+	postKey.UserPerm = &group_post_api.UserPostPerm{
+		CanUpdatePost:  canUpdatePost,
+		CanRemovePost:  canRemovePost,
+		CanMarkEssence: canMarkEssence,
+		CanAddComment:  canAddComment,
 	}
 
 	return &group_post_api.GetPostResponse{

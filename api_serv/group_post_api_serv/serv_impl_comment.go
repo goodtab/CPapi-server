@@ -106,7 +106,7 @@ func (apiImpl *GroupPostApiImpl) ListComment(ctx context.Context, req *group_pos
 			CommentList: emptyList,
 		}, nil
 	}
-	_, _, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
 	if err == utils.ErrNoGroup {
 		return &group_post_api.ListCommentResponse{
 			Code:        group_post_api.ListCommentResponse_CODE_NO_GROUP,
@@ -171,6 +171,10 @@ func (apiImpl *GroupPostApiImpl) ListComment(ctx context.Context, req *group_pos
 		if ok {
 			comment.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			comment.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		comment.UserPerm = &group_post_api.UserCommentPerm{
+			CanRemoveComment: groupItem.OwnerUserId == sessionItem.UserId || memberItem.Perm.CanRemoveComment || commentItem.CreateUserId == sessionItem.UserId,
+			CanUpdateComment: groupItem.OwnerUserId == sessionItem.UserId || memberItem.Perm.CanUpdateComment || commentItem.CreateUserId == sessionItem.UserId,
 		}
 		commentList = append(commentList, comment)
 	}

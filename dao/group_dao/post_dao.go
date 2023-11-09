@@ -2,8 +2,10 @@ package group_dao
 
 import (
 	"context"
+	"regexp"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"jihulab.com/linksaas/proto-gen-go/group_post_api"
@@ -78,25 +80,38 @@ func (db *_PostDao) Remove(ctx context.Context, postId, groupId string) error {
 	return err
 }
 
-func (db *_PostDao) Count(ctx context.Context, groupId string, filterEssence, filterByTag bool, tag string) (uint32, error) {
+func (db *_PostDao) Count(ctx context.Context, groupId string, listParam *group_post_api.ListPostParam) (uint32, error) {
 	query := bson.M{"groupId": groupId}
-	if filterEssence {
+	if listParam.FilterEssence {
 		query["essence"] = true
 	}
-	if filterByTag {
-		query["tagList"] = tag
+	if listParam.FilterByTag {
+		query["tagList"] = listParam.Tag
 	}
+	if listParam.FilterByKeyword {
+		query["title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(listParam.Keyword),
+			Options: "i",
+		}
+	}
+
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_PostDao) List(ctx context.Context, groupId string, filterEssence, filterByTag bool, tag string, offset, limit int64) ([]*PostKeyInfoDbItem, error) {
+func (db *_PostDao) List(ctx context.Context, groupId string, listParam *group_post_api.ListPostParam, offset, limit int64) ([]*PostKeyInfoDbItem, error) {
 	query := bson.M{"groupId": groupId}
-	if filterEssence {
+	if listParam.FilterEssence {
 		query["essence"] = true
 	}
-	if filterByTag {
-		query["tagList"] = tag
+	if listParam.FilterByTag {
+		query["tagList"] = listParam.Tag
+	}
+	if listParam.FilterByKeyword {
+		query["title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(listParam.Keyword),
+			Options: "i",
+		}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
 	if err != nil {

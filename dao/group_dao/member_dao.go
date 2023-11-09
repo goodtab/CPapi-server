@@ -101,8 +101,19 @@ func (db *_MemberDao) CountByGroup(ctx context.Context, groupId string) (uint32,
 	count, err := db.mc.CountDocuments(ctx, bson.M{"groupId": groupId})
 	return uint32(count), err
 }
+
 func (db *_MemberDao) ListByGroup(ctx context.Context, groupId string, offset, limit int64) ([]*GroupMemberInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"groupId": groupId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"joinTime": 1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*GroupMemberInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_MemberDao) ListByGroupAndMember(ctx context.Context, groupIdList []string, memberUserId string) ([]*GroupMemberInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"groupId": bson.M{"$in": groupIdList}, "memberUserId": memberUserId})
 	if err != nil {
 		return nil, err
 	}

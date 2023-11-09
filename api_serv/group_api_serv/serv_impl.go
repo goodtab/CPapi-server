@@ -132,6 +132,16 @@ func (apiImpl *GroupApiImpl) ListMy(ctx context.Context, req *group_api.ListMyRe
 		userItemMap[userItem.UserId] = userItem
 	}
 
+	//列出成员信息
+	memberItemList, err := group_dao.MemberDao.ListByGroupAndMember(ctx, groupIdList, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	memberItemMap := map[string]*group_dao.GroupMemberInfoDbItem{}
+	for _, memberItem := range memberItemList {
+		memberItemMap[memberItem.GroupId] = memberItem
+	}
+
 	//生成结果
 	groupList := []*group_api.GroupInfo{}
 	for _, groupItem := range groupItemList {
@@ -140,6 +150,40 @@ func (apiImpl *GroupApiImpl) ListMy(ctx context.Context, req *group_api.ListMyRe
 		if ok {
 			group.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
+		}
+		canInvite := false
+		canListMember := false
+		canRemoveMember := false
+		canUpdateMember := false
+		canAddPost := false
+		canUpdateGroup := false
+		canRemoveGroup := false
+		if groupItem.OwnerUserId == sessionItem.UserId {
+			canInvite = false
+			canListMember = false
+			canRemoveMember = false
+			canUpdateMember = false
+			canAddPost = false
+			canUpdateGroup = false
+			canRemoveGroup = false
+		} else {
+			memberItem, ok := memberItemMap[groupItem.GroupId]
+			if ok {
+				canInvite = memberItem.Perm.CanInvite
+				canListMember = memberItem.Perm.CanListMember
+				canRemoveMember = memberItem.Perm.CanRemoveMember
+				canUpdateMember = memberItem.Perm.CanUpdateMember
+				canAddPost = memberItem.Perm.CanAddPost
+			}
+		}
+		group.UserPerm = &group_api.UserPerm{
+			CanInvite:       canInvite,
+			CanListMember:   canListMember,
+			CanRemoveMember: canRemoveMember,
+			CanUpdateMember: canUpdateMember,
+			CanAddPost:      canAddPost,
+			CanUpdateGroup:  canUpdateGroup,
+			CanRemoveGroup:  canRemoveGroup,
 		}
 		groupList = append(groupList, group)
 	}
@@ -153,7 +197,7 @@ func (apiImpl *GroupApiImpl) ListMy(ctx context.Context, req *group_api.ListMyRe
 func (apiImpl *GroupApiImpl) ListPub(ctx context.Context, req *group_api.ListPubRequest) (*group_api.ListPubResponse, error) {
 	emptyList := []*group_api.GroupInfo{}
 
-	_, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &group_api.ListPubResponse{
 			Code:      group_api.ListPubResponse_CODE_WRONG_SESSION,
@@ -184,6 +228,20 @@ func (apiImpl *GroupApiImpl) ListPub(ctx context.Context, req *group_api.ListPub
 		userItemMap[userItem.UserId] = userItem
 	}
 
+	//列出成员信息
+	groupIdList := []string{}
+	for _, groupItem := range groupItemList {
+		groupIdList = append(groupIdList, groupItem.GroupId)
+	}
+	memberItemList, err := group_dao.MemberDao.ListByGroupAndMember(ctx, groupIdList, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	memberItemMap := map[string]*group_dao.GroupMemberInfoDbItem{}
+	for _, memberItem := range memberItemList {
+		memberItemMap[memberItem.GroupId] = memberItem
+	}
+
 	//生成结果
 	groupList := []*group_api.GroupInfo{}
 	for _, groupItem := range groupItemList {
@@ -192,6 +250,40 @@ func (apiImpl *GroupApiImpl) ListPub(ctx context.Context, req *group_api.ListPub
 		if ok {
 			group.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
+		}
+		canInvite := false
+		canListMember := false
+		canRemoveMember := false
+		canUpdateMember := false
+		canAddPost := false
+		canUpdateGroup := false
+		canRemoveGroup := false
+		if groupItem.OwnerUserId == sessionItem.UserId {
+			canInvite = false
+			canListMember = false
+			canRemoveMember = false
+			canUpdateMember = false
+			canAddPost = false
+			canUpdateGroup = false
+			canRemoveGroup = false
+		} else {
+			memberItem, ok := memberItemMap[groupItem.GroupId]
+			if ok {
+				canInvite = memberItem.Perm.CanInvite
+				canListMember = memberItem.Perm.CanListMember
+				canRemoveMember = memberItem.Perm.CanRemoveMember
+				canUpdateMember = memberItem.Perm.CanUpdateMember
+				canAddPost = memberItem.Perm.CanAddPost
+			}
+		}
+		group.UserPerm = &group_api.UserPerm{
+			CanInvite:       canInvite,
+			CanListMember:   canListMember,
+			CanRemoveMember: canRemoveMember,
+			CanUpdateMember: canUpdateMember,
+			CanAddPost:      canAddPost,
+			CanUpdateGroup:  canUpdateGroup,
+			CanRemoveGroup:  canRemoveGroup,
 		}
 		groupList = append(groupList, group)
 	}
