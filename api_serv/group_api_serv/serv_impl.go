@@ -154,7 +154,7 @@ func (apiImpl *GroupApiImpl) ListMy(ctx context.Context, req *group_api.ListMyRe
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
 
-		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[sessionItem.UserId])
+		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[groupItem.GroupId])
 		groupList = append(groupList, group)
 	}
 
@@ -242,7 +242,7 @@ func (apiImpl *GroupApiImpl) ListPub(ctx context.Context, req *group_api.ListPub
 			group.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
-		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[sessionItem.UserId])
+		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[groupItem.GroupId])
 		groupList = append(groupList, group)
 	}
 
