@@ -186,6 +186,90 @@ func (apiImpl *GroupPostApiImpl) ListComment(ctx context.Context, req *group_pos
 	}, nil
 }
 
+func (apiImpl *GroupPostApiImpl) GetComment(ctx context.Context, req *group_post_api.GetCommentRequest) (*group_post_api.GetCommentResponse, error) {
+	emptyComment := &group_post_api.CommentInfo{
+		UserPerm: &group_post_api.UserCommentPerm{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &group_post_api.GetCommentResponse{
+			Code:    group_post_api.GetCommentResponse_CODE_WRONG_SESSION,
+			ErrMsg:  "会话不存在",
+			Comment: emptyComment,
+		}, nil
+	}
+	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	if err == utils.ErrNoGroup {
+		return &group_post_api.GetCommentResponse{
+			Code:    group_post_api.GetCommentResponse_CODE_NO_GROUP,
+			ErrMsg:  "兴趣组不存在",
+			Comment: emptyComment,
+		}, nil
+	} else if err == utils.ErrNoGroupMember {
+		return &group_post_api.GetCommentResponse{
+			Code:    group_post_api.GetCommentResponse_CODE_NO_PERMISSION,
+			ErrMsg:  "没有权限",
+			Comment: emptyComment,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := group_dao.PostDao.Exist(ctx, req.PostId, req.GroupId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &group_post_api.GetCommentResponse{
+			Code:    group_post_api.GetCommentResponse_CODE_NO_POST,
+			ErrMsg:  "帖子不存在",
+			Comment: emptyComment,
+		}, nil
+	}
+
+	commentItem, err := group_dao.CommentDao.Get(ctx, req.CommentId, req.PostId)
+	if err != nil {
+		return &group_post_api.GetCommentResponse{
+			Code:    group_post_api.GetCommentResponse_CODE_NO_COMMENT,
+			ErrMsg:  "评论不存在",
+			Comment: emptyComment,
+		}, nil
+	}
+
+	//补充成员信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{commentItem.CreateUserId, commentItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	comment := commentItem.ToCommentInfo()
+	createUser, ok := userItemMap[commentItem.CreateUserId]
+	if ok {
+		comment.CreateDisplayName = createUser.BasicInfo.DisplayName
+		comment.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[commentItem.UpdateUserId]
+	if ok {
+		comment.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		comment.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+	comment.UserPerm = &group_post_api.UserCommentPerm{
+		CanRemoveComment: groupItem.OwnerUserId == sessionItem.UserId || memberItem.Perm.CanRemoveComment || commentItem.CreateUserId == sessionItem.UserId,
+		CanUpdateComment: groupItem.OwnerUserId == sessionItem.UserId || memberItem.Perm.CanUpdateComment || commentItem.CreateUserId == sessionItem.UserId,
+	}
+
+	return &group_post_api.GetCommentResponse{
+		Code:    group_post_api.GetCommentResponse_CODE_OK,
+		Comment: comment,
+	}, nil
+}
+
 func (apiImpl *GroupPostApiImpl) UpdateComment(ctx context.Context, req *group_post_api.UpdateCommentRequest) (*group_post_api.UpdateCommentResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
