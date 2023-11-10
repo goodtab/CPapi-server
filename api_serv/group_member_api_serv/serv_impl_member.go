@@ -395,6 +395,72 @@ func (apiImpl *GroupMemberApiImpl) ListMember(ctx context.Context, req *group_me
 	}, nil
 }
 
+func (apiImpl *GroupMemberApiImpl) GetMember(ctx context.Context, req *group_member_api.GetMemberRequest) (*group_member_api.GetMemberResponse, error) {
+	emptyMember := &group_member_api.GroupMemberInfo{
+		Perm: &group_member_api.GroupMemberPerm{},
+	}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &group_member_api.GetMemberResponse{
+			Code:   group_member_api.GetMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Member: emptyMember,
+		}, nil
+	}
+
+	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	if err == utils.ErrNoGroup {
+		return &group_member_api.GetMemberResponse{
+			Code:   group_member_api.GetMemberResponse_CODE_NO_GROUP,
+			ErrMsg: "兴趣组不存在",
+			Member: emptyMember,
+		}, nil
+	} else if err == utils.ErrNoGroupMember {
+		return &group_member_api.GetMemberResponse{
+			Code:   group_member_api.GetMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Member: emptyMember,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if !(groupItem.OwnerUserId == sessionItem.UserId || memberItem.Perm.CanListMember) {
+		return &group_member_api.GetMemberResponse{
+			Code:   group_member_api.GetMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Member: emptyMember,
+		}, nil
+	}
+
+	targetMemberItem, err := group_dao.MemberDao.Get(ctx, req.GroupId, req.MemberUserId)
+	if err != nil {
+		return &group_member_api.GetMemberResponse{
+			Code:   group_member_api.GetMemberResponse_CODE_NO_MEMBER,
+			ErrMsg: "目标成员不存在",
+			Member: emptyMember,
+		}, nil
+	}
+
+	//补充成员信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
+
+	//生成结果
+	member := targetMemberItem.ToGroupMemberInfo()
+	if len(userItemList) > 0 {
+		member.MemberDisplayName = userItemList[0].BasicInfo.DisplayName
+		member.MemberLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+
+	return &group_member_api.GetMemberResponse{
+		Code:   group_member_api.GetMemberResponse_CODE_OK,
+		Member: member,
+	}, nil
+}
+
 func (apiImpl *GroupMemberApiImpl) UpdateMember(ctx context.Context, req *group_member_api.UpdateMemberRequest) (*group_member_api.UpdateMemberResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
