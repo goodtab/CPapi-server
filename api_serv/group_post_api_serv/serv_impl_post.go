@@ -468,7 +468,7 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 	}, nil
 }
 
-func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_api.GetPostRequest) (*group_post_api.GetPostResponse, error) {
+func (apiImpl *GroupPostApiImpl) GetPostKey(ctx context.Context, req *group_post_api.GetPostKeyRequest) (*group_post_api.GetPostKeyResponse, error) {
 	emptyPostKey := &group_post_api.PostKeyInfo{
 		TagList:  []string{},
 		UserPerm: &group_post_api.UserPostPerm{},
@@ -476,22 +476,22 @@ func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_ap
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &group_post_api.GetPostResponse{
-			Code:    group_post_api.GetPostResponse_CODE_WRONG_SESSION,
+		return &group_post_api.GetPostKeyResponse{
+			Code:    group_post_api.GetPostKeyResponse_CODE_WRONG_SESSION,
 			ErrMsg:  "会话不存在",
 			PostKey: emptyPostKey,
 		}, nil
 	}
 	groupItem, memberItem, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
 	if err == utils.ErrNoGroup {
-		return &group_post_api.GetPostResponse{
-			Code:    group_post_api.GetPostResponse_CODE_NO_GROUP,
+		return &group_post_api.GetPostKeyResponse{
+			Code:    group_post_api.GetPostKeyResponse_CODE_NO_GROUP,
 			ErrMsg:  "兴趣组不存在",
 			PostKey: emptyPostKey,
 		}, nil
 	} else if err == utils.ErrNoGroupMember {
-		return &group_post_api.GetPostResponse{
-			Code:    group_post_api.GetPostResponse_CODE_NO_PERMISSION,
+		return &group_post_api.GetPostKeyResponse{
+			Code:    group_post_api.GetPostKeyResponse_CODE_NO_PERMISSION,
 			ErrMsg:  "没有权限",
 			PostKey: emptyPostKey,
 		}, nil
@@ -501,20 +501,13 @@ func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_ap
 
 	postKeyItem, err := group_dao.PostDao.Get(ctx, req.PostId, req.GroupId)
 	if err != nil {
-		return &group_post_api.GetPostResponse{
-			Code:    group_post_api.GetPostResponse_CODE_NO_POST,
+		return &group_post_api.GetPostKeyResponse{
+			Code:    group_post_api.GetPostKeyResponse_CODE_NO_POST,
 			ErrMsg:  "帖子不存在",
 			PostKey: emptyPostKey,
 		}, nil
 	}
-	contentItem, err := group_dao.PostContentDao.Get(ctx, req.PostId)
-	if err != nil {
-		return &group_post_api.GetPostResponse{
-			Code:    group_post_api.GetPostResponse_CODE_NO_POST,
-			ErrMsg:  "帖子不存在",
-			PostKey: emptyPostKey,
-		}, nil
-	}
+
 	//补全用户信息
 	userIdList := []string{postKeyItem.CreateUserId, postKeyItem.UpdateUserId}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -567,9 +560,45 @@ func (apiImpl *GroupPostApiImpl) GetPost(ctx context.Context, req *group_post_ap
 		CanAddComment:  canAddComment,
 	}
 
-	return &group_post_api.GetPostResponse{
-		Code:    group_post_api.GetPostResponse_CODE_OK,
+	return &group_post_api.GetPostKeyResponse{
+		Code:    group_post_api.GetPostKeyResponse_CODE_OK,
 		PostKey: postKey,
+	}, nil
+}
+
+func (apiImpl *GroupPostApiImpl) GetPostContent(ctx context.Context, req *group_post_api.GetPostContentRequest) (*group_post_api.GetPostContentResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &group_post_api.GetPostContentResponse{
+			Code:   group_post_api.GetPostContentResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	_, _, err := utils.GetGroupMember(ctx, req.GroupId, sessionItem.UserId)
+	if err == utils.ErrNoGroup {
+		return &group_post_api.GetPostContentResponse{
+			Code:   group_post_api.GetPostContentResponse_CODE_NO_GROUP,
+			ErrMsg: "兴趣组不存在",
+		}, nil
+	} else if err == utils.ErrNoGroupMember {
+		return &group_post_api.GetPostContentResponse{
+			Code:   group_post_api.GetPostContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	contentItem, err := group_dao.PostContentDao.Get(ctx, req.PostId)
+	if err != nil {
+		return &group_post_api.GetPostContentResponse{
+			Code:   group_post_api.GetPostContentResponse_CODE_NO_POST,
+			ErrMsg: "帖子不存在",
+		}, nil
+	}
+
+	return &group_post_api.GetPostContentResponse{
+		Code:    group_post_api.GetPostContentResponse_CODE_OK,
 		Content: contentItem.Content,
 	}, nil
 }
