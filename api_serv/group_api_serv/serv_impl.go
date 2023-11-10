@@ -153,8 +153,11 @@ func (apiImpl *GroupApiImpl) ListMy(ctx context.Context, req *group_api.ListMyRe
 			group.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
-
-		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[groupItem.GroupId])
+		gropuMemberItem, ok := memberItemMap[groupItem.GroupId]
+		if ok {
+			group.MyLastViewTime = gropuMemberItem.LastViewTime
+		}
+		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, gropuMemberItem)
 		groupList = append(groupList, group)
 	}
 
@@ -242,7 +245,11 @@ func (apiImpl *GroupApiImpl) ListPub(ctx context.Context, req *group_api.ListPub
 			group.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			group.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
-		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItemMap[groupItem.GroupId])
+		gropuMemberItem, ok := memberItemMap[groupItem.GroupId]
+		if ok {
+			group.MyLastViewTime = gropuMemberItem.LastViewTime
+		}
+		group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, gropuMemberItem)
 		groupList = append(groupList, group)
 	}
 
@@ -295,6 +302,7 @@ func (apiImpl *GroupApiImpl) Get(ctx context.Context, req *group_api.GetRequest)
 		group.OwnerDisplayName = userItemList[0].BasicInfo.DisplayName
 		group.OwnerLogoUri = userItemList[0].BasicInfo.LogoUri
 	}
+	group.MyLastViewTime = memberItem.LastViewTime
 	group.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, groupItem, memberItem)
 
 	return &group_api.GetResponse{
