@@ -49,19 +49,20 @@ func (apiImpl *GroupApiImpl) Create(ctx context.Context, req *group_api.CreateRe
 			return nil, err
 		}
 		err = group_dao.GroupInfoDao.Insert(sessCtx, &group_dao.GroupInfoDbItem{
-			GroupId:              groupId,
-			GroupName:            req.GroupName,
-			IconFileId:           "",
-			GroupDesc:            req.GroupDesc,
-			PubGroup:             false,
-			FsId:                 fsId,
-			ReadOnlyForNewMember: req.ReadOnlyForNewMember,
-			MemberCount:          1,
-			PostCount:            0,
-			OwnerUserId:          sessionItem.UserId,
-			CreateTime:           nowTime,
-			UpdateTime:           nowTime,
-			LastPostTime:         0,
+			GroupId:             groupId,
+			GroupName:           req.GroupName,
+			IconFileId:          "",
+			GroupDesc:           req.GroupDesc,
+			PubGroup:            false,
+			FsId:                fsId,
+			CanAddPostForNew:    req.CanAddPostForNew,
+			CanAddCommentForNew: req.CanAddCommentForNew,
+			MemberCount:         1,
+			PostCount:           0,
+			OwnerUserId:         sessionItem.UserId,
+			CreateTime:          nowTime,
+			UpdateTime:          nowTime,
+			LastPostTime:        0,
 		})
 		if err != nil {
 			return nil, err
@@ -335,7 +336,7 @@ func (apiImpl *GroupApiImpl) Update(ctx context.Context, req *group_api.UpdateRe
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = group_dao.GroupInfoDao.UpdateInfo(sessCtx, req.GroupId, req.GroupName, req.IconFileId, req.GroupDesc, req.ReadOnlyForNewMember, nowTime)
+		err = group_dao.GroupInfoDao.UpdateInfo(sessCtx, req.GroupId, req.GroupName, req.IconFileId, req.GroupDesc, req.CanAddPostForNew, req.CanAddCommentForNew, nowTime)
 		if err != nil {
 			return nil, err
 		}
