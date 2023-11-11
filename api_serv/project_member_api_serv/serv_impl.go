@@ -69,7 +69,7 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := project_dao.ProjectInviteDao.Insert(sessCtx, &project_dao.ProjectInviteDbItem{
+		err = project_dao.ProjectInviteDao.Insert(sessCtx, &project_dao.ProjectInviteDbItem{
 			InviteCode:   inviteCode,
 			ProjectId:    req.ProjectId,
 			CreateUserId: sessionItem.UserId,
