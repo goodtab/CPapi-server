@@ -27,8 +27,8 @@ type SettingDbItem struct {
 	// DisableAppStore      bool `bson:"disableAppStore"`
 	DisableDataAnno      bool `bson:"disableDataAnno"`
 	DisableApiCollection bool `bson:"disableApiCollection"`
-	DisableCodeComment   bool `bson:"disableCodeComment"`
-	DisableCiCd          bool `bson:"disableCiCd"`
+	// DisableCodeComment   bool `bson:"disableCodeComment"`
+	DisableCiCd bool `bson:"disableCiCd"`
 
 	// DisableChat     bool `bson:"disableChat"`
 	// DisableKb       bool `bson:"disableKb"`
@@ -114,7 +114,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
-			DisableCodeComment:      item.Setting.DisableCodeComment,
 			DisableCiCd:             item.Setting.DisableCiCd,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,

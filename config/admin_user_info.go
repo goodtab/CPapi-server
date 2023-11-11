@@ -7,16 +7,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 )
 
-type OrgPermConfig struct {
-	Read       bool `yaml:"read"`
-	Create     bool `yaml:"create"`
-	Update     bool `yaml:"update"`
-	Move       bool `yaml:"move"`
-	Remove     bool `yaml:"remove"`
-	AddUser    bool `yaml:"addUser"`
-	RemoveUser bool `yaml:"removeUser"`
-}
-
 type UserPermConfig struct {
 	Read          bool `yaml:"read"`
 	Create        bool `yaml:"create"`
@@ -85,7 +75,6 @@ type GroupConfig struct {
 }
 
 type AdminPermConfig struct {
-	Org            OrgPermConfig        `yaml:"org"`
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
 	ProjectMember  ProjectMemberConfig  `yaml:"projectMember"`
@@ -98,15 +87,6 @@ type AdminPermConfig struct {
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 	return &admin_auth_api.AdminPermInfo{
-		OrgPerm: &admin_auth_api.OrgPerm{
-			Read:       perm.Org.Read,
-			Create:     perm.Org.Create,
-			Update:     perm.Org.Update,
-			Move:       perm.Org.Move,
-			Remove:     perm.Org.Remove,
-			AddUser:    perm.Org.AddUser,
-			RemoveUser: perm.Org.RemoveUser,
-		},
 		UserPerm: &admin_auth_api.UserPerm{
 			Read:          perm.User.Read,
 			Create:        perm.User.Create,
