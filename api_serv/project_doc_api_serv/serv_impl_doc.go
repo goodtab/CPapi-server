@@ -13,7 +13,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
@@ -49,16 +48,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 			Code:   project_doc_api.CreateDocResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
-	}
-
-	//fix perm
-	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId, true, false)
-	if err != nil {
-		return nil, err
-	}
-	memberMap := map[string]bool{}
-	for _, memberItem := range memberItemList {
-		memberMap[memberItem.MemberUserId] = true
 	}
 
 	docId := uuid.NewString()

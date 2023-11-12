@@ -210,7 +210,7 @@ func (apiImpl *ProjectMemberApiImpl) RemoveRole(ctx context.Context, req *projec
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//检查是否有被引用
-		count, err := project_dao.MemberInfoDao.CountByRole(sessCtx, req.ProjectId, req.RoleId, true, false)
+		count, err := project_dao.MemberInfoDao.CountByRole(sessCtx, req.ProjectId, req.RoleId)
 		if err != nil {
 			return nil, err
 		}
@@ -324,7 +324,7 @@ func (apiImpl *ProjectMemberApiImpl) SetMemberRole(ctx context.Context, req *pro
 			ErrMsg: "角色不存在",
 		}, nil
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.MemberUserId)
 	if err != nil {
 		return nil, err
 	}

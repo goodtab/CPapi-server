@@ -7,16 +7,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 )
 
-type OrgPermConfig struct {
-	Read       bool `yaml:"read"`
-	Create     bool `yaml:"create"`
-	Update     bool `yaml:"update"`
-	Move       bool `yaml:"move"`
-	Remove     bool `yaml:"remove"`
-	AddUser    bool `yaml:"addUser"`
-	RemoveUser bool `yaml:"removeUser"`
-}
-
 type UserPermConfig struct {
 	Read          bool `yaml:"read"`
 	Create        bool `yaml:"create"`
@@ -39,13 +29,6 @@ type ProjectMemberConfig struct {
 }
 
 type MenuConfig struct {
-	Read      bool `yaml:"read"`
-	Add       bool `yaml:"add"`
-	Remove    bool `yaml:"remove"`
-	SetWeight bool `yaml:"setWeight"`
-}
-
-type AdConfig struct {
 	Read      bool `yaml:"read"`
 	Add       bool `yaml:"add"`
 	Remove    bool `yaml:"remove"`
@@ -86,29 +69,24 @@ type PubSearchPermConfig struct {
 	RemoveSite bool `yaml:"removeSite"`
 }
 
+type GroupConfig struct {
+	Read        bool `yaml:"read"`
+	UpdateGroup bool `yaml:"updateGroup"`
+}
+
 type AdminPermConfig struct {
-	Org            OrgPermConfig        `yaml:"org"`
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
 	ProjectMember  ProjectMemberConfig  `yaml:"projectMember"`
 	Menu           MenuConfig           `yaml:"menu"`
-	Ad             AdConfig             `yaml:"ad"`
 	AppStore       AppStoreConfig       `yaml:"appstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
+	Group          GroupConfig          `yaml:"group"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 	return &admin_auth_api.AdminPermInfo{
-		OrgPerm: &admin_auth_api.OrgPerm{
-			Read:       perm.Org.Read,
-			Create:     perm.Org.Create,
-			Update:     perm.Org.Update,
-			Move:       perm.Org.Move,
-			Remove:     perm.Org.Remove,
-			AddUser:    perm.Org.AddUser,
-			RemoveUser: perm.Org.RemoveUser,
-		},
 		UserPerm: &admin_auth_api.UserPerm{
 			Read:          perm.User.Read,
 			Create:        perm.User.Create,
@@ -132,12 +110,6 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			Add:       perm.Menu.Add,
 			Remove:    perm.Menu.Remove,
 			SetWeight: perm.Menu.SetWeight,
-		},
-		AdPerm: &admin_auth_api.AdPerm{
-			Read:      perm.Ad.Read,
-			Add:       perm.Ad.Add,
-			Remove:    perm.Ad.Remove,
-			SetWeight: perm.Ad.SetWeight,
 		},
 		AppStorePerm: &admin_auth_api.AppStorePerm{
 			Read:          perm.AppStore.Read,
@@ -169,6 +141,10 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			AddSite:    perm.PubSearch.AddSite,
 			UpdateSite: perm.PubSearch.UpdateSite,
 			RemoveSite: perm.PubSearch.RemoveSite,
+		},
+		GroupPerm: &admin_auth_api.GroupPerm{
+			Read:        perm.Group.Read,
+			UpdateGroup: perm.Group.UpdateGroup,
 		},
 	}
 }

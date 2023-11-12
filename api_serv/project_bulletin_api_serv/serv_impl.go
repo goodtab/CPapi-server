@@ -87,7 +87,7 @@ func (apiImpl *ProjectBulletinApiImpl) Create(ctx context.Context, req *project_
 		if err != nil {
 			return nil, err
 		}
-		memberItemList, err := project_dao.MemberInfoDao.ListMember(sessCtx, req.ProjectId, true, false)
+		memberItemList, err := project_dao.MemberInfoDao.ListMember(sessCtx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}

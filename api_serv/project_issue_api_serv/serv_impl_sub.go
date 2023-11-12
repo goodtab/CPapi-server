@@ -11,6 +11,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -312,25 +313,25 @@ func (apiImpl *ProjectIssueApiImpl) ListSubIssue(ctx context.Context, req *proje
 		return nil, err
 	}
 	//补充用户信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, subIssueItem := range subIssueItemList {
-		memberUserIdList = append(memberUserIdList, subIssueItem.CreateUserId)
+		userIdList = append(userIdList, subIssueItem.CreateUserId)
 	}
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
 	subIssueList := []*project_issue_api.SubIssueInfo{}
 	for _, subIssueItem := range subIssueItemList {
 		subIssue := subIssueItem.ToSubIssueInfo()
-		memberInfo, ok := memberInfoMap[subIssueItem.CreateUserId]
+		memberInfo, ok := userItemMap[subIssueItem.CreateUserId]
 		if ok {
-			subIssue.CreateDisplayName = memberInfo.DisplayName
+			subIssue.CreateDisplayName = memberInfo.BasicInfo.DisplayName
 		}
 		subIssueList = append(subIssueList, subIssue)
 	}

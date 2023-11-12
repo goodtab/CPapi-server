@@ -109,7 +109,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 	}
 	//检查权限成员
 	if len(req.EntryPerm.ExtraUpdateUserIdList) > 0 {
-		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}
@@ -764,7 +764,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 	}
 	//检查目标成员是否属于项目
 	if len(req.EntryPerm.ExtraUpdateUserIdList) > 0 {
-		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+		memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
 		if err != nil {
 			return nil, err
 		}

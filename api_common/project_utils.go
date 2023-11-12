@@ -191,7 +191,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			DisableExtEvent:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,
-			DisableCodeComment:      false,
 			DisableCiCd:             false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,

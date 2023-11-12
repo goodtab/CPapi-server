@@ -8,9 +8,9 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 	"google.golang.org/protobuf/proto"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/event_dao"
+	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 	"jihulab.com/linksaas/server/api-server/utils"
 )
 
@@ -242,20 +242,20 @@ func (apiImpl *EventSubscribeApiImpl) List(ctx context.Context, req *events_subs
 		return nil, err
 	}
 	//补充成员信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, subItem := range subItemList {
-		memberUserIdList = append(memberUserIdList, subItem.CreateUserId)
+		userIdList = append(userIdList, subItem.CreateUserId)
 		if subItem.UpdateUserId != subItem.CreateUserId {
-			memberUserIdList = append(memberUserIdList, subItem.UpdateUserId)
+			userIdList = append(userIdList, subItem.UpdateUserId)
 		}
 	}
-	memberInfoList, err := api_common.ListMemberInfoById(ctx, req.ProjectId, memberUserIdList)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//生成结果
 	infoList := []*events_subscribe_api.SubscribeInfo{}
@@ -265,15 +265,15 @@ func (apiImpl *EventSubscribeApiImpl) List(ctx context.Context, req *events_subs
 			continue
 		}
 		info.EventCfg = apiImpl.adjustEventCfg(info.EventCfg)
-		createMember, ok := memberInfoMap[subItem.CreateUserId]
+		createMember, ok := userItemMap[subItem.CreateUserId]
 		if ok {
-			info.CreateDisplayName = createMember.DisplayName
-			info.CreateLogoUri = createMember.LogoUri
+			info.CreateDisplayName = createMember.BasicInfo.DisplayName
+			info.CreateLogoUri = createMember.BasicInfo.LogoUri
 		}
-		updateMember, ok := memberInfoMap[subItem.UpdateUserId]
+		updateMember, ok := userItemMap[subItem.UpdateUserId]
 		if ok {
-			info.UpdateDisplayName = updateMember.DisplayName
-			info.UpdateLogoUri = updateMember.LogoUri
+			info.UpdateDisplayName = updateMember.BasicInfo.DisplayName
+			info.UpdateLogoUri = updateMember.BasicInfo.LogoUri
 		}
 		infoList = append(infoList, info)
 	}

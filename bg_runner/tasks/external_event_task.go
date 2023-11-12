@@ -50,7 +50,7 @@ func (t *SetSourceUserMapping) Execute(logger *zap.Logger) error {
 		return nil
 	}
 	//检查mapuser是否存在
-	exist, err = project_dao.MemberInfoDao.Exist(context.Background(), t.ProjectId, t.MapUserId, true, false)
+	exist, err = project_dao.MemberInfoDao.Exist(context.Background(), t.ProjectId, t.MapUserId)
 	if err != nil {
 		logger.Error("check map user exist failed", zap.String("projectId", t.ProjectId), zap.String("mapUserId", t.MapUserId), zap.Error(err))
 		return err

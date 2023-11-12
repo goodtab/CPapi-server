@@ -26,7 +26,6 @@ type MemberInfoDbItem struct {
 	RoleId       string `bson:"roleId"`
 	CreateTime   int64  `bson:"createTime"`
 	UpdateTime   int64  `bson:"updateTime"`
-	Leaved       bool   `bson:"leaved"`
 	LastEventId  string `bson:"lastEventId"`
 	// ReminderChannelId string               `bson:"reminderChannelId"`
 	ExtraStateInfo ExtraStateInfoDbItem `bson:"extraStateInfo"`
@@ -94,19 +93,16 @@ func (db *_MemberInfoDao) genMemberId(projectId, userId string) string {
 	return fmt.Sprintf("%s:%s", projectId, userId)
 }
 
-func (db *_MemberInfoDao) Get(ctx context.Context, projectId, memberUserId string, filterLeave, leaveFlag bool) (*MemberInfoDbItem, error) {
+func (db *_MemberInfoDao) Get(ctx context.Context, projectId, memberUserId string) (*MemberInfoDbItem, error) {
 	memberId := db.genMemberId(projectId, memberUserId)
 	retItem := &MemberInfoDbItem{}
 	query := bson.M{"_id": memberId, "projectId": projectId}
-	if filterLeave {
-		query["leaved"] = leaveFlag
-	}
 	err := db.mc.FindOne(ctx, query).Decode(retItem)
 	return retItem, err
 }
 
 func (db *_MemberInfoDao) ListProjectByMember(ctx context.Context, memberUserId string) ([]string, error) {
-	tmpList, err := db.mc.Distinct(ctx, "projectId", bson.M{"memberUserId": memberUserId, "leaved": false})
+	tmpList, err := db.mc.Distinct(ctx, "projectId", bson.M{"memberUserId": memberUserId})
 	if err != nil {
 		return nil, err
 	}
@@ -117,11 +113,8 @@ func (db *_MemberInfoDao) ListProjectByMember(ctx context.Context, memberUserId 
 	return retList, nil
 }
 
-func (db *_MemberInfoDao) ListMemberId(ctx context.Context, projectId string, filterByLeave, leaveFlag bool) ([]string, error) {
+func (db *_MemberInfoDao) ListMemberId(ctx context.Context, projectId string) ([]string, error) {
 	query := bson.M{"projectId": projectId}
-	if filterByLeave {
-		query["leaved"] = leaveFlag
-	}
 	tmpList, err := db.mc.Distinct(ctx, "memberUserId", query)
 	if err != nil {
 		return nil, err
@@ -133,25 +126,20 @@ func (db *_MemberInfoDao) ListMemberId(ctx context.Context, projectId string, fi
 	return retList, nil
 }
 
-func (db *_MemberInfoDao) UpdateLeaveFlag(ctx context.Context, projectId, memberUserId string, leaveFlag bool, newRoleId string) error {
+func (db *_MemberInfoDao) Remove(ctx context.Context, projectId, memberUserId string) error {
 	memberId := db.genMemberId(projectId, memberUserId)
-	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"leaved": leaveFlag, "roleId": newRoleId, "updateTime": nowTime}})
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": memberId, "projectId": projectId})
 	return err
 }
 
-func (db *_MemberInfoDao) UpdateLeaveFlagByProject(ctx context.Context, projectId string, leaveFlag bool) error {
-	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId}, bson.M{"$set": bson.M{"leaved": leaveFlag, "updateTime": nowTime}})
+func (db *_MemberInfoDao) RemoveByProject(ctx context.Context, projectId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId})
 	return err
 }
 
-func (db *_MemberInfoDao) Exist(ctx context.Context, projectId, memberUserId string, filterLeave, leaveFlag bool) (bool, error) {
+func (db *_MemberInfoDao) Exist(ctx context.Context, projectId, memberUserId string) (bool, error) {
 	memberId := db.genMemberId(projectId, memberUserId)
 	query := bson.M{"_id": memberId, "projectId": projectId}
-	if filterLeave {
-		query["leaved"] = leaveFlag
-	}
 	count, err := db.mc.CountDocuments(ctx, query)
 	if err != nil {
 		return false, err
@@ -159,11 +147,8 @@ func (db *_MemberInfoDao) Exist(ctx context.Context, projectId, memberUserId str
 	return count > 0, nil
 }
 
-func (db *_MemberInfoDao) ListMember(ctx context.Context, projectId string, filterByLeave, leaveFlag bool) ([]*MemberInfoDbItem, error) {
+func (db *_MemberInfoDao) ListMember(ctx context.Context, projectId string) ([]*MemberInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
-	if filterByLeave {
-		query["leaved"] = leaveFlag
-	}
 	cursor, err := db.mc.Find(ctx, query)
 	if err != nil {
 		return nil, err
@@ -234,15 +219,12 @@ func (db *_MemberInfoDao) CountMemberById(ctx context.Context, projectId string,
 func (db *_MemberInfoDao) UpdateRole(ctx context.Context, projectId, memberUserId, roleId string) error {
 	memberId := db.genMemberId(projectId, memberUserId)
 	nowTime := time.Now().UnixNano() / 1e6
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false}, bson.M{"$set": bson.M{"roleId": roleId, "updateTime": nowTime}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"roleId": roleId, "updateTime": nowTime}})
 	return err
 }
 
-func (db *_MemberInfoDao) CountByRole(ctx context.Context, projectId, roleId string, filterByLeave, leaveFlag bool) (uint32, error) {
+func (db *_MemberInfoDao) CountByRole(ctx context.Context, projectId, roleId string) (uint32, error) {
 	query := bson.M{"projectId": projectId, "roleId": roleId}
-	if filterByLeave {
-		query["leaved"] = leaveFlag
-	}
 	count, err := db.mc.CountDocuments(ctx, query)
 	if err != nil {
 		return 0, err
@@ -260,12 +242,12 @@ func (db *_MemberInfoDao) SetLastEventId(ctx context.Context, projectId, memberU
 
 func (db *_MemberInfoDao) UpdateStateDesc(ctx context.Context, projectId, memberUserId, stateDesc string, stateEndTime int64, stateRemainHour uint32) error {
 	memberId := db.genMemberId(projectId, memberUserId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false}, bson.M{"$set": bson.M{"extraStateInfo.stateDesc": stateDesc, "extraStateInfo.stateEndTime": stateEndTime, "extraStateInfo.stateRemainHour": stateRemainHour}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"extraStateInfo.stateDesc": stateDesc, "extraStateInfo.stateEndTime": stateEndTime, "extraStateInfo.stateRemainHour": stateRemainHour}})
 	return err
 }
 
 func (db *_MemberInfoDao) UpdateNeedHelpDesc(ctx context.Context, projectId, memberUserId, needHelpDesc string) error {
 	memberId := db.genMemberId(projectId, memberUserId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId, "leaved": false}, bson.M{"$set": bson.M{"extraStateInfo.needHelpDesc": needHelpDesc}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"extraStateInfo.needHelpDesc": needHelpDesc}})
 	return err
 }

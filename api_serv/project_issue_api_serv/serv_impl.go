@@ -586,7 +586,7 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 	} else if err != nil {
 		return nil, err
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.ExecUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.ExecUserId)
 	if err != nil {
 		return nil, err
 	}
@@ -715,7 +715,7 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 	} else if err != nil {
 		return nil, err
 	}
-	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.CheckUserId, true, false)
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, req.CheckUserId)
 	if err != nil {
 		return nil, err
 	}

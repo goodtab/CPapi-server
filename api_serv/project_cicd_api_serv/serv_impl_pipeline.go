@@ -505,7 +505,7 @@ func (apiImpl *ProjectCiCdApiImpl) UpdatePipeLinePerm(ctx context.Context, req *
 		}, nil
 	}
 	//检查成员是否存在
-	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId, true, false)
+	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}

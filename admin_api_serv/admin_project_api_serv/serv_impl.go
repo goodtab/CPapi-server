@@ -81,17 +81,17 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 		return nil, err
 	}
 	//补充成员信息
-	memberUserIdList := []string{}
+	userIdList := []string{}
 	for _, projectItem := range projectItemList {
-		memberUserIdList = append(memberUserIdList, projectItem.OwnerUserId)
+		userIdList = append(userIdList, projectItem.OwnerUserId)
 	}
-	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, memberUserIdList)
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
 		return nil, err
 	}
-	memberInfoMap := map[string]api_common.CommonMemberInfo{}
-	for _, memberInfo := range memberInfoList {
-		memberInfoMap[memberInfo.MemberUserId] = memberInfo
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 	//生成结果
 	infoList := []*project_api.ProjectInfo{}
@@ -99,10 +99,10 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 		info := projectItem.ToProjectInfo(&project_api.UserProjectPerm{
 			CanUpdate: true,
 		})
-		memberInfo, ok := memberInfoMap[info.OwnerUserId]
+		userItem, ok := userItemMap[info.OwnerUserId]
 		if ok {
-			info.OwnerDisplayName = memberInfo.DisplayName
-			info.OwnerLogoUri = memberInfo.LogoUri
+			info.OwnerDisplayName = userItem.BasicInfo.DisplayName
+			info.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
 		infoList = append(infoList, info)
 	}
@@ -155,16 +155,16 @@ func (apiImpl *ProjectAdminApiImpl) Get(ctx context.Context, req *project_api.Ad
 			ProjectInfo: emptyInfo,
 		}, nil
 	}
-	memberInfoList, err := api_common.ListMemberInfoByUserId(ctx, []string{projectItem.OwnerUserId})
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{projectItem.OwnerUserId})
 	if err != nil {
 		return nil, err
 	}
 	info := projectItem.ToProjectInfo(&project_api.UserProjectPerm{
 		CanUpdate: true,
 	})
-	if len(memberInfoList) > 0 {
-		info.OwnerDisplayName = memberInfoList[0].DisplayName
-		info.OwnerLogoUri = memberInfoList[0].LogoUri
+	if len(userItemList) > 0 {
+		info.OwnerDisplayName = userItemList[0].BasicInfo.DisplayName
+		info.OwnerLogoUri = userItemList[0].BasicInfo.LogoUri
 	}
 	return &project_api.AdminGetResponse{
 		Code:        project_api.AdminGetResponse_CODE_OK,
