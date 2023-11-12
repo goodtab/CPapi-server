@@ -153,6 +153,16 @@ func (apiImpl *GroupPostApiImpl) UpdatePostContent(ctx context.Context, req *gro
 		if err != nil {
 			return nil, err
 		}
+		if groupItem.PubGroup {
+			err = group_dao.RecommendAuditDao.Remove(sessCtx, req.GroupId, req.PostId)
+			if err != nil {
+				return nil, err
+			}
+			err = group_dao.RecommendDao.Remove(sessCtx, req.GroupId, req.PostId)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &group_post_api.UpdatePostContentResponse{
 			Code: group_post_api.UpdatePostContentResponse_CODE_OK,
 		}, nil
@@ -348,6 +358,16 @@ func (apiImpl *GroupPostApiImpl) RemovePost(ctx context.Context, req *group_post
 		if err != nil {
 			return nil, err
 		}
+		if groupItem.PubGroup {
+			err = group_dao.RecommendAuditDao.Remove(sessCtx, req.GroupId, req.PostId)
+			if err != nil {
+				return nil, err
+			}
+			err = group_dao.RecommendDao.Remove(sessCtx, req.GroupId, req.PostId)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &group_post_api.RemovePostResponse{
 			Code: group_post_api.RemovePostResponse_CODE_OK,
 		}, nil
@@ -403,6 +423,21 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 		}
 	}
 
+	auditStateMap := map[string]group_post_api.POST_AUDIT_STATE{}
+	if groupItem.PubGroup {
+		postIdList := []string{}
+		for _, postKeyItem := range postKeyItemList {
+			postIdList = append(postIdList, postKeyItem.PostId)
+		}
+		auditItemList, err := group_dao.RecommendAuditDao.ListById(ctx, postIdList)
+		if err != nil {
+			return nil, err
+		}
+		for _, auditItem := range auditItemList {
+			auditStateMap[auditItem.PostId] = group_post_api.POST_AUDIT_STATE(auditItem.AuditState)
+		}
+	}
+
 	//补全用户信息
 	userIdList := []string{}
 	for _, postKeyItem := range postKeyItemList {
@@ -422,6 +457,8 @@ func (apiImpl *GroupPostApiImpl) ListPostKey(ctx context.Context, req *group_pos
 	postKeyList := []*group_post_api.PostKeyInfo{}
 	for _, postKeyItem := range postKeyItemList {
 		postKey := postKeyItem.ToPostKeyInfo()
+		postKey.GroupName = groupItem.GroupName
+		postKey.AuditState = auditStateMap[postKey.PostId]
 		createUser, ok := userItemMap[postKeyItem.CreateUserId]
 		if ok {
 			postKey.CreateDisplayName = createUser.BasicInfo.DisplayName
@@ -508,6 +545,17 @@ func (apiImpl *GroupPostApiImpl) GetPostKey(ctx context.Context, req *group_post
 		}, nil
 	}
 
+	auditStateMap := map[string]group_post_api.POST_AUDIT_STATE{}
+	if groupItem.PubGroup {
+		auditItemList, err := group_dao.RecommendAuditDao.ListById(ctx, []string{req.PostId})
+		if err != nil {
+			return nil, err
+		}
+		for _, auditItem := range auditItemList {
+			auditStateMap[auditItem.PostId] = group_post_api.POST_AUDIT_STATE(auditItem.AuditState)
+		}
+	}
+
 	//补全用户信息
 	userIdList := []string{postKeyItem.CreateUserId, postKeyItem.UpdateUserId}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -521,6 +569,8 @@ func (apiImpl *GroupPostApiImpl) GetPostKey(ctx context.Context, req *group_post
 
 	//生成结果
 	postKey := postKeyItem.ToPostKeyInfo()
+	postKey.GroupName = groupItem.GroupName
+	postKey.AuditState = auditStateMap[postKeyItem.PostId]
 	createUser, ok := userItemMap[postKeyItem.CreateUserId]
 	if ok {
 		postKey.CreateDisplayName = createUser.BasicInfo.DisplayName

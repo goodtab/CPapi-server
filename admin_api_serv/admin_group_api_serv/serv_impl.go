@@ -130,6 +130,18 @@ func (apiImpl *GroupAdminApiImpl) UpdatePub(ctx context.Context, req *group_api.
 		if err != nil {
 			return nil, err
 		}
+		if !req.PubGroup {
+			//清除推荐帖子
+			err = group_dao.RecommendDao.RemoveByGroup(ctx, req.GroupId)
+			if err != nil {
+				return nil, err
+			}
+			//清除推荐审核状态
+			err = group_dao.RecommendAuditDao.RemoveByGroup(ctx, req.GroupId)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &group_api.AdminUpdatePubResponse{
 			Code: group_api.AdminUpdatePubResponse_CODE_OK,
 		}, nil
