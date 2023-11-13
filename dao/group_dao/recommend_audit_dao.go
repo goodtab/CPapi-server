@@ -86,3 +86,8 @@ func (db *_RecommendAuditDao) ListById(ctx context.Context, postIdList []string)
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_RecommendAuditDao) UpdateAuditState(ctx context.Context, groupId, postId string, auditState uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": postId, "groupId": groupId}, bson.M{"$set": bson.M{"auditState": auditState}})
+	return err
+}
