@@ -60,6 +60,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_group_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_group_post_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_project_member_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_pub_search_api_serv"
@@ -175,6 +176,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
 		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
 		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
+		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
