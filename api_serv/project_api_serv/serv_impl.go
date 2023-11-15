@@ -168,7 +168,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			DisableExtEvent:         req.Setting.DisableExtEvent,
 			DisableDataAnno:         req.Setting.DisableDataAnno,
 			DisableApiCollection:    req.Setting.DisableApiCollection,
-			DisableCiCd:             req.Setting.DisableCiCd,
 			HideCustomEvent:         req.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         req.Setting.HideProjectInfo,

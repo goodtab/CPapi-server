@@ -10,7 +10,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -123,13 +122,6 @@ func (apiImpl *ProjectWatchApiImpl) getTargetTitle(ctx context.Context, projectI
 			return "", err
 		}
 		return item.BasicInfo.Title, nil
-	}
-	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD {
-		item, err := cicd_dao.PipeLineIndexDao.Get(ctx, projectId, targetId)
-		if err != nil {
-			return "", err
-		}
-		return item.PipeLineName, nil
 	}
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL {
 		item, err := api_coll_dao.InfoDao.Get(ctx, projectId, targetId)
@@ -257,7 +249,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 	entryIdList := []string{}
 	reqIdList := []string{}
 	issueIdList := []string{}
-	pipeLineIdList := []string{}
 	apiCollIdList := []string{}
 	dataAnnoIdList := []string{}
 	for _, myWatchItem := range myWatchItemList {
@@ -269,9 +260,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 		}
 		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK) || myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG) {
 			issueIdList = append(issueIdList, myWatchItem.TargetId)
-		}
-		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD) {
-			pipeLineIdList = append(pipeLineIdList, myWatchItem.TargetId)
 		}
 		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL) {
 			apiCollIdList = append(apiCollIdList, myWatchItem.TargetId)
@@ -307,15 +295,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 		}
 		for _, item := range itemList {
 			titleMap[item.IssueId] = item.BasicInfo.Title
-		}
-	}
-	if len(pipeLineIdList) > 0 {
-		itemList, err := cicd_dao.PipeLineIndexDao.ListById(ctx, req.ProjectId, pipeLineIdList)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			titleMap[item.PipeLineId] = item.PipeLineName
 		}
 	}
 	if len(apiCollIdList) > 0 {

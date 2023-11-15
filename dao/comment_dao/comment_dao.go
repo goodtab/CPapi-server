@@ -89,6 +89,14 @@ func (db *_CommentDao) RemoveByTarget(ctx context.Context, projectId string, tar
 	return err
 }
 
+func (db *_CommentDao) RemoveCicdTarget(ctx context.Context) error {
+	// COMMENT_TARGET_CI_CD = 4;         // CI/CD(废弃)
+	_, err := db.mc.DeleteMany(ctx, bson.M{
+		"targetType": 4,
+	})
+	return err
+}
+
 func (db *_CommentDao) Count(ctx context.Context, projectId string, targetType uint32, targetId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{
 		"projectId":  projectId,

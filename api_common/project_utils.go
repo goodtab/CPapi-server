@@ -131,17 +131,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
-	ciCdFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      ciCdFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-
 	pagesFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      pagesFsId,
@@ -184,14 +173,12 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		BulletinFsId:    bulletinFsId,
 		DataAnnoFsId:    dataAnnoFsId,
 		ApiCollFsId:     apiCollFsId,
-		CiCdFsId:        ciCdFsId,
 		PagesFsId:       pagesFsId,
 		BoardFsId:       boardFsId,
 		Setting: project_dao.SettingDbItem{
 			DisableExtEvent:         false,
 			DisableDataAnno:         false,
 			DisableApiCollection:    false,
-			DisableCiCd:             false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,

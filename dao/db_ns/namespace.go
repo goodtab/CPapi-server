@@ -12,7 +12,7 @@ const (
 	// DB_NS_USER_KB       = "userkb_"
 	DB_NS_PROJECT_DOC   = "prjdoc_"
 	DB_NS_PROJECT_BOARD = "prjboard_"
-	DB_NS_PROJECT_CICD  = "prjcicd_"
+	// DB_NS_PROJECT_CICD  = "prjcicd_"
 	DB_NS_PROJECT_ENTRY = "prjentry_"
 	// DB_NS_PROJECT_EXPERT_QA    = "prjeq_"
 	DB_NS_CLIENT_CFG = "clientcfg_"

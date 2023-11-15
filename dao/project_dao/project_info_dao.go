@@ -28,7 +28,7 @@ type SettingDbItem struct {
 	DisableDataAnno      bool `bson:"disableDataAnno"`
 	DisableApiCollection bool `bson:"disableApiCollection"`
 	// DisableCodeComment   bool `bson:"disableCodeComment"`
-	DisableCiCd bool `bson:"disableCiCd"`
+	// DisableCiCd bool `bson:"disableCiCd"`
 
 	// DisableChat     bool `bson:"disableChat"`
 	// DisableKb       bool `bson:"disableKb"`
@@ -70,16 +70,16 @@ type ProjectInfoDbItem struct {
 	// EbookFsId         string                 `bson:"ebookFsId"`
 	// ArtifactFsId      string                 `bson:"artifactFsId"`
 	// MinAppFsId      string        `bson:"minAppFsId"`
-	RequireMentFsId string        `bson:"requireMentFsId"`
-	IdeaFsId        string        `bson:"ideaFsId"`
-	BulletinFsId    string        `bson:"bulletinFsId"`
-	DataAnnoFsId    string        `bson:"dataAnnoFsId"`
-	ApiCollFsId     string        `bson:"apiCollFsId"`
-	CiCdFsId        string        `bson:"ciCdFsId"`
-	PagesFsId       string        `bson:"pagesFsId"`
-	BoardFsId       string        `bson:"boardFsId"`
-	Setting         SettingDbItem `bson:"setting"`
-	TipList         []string      `bson:"tipList"`
+	RequireMentFsId string `bson:"requireMentFsId"`
+	IdeaFsId        string `bson:"ideaFsId"`
+	BulletinFsId    string `bson:"bulletinFsId"`
+	DataAnnoFsId    string `bson:"dataAnnoFsId"`
+	ApiCollFsId     string `bson:"apiCollFsId"`
+	// CiCdFsId        string        `bson:"ciCdFsId"`
+	PagesFsId string        `bson:"pagesFsId"`
+	BoardFsId string        `bson:"boardFsId"`
+	Setting   SettingDbItem `bson:"setting"`
+	TipList   []string      `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -106,7 +106,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		BulletinFsId:    item.BulletinFsId,
 		DataAnnoFsId:    item.DataAnnoFsId,
 		ApiCollFsId:     item.ApiCollFsId,
-		CiCdFsId:        item.CiCdFsId,
 		PagesFsId:       item.PagesFsId,
 		BoardFsId:       item.BoardFsId,
 		UserProjectPerm: userProjectPerm,
@@ -114,7 +113,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
 			DisableApiCollection:    item.Setting.DisableApiCollection,
-			DisableCiCd:             item.Setting.DisableCiCd,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         item.Setting.HideProjectInfo,

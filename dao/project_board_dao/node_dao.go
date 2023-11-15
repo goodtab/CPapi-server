@@ -128,6 +128,18 @@ func (db *_NodeDao) List(ctx context.Context, projectId, boardId string) ([]*Nod
 	return retList, err
 }
 
+// 修复数据用，移除cicd相关节点
+func (db *_NodeDao) ListCicd(ctx context.Context) ([]*NodeDbItem, error) {
+	// NODE_REF_TYPE_PIPE_LINE = 3;  //CICD(废弃)
+	cursor, err := db.mc.Find(ctx, bson.M{"nodeRefData.refType": 3})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*NodeDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_NodeDao) UpdatePosition(ctx context.Context, projectId, boardId, nodeId string, x, y int32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "boardId": boardId, "_id": nodeId},
 		bson.M{"$set": bson.M{"x": x, "y": y}})

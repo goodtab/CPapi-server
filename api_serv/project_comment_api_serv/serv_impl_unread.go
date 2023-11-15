@@ -10,7 +10,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_common"
 	"jihulab.com/linksaas/server/api-server/dao"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
@@ -112,7 +111,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 	entryIdList := []string{}
 	reqIdList := []string{}
 	issueIdList := []string{}
-	pipeLineIdList := []string{}
 	apiCollIdList := []string{}
 	dataAnnoIdList := []string{}
 
@@ -128,9 +126,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG) {
 			issueIdList = append(issueIdList, unReadItem.TargetId)
-		}
-		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_CI_CD) {
-			pipeLineIdList = append(pipeLineIdList, unReadItem.TargetId)
 		}
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL) {
 			apiCollIdList = append(apiCollIdList, unReadItem.TargetId)
@@ -166,15 +161,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		for _, item := range itemList {
 			retMap[item.IssueId] = item.BasicInfo.Title
-		}
-	}
-	if len(pipeLineIdList) != 0 {
-		itemList, err := cicd_dao.PipeLineIndexDao.ListById(ctx, projectId, pipeLineIdList)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			retMap[item.PipeLineId] = item.PipeLineName
 		}
 	}
 	if len(apiCollIdList) != 0 {
