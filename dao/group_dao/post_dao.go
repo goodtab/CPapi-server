@@ -28,6 +28,7 @@ type PostKeyInfoDbItem struct {
 func (item *PostKeyInfoDbItem) ToPostKeyInfo() *group_post_api.PostKeyInfo {
 	return &group_post_api.PostKeyInfo{
 		PostId:       item.PostId,
+		GroupId:      item.GroupId,
 		Title:        item.Title,
 		TagList:      item.TagList,
 		Essence:      item.Essence,
@@ -114,6 +115,16 @@ func (db *_PostDao) List(ctx context.Context, groupId string, listParam *group_p
 		}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*PostKeyInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_PostDao) ListById(ctx context.Context, postIdList []string) ([]*PostKeyInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": postIdList}})
 	if err != nil {
 		return nil, err
 	}

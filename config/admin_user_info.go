@@ -70,8 +70,9 @@ type PubSearchPermConfig struct {
 }
 
 type GroupConfig struct {
-	Read        bool `yaml:"read"`
-	UpdateGroup bool `yaml:"updateGroup"`
+	Read           bool `yaml:"read"`
+	UpdateGroup    bool `yaml:"updateGroup"`
+	AuditRecommend bool `yaml:"auditRecommend"`
 }
 
 type AdminPermConfig struct {
@@ -143,8 +144,9 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			RemoveSite: perm.PubSearch.RemoveSite,
 		},
 		GroupPerm: &admin_auth_api.GroupPerm{
-			Read:        perm.Group.Read,
-			UpdateGroup: perm.Group.UpdateGroup,
+			Read:           perm.Group.Read,
+			UpdateGroup:    perm.Group.UpdateGroup,
+			AuditRecommend: perm.Group.AuditRecommend,
 		},
 	}
 }

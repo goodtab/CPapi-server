@@ -52,3 +52,4 @@
     group:
       read: true
       updateGroup: true
+      auditRecommend: true
