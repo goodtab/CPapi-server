@@ -447,10 +447,10 @@ func (apiImpl *UserApiImpl) ResetPassword(ctx context.Context, req *user_api.Res
 	}
 
 	passwd := strings.Trim(req.Passwd, " \t\r\n")
-	if len(passwd) < 6 || len(passwd) > 8 {
+	if len(passwd) < 6 || len(passwd) > 12 {
 		return &user_api.ResetPasswordResponse{
 			Code:   user_api.ResetPasswordResponse_CODE_WRONG_PASSWD,
-			ErrMsg: "密码必须在6位至8位",
+			ErrMsg: "密码必须在6位至12位",
 		}, nil
 	}
 	err = user_dao.UserPasswdDao.Set(ctx, userInfo.UserId, passwd)
