@@ -68,12 +68,24 @@ func (apiImpl *ShortNoteApiImpl) Add(ctx context.Context, req *short_note_api.Ad
 		}
 	}
 
+	exist, err := short_note_dao.ShortNoteDao.Exist(ctx, sessionItem.UserId, req.ProjectId, uint32(req.ShortNoteType), req.TargetId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		return &short_note_api.AddResponse{
+			Code: short_note_api.AddResponse_CODE_OK,
+		}, nil
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+
 		err = short_note_dao.ShortNoteDao.Insert(sessCtx, &short_note_dao.ShortNoteDbItem{
 			UserId:        sessionItem.UserId,
 			ProjectId:     req.ProjectId,
