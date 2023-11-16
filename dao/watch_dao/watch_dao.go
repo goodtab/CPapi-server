@@ -88,6 +88,13 @@ func (db *_MyWatchDao) RemoveByUser(ctx context.Context, projectId, userId strin
 	return err
 }
 
+// 移除cicd后，数据修复用
+func (db *_MyWatchDao) RemoveCicdTarget(ctx context.Context) error {
+	// WATCH_TARGET_CI_CD = 4;         // CI/CD(废弃)
+	_, err := db.mc.DeleteMany(ctx, bson.M{"targetType": 4})
+	return err
+}
+
 func (db *_MyWatchDao) Count(ctx context.Context, projectId, userId string, filterByType bool, targetType uint32) (uint32, error) {
 	query := bson.M{
 		"projectId": projectId,

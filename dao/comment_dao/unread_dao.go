@@ -84,6 +84,14 @@ func (db *_UnReadDao) RemoveByTarget(ctx context.Context, projectId string, targ
 	return err
 }
 
+func (db *_UnReadDao) RemoveCicdTarget(ctx context.Context) error {
+	// COMMENT_TARGET_CI_CD = 4;         // CI/CD(废弃)
+	_, err := db.mc.DeleteMany(ctx, bson.M{
+		"targetType": 4,
+	})
+	return err
+}
+
 func (db *_UnReadDao) RemoveByUser(ctx context.Context, projectId, userId string) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{
 		"projectId": projectId,

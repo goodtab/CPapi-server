@@ -39,7 +39,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_api"
 	"jihulab.com/linksaas/proto-gen-go/project_board_api"
 	"jihulab.com/linksaas/proto-gen-go/project_bulletin_api"
-	"jihulab.com/linksaas/proto-gen-go/project_cicd_api"
 	"jihulab.com/linksaas/proto-gen-go/project_code_api"
 	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_doc_api"
@@ -83,7 +82,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_board_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_bulletin_api_serv"
-	"jihulab.com/linksaas/server/api-server/api_serv/project_cicd_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_code_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_comment_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/project_doc_api_serv"
@@ -153,7 +151,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_bulletin_api.RegisterProjectBulletinApiServer(grpcServer, &project_bulletin_api_serv.ProjectBulletinApiImpl{})
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
-	project_cicd_api.RegisterProjectCiCdApiServer(grpcServer, project_cicd_api_serv.NewProjectCiCdApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
 	http_custom_api.RegisterHttpCustomApiServer(grpcServer, &http_custom_api_serv.HttpCustomApiImpl{})

@@ -6,7 +6,6 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
 	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
 	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
@@ -26,9 +25,6 @@ func (apiImpl *ProjectCommentApiImpl) checkTarget(ctx context.Context, projectId
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TASK || targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return issue_dao.IssueDao.Exist(ctx, projectId, targetId)
-	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_CI_CD {
-		return cicd_dao.PipeLineIndexDao.Exist(ctx, projectId, targetId)
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL {
 		return api_coll_dao.InfoDao.Exist(ctx, projectId, targetId)
@@ -51,9 +47,6 @@ func (apiImpl *ProjectCommentApiImpl) convertWatchTargetType(targetType project_
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG
-	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_CI_CD {
-		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_CI_CD
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL {
 		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL

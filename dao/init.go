@@ -9,7 +9,6 @@ import (
 	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
 	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/cicd_dao"
 	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
 	"jihulab.com/linksaas/server/api-server/dao/code_dao"
 	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
@@ -149,11 +148,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = pub_search_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = cicd_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
