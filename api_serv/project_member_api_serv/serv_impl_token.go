@@ -51,7 +51,8 @@ func (apiImpl *ProjectMemberApiImpl) GenOneTimeToken(ctx context.Context, req *p
 		return nil, err
 	}
 	return &project_member_api.GenOneTimeTokenResponse{
-		Code: project_member_api.GenOneTimeTokenResponse_CODE_OK,
+		Code:  project_member_api.GenOneTimeTokenResponse_CODE_OK,
+		Token: tokenItem.K8sToken,
 	}, nil
 }
 
