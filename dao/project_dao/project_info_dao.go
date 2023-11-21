@@ -51,6 +51,7 @@ type SettingDbItem struct {
 	HideWatchTask bool `bson:"hideWatchTask"`
 	HideWatchBug  bool `bson:"hideWatchBug"`
 	// HideWatchChannel  bool `bson:"hideWatchChannel"`
+	K8SProxyAddr string `bson:"k8SProxyAddr"`
 }
 
 type ProjectInfoDbItem struct {
@@ -120,6 +121,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideExtraInfo:           item.Setting.HideExtraInfo,
 			HideWatchTask:           item.Setting.HideWatchTask,
 			HideWatchBug:            item.Setting.HideWatchBug,
+			K8SProxyAddr:            item.Setting.K8SProxyAddr,
 		},
 		TipList: tipList,
 	}
