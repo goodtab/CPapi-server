@@ -19,6 +19,7 @@ const (
 	_CACHE_PREFIX_DOC_EDIT        = "docedit:"
 	_CACHE_PREFIX_BOARD_NODE_EDIT = "boardnodeedit:"
 	_CACHE_PREFIX_APP_TOKEN       = "apptoken:"
+	_CACHE_PREFIX_K8S_TOKEN       = "k8stoken:"
 	_CACHE_PREFIX_CICD_RUNNER     = "cicdrunner:"
 
 	CACHE_PREFIX_USER = "user:"
@@ -56,6 +57,13 @@ type AppTokenDbItem struct {
 	AppToken  string `json:"appToken"`
 	ProjectId string `json:"projectId"`
 	UserId    string `json:"userId"`
+}
+
+type K8sTokenDbItem struct {
+	K8sToken     string `json:"k8sToken"`
+	ProjectId    string `json:"projectId"`
+	MemberUserId string `json:"memberUserId"`
+	Admin        bool   `json:"admin"`
 }
 
 type CiCdRunnerDbItem struct {
@@ -253,6 +261,31 @@ func (db *_CacheDao) GetAppToken(ctx context.Context, appToken string) (*AppToke
 		return nil, false
 	}
 	return retItem, true
+}
+
+func (db *_CacheDao) SetK8sToken(ctx context.Context, dbItem *K8sTokenDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return nil
+	}
+	return db.rdb.SetEX(ctx, _CACHE_PREFIX_K8S_TOKEN+dbItem.K8sToken, data, 1*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetK8sToken(ctx context.Context, k8sToken string) (*K8sTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_K8S_TOKEN+k8sToken).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &K8sTokenDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
+}
+
+func (db *_CacheDao) RemoveK8sToken(ctx context.Context, k8sToken string) {
+	db.rdb.Del(ctx, _CACHE_PREFIX_K8S_TOKEN+k8sToken).Result()
 }
 
 func (db *_CacheDao) SetCiCdRunner(ctx context.Context, dbItem *CiCdRunnerDbItem) error {
