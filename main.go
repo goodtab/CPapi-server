@@ -16,6 +16,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.opentelemetry.io/contrib/instrumentation/go.mongodb.org/mongo-driver/mongo/otelmongo"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -109,6 +110,7 @@ var grpcServer *grpc.Server
 
 func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
 	clientOpts := options.Client().ApplyURI(dbUrl).SetConnectTimeout(10 * time.Second)
+	clientOpts.Monitor = otelmongo.NewMonitor()
 	client, err := mongo.Connect(context.Background(), clientOpts)
 	if err != nil {
 		return nil, err
@@ -240,7 +242,7 @@ func main() {
 		return
 	}
 	//init trace
-	shutDownFn, err := setupOtel("linksaasApi", "0.2.14")
+	shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.2.14")
 	if err != nil {
 		fmt.Println(err)
 		return

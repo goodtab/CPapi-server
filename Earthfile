@@ -1,5 +1,5 @@
 VERSION 0.6
-FROM golang:1.19.3
+FROM golang:1.21.3
 
 build:
   WORKDIR /build

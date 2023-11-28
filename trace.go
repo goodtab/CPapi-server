@@ -5,12 +5,22 @@ import (
 	"errors"
 
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/exporters/stdout/stdouttrace"
+	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/sdk/resource"
 	"go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 )
+
+type noopSpanExporter struct{}
+
+func (e *noopSpanExporter) ExportSpans(ctx context.Context, spans []trace.ReadOnlySpan) error {
+	return nil
+}
+
+func (e *noopSpanExporter) Shutdown(ctx context.Context) error {
+	return nil
+}
 
 func newResource(serviceName, serviceVersion string) (*resource.Resource, error) {
 	return resource.Merge(resource.Default(),
@@ -28,11 +38,17 @@ func newPropagator() propagation.TextMapPropagator {
 	)
 }
 
-func newTraceProvider(res *resource.Resource) (*trace.TracerProvider, error) {
-	traceExporter, err := stdouttrace.New(
-		stdouttrace.WithPrettyPrint())
-	if err != nil {
-		return nil, err
+func newTraceProvider(traceAddr string, res *resource.Resource) (*trace.TracerProvider, error) {
+	var traceExporter trace.SpanExporter
+	var err error
+
+	if traceAddr == "" {
+		traceExporter = &noopSpanExporter{}
+	} else {
+		traceExporter, err = otlptracegrpc.New(context.Background(), otlptracegrpc.WithInsecure(), otlptracegrpc.WithEndpoint(traceAddr))
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	traceProvider := trace.NewTracerProvider(
@@ -42,7 +58,7 @@ func newTraceProvider(res *resource.Resource) (*trace.TracerProvider, error) {
 	return traceProvider, nil
 }
 
-func setupOtel(serviceName, serviceVersion string) (shutdown func(context.Context) error, err error) {
+func setupOtel(traceAddr, serviceName, serviceVersion string) (shutdown func(context.Context) error, err error) {
 	var shutdownFuncs []func(context.Context) error
 
 	shutdown = func(ctx context.Context) error {
@@ -70,7 +86,7 @@ func setupOtel(serviceName, serviceVersion string) (shutdown func(context.Contex
 	otel.SetTextMapPropagator(prop)
 
 	// Set up trace provider.
-	tracerProvider, err := newTraceProvider(res)
+	tracerProvider, err := newTraceProvider(traceAddr, res)
 	if err != nil {
 		handleErr(err)
 		return
