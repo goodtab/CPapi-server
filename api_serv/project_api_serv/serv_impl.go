@@ -177,6 +177,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideWatchBug:            req.Setting.HideWatchBug,
 			K8SProxyAddr:            req.Setting.K8SProxyAddr,
 			SwarmProxyAddr:          req.Setting.SwarmProxyAddr,
+			TraceProxyAddr:          req.Setting.TraceProxyAddr,
 		})
 		if err != nil {
 			return nil, err
