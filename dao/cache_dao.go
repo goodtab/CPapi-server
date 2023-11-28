@@ -6,7 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/go-redis/redis/v8"
+	"github.com/redis/go-redis/extra/redisotel/v9"
+	"github.com/redis/go-redis/v9"
 )
 
 const (
@@ -77,7 +78,11 @@ type _CacheDao struct {
 }
 
 func newCacheDao(rdb *redis.Client) (*_CacheDao, error) {
-	err := rdb.ConfigSet(context.Background(), "notify-keyspace-events", "Ex").Err()
+	err := redisotel.InstrumentTracing(rdb)
+	if err != nil {
+		return nil, err
+	}
+	err = rdb.ConfigSet(context.Background(), "notify-keyspace-events", "Ex").Err()
 	if err != nil {
 		return nil, err
 	}
@@ -94,8 +99,8 @@ func (db *_CacheDao) SetSession(ctx context.Context, dbItem *SessionDbItem) erro
 	if err != nil {
 		return err
 	}
-	db.rdb.SetEX(ctx, CACHE_PREFIX_USER+dbItem.UserId, "{}", 3*time.Minute).Err() //skip error
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_SESS+dbItem.SessionId, data, 3*time.Minute).Err()
+	db.rdb.SetEx(ctx, CACHE_PREFIX_USER+dbItem.UserId, "{}", 3*time.Minute).Err() //skip error
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SESS+dbItem.SessionId, data, 3*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetSession(ctx context.Context, sessionId string) (*SessionDbItem, bool) {
@@ -118,7 +123,7 @@ func (db *_CacheDao) RemoveSession(ctx context.Context, sessionId string) {
 func (db *_CacheDao) KeepSessionAlive(ctx context.Context, sessionId string) {
 	sessionItem, ok := db.GetSession(ctx, sessionId)
 	if ok {
-		db.rdb.SetEX(ctx, CACHE_PREFIX_USER+sessionItem.UserId, "{}", 3*time.Minute).Err() //skip error
+		db.rdb.SetEx(ctx, CACHE_PREFIX_USER+sessionItem.UserId, "{}", 3*time.Minute).Err() //skip error
 		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 3*time.Minute).Result()
 	}
 }
@@ -128,7 +133,7 @@ func (db *_CacheDao) SetAdminSession(ctx context.Context, dbItem *AdminSessionDb
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 10*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 10*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetAdminSession(ctx context.Context, adminSessionId string) (*AdminSessionDbItem, bool) {
@@ -156,7 +161,7 @@ func (db *_CacheDao) KeepAdminSessionAlive(ctx context.Context, adminSessionId s
 }
 
 func (db *_CacheDao) SetNoticeKey(ctx context.Context, channelPath, noticeKey string) error {
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_NOTICE_KEY+channelPath, noticeKey, 7*24*time.Hour).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_NOTICE_KEY+channelPath, noticeKey, 7*24*time.Hour).Err()
 }
 
 func (db *_CacheDao) GetNoticeKey(ctx context.Context, channelPath string) (string, bool) {
@@ -173,7 +178,7 @@ func (db *_CacheDao) ExistUser(ctx context.Context, userId string) (bool, error)
 }
 
 func (db *_CacheDao) SetAuthCode(ctx context.Context, userName, authCode string) error {
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_AUTH_CODE+userName, authCode, 300*time.Second).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_AUTH_CODE+userName, authCode, 300*time.Second).Err()
 }
 
 func (db *_CacheDao) GetAuthCode(ctx context.Context, userName string) (string, error) {
@@ -181,7 +186,7 @@ func (db *_CacheDao) GetAuthCode(ctx context.Context, userName string) (string, 
 }
 
 func (db *_CacheDao) SetAuthCodeTime(ctx context.Context, userName string, nowTime int64) error {
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_AUTH_CODE_TIME+userName, nowTime, 300*time.Second).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_AUTH_CODE_TIME+userName, nowTime, 300*time.Second).Err()
 }
 
 func (db *_CacheDao) GetAuthCodeTime(ctx context.Context, userName string) int64 {
@@ -210,7 +215,7 @@ func (db *_CacheDao) SetDocEdit(ctx context.Context, dbItem *DocEditDbItem) erro
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_DOC_EDIT+dbItem.DocId, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_DOC_EDIT+dbItem.DocId, data, 1*time.Minute).Err()
 }
 
 func (db *_CacheDao) ExistDocEdit(ctx context.Context, docId string) (bool, error) {
@@ -247,7 +252,7 @@ func (db *_CacheDao) SetAppToken(ctx context.Context, dbItem *AppTokenDbItem) er
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_APP_TOKEN+dbItem.AppToken, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_APP_TOKEN+dbItem.AppToken, data, 1*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetAppToken(ctx context.Context, appToken string) (*AppTokenDbItem, bool) {
@@ -268,7 +273,7 @@ func (db *_CacheDao) SetK8sToken(ctx context.Context, dbItem *K8sTokenDbItem) er
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_K8S_TOKEN+dbItem.K8sToken, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_K8S_TOKEN+dbItem.K8sToken, data, 1*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetK8sToken(ctx context.Context, k8sToken string) (*K8sTokenDbItem, bool) {
@@ -293,7 +298,7 @@ func (db *_CacheDao) SetCiCdRunner(ctx context.Context, dbItem *CiCdRunnerDbItem
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_CICD_RUNNER+dbItem.RunnerId, data, 10*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_CICD_RUNNER+dbItem.RunnerId, data, 10*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetCiCdRunner(ctx context.Context, runnerId string) (*CiCdRunnerDbItem, bool) {
@@ -319,7 +324,7 @@ func (db *_CacheDao) SetBoardNodeEdit(ctx context.Context, dbItem *BoardNodeEdit
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEX(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+dbItem.NodeId, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+dbItem.NodeId, data, 1*time.Minute).Err()
 }
 
 func (db *_CacheDao) ExistBoardNodeEdit(ctx context.Context, nodeId string) (bool, error) {

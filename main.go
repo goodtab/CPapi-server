@@ -10,12 +10,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/go-redis/redis/v8"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
 	grpc_recovery "github.com/grpc-ecosystem/go-grpc-middleware/recovery"
+	"github.com/redis/go-redis/v9"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/grpc"
@@ -128,6 +129,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 				grpc_recovery.UnaryServerInterceptor(),
 				metric_serv.UnaryServerInterceptor(),
 			)),
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg.Admin.Enable, &servCfg.ClientCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, regLogger))
@@ -237,6 +239,13 @@ func main() {
 		fmt.Println(err)
 		return
 	}
+	//init trace
+	shutDownFn, err := setupOtel("linksaasApi", "0.2.14")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer shutDownFn(context.Background())
 
 	//init logger
 	grpcLogger := initLogger(servCfg.Logging.Grpc, zap.WarnLevel)
