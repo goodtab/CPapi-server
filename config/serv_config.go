@@ -85,6 +85,7 @@ type ServerConfig struct {
 	HttpPort   uint16      `yaml:"httpPort"`
 	MetricPort uint16      `yaml:"metricPort"`
 	WebAddr    string      `yaml:"webAddr"`
+	TraceAddr  string      `yaml:"traceAddr"`
 	Logging    LoggingCfg  `yaml:"logging"`
 	DataBase   DataBaseCfg `yaml:"dataBase"`
 	ClientCfg  ClientCfg   `yaml:"clientCfg"`
