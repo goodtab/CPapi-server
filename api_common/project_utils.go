@@ -188,6 +188,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideWatchBug:            false,
 			K8SProxyAddr:            "",
 			SwarmProxyAddr:          "",
+			TraceProxyAddr:          "",
 		},
 		TipList: []string{},
 	}

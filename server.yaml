@@ -9,6 +9,7 @@ logging:
   reg: "logs/reg.log"
   mqtt: "logs/mqtt.log"
 webAddr: "http://your_host:8088"
+traceAddr: "127.0.0.1:4317"
 dataBase:
   mongo:
     url: your_mongo_url
