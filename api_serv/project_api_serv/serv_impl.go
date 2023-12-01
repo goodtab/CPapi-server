@@ -175,9 +175,11 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideExtraInfo:           req.Setting.HideExtraInfo,
 			HideWatchTask:           req.Setting.HideWatchTask,
 			HideWatchBug:            req.Setting.HideWatchBug,
-			K8SProxyAddr:            req.Setting.K8SProxyAddr,
-			SwarmProxyAddr:          req.Setting.SwarmProxyAddr,
-			TraceProxyAddr:          req.Setting.TraceProxyAddr,
+
+			K8SProxyAddr:   req.Setting.K8SProxyAddr,
+			SwarmProxyAddr: req.Setting.SwarmProxyAddr,
+			TraceProxyAddr: req.Setting.TraceProxyAddr,
+			NetProxyAddr:   req.Setting.NetProxyAddr,
 		})
 		if err != nil {
 			return nil, err
