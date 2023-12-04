@@ -454,7 +454,7 @@ func (apiImpl *ProjectCodeApiImpl) RemoveComment(ctx context.Context, req *proje
 			if err != nil {
 				return nil, err
 			}
-			lastCommentItem, err := code_dao.CommentDao.GetLastComment(sessCtx, req.ProjectId, commentItem.CommentId)
+			lastCommentItem, err := code_dao.CommentDao.GetLastComment(sessCtx, req.ProjectId, commentItem.ThreadId)
 			if err != nil {
 				return nil, err
 			}

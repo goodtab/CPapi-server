@@ -240,15 +240,8 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		secretItem = &user_dao.UserSecretDbItem{}
 	}
 	//创建会话
-	sessionId := ""
-	for {
-		tmpId := uniuri.NewLenChars(64, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
-		_, ok = dao.CacheDao.GetSession(ctx, tmpId)
-		if !ok {
-			sessionId = tmpId
-			break
-		}
-	}
+	sessionId := uniuri.NewLen(32) + strings.ReplaceAll(uuid.NewString(), "-", "")
+
 	dao.CacheDao.SetSession(ctx, &dao.SessionDbItem{
 		SessionId:   sessionId,
 		UserId:      userInfoItem.UserId,
@@ -257,7 +250,8 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		LogoUri:     userInfoItem.BasicInfo.LogoUri,
 	})
 
-	sendOnlineNotice(userInfoItem.UserId)
+	go sendOnlineNotice(userInfoItem.UserId)
+
 	return &user_api.LoginResponse{
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,
