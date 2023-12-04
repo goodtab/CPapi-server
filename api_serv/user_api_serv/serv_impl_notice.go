@@ -40,17 +40,15 @@ func sendNotice(userId string, notice proto.Message) {
 	if err != nil {
 		return
 	}
-	tmpMap := map[string]bool{}
-	for _, projectId := range projectIdList {
-		memberItemList, err := project_dao.MemberInfoDao.ListMember(context.Background(), projectId)
-		if err != nil {
-			continue
-		}
-		for _, mmemberItem := range memberItemList {
-			tmpMap[mmemberItem.MemberUserId] = true
-		}
+	memberItemList, err := project_dao.MemberInfoDao.ListMemberByProject(context.Background(), projectIdList)
+	if err != nil {
+		return
 	}
-	for memberUserId, _ := range tmpMap {
+	tmpMap := map[string]bool{}
+	for _, memberItem := range memberItemList {
+		tmpMap[memberItem.MemberUserId] = true
+	}
+	for memberUserId := range tmpMap {
 		api_common.SendNoticeToUser(context.Background(), memberUserId, notice)
 	}
 }
