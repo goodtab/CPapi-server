@@ -202,6 +202,9 @@ func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api
 	if evCfg.EntryEvCfg == nil {
 		evCfg.EntryEvCfg = &events_subscribe_api.EntryEvCfg{}
 	}
+	if evCfg.HarborEvCfg == nil {
+		evCfg.HarborEvCfg = &events_subscribe_api.HarborEvCfg{}
+	}
 	return evCfg
 }
 
