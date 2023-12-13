@@ -42,6 +42,9 @@ func DispatchEvent(event *events_api.Event) error {
 		if eventCfg.AtomgitEvCfg == nil {
 			eventCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
 		}
+		if eventCfg.HarborEvCfg == nil {
+			eventCfg.HarborEvCfg = &events_subscribe_api.HarborEvCfg{}
+		}
 		cfgItemList = append(cfgItemList, &CfgItem{
 			subItem:  subItem,
 			eventCfg: eventCfg,
@@ -137,6 +140,14 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processEntryEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
+	ok, err = processHarborEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}

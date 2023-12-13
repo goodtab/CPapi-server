@@ -21,6 +21,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_atomgit"
 	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_gitee"
 	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_gitlab"
+	"jihulab.com/linksaas/server/api-server/webhook_serv/webhook_serv_harbor"
 )
 
 func Dispatch(projectId, eventSourceId string, header http.Header, payload []byte, logger *zap.Logger) error {
@@ -49,6 +50,8 @@ func Dispatch(projectId, eventSourceId string, header http.Header, payload []byt
 		//TODO
 	} else if eventSourceItem.EventSource == int32(external_events_api.EVENT_SOURCE_EVENT_SOURCE_ATOMGIT) {
 		eventStageItem, eventObj, err = webhook_serv_atomgit.Process(projectId, eventSourceId, header, payload, eventSourceItem.Secret, logger)
+	} else if eventSourceItem.EventSource == int32(external_events_api.EVENT_SOURCE_EVENT_SOURCE_HARBOR) {
+		eventStageItem, eventObj, err = webhook_serv_harbor.Process(projectId, eventSourceId, header, payload, eventSourceItem.Secret, logger)
 	}
 	if err != nil {
 		return err
@@ -63,6 +66,7 @@ func Dispatch(projectId, eventSourceId string, header http.Header, payload []byt
 			return err
 		}
 	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return err
