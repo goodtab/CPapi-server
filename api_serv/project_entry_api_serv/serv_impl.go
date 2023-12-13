@@ -81,7 +81,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			}, nil
 		}
 	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD ||
-		req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
+		req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
 		//do nothing
 	} else {
 		return &project_entry_api.CreateResponse{
@@ -128,19 +128,6 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			}
 		}
 	}
-	//检查目录
-	if req.FolderId != "" {
-		exist, err := project_entry_dao.EntryDao.ExistFolder(ctx, req.FolderId, req.ProjectId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_entry_api.CreateResponse{
-				Code:   project_entry_api.CreateResponse_CODE_NO_FOLDER,
-				ErrMsg: "目录不存在",
-			}, nil
-		}
-	}
 
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -158,7 +145,6 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			EntryTitle: req.EntryTitle,
 			MarkRemove: false,
 			MarkSys:    false,
-			FolderId:   req.FolderId,
 			TagIdList:  req.TagIdList,
 			EntryPerm: project_entry_dao.EntryPermDbItem{
 				UpdateForAll:          req.EntryPerm.UpdateForAll,
@@ -290,12 +276,6 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 		userItemMap[userItem.UserId] = userItem
 	}
 
-	//获取目录信息
-	folderMap, err := apiImpl.getFolderMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-
 	//生成结果
 	entryList := []*project_entry_api.EntryInfo{}
 	for _, entryItem := range entryItemList {
@@ -310,15 +290,7 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 				})
 			}
 		}
-		folderList, err := apiImpl.calcPathList(entryItem.FolderId, folderMap)
-		if err != nil {
-			return nil, err
-		}
-		entry := entryItem.ToEntryInfo(tagList, folderList)
-		if entry.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER {
-			hasChild, _ := project_entry_dao.EntryDao.ExistFolder(ctx, entry.EntryId, req.ProjectId)
-			entry.HasChild = hasChild
-		}
+		entry := entryItem.ToEntryInfo(tagList)
 		createUser, ok := userItemMap[entryItem.CreateUserId]
 		if ok {
 			entry.CreateDisplayName = createUser.BasicInfo.DisplayName
@@ -426,12 +398,6 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 		userItemMap[userItem.UserId] = userItem
 	}
 
-	//获取目录信息
-	folderMap, err := apiImpl.getFolderMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-
 	//生成结果
 	entryList := []*project_entry_api.EntryInfo{}
 	for _, entryItem := range entryItemList {
@@ -446,15 +412,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 				})
 			}
 		}
-		folderList, err := apiImpl.calcPathList(entryItem.FolderId, folderMap)
-		if err != nil {
-			return nil, err
-		}
-		entry := entryItem.ToEntryInfo(tagList, folderList)
-		if entry.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER {
-			hasChild, _ := project_entry_dao.EntryDao.ExistFolder(ctx, entry.EntryId, req.ProjectId)
-			entry.HasChild = hasChild
-		}
+		entry := entryItem.ToEntryInfo(tagList)
 		createUser, ok := userItemMap[entryItem.CreateUserId]
 		if ok {
 			entry.CreateDisplayName = createUser.BasicInfo.DisplayName
@@ -575,21 +533,8 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		}
 	}
 
-	//获取目录信息
-	folderMap, err := apiImpl.getFolderMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
 	//生成结果
-	folderList, err := apiImpl.calcPathList(entryItem.FolderId, folderMap)
-	if err != nil {
-		return nil, err
-	}
-	entry := entryItem.ToEntryInfo(tagList, folderList)
-	if entry.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER {
-		hasChild, _ := project_entry_dao.EntryDao.ExistFolder(ctx, entry.EntryId, req.ProjectId)
-		entry.HasChild = hasChild
-	}
+	entry := entryItem.ToEntryInfo(tagList)
 	createUser, ok := userItemMap[entryItem.CreateUserId]
 	if ok {
 		entry.CreateDisplayName = createUser.BasicInfo.DisplayName
@@ -1031,87 +976,4 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 		return nil, err
 	}
 	return ret.(*project_entry_api.UpdateExtraInfoResponse), nil
-}
-
-func (apiImpl *ProjectEntryApiImpl) UpdateFolder(ctx context.Context, req *project_entry_api.UpdateFolderRequest) (*project_entry_api.UpdateFolderResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-	if !canUpdate {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER) {
-		return &project_entry_api.UpdateFolderResponse{
-			Code:   project_entry_api.UpdateFolderResponse_CODE_NOT_MOVE_FOLDER,
-			ErrMsg: "无法移动目录",
-		}, nil
-	}
-
-	if req.FolderId != "" {
-		//检查目录是否存在
-		exist, err := project_entry_dao.EntryDao.ExistFolder(ctx, req.FolderId, req.ProjectId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_entry_api.UpdateFolderResponse{
-				Code:   project_entry_api.UpdateFolderResponse_CODE_NO_FOLDER,
-				ErrMsg: "目录不存在",
-			}, nil
-		}
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.EntryDao.UpdateFolder(sessCtx, req.EntryId, req.FolderId, req.ProjectId, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.UpdateFolderResponse{
-			Code: project_entry_api.UpdateFolderResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*project_entry_api.UpdateFolderResponse), nil
 }

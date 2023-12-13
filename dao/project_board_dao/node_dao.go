@@ -118,6 +118,11 @@ func (db *_NodeDao) Remove(ctx context.Context, projectId, boardId, nodeId strin
 	return err
 }
 
+func (db *_NodeDao) RemoveByBoard(ctx context.Context, projectId, boardId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "boardId": boardId})
+	return err
+}
+
 func (db *_NodeDao) List(ctx context.Context, projectId, boardId string) ([]*NodeDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "boardId": boardId})
 	if err != nil {

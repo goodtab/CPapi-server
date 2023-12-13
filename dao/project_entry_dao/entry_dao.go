@@ -45,7 +45,6 @@ type EntryInfoDbItem struct {
 	MarkRemove     bool                  `bson:"markRemove"`
 	MarkSys        bool                  `bson:"markSys"`
 	TagIdList      []string              `bson:"tagIdList"`
-	FolderId       string                `bson:"folderId"`
 	EntryPerm      EntryPermDbItem       `bson:"entryPerm"`
 	ExtraSpritInfo *ExtraSpritInfoDbItem `bson:"extraSpritInfo"`
 	ExtraPagesInfo *ExtraPagesInfoDbItem `bson:"extraPagesInfo"`
@@ -56,7 +55,7 @@ type EntryInfoDbItem struct {
 	UpdateTime     int64                 `bson:"updateTime"`
 }
 
-func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag, folderList []*project_entry_api.FolderInfo) *project_entry_api.EntryInfo {
+func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) *project_entry_api.EntryInfo {
 	retItem := &project_entry_api.EntryInfo{
 		EntryId:    item.EntryId,
 		EntryType:  project_entry_api.ENTRY_TYPE(item.EntryType),
@@ -74,7 +73,6 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag, 
 		UpdateTime:    item.UpdateTime,
 		MyWatch:       false,
 		WatchUserList: []*project_entry_api.WatchUser{},
-		FolderList:    folderList,
 	}
 	if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraSpritInfo{
@@ -128,11 +126,6 @@ func (db *_EntryDao) Insert(ctx context.Context, dbItem *EntryInfoDbItem) error 
 
 func (db *_EntryDao) Exist(ctx context.Context, entryId, projectId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": entryId, "projectId": projectId})
-	return count > 0, err
-}
-
-func (db *_EntryDao) ExistFolder(ctx context.Context, folderId, projectId string) (bool, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": folderId, "projectId": projectId, "entryType": uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FOLDER)})
 	return count > 0, err
 }
 
@@ -205,9 +198,6 @@ func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.Lis
 	if param.FilterByEntryType {
 		query["entryType"] = bson.M{"$in": param.EntryTypeList}
 	}
-	if param.FilterByFolderId {
-		query["folderId"] = param.FolderId
-	}
 	return query
 }
 
@@ -271,15 +261,6 @@ func (db *_EntryDao) UpdateExtraFileInfo(ctx context.Context, entryId, projectId
 		"extraFileInfo": extraInfo,
 		"updateUserId":  updateUserId,
 		"updateTime":    updateTime,
-	}})
-	return err
-}
-
-func (db *_EntryDao) UpdateFolder(ctx context.Context, entryId, folderId, projectId, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
-		"folderId":     folderId,
-		"updateUserId": updateUserId,
-		"updateTime":   updateTime,
 	}})
 	return err
 }
