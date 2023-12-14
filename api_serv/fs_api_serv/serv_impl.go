@@ -490,3 +490,70 @@ func (apiImpl *FsApiImpl) GetFsStatus(ctx context.Context, req *fs_api.GetFsStat
 		FsStatus: fsItem.ToFsStatus(),
 	}, nil
 }
+
+func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.ListProjectFsStatusRequest) (*fs_api.ListProjectFsStatusResponse, error) {
+	emptyList := []*fs_api.FsStatus{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &fs_api.ListProjectFsStatusResponse{
+			Code:         fs_api.ListProjectFsStatusResponse_CODE_WRONG_SESSION,
+			ErrMsg:       "会话不存在",
+			FsStatusList: emptyList,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &fs_api.ListProjectFsStatusResponse{
+			Code:         fs_api.ListProjectFsStatusResponse_CODE_NO_PROJECT,
+			ErrMsg:       "项目不存在",
+			FsStatusList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &fs_api.ListProjectFsStatusResponse{
+			Code:         fs_api.ListProjectFsStatusResponse_CODE_NO_PERMISSION,
+			ErrMsg:       "没有权限",
+			FsStatusList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//只有管理员可以访问
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &fs_api.ListProjectFsStatusResponse{
+			Code:         fs_api.ListProjectFsStatusResponse_CODE_NO_PERMISSION,
+			ErrMsg:       "没有权限",
+			FsStatusList: emptyList,
+		}, nil
+	}
+
+	fsItemList, err := fs_dao.FsInfoDao.ListById(ctx, []string{
+		projectItem.ProjectFsId,
+		projectItem.IssueFsId,
+		projectItem.DocFsId,
+		projectItem.RequireMentFsId,
+		projectItem.IdeaFsId,
+		projectItem.BulletinFsId,
+		projectItem.DataAnnoFsId,
+		projectItem.ApiCollFsId,
+		projectItem.PagesFsId,
+		projectItem.BoardFsId,
+		projectItem.FileFsId,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	//生成结果
+	fsStatusList := []*fs_api.FsStatus{}
+	for _, fsItem := range fsItemList {
+		fsStatusList = append(fsStatusList, fsItem.ToFsStatus())
+	}
+
+	return &fs_api.ListProjectFsStatusResponse{
+		Code:         fs_api.ListProjectFsStatusResponse_CODE_OK,
+		FsStatusList: fsStatusList,
+	}, nil
+}

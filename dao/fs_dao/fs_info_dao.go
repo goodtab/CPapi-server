@@ -56,6 +56,16 @@ func (db *_FsInfoDao) Exist(ctx context.Context, fsId string) (bool, error) {
 	return count > 0, err
 }
 
+func (db *_FsInfoDao) ListById(ctx context.Context, fsIdList []string) ([]*FsInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": fsIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*FsInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_FsInfoDao) IncStatus(ctx context.Context, fsId string, newFilecount, newFileSize int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fsId}, bson.M{"$inc": bson.M{"status.fileCount": newFilecount, "status.totalFileSize": newFileSize}})
 	return err
