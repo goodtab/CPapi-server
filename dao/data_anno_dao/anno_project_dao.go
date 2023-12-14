@@ -107,6 +107,18 @@ func (db *_AnnoProjectDao) ListById(ctx context.Context, projectId string, annoP
 	return retList, err
 }
 
+func (db *_AnnoProjectDao) DistinctAnnoProjectIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}
+
 func (db *_AnnoProjectDao) Get(ctx context.Context, projectId, annoProjectId string) (*AnnoProjectInfoDbItem, error) {
 	retItem := &AnnoProjectInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": annoProjectId, "projectId": projectId}).Decode(retItem)

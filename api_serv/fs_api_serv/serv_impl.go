@@ -503,7 +503,7 @@ func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.L
 		}, nil
 	}
 	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &fs_api.ListProjectFsStatusResponse{
 			Code:         fs_api.ListProjectFsStatusResponse_CODE_NO_PROJECT,
@@ -518,15 +518,6 @@ func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.L
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-
-	//只有管理员可以访问
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &fs_api.ListProjectFsStatusResponse{
-			Code:         fs_api.ListProjectFsStatusResponse_CODE_NO_PERMISSION,
-			ErrMsg:       "没有权限",
-			FsStatusList: emptyList,
-		}, nil
 	}
 
 	fsItemList, err := fs_dao.FsInfoDao.ListById(ctx, []string{

@@ -15,10 +15,13 @@ type FsStatusDbItem struct {
 }
 
 type FsInfoDbItem struct {
-	FsId      string         `bson:"_id"`
-	OwnerType int32          `bson:"ownerType"`
-	OwnerId   string         `bson:"ownerId"`
-	Status    FsStatusDbItem `bson:"status"`
+	FsId         string         `bson:"_id"`
+	OwnerType    int32          `bson:"ownerType"`
+	OwnerId      string         `bson:"ownerId"`
+	Status       FsStatusDbItem `bson:"status"`
+	MaxFilecount uint32         `bson:"maxFilecount"`
+	MaxTotalSize uint64         `bson:"maxTotalSize"`
+	LastGcTime   int64          `bson:"lastGcTime"`
 }
 
 func (item *FsInfoDbItem) ToFsStatus() *fs_api.FsStatus {
@@ -28,6 +31,9 @@ func (item *FsInfoDbItem) ToFsStatus() *fs_api.FsStatus {
 		OwnerId:       item.OwnerId,
 		FileCount:     item.Status.FileCount,
 		TotalFileSize: item.Status.TotalFileSize,
+		MaxFilecount:  item.MaxFilecount,
+		MaxTotalSize:  item.MaxTotalSize,
+		LastGcTime:    item.LastGcTime,
 	}
 }
 
