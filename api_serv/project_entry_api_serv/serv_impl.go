@@ -80,7 +80,8 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				ErrMsg: "对应内容不存在",
 			}, nil
 		}
-	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD {
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD ||
+		req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
 		//do nothing
 	} else {
 		return &project_entry_api.CreateResponse{
@@ -170,6 +171,12 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraPagesInfo)
 			entryItem.ExtraPagesInfo = &project_entry_dao.ExtraPagesInfoDbItem{
 				FileId: extraInfo.ExtraPagesInfo.FileId,
+			}
+		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
+			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraFileInfo)
+			entryItem.ExtraFileInfo = &project_entry_dao.ExtraFileInfoDbItem{
+				FileId:   extraInfo.ExtraFileInfo.FileId,
+				FileName: extraInfo.ExtraFileInfo.FileName,
 			}
 		}
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
@@ -514,7 +521,6 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		userItemMap[userItem.UserId] = userItem
 	}
 
-	//生成结果
 	tagList := []*project_entry_api.EntryTag{}
 	for _, tagId := range entryItem.TagIdList {
 		tagItem, ok := tagItemMap[tagId]
@@ -526,6 +532,8 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 			})
 		}
 	}
+
+	//生成结果
 	entry := entryItem.ToEntryInfo(tagList)
 	createUser, ok := userItemMap[entryItem.CreateUserId]
 	if ok {
@@ -559,28 +567,6 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		Code:  project_entry_api.GetResponse_CODE_OK,
 		Entry: entry,
 	}, nil
-}
-
-func (apiImpl *ProjectEntryApiImpl) checkCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
-	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-		return true
-	}
-	if entryItem.MarkRemove {
-		return false
-	}
-	if entryItem.CreateUserId == sessionItem.UserId {
-		return true
-	}
-	if entryItem.EntryPerm.UpdateForAll {
-		return true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			return true
-		}
-	}
-	return false
 }
 
 func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_entry_api.UpdateTagRequest) (*project_entry_api.UpdateTagResponse, error) {
@@ -807,73 +793,6 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 	return ret.(*project_entry_api.UpdatePermResponse), nil
 }
 
-func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *project_entry_api.UpdateMarkRemoveRequest) (*project_entry_api.UpdateMarkRemoveResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	//检查内容入口是否存在
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
-	if err != nil {
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_ENTRY,
-			ErrMsg: "内容入口不存在",
-		}, nil
-	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
-	if !canUpdate {
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_entry_dao.EntryDao.UpdateMarkRemove(sessCtx, req.EntryId, req.ProjectId, req.MarkRemove)
-		if err != nil {
-			return nil, err
-		}
-		return &project_entry_api.UpdateMarkRemoveResponse{
-			Code: project_entry_api.UpdateMarkRemoveResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	nowTime := time.Now().UnixNano() / 1e6
-	if req.MarkRemove {
-		apiImpl.addCloseEvent(sessionItem, req, projectItem, entryItem, nowTime)
-	} else {
-		apiImpl.addOpenEvent(sessionItem, req, projectItem, entryItem, nowTime)
-	}
-	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
-}
-
 func (apiImpl *ProjectEntryApiImpl) UpdateMarkSys(ctx context.Context, req *project_entry_api.UpdateMarkSysRequest) (*project_entry_api.UpdateMarkSysResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -992,6 +911,14 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 				ErrMsg: "错误的内容入口类型",
 			}, nil
 		}
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
+		_, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraFileInfo)
+		if !ok {
+			return &project_entry_api.UpdateExtraInfoResponse{
+				Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
+				ErrMsg: "错误的内容入口类型",
+			}, nil
+		}
 	} else {
 		return &project_entry_api.UpdateExtraInfoResponse{
 			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
@@ -1027,6 +954,15 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraPagesInfo)
 			err = project_entry_dao.EntryDao.UpdateExtraPagesInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraPagesInfoDbItem{
 				FileId: extraInfo.ExtraPagesInfo.FileId,
+			}, sessionItem.UserId, nowTime)
+			if err != nil {
+				return nil, err
+			}
+		} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
+			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraFileInfo)
+			err = project_entry_dao.EntryDao.UpdateExtraFileInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraFileInfoDbItem{
+				FileId:   extraInfo.ExtraFileInfo.FileId,
+				FileName: extraInfo.ExtraFileInfo.FileName,
 			}, sessionItem.UserId, nowTime)
 			if err != nil {
 				return nil, err

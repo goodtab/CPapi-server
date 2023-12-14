@@ -32,6 +32,11 @@ type ExtraPagesInfoDbItem struct {
 	FileId string `bson:"fileId"`
 }
 
+type ExtraFileInfoDbItem struct {
+	FileId   string `bson:"fileId"`
+	FileName string `bson:"fileName"`
+}
+
 type EntryInfoDbItem struct {
 	EntryId        string                `bson:"_id"`
 	ProjectId      string                `bson:"projectId"`
@@ -43,6 +48,7 @@ type EntryInfoDbItem struct {
 	EntryPerm      EntryPermDbItem       `bson:"entryPerm"`
 	ExtraSpritInfo *ExtraSpritInfoDbItem `bson:"extraSpritInfo"`
 	ExtraPagesInfo *ExtraPagesInfoDbItem `bson:"extraPagesInfo"`
+	ExtraFileInfo  *ExtraFileInfoDbItem  `bson:"extraFileInfo"`
 	CreateUserId   string                `bson:"createUserId"`
 	CreateTime     int64                 `bson:"createTime"`
 	UpdateUserId   string                `bson:"updateUserId"`
@@ -85,6 +91,13 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraPagesInfo{
 			ExtraPagesInfo: &project_entry_api.ExtraPagesInfo{
 				FileId: item.ExtraPagesInfo.FileId,
+			},
+		}
+	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
+		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraFileInfo{
+			ExtraFileInfo: &project_entry_api.ExtraFileInfo{
+				FileId:   item.ExtraFileInfo.FileId,
+				FileName: item.ExtraFileInfo.FileName,
 			},
 		}
 	}
@@ -233,11 +246,21 @@ func (db *_EntryDao) UpdateExtraSpritInfo(ctx context.Context, entryId, projectI
 	}})
 	return err
 }
+
 func (db *_EntryDao) UpdateExtraPagesInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraPagesInfoDbItem, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
 		"extraPagesInfo": extraInfo,
 		"updateUserId":   updateUserId,
 		"updateTime":     updateTime,
+	}})
+	return err
+}
+
+func (db *_EntryDao) UpdateExtraFileInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraFileInfoDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"extraFileInfo": extraInfo,
+		"updateUserId":  updateUserId,
+		"updateTime":    updateTime,
 	}})
 	return err
 }

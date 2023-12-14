@@ -333,6 +333,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
