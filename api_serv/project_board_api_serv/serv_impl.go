@@ -79,7 +79,7 @@ func (apiImpl *ProjectBoardApiImpl) RemoveBoard(ctx context.Context, req *projec
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD) {
 		return &project_board_api.RemoveBoardResponse{
 			Code:   project_board_api.RemoveBoardResponse_CODE_NO_BOARD,
 			ErrMsg: "信息面板不存在",
