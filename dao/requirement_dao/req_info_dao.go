@@ -176,6 +176,20 @@ func (db *_RequirementInfoDao) ListById(ctx context.Context, projectId string, r
 	return retList, err
 }
 
+func (db *_RequirementInfoDao) DistinctRequirementIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpValue := range tmpList {
+		if tmpValue.(string) != "" {
+			retList = append(retList, tmpValue.(string))
+		}
+	}
+	return retList, nil
+}
+
 func (db *_RequirementInfoDao) Exist(ctx context.Context, projectId, requirementId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": requirementId, "projectId": projectId})
 	return count > 0, err

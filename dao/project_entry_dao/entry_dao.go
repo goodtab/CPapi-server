@@ -176,6 +176,20 @@ func (db *_EntryDao) ListById(ctx context.Context, entryIdList []string) ([]*Ent
 	return retList, err
 }
 
+func (db *_EntryDao) DistinctEntryIdByProject(ctx context.Context, projectId string, entryType project_entry_api.ENTRY_TYPE) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId, "entryType": uint32(entryType)})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpValue := range tmpList {
+		if tmpValue.(string) != "" {
+			retList = append(retList, tmpValue.(string))
+		}
+	}
+	return retList, nil
+}
+
 func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.ListParam, watchEntryIdList []string) bson.M {
 	query := bson.M{
 		"projectId": projectId,

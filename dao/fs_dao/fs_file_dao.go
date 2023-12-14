@@ -2,6 +2,7 @@ package fs_dao
 
 import (
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -68,6 +69,18 @@ func (db *_FsFileDao) ListById(ctx context.Context, fsId string, fileIdList []st
 	return retList, err
 }
 
+func (db *_FsFileDao) ListByFsId(ctx context.Context, fsId string, dayBefore int) ([]*FileInfoDbItem, error) {
+	createTime := (time.Now().UnixNano() / 1e6) - int64(dayBefore)*24*3600*1000
+
+	cursor, err := db.mc.Find(ctx, bson.M{"fsId": fsId, "createTime": bson.M{"$lte": createTime}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*FileInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_FsFileDao) Insert(ctx context.Context, dbItem *FileInfoDbItem) error {
 	_, err := db.mc.InsertOne(ctx, dbItem)
 	return err
@@ -76,6 +89,11 @@ func (db *_FsFileDao) Insert(ctx context.Context, dbItem *FileInfoDbItem) error 
 func (db *_FsFileDao) Exist(ctx context.Context, fsId, fileId string) (bool, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": fileId, "fsId": fsId})
 	return count > 0, err
+}
+
+func (db *_FsFileDao) Remove(ctx context.Context, fsId, fileId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": fileId, "fsId": fsId})
+	return err
 }
 
 func (db *_FsFileDao) SetOwner(ctx context.Context, fsId, fileId string, ownerType int32, ownerId string) error {

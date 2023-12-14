@@ -190,3 +190,15 @@ func (db *_IdeaDao) ListExistKeyword(ctx context.Context, projectId string, keyw
 	}
 	return retList, nil
 }
+
+func (db *_IdeaDao) DistinctIdeaIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}

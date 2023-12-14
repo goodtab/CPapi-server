@@ -102,3 +102,15 @@ func (db *_BulletinInfoDao) ListById(ctx context.Context, projectId string, bull
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_BulletinInfoDao) DistinctBulletIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}

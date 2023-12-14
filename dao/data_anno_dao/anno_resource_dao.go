@@ -93,6 +93,18 @@ func (db *_ResourceDao) List(ctx context.Context, annoProjectId string, offset, 
 	return retList, err
 }
 
+func (db *_ResourceDao) DistinctResourceIdByProject(ctx context.Context, annoProjectIdList []string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{"annoProjectId": bson.M{"$in": annoProjectIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}
+
 func (db *_ResourceDao) ListByTaskCount(ctx context.Context, annoProjectId string) ([]*ResourceInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"annoProjectId": annoProjectId}, options.Find().SetSort(bson.M{"taskCount": 1}))
 	if err != nil {
