@@ -148,6 +148,10 @@ func (apiImpl *FsApiImpl) GcProjectFs(ctx context.Context, req *fs_api.GcProject
 			}
 		}
 		err = fs_dao.FsInfoDao.IncStatus(ctx, req.FsId, int64(gcFileCount)*-1, int64(gcTotalSize)*-1)
+		if err != nil {
+			return nil, err
+		}
+		err = fs_dao.FsInfoDao.UpdateLastGcTime(ctx, req.FsId, time.Now().UnixNano()/1e6)
 		return nil, err
 	})
 

@@ -76,3 +76,8 @@ func (db *_FsInfoDao) IncStatus(ctx context.Context, fsId string, newFilecount, 
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fsId}, bson.M{"$inc": bson.M{"status.fileCount": newFilecount, "status.totalFileSize": newFileSize}})
 	return err
 }
+
+func (db *_FsInfoDao) UpdateLastGcTime(ctx context.Context, fsId string, lastGcTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fsId}, bson.M{"$set": bson.M{"lastGcTime": lastGcTime}})
+	return err
+}
