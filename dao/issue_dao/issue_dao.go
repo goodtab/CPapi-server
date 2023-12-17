@@ -514,6 +514,20 @@ func (db *_IssueDao) Distinct(ctx context.Context, projectId string, attrKey pro
 	return retList, nil
 }
 
+func (db *_IssueDao) DistinctIssueIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpValue := range tmpList {
+		if tmpValue.(string) != "" {
+			retList = append(retList, tmpValue.(string))
+		}
+	}
+	return retList, nil
+}
+
 func (db *_IssueDao) SetSprit(ctx context.Context, projectId, issueId, spritId string, spritTime int64, nowTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": issueId, "projectId": projectId},
 		bson.M{"$set": bson.M{"spritId": spritId, "spritTime": spritTime, "updateTime": nowTime}})

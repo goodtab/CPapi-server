@@ -82,6 +82,7 @@ type ProjectInfoDbItem struct {
 	// CiCdFsId        string        `bson:"ciCdFsId"`
 	PagesFsId string        `bson:"pagesFsId"`
 	BoardFsId string        `bson:"boardFsId"`
+	FileFsId  string        `bson:"fileFsId"`
 	Setting   SettingDbItem `bson:"setting"`
 	TipList   []string      `bson:"tipList"`
 }
@@ -112,6 +113,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		ApiCollFsId:     item.ApiCollFsId,
 		PagesFsId:       item.PagesFsId,
 		BoardFsId:       item.BoardFsId,
+		FileFsId:        item.FileFsId,
 		UserProjectPerm: userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableExtEvent:         item.Setting.DisableExtEvent,

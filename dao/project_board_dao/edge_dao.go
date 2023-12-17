@@ -82,6 +82,11 @@ func (db *_EdgeDao) Remove(ctx context.Context, boardId, fromNodeId, fromHandleI
 	return err
 }
 
+func (db *_EdgeDao) RemoveByBoard(ctx context.Context, boardId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"boardId": boardId})
+	return err
+}
+
 func (db *_EdgeDao) RemoveByFromNode(ctx context.Context, boardId, fromNodeId string) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"boardId": boardId, "fromNodeId": fromNodeId})
 	return err

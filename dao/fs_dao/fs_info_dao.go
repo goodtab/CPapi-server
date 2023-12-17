@@ -15,10 +15,13 @@ type FsStatusDbItem struct {
 }
 
 type FsInfoDbItem struct {
-	FsId      string         `bson:"_id"`
-	OwnerType int32          `bson:"ownerType"`
-	OwnerId   string         `bson:"ownerId"`
-	Status    FsStatusDbItem `bson:"status"`
+	FsId         string         `bson:"_id"`
+	OwnerType    int32          `bson:"ownerType"`
+	OwnerId      string         `bson:"ownerId"`
+	Status       FsStatusDbItem `bson:"status"`
+	MaxFilecount uint32         `bson:"maxFilecount"`
+	MaxTotalSize uint64         `bson:"maxTotalSize"`
+	LastGcTime   int64          `bson:"lastGcTime"`
 }
 
 func (item *FsInfoDbItem) ToFsStatus() *fs_api.FsStatus {
@@ -28,6 +31,9 @@ func (item *FsInfoDbItem) ToFsStatus() *fs_api.FsStatus {
 		OwnerId:       item.OwnerId,
 		FileCount:     item.Status.FileCount,
 		TotalFileSize: item.Status.TotalFileSize,
+		MaxFilecount:  item.MaxFilecount,
+		MaxTotalSize:  item.MaxTotalSize,
+		LastGcTime:    item.LastGcTime,
 	}
 }
 
@@ -56,7 +62,22 @@ func (db *_FsInfoDao) Exist(ctx context.Context, fsId string) (bool, error) {
 	return count > 0, err
 }
 
+func (db *_FsInfoDao) ListById(ctx context.Context, fsIdList []string) ([]*FsInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": fsIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*FsInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_FsInfoDao) IncStatus(ctx context.Context, fsId string, newFilecount, newFileSize int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fsId}, bson.M{"$inc": bson.M{"status.fileCount": newFilecount, "status.totalFileSize": newFileSize}})
+	return err
+}
+
+func (db *_FsInfoDao) UpdateLastGcTime(ctx context.Context, fsId string, lastGcTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": fsId}, bson.M{"$set": bson.M{"lastGcTime": lastGcTime}})
 	return err
 }

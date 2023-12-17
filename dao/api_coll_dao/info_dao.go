@@ -125,6 +125,18 @@ func (db *_InfoDao) ListById(ctx context.Context, projectId string, apiCollIdLis
 	return retList, err
 }
 
+func (db *_InfoDao) DistinctApiCollIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}
+
 func (db *_InfoDao) Remove(ctx context.Context, projectId, apiCollId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": apiCollId, "projectId": projectId})
 	return err
