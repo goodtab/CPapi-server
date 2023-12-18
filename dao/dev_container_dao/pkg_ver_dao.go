@@ -59,10 +59,21 @@ func (db *_PkgVerDao) genPkgVerId(pkgName, version string) string {
 	return fmt.Sprintf("%s:%s", pkgName, strings.Join(tmpList, "."))
 }
 
+func (db *_PkgVerDao) Exist(ctx context.Context, pkgName, version string) (bool, error) {
+	pkgVerId := db.genPkgVerId(pkgName, version)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": pkgVerId})
+	return count > 0, err
+}
+
 func (db *_PkgVerDao) Remove(ctx context.Context, pkgName, version string) error {
 	pkgVerId := db.genPkgVerId(pkgName, version)
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": pkgVerId})
 	return err
+}
+
+func (db *_PkgVerDao) Count(ctx context.Context, pkgName string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"pkgName": pkgName})
+	return uint32(count), err
 }
 
 func (db *_PkgVerDao) ListByPkgName(ctx context.Context, pkgName string) ([]*PkgVerDbItem, error) {
