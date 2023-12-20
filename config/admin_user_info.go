@@ -75,6 +75,14 @@ type GroupConfig struct {
 	AuditRecommend bool `yaml:"auditRecommend"`
 }
 
+type DevContainerConfig struct {
+	Read                 bool `yaml:"read"`
+	AddPackage           bool `yaml:"addPackage"`
+	RemovePackage        bool `yaml:"removePackage"`
+	AddPackageVersion    bool `yaml:"addPackageVersion"`
+	RemovePackageVersion bool `yaml:"removePackageVersion"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -84,6 +92,7 @@ type AdminPermConfig struct {
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
 	Group          GroupConfig          `yaml:"group"`
+	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
@@ -147,6 +156,13 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			Read:           perm.Group.Read,
 			UpdateGroup:    perm.Group.UpdateGroup,
 			AuditRecommend: perm.Group.AuditRecommend,
+		},
+		DevContainerPerm: &admin_auth_api.DevContainerPerm{
+			Read:                 perm.DevContainer.Read,
+			AddPackage:           perm.DevContainer.AddPackage,
+			RemovePackage:        perm.DevContainer.RemovePackage,
+			AddPackageVersion:    perm.DevContainer.AddPackageVersion,
+			RemovePackageVersion: perm.DevContainer.RemovePackageVersion,
 		},
 	}
 }
