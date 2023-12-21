@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type FileInfoDbItem struct {

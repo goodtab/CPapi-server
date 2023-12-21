@@ -3,14 +3,14 @@ package project_board_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_board"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_board"
-	"jihulab.com/linksaas/proto-gen-go/project_board_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectBoardApiImpl) CreateEdge(ctx context.Context, req *project_board_api.CreateEdgeRequest) (*project_board_api.CreateEdgeResponse, error) {

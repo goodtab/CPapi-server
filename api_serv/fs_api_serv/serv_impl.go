@@ -6,13 +6,13 @@ import (
 	"io"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/extension-proto-gen-go.git/extension_fs_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
-	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_fs_api"
 )
 
 type FsApiImpl struct {

@@ -3,10 +3,10 @@ package upgrade
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
-	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
+	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 )
 
 type UpToVer23 struct{}

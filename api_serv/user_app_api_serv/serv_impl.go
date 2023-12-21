@@ -4,12 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_app_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_app_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/user_app_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
 )
 
 type UserAppApiImpl struct {

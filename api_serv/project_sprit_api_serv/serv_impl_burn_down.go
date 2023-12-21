@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
-	"jihulab.com/linksaas/proto-gen-go/project_sprit_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *project_sprit_api.UpdateBurnDownRequest) (*project_sprit_api.UpdateBurnDownResponse, error) {

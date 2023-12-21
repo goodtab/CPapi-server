@@ -4,18 +4,18 @@ import (
 	"context"
 	"encoding/json"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
 type SetSourceUserMapping struct {

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_requirement"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 )
 
 func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

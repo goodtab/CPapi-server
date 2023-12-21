@@ -1,8 +1,8 @@
 package project_watch_api_serv
 
 import (
-	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
-	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 )
 
 func convertTargetType(targetType project_watch_api.WATCH_TARGET_TYPE) project_comment_api.COMMENT_TARGET_TYPE {

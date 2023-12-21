@@ -3,11 +3,11 @@ package data_anno_task_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *DataAnnoTaskApiImpl) SetResult(ctx context.Context, req *data_anno_task_api.SetResultRequest) (*data_anno_task_api.SetResultResponse, error) {

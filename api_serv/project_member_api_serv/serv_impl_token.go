@@ -3,10 +3,10 @@ package project_member_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
 	"github.com/dchest/uniuri"
-	"jihulab.com/linksaas/proto-gen-go/project_member_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectMemberApiImpl) GenOneTimeToken(ctx context.Context, req *project_member_api.GenOneTimeTokenRequest) (*project_member_api.GenOneTimeTokenResponse, error) {

@@ -3,11 +3,11 @@ package user_app_dao
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_app_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/user_app_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type BasicAppDbItem struct {

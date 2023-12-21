@@ -4,15 +4,15 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_issue"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_issue"
-	"jihulab.com/linksaas/proto-gen-go/project_entry_api"
-	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectIssueApiImpl) ListAttrValue(ctx context.Context, req *project_issue_api.ListAttrValueRequest) (*project_issue_api.ListAttrValueResponse, error) {

@@ -3,8 +3,8 @@ package config
 import (
 	"os"
 
+	"atomgit.com/openlinksaas/proto-gen-go.git/admin_auth_api"
 	"gopkg.in/yaml.v2"
-	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
 )
 
 type UserPermConfig struct {

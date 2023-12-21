@@ -5,15 +5,15 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/external_events_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/external_events_api"
-	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 type ExternalEventsApiImpl struct {

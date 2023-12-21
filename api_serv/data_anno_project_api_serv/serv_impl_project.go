@@ -4,17 +4,17 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
-	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
-	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_anno_project_api.CreateRequest) (*data_anno_project_api.CreateResponse, error) {

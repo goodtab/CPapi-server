@@ -3,11 +3,11 @@ package admin_dev_container_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/dev_container_api"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/dev_container_dao"
 )
 
 type DevContainerAdminApiImpl struct {

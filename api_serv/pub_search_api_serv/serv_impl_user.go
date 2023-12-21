@@ -3,10 +3,10 @@ package pub_search_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/pub_search_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/pub_search_api"
 	"go.uber.org/zap"
-	"jihulab.com/linksaas/proto-gen-go/pub_search_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
 )
 
 func (apiImpl *PubSearchApiImpl) ListMySite(ctx context.Context, req *pub_search_api.ListMySiteRequest) (*pub_search_api.ListMySiteResponse, error) {

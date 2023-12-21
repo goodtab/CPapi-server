@@ -3,9 +3,9 @@ package events_subscribe
 import (
 	"fmt"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_external_event"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/external_events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_external_event"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/external_events_api"
 )
 
 func getEventSourceStr(evSource int32) string {

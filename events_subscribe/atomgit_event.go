@@ -3,8 +3,8 @@ package events_subscribe
 import (
 	"fmt"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_atomgit"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_atomgit"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 )
 
 func processAtomGitEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

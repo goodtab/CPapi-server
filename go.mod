@@ -1,8 +1,11 @@
-module jihulab.com/linksaas/server/api-server
+module atomgit.com/openlinksaas/api-server
 
 go 1.21.3
 
 require (
+	atomgit.com/openlinksaas/extension-proto-gen-go.git v0.0.0-20231221084730-2e7268020442
+	atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20231221082911-77e3f6d6156b
+	atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7
 	github.com/dchest/uniuri v0.0.0-20200228104902-7aecb25e1fe5
 	github.com/emitter-io/go v1.0.0
 	github.com/gin-gonic/gin v1.7.7
@@ -21,9 +24,6 @@ require (
 	google.golang.org/protobuf v1.31.0
 	gopkg.in/natefinch/lumberjack.v2 v2.0.0
 	gopkg.in/yaml.v2 v2.4.0
-	jihulab.com/linksaas/proto-gen-go v0.0.0-20231220015050-9db885c502d8
-	jihulab.com/linksaas/server/extension-proto-gen-go v0.0.0-20221219013321-d90d03465ceb
-	jihulab.com/linksaas/webhook v0.0.0-20231206050906-52f409830f97
 )
 
 require (

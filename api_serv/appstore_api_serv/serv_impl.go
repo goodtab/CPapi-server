@@ -1,7 +1,7 @@
 package appstore_api_serv
 
 import (
-	"jihulab.com/linksaas/proto-gen-go/appstore_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 )
 
 type AppstoreApiImpl struct {

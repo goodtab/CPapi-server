@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"time"
 
+	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type BgTaskDbItem struct {

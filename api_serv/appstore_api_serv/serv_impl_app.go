@@ -3,10 +3,10 @@ package appstore_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/appstore_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_app_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 )
 
 func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.ListAppRequest) (*appstore_api.ListAppResponse, error) {

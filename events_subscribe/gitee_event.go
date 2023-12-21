@@ -3,8 +3,8 @@ package events_subscribe
 import (
 	"fmt"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_gitee"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_gitee"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 )
 
 func processGiteeEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

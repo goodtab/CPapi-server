@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/project_member_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type BasicRoleInfoDbItem struct {

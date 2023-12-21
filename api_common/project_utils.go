@@ -3,10 +3,10 @@ package api_common
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"github.com/google/uuid"
-	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
 
 func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64) error {

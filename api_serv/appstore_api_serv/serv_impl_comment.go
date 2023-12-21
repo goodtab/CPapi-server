@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/appstore_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
 func (apiImpl *AppstoreApiImpl) AddComment(ctx context.Context, req *appstore_api.AddCommentRequest) (*appstore_api.AddCommentResponse, error) {

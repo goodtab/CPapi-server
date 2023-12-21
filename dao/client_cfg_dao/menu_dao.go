@@ -3,11 +3,11 @@ package client_cfg_dao
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type ExtraMenuDbItem struct {

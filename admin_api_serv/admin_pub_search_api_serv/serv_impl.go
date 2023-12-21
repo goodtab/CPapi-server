@@ -3,12 +3,12 @@ package admin_pub_search_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/pub_search_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/pub_search_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/pub_search_api"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
 )
 
 type PubSearchAdminApiImpl struct {

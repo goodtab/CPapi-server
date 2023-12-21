@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_issue"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_issue"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
 )
 
 func getIssueTypeStr(issueType int32) string {

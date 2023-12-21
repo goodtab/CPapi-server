@@ -3,10 +3,10 @@ package upgrade
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"github.com/google/uuid"
-	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
 )
 
 type UpToVer17 struct{}

@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type _KeywordDbItem struct {

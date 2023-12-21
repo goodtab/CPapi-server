@@ -1,7 +1,7 @@
 package admin_docker_template_api_serv
 
 import (
-	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 )
 
 type DockerTemplateAdminImpl struct {

@@ -3,10 +3,10 @@ package client_cfg_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/api-server/config"
-	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
 )
 
 type ClientCfgApiImpl struct {

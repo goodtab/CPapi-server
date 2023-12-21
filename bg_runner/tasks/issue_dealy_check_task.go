@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas/api-server/dao/alarm_dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
-	"jihulab.com/linksaas/proto-gen-go/project_issue_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
-	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 )
 
 //单个issue警告级别的告警任务
