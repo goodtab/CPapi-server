@@ -14,7 +14,6 @@
 | emitter               | v3.0以上    | 基于mqtt协议的订阅发布服务，可参考[https://emitter.io/](https://emitter.io/)                  |
 | mongodb cluster       | 5.0.*版本   | 需要设置replication，保证支持事务。可参考[https://www.mongodb.com/](https://www.mongodb.com/) |
 | redis                 | 6.0以上版本 | 目前只支持单机版本，不支持集群                                                                |
-| elasticsearch cluster | 7.17.6版本  | 需要安装analysis-ik插件。                                                                     |
 | mail                  |             | 可选，不安装无法发送邮件。目前只会影响到注册和重置密码。关闭注册的情况下可以不用这个服务      |
 | sms                   |             | 可选，不安装无法发送短信。目前只会影响到注册和重置密码。关闭注册的情况下可以不用这个服务      |
 | storage               |             | 可选，不安装无法发送图片，文件，无法修改头像和无法上传电子书。                                |
@@ -24,8 +23,7 @@
 emitter，mongodb，redis，elasticsearch可以使用云服务，或者安装官方教程安装。
 其中需要注意的是：
 - mongodb需要支持事务，我们的程序严重依赖事务。
-- redis需要安装单价模式，目前我们不支持redis集群。
-- elasticsearch版本只能是7.16.7,[插件下载地址](https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v7.17.6/elasticsearch-analysis-ik-7.17.6.zip)
+- redis需要安装单机模式，目前我们不支持redis集群。
 
 ## 使用docker-compose启动服务
 
@@ -48,10 +46,6 @@ services:
     image: linksaas/tencent-storage:0.0.1
     volumes:
       - "YOUR_PATH/storage.yaml:/app/server.yaml"
-#   storage:
-#     image: linksaas/local-storage:0.0.1
-#     volumes:
-#       - "YOUR_PATH/data:/data"
   mail:
     image: linksaas/tencent-mail:0.0.1
     volumes:
@@ -60,8 +54,6 @@ services:
     image: linksaas/tencent-sms:0.0.1
     volumes:
       - "YOUR_PATH/sms.yaml:/app/server.yaml"
-  adminTool:
-    image: linksaas/admin-cli:0.0.1
 ```
 
 ### mail.yaml(使用linksaas/tencent-mail)
@@ -149,10 +141,6 @@ dataBase:
     remoteAddr: "mail:5003"
   sms:
     remoteAddr: "sms:5004"
-  es:
-    addrs: []
-    userName: ""
-    password: ""
 clientCfg:
   brokerAddr: "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"
@@ -191,10 +179,6 @@ admin:
 | dataBase.mail.remoteAddr      | 邮件服务地址                                     |
 | dataBase.sms                  | 短信相关配置                                     |
 | dataBase.sms.remoteAddr       | 短信服务地址                                     |
-| dataBase.es                   | elastic search配置                               |
-| dataBase.es.addrs             | elastic search访问地址                           |
-| dataBase.es.userName          | elastic search的账号                             |
-| dataBase.es.password          | elastic search的密码                             |
 | clientCfg                     | 发送给客户端的配置信息                           |
 | clientCfg.brokerAddr          | 消息推送的订阅地址                               |
 | clientCfg.serverAddr          | 服务端访问地址                                   |
@@ -202,200 +186,3 @@ admin:
 | admin                         | 管理功能配置                                     |
 | admin.enable                  | 是否打开管理接口，关闭管理接口后管理工具讲不可用 |
 | admin.secret                  | 管理接口密钥，需要32位长度                       |
-
-# 命令行工具
-
-使用docker exec进入adminTool容器，设置LINKSAAS_ADMIN_SECRET环境变量后，才能使用。
-
-LINKSAAS_ADMIN_SECRET的值时上面配置的admin.secret对应的密钥。
-如果不设置LINKSAAS_ADMIN_SECRET讲出现下面报错。
-
-```bash
-docker exec -it api_adminTool_1 /bin/bash
-root@e2d3d08cbde0:/usr/bin# adminCli
-ENV LINKSAAS_ADMIN_SECRET not exist.please set LINKSAAS_ADMIN_SECRET first
-```
-
-## 支持命令
-
-运行adminTool --help参看所有命令
-
-```bash
- adminCli --help
-Usage:
-   [command]
-
-Available Commands:
-  ad          manage ad in linksaas
-  completion  Generate the autocompletion script for the specified shell
-  help        Help about any command
-  menu        manage left side extra menu in linksaas
-  prjMember   manage member in linksaas project
-  project     manage project in linksaas
-  user        manage user in linksaas
-
-Flags:
-  -h, --help          help for this command
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-```
-
-| 命令      | 说明                 |
-| --------- | -------------------- |
-| ad        | 管理客户端左下角广告 |
-| menu      | 管理客户端左侧菜单   |
-| prjMember | 管理项目成员         |
-| project   | 管理项目             |
-| user      | 管理账号             |
-
-### ad相关命令
-
-```bash
-adminCli ad --help
-manage ad in linksaas
-
-Usage:
-   ad [command]
-
-Available Commands:
-  add         add ad
-  list        list ad
-  remove      remove ad
-
-Flags:
-  -h, --help   help for ad
-
-Global Flags:
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-
-Use " ad [command] --help" for more information about a command.
-```
-
-| 命令   | 说明     |
-| ------ | -------- |
-| add    | 增加广告 |
-| list   | 列出广告 |
-| remove | 删除广告 |
-
-### menu相关命令
-
-```bash
-adminCli menu --help
-manage left side extra menu in linksaas
-
-Usage:
-   menu [command]
-
-Available Commands:
-  add         add menu
-  list        list menu
-  remove      remove menu
-
-Flags:
-  -h, --help   help for menu
-
-Global Flags:
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-
-Use " menu [command] --help" for more information about a command.
-```
-
-| 命令   | 说明         |
-| ------ | ------------ |
-| add    | 增加额外菜单 |
-| list   | 列出额外菜单 |
-| remove | 删除额外菜单 |
-
-### prjMember相关命令
-
-```bash
-adminCli prjMember --help
-manage member in linksaas project
-
-Usage:
-   prjMember [command]
-
-Available Commands:
-  add         add member in project
-  list        list member in project
-  remove      remove member in project
-
-Flags:
-  -h, --help   help for prjMember
-
-Global Flags:
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-
-Use " prjMember [command] --help" for more information about a command.
-```
-
-| 命令   | 说明         |
-| ------ | ------------ |
-| add    | 增加项目成员 |
-| list   | 列出项目成员 |
-| remove | 删除项目成员 |
-
-### project相关命令
-
-```bash
-adminCli project --help
-manage project in linksaas
-
-Usage:
-   project [command]
-
-Available Commands:
-  create      create project
-  list        list project
-
-Flags:
-  -h, --help   help for project
-
-Global Flags:
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-
-Use " project [command] --help" for more information about a command.
-```
-
-| 命令   | 说明     |
-| ------ | -------- |
-| create | 创建项目 |
-| list   | 列出项目 |
-
-### user相关命令
-
-```bash
-adminCli user --help
-manage user in linksaas
-
-Usage:
-   user [command]
-
-Available Commands:
-  create         create user
-  list           list user by offset and limit
-  listByUserName list user by userName
-  resetPasswd    reset user password
-  setState       set user state.state must be one of normal,forbid
-
-Flags:
-  -h, --help   help for user
-
-Global Flags:
-      --host string   admin server host (default "127.0.0.1")
-      --port uint16   admin server port (default 5000)
-
-Use " user [command] --help" for more information about a command.
-```
-
-| 命令           | 说明                   |
-| -------------- | ---------------------- |
-| create         | 创建用户               |
-| list           | 分页列出系统中所有用户 |
-| listByUserName | 按用户名列出用户       |
-| resetPasswd    | 重设密码               |
-| setState       | 设置用户状态           |
