@@ -28,6 +28,7 @@ import (
 	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
 	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
+	"jihulab.com/linksaas/proto-gen-go/dev_container_api"
 	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
 	"jihulab.com/linksaas/proto-gen-go/events_api"
 	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
@@ -58,6 +59,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_appstore_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_auth_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_client_cfg_api_serv"
+	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_dev_container_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_events_api_serv"
 	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_group_api_serv"
@@ -71,6 +73,7 @@ import (
 	"jihulab.com/linksaas/server/api-server/api_serv/client_cfg_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_project_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/data_anno_task_api_serv"
+	"jihulab.com/linksaas/server/api-server/api_serv/dev_container_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/docker_template_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_api_serv"
 	"jihulab.com/linksaas/server/api-server/api_serv/events_subscribe_api_serv"
@@ -165,6 +168,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	group_api.RegisterGroupApiServer(grpcServer, &group_api_serv.GroupApiImpl{})
 	group_member_api.RegisterGroupMemberApiServer(grpcServer, &group_member_api_serv.GroupMemberApiImpl{})
 	group_post_api.RegisterGroupPostApiServer(grpcServer, &group_post_api_serv.GroupPostApiImpl{})
+	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
@@ -178,6 +182,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
 		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
 		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
+		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

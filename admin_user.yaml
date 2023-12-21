@@ -53,3 +53,9 @@
       read: true
       updateGroup: true
       auditRecommend: true
+    devContainer:
+      read: true
+      addPackage: true
+      removePackage: true
+      addPackageVersion: true
+      removePackageVersion: true

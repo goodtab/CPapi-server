@@ -1,0 +1,58 @@
+package dev_container_api_serv
+
+import (
+	"context"
+
+	"jihulab.com/linksaas/proto-gen-go/dev_container_api"
+	"jihulab.com/linksaas/server/api-server/dao/dev_container_dao"
+)
+
+type DevContainerApiImpl struct {
+	dev_container_api.UnimplementedDevContainerApiServer
+}
+
+func (apiImpl *DevContainerApiImpl) ListPackage(ctx context.Context, req *dev_container_api.ListPackageRequest) (*dev_container_api.ListPackageResponse, error) {
+	pkgItemList, err := dev_container_dao.PkgDao.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	pkgNameList := []string{}
+	for _, pkgItem := range pkgItemList {
+		pkgNameList = append(pkgNameList, pkgItem.PkgName)
+	}
+
+	return &dev_container_api.ListPackageResponse{
+		Code:            dev_container_api.ListPackageResponse_CODE_OK,
+		PackageNameList: pkgNameList,
+	}, nil
+}
+
+func (apiImpl *DevContainerApiImpl) ListPackageVersion(ctx context.Context, req *dev_container_api.ListPackageVersionRequest) (*dev_container_api.ListPackageVersionResponse, error) {
+	emptyList := []string{}
+
+	exist, err := dev_container_dao.PkgDao.Exist(ctx, req.PackageName)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &dev_container_api.ListPackageVersionResponse{
+			Code:        dev_container_api.ListPackageVersionResponse_CODE_NO_PACKAGE,
+			ErrMsg:      "软件包不存在",
+			VersionList: emptyList,
+		}, nil
+	}
+
+	verItemList, err := dev_container_dao.PkgVerDao.ListByPkgName(ctx, req.PackageName)
+	if err != nil {
+		return nil, err
+	}
+	verList := []string{}
+	for _, verItem := range verItemList {
+		verList = append(verList, verItem.Version)
+	}
+	return &dev_container_api.ListPackageVersionResponse{
+		Code:        dev_container_api.ListPackageVersionResponse_CODE_OK,
+		VersionList: verList,
+	}, nil
+}
