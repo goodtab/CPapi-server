@@ -20,7 +20,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_group_post_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_pub_search_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/appstore_api_serv"
@@ -51,10 +50,8 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_requirement_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_sprit_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
-	"atomgit.com/openlinksaas/api-server/api_serv/pub_search_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/user_app_api_serv"
 	"atomgit.com/openlinksaas/api-server/bg_runner"
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
@@ -91,10 +88,8 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/pub_search_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/user_app_api"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
 	grpc_recovery "github.com/grpc-ecosystem/go-grpc-middleware/recovery"
@@ -151,7 +146,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
-	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 	project_alarm_api.RegisterProjectAlarmApiServer(grpcServer, &project_alarm_api_serv.ProjectAlarmApiImpl{})
@@ -161,7 +155,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
 	http_custom_api.RegisterHttpCustomApiServer(grpcServer, &http_custom_api_serv.HttpCustomApiImpl{})
-	pub_search_api.RegisterPubSearchApiServer(grpcServer, pub_search_api_serv.NewPubSearchApiImpl(searchLogger))
 	project_watch_api.RegisterProjectWatchApiServer(grpcServer, &project_watch_api_serv.ProjectWatchApiImpl{})
 	project_comment_api.RegisterProjectCommentApiServer(grpcServer, &project_comment_api_serv.ProjectCommentApiImpl{})
 	project_board_api.RegisterProjectBoardApiServer(grpcServer, &project_board_api_serv.ProjectBoardApiImpl{})
@@ -171,7 +164,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 
 	if servCfg.Admin.Enable {
-		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile))
+		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.OfficialSite))
 		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(servCfg.Admin.UserFile))
 		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(servCfg.Admin.UserFile))
 		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(servCfg.Admin.UserFile))
@@ -179,7 +172,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
-		pub_search_api.RegisterPubSearchAdminApiServer(grpcServer, admin_pub_search_api_serv.NewPubSearchAdminApiImpl(servCfg.Admin.UserFile))
 		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
 		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
 		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))

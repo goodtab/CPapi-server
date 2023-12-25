@@ -5,7 +5,6 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_app_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 )
 
@@ -51,7 +50,6 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 	}
 
 	agreeMap := map[string]bool{}
-	installMap := map[string]bool{}
 	if userId != "" {
 		//获取已点赞应用
 		agreeAppIdList, err := appstore_dao.AgreeDao.DistinctAppId(ctx, appIdList, userId)
@@ -60,14 +58,6 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 		}
 		for _, agreeAppId := range agreeAppIdList {
 			agreeMap[agreeAppId] = true
-		}
-		//获取已安装应用
-		installAppIdList, err := user_app_dao.AppDao.DistinctAppInStore(ctx, userId)
-		if err != nil {
-			return nil, err
-		}
-		for _, installAppId := range installAppIdList {
-			installMap[installAppId] = true
 		}
 	}
 
@@ -79,7 +69,6 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 		appInfo.MinorCate.CateName = cateNameMap[appInfo.MinorCate.CateId]
 		appInfo.SubMinorCate.CateName = cateNameMap[appInfo.SubMinorCate.CateId]
 		appInfo.MyAgree = agreeMap[appItem.AppId]
-		appInfo.MyInstall = installMap[appItem.AppId]
 		appInfoList = append(appInfoList, appInfo)
 	}
 
@@ -145,15 +134,6 @@ func (apiImpl *AppstoreApiImpl) GetApp(ctx context.Context, req *appstore_api.Ge
 			return nil, err
 		}
 	}
-	//获取已安装应用
-	installMap := map[string]bool{}
-	installAppIdList, err := user_app_dao.AppDao.DistinctAppInStore(ctx, userId)
-	if err != nil {
-		return nil, err
-	}
-	for _, installAppId := range installAppIdList {
-		installMap[installAppId] = true
-	}
 
 	//生成结果
 	appInfo := appItem.ToAppInfo()
@@ -161,7 +141,7 @@ func (apiImpl *AppstoreApiImpl) GetApp(ctx context.Context, req *appstore_api.Ge
 	appInfo.MinorCate.CateName = cateNameMap[appInfo.MinorCate.CateId]
 	appInfo.SubMinorCate.CateName = cateNameMap[appInfo.SubMinorCate.CateId]
 	appInfo.MyAgree = len(agreeAppIdList) > 0
-	appInfo.MyInstall = installMap[req.AppId]
+
 	return &appstore_api.GetAppResponse{
 		Code:    appstore_api.GetAppResponse_CODE_OK,
 		AppInfo: appInfo,

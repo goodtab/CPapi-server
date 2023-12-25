@@ -22,10 +22,8 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/pub_search_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas/api-server/dao/short_note_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_app_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"github.com/redis/go-redis/v9"
@@ -108,11 +106,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 
-	err = user_app_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
 	err = code_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -144,11 +137,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = api_coll_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = pub_search_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

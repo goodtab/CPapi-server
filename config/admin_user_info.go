@@ -59,16 +59,6 @@ type DockerTemplateConfig struct {
 	RemoveComment  bool `yaml:"removeComment"`
 }
 
-type PubSearchPermConfig struct {
-	Read       bool `yaml:"read"`
-	AddCate    bool `yaml:"addCate"`
-	UpdateCate bool `yaml:"updateCate"`
-	RemoveCate bool `yaml:"removeCate"`
-	AddSite    bool `yaml:"addSite"`
-	UpdateSite bool `yaml:"updateSite"`
-	RemoveSite bool `yaml:"removeSite"`
-}
-
 type GroupConfig struct {
 	Read           bool `yaml:"read"`
 	UpdateGroup    bool `yaml:"updateGroup"`
@@ -90,13 +80,13 @@ type AdminPermConfig struct {
 	Menu           MenuConfig           `yaml:"menu"`
 	AppStore       AppStoreConfig       `yaml:"appstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
-	PubSearch      PubSearchPermConfig  `yaml:"pubSearch"`
 	Group          GroupConfig          `yaml:"group"`
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 }
 
-func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
+func (perm *AdminPermConfig) ToAdminPermInfo(officialSite bool) *admin_auth_api.AdminPermInfo {
 	return &admin_auth_api.AdminPermInfo{
+		OfficialSite: officialSite,
 		UserPerm: &admin_auth_api.UserPerm{
 			Read:          perm.User.Read,
 			Create:        perm.User.Create,
@@ -142,15 +132,6 @@ func (perm *AdminPermConfig) ToAdminPermInfo() *admin_auth_api.AdminPermInfo {
 			CreateTemplate: perm.DockerTemplate.CreateTemplate,
 			RemoveTemplate: perm.DockerTemplate.RemoveTemplate,
 			RemoveComment:  perm.DockerTemplate.RemoveComment,
-		},
-		PubSearchPerm: &admin_auth_api.PubSearchPerm{
-			Read:       perm.PubSearch.Read,
-			AddCate:    perm.PubSearch.AddCate,
-			UpdateCate: perm.PubSearch.UpdateCate,
-			RemoveCate: perm.PubSearch.RemoveCate,
-			AddSite:    perm.PubSearch.AddSite,
-			UpdateSite: perm.PubSearch.UpdateSite,
-			RemoveSite: perm.PubSearch.RemoveSite,
 		},
 		GroupPerm: &admin_auth_api.GroupPerm{
 			Read:           perm.Group.Read,

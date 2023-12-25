@@ -81,15 +81,16 @@ func (cfg *AdminCfg) AdjustPath(baseCfgFileName string) error {
 }
 
 type ServerConfig struct {
-	GrpcPort   uint16      `yaml:"grpcPort"`
-	HttpPort   uint16      `yaml:"httpPort"`
-	MetricPort uint16      `yaml:"metricPort"`
-	WebAddr    string      `yaml:"webAddr"`
-	TraceAddr  string      `yaml:"traceAddr"`
-	Logging    LoggingCfg  `yaml:"logging"`
-	DataBase   DataBaseCfg `yaml:"dataBase"`
-	ClientCfg  ClientCfg   `yaml:"clientCfg"`
-	Admin      AdminCfg    `yaml:"admin"`
+	GrpcPort     uint16      `yaml:"grpcPort"`
+	HttpPort     uint16      `yaml:"httpPort"`
+	MetricPort   uint16      `yaml:"metricPort"`
+	WebAddr      string      `yaml:"webAddr"`
+	TraceAddr    string      `yaml:"traceAddr"`
+	OfficialSite bool        `yaml:"officialSite"`
+	Logging      LoggingCfg  `yaml:"logging"`
+	DataBase     DataBaseCfg `yaml:"dataBase"`
+	ClientCfg    ClientCfg   `yaml:"clientCfg"`
+	Admin        AdminCfg    `yaml:"admin"`
 }
 
 func ReadConfig(fileName string) (*ServerConfig, error) {
