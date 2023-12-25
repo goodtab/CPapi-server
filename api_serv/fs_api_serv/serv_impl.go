@@ -25,11 +25,25 @@ func NewProjectFsApiImpl(remoteAddr string) *FsApiImpl {
 	return &FsApiImpl{remoteAddr: remoteAddr, fsPermCheck: &_FsPermCheck{}}
 }
 
+func (apiImpl *FsApiImpl) convertFsId(ctx context.Context, fsId string) (string, error) {
+	if fsId == "globalAppStore" {
+		return fs_dao.GlobalFsDao.GetAppStoreFs(ctx)
+	} else if fsId == "globalDockerTemplate" {
+		return fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
+	}
+	return fsId, nil
+}
+
 func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequest) (*fs_api.StatFileResponse, error) {
 	emptyFileInfo := &fs_api.FileInfo{}
+
+	fsId, err := apiImpl.convertFsId(ctx, req.FsId)
+	if err != nil {
+		return nil, err
+	}
 	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 	var userId = ""
-	if !adminOk {
+	if !adminOk && fsId == req.FsId {
 		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 		if !ok {
 			return &fs_api.StatFileResponse{
@@ -41,7 +55,7 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 		userId = sessionItem.UserId
 	}
 
-	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
+	fsItem, err := fs_dao.FsInfoDao.Get(ctx, fsId)
 	if err != nil {
 		return &fs_api.StatFileResponse{
 			Code:     fs_api.StatFileResponse_CODE_NO_FS,
@@ -49,7 +63,7 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 			FileInfo: emptyFileInfo,
 		}, nil
 	}
-	fileItem, err := fs_dao.FsFileDao.Get(ctx, req.FsId, req.FileId)
+	fileItem, err := fs_dao.FsFileDao.Get(ctx, fsId, req.FileId)
 	if err != nil {
 		return &fs_api.StatFileResponse{
 			Code:     fs_api.StatFileResponse_CODE_NO_FILE,
@@ -57,7 +71,7 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 			FileInfo: emptyFileInfo,
 		}, nil
 	}
-	if !adminOk {
+	if !adminOk && fsId == req.FsId {
 		allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, userId, fsItem, fileItem)
 		if err != nil {
 			return nil, err
@@ -79,9 +93,15 @@ func (apiImpl *FsApiImpl) StatFile(ctx context.Context, req *fs_api.StatFileRequ
 
 func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_ReadFileServer) error {
 	ctx := s.Context()
+
+	fsId, err := apiImpl.convertFsId(ctx, req.FsId)
+	if err != nil {
+		return err
+	}
+
 	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 	var userId = ""
-	if !adminOk {
+	if !adminOk && fsId == req.FsId {
 		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 		if !ok {
 			return s.Send(&fs_api.ReadFileResponse{
@@ -92,7 +112,7 @@ func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_R
 		userId = sessionItem.UserId
 	}
 
-	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
+	fsItem, err := fs_dao.FsInfoDao.Get(ctx, fsId)
 	if err != nil {
 		return s.Send(&fs_api.ReadFileResponse{
 			Code:   fs_api.ReadFileResponse_CODE_NO_FS,
@@ -100,7 +120,7 @@ func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_R
 			Data:   []byte{},
 		})
 	}
-	fileItem, err := fs_dao.FsFileDao.Get(ctx, req.FsId, req.FileId)
+	fileItem, err := fs_dao.FsFileDao.Get(ctx, fsId, req.FileId)
 	if err != nil {
 		return s.Send(&fs_api.ReadFileResponse{
 			Code:   fs_api.ReadFileResponse_CODE_NO_FILE,
@@ -108,7 +128,7 @@ func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_R
 			Data:   []byte{},
 		})
 	}
-	if !adminOk {
+	if !adminOk && fsId == req.FsId {
 		allow, err := apiImpl.fsPermCheck.CheckAllowRead(ctx, userId, fsItem, fileItem)
 		if err != nil {
 			return err
@@ -160,10 +180,12 @@ func (apiImpl *FsApiImpl) ReadFile(req *fs_api.ReadFileRequest, s fs_api.FsApi_R
 
 func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 	ctx := s.Context()
+
+	fsId := ""
+	fileName := ""
 	fileId := uuid.NewString()
 	var fileSize uint32
 	createUserId := ""
-	var lastReq *fs_api.WriteFileRequest
 
 	if apiImpl.remoteAddr == "" {
 		return s.SendAndClose(&fs_api.WriteFileResponse{
@@ -190,7 +212,7 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 		if err != nil {
 			return err
 		}
-		lastReq = req
+		// lastReq = req
 		if createUserId == "" { //first req
 			_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 			var userId = "__ADMIN__"
@@ -204,7 +226,12 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 				}
 				userId = sessionItem.UserId
 			}
-			fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
+			fsId, err = apiImpl.convertFsId(ctx, req.FsId)
+			if err != nil {
+				return err
+			}
+			fileName = req.FileName
+			fsItem, err := fs_dao.FsInfoDao.Get(ctx, fsId)
 			if err != nil {
 				return s.SendAndClose(&fs_api.WriteFileResponse{
 					Code:   fs_api.WriteFileResponse_CODE_NO_FS,
@@ -226,7 +253,7 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 			createUserId = userId
 		}
 		err = rs.Send(&extension_fs_api.WriteFileRequest{
-			FsId:   req.FsId,
+			FsId:   fsId,
 			FileId: fileId,
 			Data:   req.Data,
 		})
@@ -241,7 +268,7 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 	}
 
 	//写入数据库
-	err = apiImpl.AddFileInDb(ctx, lastReq.FsId, fileId, lastReq.FileName, fileSize, createUserId)
+	err = apiImpl.AddFileInDb(ctx, fsId, fileId, fileName, fileSize, createUserId)
 	if err != nil {
 		return err
 	}
@@ -284,6 +311,10 @@ func (apiImpl *FsApiImpl) AddFileInDb(ctx context.Context, fsId, fileId, fileNam
 }
 
 func (apiImpl *FsApiImpl) SetFileOwner(ctx context.Context, req *fs_api.SetFileOwnerRequest) (*fs_api.SetFileOwnerResponse, error) {
+	fsId, err := apiImpl.convertFsId(ctx, req.FsId)
+	if err != nil {
+		return nil, err
+	}
 	_, adminOk := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 	var userId = ""
 	if !adminOk {
@@ -297,14 +328,14 @@ func (apiImpl *FsApiImpl) SetFileOwner(ctx context.Context, req *fs_api.SetFileO
 		userId = sessionItem.UserId
 	}
 
-	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
+	fsItem, err := fs_dao.FsInfoDao.Get(ctx, fsId)
 	if err != nil {
 		return &fs_api.SetFileOwnerResponse{
 			Code:   fs_api.SetFileOwnerResponse_CODE_NO_FS,
 			ErrMsg: "文件存储不存在",
 		}, nil
 	}
-	fileItem, err := fs_dao.FsFileDao.Get(ctx, req.FsId, req.FileId)
+	fileItem, err := fs_dao.FsFileDao.Get(ctx, fsId, req.FileId)
 	if err != nil {
 		return &fs_api.SetFileOwnerResponse{
 			Code:   fs_api.SetFileOwnerResponse_CODE_NO_FILE,
@@ -330,7 +361,7 @@ func (apiImpl *FsApiImpl) SetFileOwner(ctx context.Context, req *fs_api.SetFileO
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = fs_dao.FsFileDao.SetOwner(sessCtx, req.FsId, req.FileId, int32(req.OwnerType), req.OwnerId)
+		err = fs_dao.FsFileDao.SetOwner(sessCtx, fsId, req.FileId, int32(req.OwnerType), req.OwnerId)
 		if err != nil {
 			return nil, err
 		}
@@ -457,6 +488,10 @@ func (apiImpl *FsApiImpl) CopyFile(ctx context.Context, req *fs_api.CopyFileRequ
 }
 
 func (apiImpl *FsApiImpl) GetFsStatus(ctx context.Context, req *fs_api.GetFsStatusRequest) (*fs_api.GetFsStatusResponse, error) {
+	fsId, err := apiImpl.convertFsId(ctx, req.FsId)
+	if err != nil {
+		return nil, err
+	}
 	emptyFsStatus := &fs_api.FsStatus{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -466,7 +501,7 @@ func (apiImpl *FsApiImpl) GetFsStatus(ctx context.Context, req *fs_api.GetFsStat
 			FsStatus: emptyFsStatus,
 		}, nil
 	}
-	fsItem, err := fs_dao.FsInfoDao.Get(ctx, req.FsId)
+	fsItem, err := fs_dao.FsInfoDao.Get(ctx, fsId)
 	if err != nil {
 		return &fs_api.GetFsStatusResponse{
 			Code:     fs_api.GetFsStatusResponse_CODE_NO_FS,

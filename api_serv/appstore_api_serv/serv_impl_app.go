@@ -79,6 +79,79 @@ func (apiImpl *AppstoreApiImpl) ListApp(ctx context.Context, req *appstore_api.L
 	}, nil
 }
 
+func (apiImpl *AppstoreApiImpl) ListAppById(ctx context.Context, req *appstore_api.ListAppByIdRequest) (*appstore_api.ListAppByIdResponse, error) {
+	userId := ""
+	if req.SessionId != "" {
+		sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+		if ok {
+			userId = sessionItem.UserId
+		}
+	}
+	appItemList, err := appstore_dao.AppDao.ListById(ctx, req.AppIdList)
+	if err != nil {
+		return nil, err
+	}
+	//补充分类信息
+	cateIdList := []string{}
+	appIdList := []string{}
+	for _, appItem := range appItemList {
+		appIdList = append(appIdList, appItem.AppId)
+		if appItem.MajorCateId != "" {
+			cateIdList = append(cateIdList, appItem.MajorCateId)
+		}
+		if appItem.MinorCateId != "" {
+			cateIdList = append(cateIdList, appItem.MinorCateId)
+		}
+		if appItem.SubMinorCateId != "" {
+			cateIdList = append(cateIdList, appItem.SubMinorCateId)
+		}
+	}
+	cateItemList, err := appstore_dao.CateDao.ListById(ctx, cateIdList)
+	if err != nil {
+		return nil, err
+	}
+	cateNameMap := map[string]string{}
+	for _, cateItem := range cateItemList {
+		cateNameMap[cateItem.CateId] = cateItem.CateName
+	}
+
+	agreeMap := map[string]bool{}
+	if userId != "" {
+		//获取已点赞应用
+		agreeAppIdList, err := appstore_dao.AgreeDao.DistinctAppId(ctx, appIdList, userId)
+		if err != nil {
+			return nil, err
+		}
+		for _, agreeAppId := range agreeAppIdList {
+			agreeMap[agreeAppId] = true
+		}
+	}
+
+	//生成结果
+	appInfoMap := map[string]*appstore_api.AppInfo{}
+	for _, appItem := range appItemList {
+		appInfo := appItem.ToAppInfo()
+		appInfo.MajorCate.CateName = cateNameMap[appInfo.MajorCate.CateId]
+		appInfo.MinorCate.CateName = cateNameMap[appInfo.MinorCate.CateId]
+		appInfo.SubMinorCate.CateName = cateNameMap[appInfo.SubMinorCate.CateId]
+		appInfo.MyAgree = agreeMap[appItem.AppId]
+		appInfoMap[appItem.AppId] = appInfo
+	}
+
+	appInfoList := []*appstore_api.AppInfo{}
+	for _, appId := range req.AppIdList {
+		appInfo, ok := appInfoMap[appId]
+		if ok {
+			appInfoList = append(appInfoList, appInfo)
+		}
+	}
+
+	return &appstore_api.ListAppByIdResponse{
+		Code:        appstore_api.ListAppByIdResponse_CODE_OK,
+		AppInfoList: appInfoList,
+	}, nil
+}
+
 func (apiImpl *AppstoreApiImpl) GetApp(ctx context.Context, req *appstore_api.GetAppRequest) (*appstore_api.GetAppResponse, error) {
 	userId := ""
 	if req.SessionId != "" {

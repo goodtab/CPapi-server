@@ -10,7 +10,6 @@ import (
 
 const _GLOBAL_FS_APP_STORE = "appStore"
 const _GLOBAL_FS_DOCKER_TEMPLATE = "dockerTemplate"
-const _GLOBAL_FS_PUB_SEARCH = "pubSearch"
 
 type GlobalFsDbItem struct {
 	Key  string `bson:"_id"`
@@ -65,28 +64,6 @@ func (db *_GlobalFsDao) ExistDockerTemplateFs(ctx context.Context) (bool, error)
 func (db *_GlobalFsDao) GetDockerTemplateFs(ctx context.Context) (string, error) {
 	dbItem := &GlobalFsDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_DOCKER_TEMPLATE}).Decode(dbItem)
-	if err != nil {
-		return "", err
-	}
-	return dbItem.FsId, nil
-}
-
-func (db *_GlobalFsDao) InsertPubSearchFs(ctx context.Context, fsId string) error {
-	_, err := db.mc.InsertOne(ctx, &GlobalFsDbItem{
-		Key:  _GLOBAL_FS_PUB_SEARCH,
-		FsId: fsId,
-	})
-	return err
-}
-
-func (db *_GlobalFsDao) ExistPubSearchFs(ctx context.Context) (bool, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": _GLOBAL_FS_PUB_SEARCH})
-	return count > 0, err
-}
-
-func (db *_GlobalFsDao) GetPubSearchFs(ctx context.Context) (string, error) {
-	dbItem := &GlobalFsDbItem{}
-	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_PUB_SEARCH}).Decode(dbItem)
 	if err != nil {
 		return "", err
 	}
