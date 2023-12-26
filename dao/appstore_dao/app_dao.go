@@ -190,6 +190,20 @@ func (db *_AppDao) List(ctx context.Context, listParam *appstore_api.ListAppPara
 	return retList, err
 }
 
+func (db *_AppDao) ListById(ctx context.Context, appIdList []string) ([]*AppInfoDbItem, error) {
+	if len(appIdList) == 0 {
+		return []*AppInfoDbItem{}, nil
+	}
+	query := bson.M{"_id": bson.M{"$in": appIdList}}
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_AppDao) Get(ctx context.Context, appId string) (*AppInfoDbItem, error) {
 	retItem := &AppInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": appId}).Decode(retItem)

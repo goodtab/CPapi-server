@@ -14,10 +14,11 @@ import (
 type AdminAuthApiImpl struct {
 	admin_auth_api.UnimplementedAdminAuthApiServer
 	adminCfgPath string
+	globalServer bool
 }
 
-func NewAdminAuthApiImpl(adminCfgPath string) *AdminAuthApiImpl {
-	return &AdminAuthApiImpl{adminCfgPath: adminCfgPath}
+func NewAdminAuthApiImpl(adminCfgPath string, globalServer bool) *AdminAuthApiImpl {
+	return &AdminAuthApiImpl{adminCfgPath: adminCfgPath, globalServer: globalServer}
 }
 
 func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_api.PreAuthRequest) (*admin_auth_api.PreAuthResponse, error) {
@@ -96,7 +97,7 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	if sess.AuthOk {
 		return &admin_auth_api.AuthResponse{
 			Code:          admin_auth_api.AuthResponse_CODE_OK,
-			AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(),
+			AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
 		}, nil
 	}
 
@@ -124,6 +125,6 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	}
 	return &admin_auth_api.AuthResponse{
 		Code:          admin_auth_api.AuthResponse_CODE_OK,
-		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(),
+		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
 	}, nil
 }
