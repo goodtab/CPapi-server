@@ -221,6 +221,27 @@ func (apiImpl *AppstoreApiImpl) GetApp(ctx context.Context, req *appstore_api.Ge
 	}, nil
 }
 
+func (apiImpl *AppstoreApiImpl) InstallApp(ctx context.Context, req *appstore_api.InstallAppRequest) (*appstore_api.InstallAppResponse, error) {
+	exist, err := appstore_dao.AppDao.Exist(ctx, req.AppId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &appstore_api.InstallAppResponse{
+			Code:   appstore_api.InstallAppResponse_CODE_NO_APP,
+			ErrMsg: "应用不存在",
+		}, nil
+	}
+	err = appstore_dao.AppDao.IncInstallCount(ctx, req.AppId)
+	if err != nil {
+		return nil, err
+	}
+
+	return &appstore_api.InstallAppResponse{
+		Code: appstore_api.InstallAppResponse_CODE_OK,
+	}, nil
+}
+
 func (apiImpl *AppstoreApiImpl) QueryPerm(ctx context.Context, req *appstore_api.QueryPermRequest) (*appstore_api.QueryPermResponse, error) {
 	emptyInfo := &appstore_api.AppPerm{
 		NetPerm:   &appstore_api.AppNetPerm{},

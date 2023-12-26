@@ -10,7 +10,7 @@ logging:
   mqtt: "logs/mqtt.log"
 webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
-officialSite: true
+globalServer: true
 dataBase:
   mongo:
     url: your_mongo_url
@@ -33,9 +33,6 @@ clientCfg:
   serverAddr: "your_server_host:5000"
   canInvite: false
   canRegister: true
-  enablePubAppStore: true
-  enablePubDockerTemplate: true
-  enablePubSearch: true
 admin:
   enable: true
   userFile: "admin_user.yaml"

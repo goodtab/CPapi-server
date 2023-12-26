@@ -84,9 +84,9 @@ type AdminPermConfig struct {
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 }
 
-func (perm *AdminPermConfig) ToAdminPermInfo(officialSite bool) *admin_auth_api.AdminPermInfo {
+func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
 	return &admin_auth_api.AdminPermInfo{
-		OfficialSite: officialSite,
+		GlobalServer: globalServer,
 		UserPerm: &admin_auth_api.UserPerm{
 			Read:          perm.User.Read,
 			Create:        perm.User.Create,

@@ -86,7 +86,7 @@ type ServerConfig struct {
 	MetricPort   uint16      `yaml:"metricPort"`
 	WebAddr      string      `yaml:"webAddr"`
 	TraceAddr    string      `yaml:"traceAddr"`
-	OfficialSite bool        `yaml:"officialSite"`
+	GlobalServer bool        `yaml:"globalServer"`
 	Logging      LoggingCfg  `yaml:"logging"`
 	DataBase     DataBaseCfg `yaml:"dataBase"`
 	ClientCfg    ClientCfg   `yaml:"clientCfg"`
