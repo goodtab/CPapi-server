@@ -42,6 +42,7 @@ type ClientCfg struct {
 	ServerAddr  string `yaml:"serverAddr"`
 	CanInvite   bool   `yaml:"canInvite"`
 	CanRegister bool   `yaml:"canRegister"`
+	LoginPrompt string `yaml:"loginPrompt"`
 }
 
 type LoggingCfg struct {

@@ -185,7 +185,7 @@ func (apiImpl *UserApiImpl) Register(ctx context.Context, req *user_api.Register
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Passwd)
+		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Passwd, false)
 		if err != nil {
 			return nil, err
 		}
@@ -248,6 +248,7 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		UserName:    userInfoItem.UserName,
 		DisplayName: userInfoItem.BasicInfo.DisplayName,
 		LogoUri:     userInfoItem.BasicInfo.LogoUri,
+		TestAccount: userInfoItem.TestAccount,
 	})
 
 	go sendOnlineNotice(userInfoItem.UserId)
@@ -304,6 +305,7 @@ func (apiImpl *UserApiImpl) Update(ctx context.Context, req *user_api.UpdateRequ
 		UserName:    sessItem.UserName,
 		DisplayName: req.BasicInfo.DisplayName,
 		LogoUri:     req.BasicInfo.LogoUri,
+		TestAccount: sessItem.TestAccount,
 	})
 	//发送更新信息通知
 	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessItem.UserId)

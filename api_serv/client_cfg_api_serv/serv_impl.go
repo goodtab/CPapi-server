@@ -42,5 +42,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		CanInvite:   apiImpl.clientCfg.CanInvite,
 		CanRegister: apiImpl.clientCfg.CanRegister,
 		EnableAdmin: apiImpl.enableAdmin,
+		LoginPrompt: apiImpl.clientCfg.LoginPrompt,
 	}, nil
 }
