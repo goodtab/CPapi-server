@@ -4,17 +4,17 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_requirement"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/proto-gen-go/events/events_requirement"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/project_requirement_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
 )
 
 func (apiImpl *ProjectRequirementApiImpl) addCreateRequirementEvent(

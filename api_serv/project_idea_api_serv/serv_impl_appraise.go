@@ -4,12 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectIdeaApiImpl) SetAppraise(ctx context.Context, req *project_idea_api.SetAppraiseRequest) (*project_idea_api.SetAppraiseResponse, error) {

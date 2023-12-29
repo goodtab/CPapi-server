@@ -3,7 +3,7 @@ package admin_common
 import (
 	"fmt"
 
-	"jihulab.com/linksaas/server/api-server/config"
+	"atomgit.com/openlinksaas/api-server/config"
 )
 
 func GetAdminUserConfig(adminCfgPath, adminUserName string) (*config.AdminUserConfig, error) {

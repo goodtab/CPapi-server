@@ -4,9 +4,9 @@ import (
 	"context"
 	"math"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"github.com/dchest/uniuri"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
 type UpToVer12 struct{}

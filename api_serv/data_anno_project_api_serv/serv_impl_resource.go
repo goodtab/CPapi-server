@@ -5,13 +5,13 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/data_anno_project_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *DataAnnoProjectApiImpl) AddResource(ctx context.Context, req *data_anno_project_api.AddResourceRequest) (*data_anno_project_api.AddResourceResponse, error) {

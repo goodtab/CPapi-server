@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"io/ioutil"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/metric_serv"
+	"atomgit.com/openlinksaas/api-server/webhook_serv"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/metric_serv"
-	"jihulab.com/linksaas/server/api-server/webhook_serv"
 )
 
 func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {

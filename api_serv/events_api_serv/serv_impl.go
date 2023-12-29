@@ -5,17 +5,17 @@ import (
 	"fmt"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/proto-gen-go/events/events_project"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 type EventsApiImpl struct {

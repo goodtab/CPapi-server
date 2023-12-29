@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
 	emitter "github.com/emitter-io/go"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/server/api-server/dao"
 )
 
 var _client emitter.Emitter

@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
 )
 
 type CfgItem struct {

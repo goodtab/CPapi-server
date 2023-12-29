@@ -41,14 +41,6 @@
       createTemplate: true
       removeTemplate: true
       removeComment: true
-    pubSearch:
-      read: true
-      addCate: true
-      updateCate: true
-      removeCate: true
-      addSite: true
-      updateSite: true
-      removeSite: true
     group:
       read: true
       updateGroup: true

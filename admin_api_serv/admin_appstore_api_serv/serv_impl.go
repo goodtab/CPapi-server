@@ -1,6 +1,6 @@
 package admin_appstore_api_serv
 
-import "jihulab.com/linksaas/proto-gen-go/appstore_api"
+import "atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 
 type AppstoreAdminImpl struct {
 	appstore_api.UnimplementedAppstoreAdminApiServer

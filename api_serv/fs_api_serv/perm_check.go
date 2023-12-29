@@ -3,18 +3,18 @@ package fs_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/fs_api"
-	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
-	"jihulab.com/linksaas/server/api-server/dao/group_dao"
-	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/group_dao"
+	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 )
 
 type _FsPermCheck struct{}

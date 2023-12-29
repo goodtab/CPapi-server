@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"jihulab.com/linksaas/server/api-server/dao/group_dao"
+	"atomgit.com/openlinksaas/api-server/dao/group_dao"
 )
 
 var ErrNoGroup = errors.New("no group")

@@ -3,7 +3,7 @@ package utils
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_mail_api"
+	"atomgit.com/openlinksaas/extension-proto-gen-go.git/extension_mail_api"
 )
 
 func SendRegMail(ctx context.Context, remoteAddr, mailAddr, authCode string) error {

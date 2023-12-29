@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/dev_container_dao"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
 )
 
 type UpToVer25 struct{}

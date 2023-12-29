@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
 )
 
 func (apiImpl *DockerTemplateImpl) AddComment(ctx context.Context, req *docker_template_api.AddCommentRequest) (*docker_template_api.AddCommentResponse, error) {

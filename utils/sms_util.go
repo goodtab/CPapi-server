@@ -3,7 +3,7 @@ package utils
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/extension-proto-gen-go/extension_sms_api"
+	"atomgit.com/openlinksaas/extension-proto-gen-go.git/extension_sms_api"
 )
 
 func SendRegSms(ctx context.Context, remoteAddr, phone, authCode string) error {

@@ -3,34 +3,21 @@ package client_cfg_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/client_cfg_api"
-	"jihulab.com/linksaas/server/api-server/config"
-	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
 )
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	enableAdmin        bool
-	clientCfg          *config.ClientCfg
-	appStoreFsId       string
-	dockerTemplateFsId string
-	pubSearchFsId      string
+	enableAdmin bool
+	clientCfg   *config.ClientCfg
 }
 
 func NewClientCfgApiImpl(enableAdmin bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
-	ctx := context.Background()
-
-	appStoreFsId, _ := fs_dao.GlobalFsDao.GetAppStoreFs(ctx)             //skip error check
-	dockerTemplateFsId, _ := fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx) //skip error check
-	pubSearchFsId, _ := fs_dao.GlobalFsDao.GetPubSearchFs(ctx)           //skip error check
-
 	return &ClientCfgApiImpl{
-		enableAdmin:        enableAdmin,
-		clientCfg:          clientCfg,
-		appStoreFsId:       appStoreFsId,
-		dockerTemplateFsId: dockerTemplateFsId,
-		pubSearchFsId:      pubSearchFsId,
+		enableAdmin: enableAdmin,
+		clientCfg:   clientCfg,
 	}
 }
 
@@ -52,14 +39,8 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			Issue:          true,
 			ProjectSetting: true,
 		},
-		CanInvite:               apiImpl.clientCfg.CanInvite,
-		CanRegister:             apiImpl.clientCfg.CanRegister,
-		EnableAdmin:             apiImpl.enableAdmin,
-		EnablePubAppStore:       apiImpl.clientCfg.EnablePubAppStore,
-		EnablePubDockerTemplate: apiImpl.clientCfg.EnablePubDockerTemplate,
-		EnablePubSearch:         apiImpl.clientCfg.EnablePubSearch,
-		AppStoreFsId:            apiImpl.appStoreFsId,
-		DockerTemplateFsId:      apiImpl.dockerTemplateFsId,
-		PubSearchFsId:           apiImpl.pubSearchFsId,
+		CanInvite:   apiImpl.clientCfg.CanInvite,
+		CanRegister: apiImpl.clientCfg.CanRegister,
+		EnableAdmin: apiImpl.enableAdmin,
 	}, nil
 }

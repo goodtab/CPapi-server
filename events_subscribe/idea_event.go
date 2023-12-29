@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_idea"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_idea"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 )
 
 func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

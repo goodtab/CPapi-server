@@ -3,8 +3,8 @@ package upgrade
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
 )
 
 type UpToVer8 struct{}

@@ -4,16 +4,16 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/api_collection_api"
-	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
-	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 type ApiCollectionApiImpl struct {

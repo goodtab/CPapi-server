@@ -3,7 +3,7 @@ package upgrade
 import (
 	"context"
 
-	"jihulab.com/linksaas/server/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao"
 )
 
 type UpToVer19 struct{}

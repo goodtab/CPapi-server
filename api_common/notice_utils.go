@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/notice_serv"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/notice_serv"
 )
 
 func SendNoticeToUser(ctx context.Context, userId string, notice proto.Message) error {

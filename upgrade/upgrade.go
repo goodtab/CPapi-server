@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"jihulab.com/linksaas/server/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao"
 )
 
 const (

@@ -5,17 +5,17 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_idea"
-	"jihulab.com/linksaas/proto-gen-go/project_api"
-	"jihulab.com/linksaas/proto-gen-go/project_idea_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 func (apiImpl *ProjectIdeaApiImpl) adjustKeyword(keywordList []string) []string {

@@ -3,11 +3,11 @@ package comment_dao
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type CommentDbItem struct {

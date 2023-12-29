@@ -7,11 +7,11 @@ import (
 	"errors"
 	"strings"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"github.com/dchest/uniuri"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 var WrongPasswdErr = errors.New("wrong password")

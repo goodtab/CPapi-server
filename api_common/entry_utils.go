@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_entry"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 	"google.golang.org/protobuf/types/known/anypb"
-	"jihulab.com/linksaas/proto-gen-go/events/events_entry"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
 )
 
 func AddRemoveEntryEvent(

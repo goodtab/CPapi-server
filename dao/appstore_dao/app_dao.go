@@ -5,12 +5,12 @@ import (
 	"regexp"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/appstore_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type BaseAppInfoDbItem struct {
@@ -182,6 +182,20 @@ func (db *_AppDao) List(ctx context.Context, listParam *appstore_api.ListAppPara
 	}
 	query := db.genQueryFromListParam(listParam)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(sortBy))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AppDao) ListById(ctx context.Context, appIdList []string) ([]*AppInfoDbItem, error) {
+	if len(appIdList) == 0 {
+		return []*AppInfoDbItem{}, nil
+	}
+	query := bson.M{"_id": bson.M{"$in": appIdList}}
+	cursor, err := db.mc.Find(ctx, query)
 	if err != nil {
 		return nil, err
 	}

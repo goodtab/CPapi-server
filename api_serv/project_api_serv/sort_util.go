@@ -1,6 +1,6 @@
 package project_api_serv
 
-import "jihulab.com/linksaas/proto-gen-go/project_api"
+import "atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 
 type ProjectList []*project_api.ProjectInfo
 

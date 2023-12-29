@@ -4,11 +4,11 @@ import (
 	"context"
 	"strings"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
 )
 
 func watchUser() {

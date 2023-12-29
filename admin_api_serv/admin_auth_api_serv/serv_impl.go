@@ -3,21 +3,22 @@ package admin_auth_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/admin_auth_api"
 	"github.com/dchest/uniuri"
 	"golang.org/x/crypto/ssh"
-	"jihulab.com/linksaas/proto-gen-go/admin_auth_api"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
-	"jihulab.com/linksaas/server/api-server/config"
-	"jihulab.com/linksaas/server/api-server/dao"
 )
 
 type AdminAuthApiImpl struct {
 	admin_auth_api.UnimplementedAdminAuthApiServer
 	adminCfgPath string
+	globalServer bool
 }
 
-func NewAdminAuthApiImpl(adminCfgPath string) *AdminAuthApiImpl {
-	return &AdminAuthApiImpl{adminCfgPath: adminCfgPath}
+func NewAdminAuthApiImpl(adminCfgPath string, globalServer bool) *AdminAuthApiImpl {
+	return &AdminAuthApiImpl{adminCfgPath: adminCfgPath, globalServer: globalServer}
 }
 
 func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_api.PreAuthRequest) (*admin_auth_api.PreAuthResponse, error) {
@@ -96,7 +97,7 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	if sess.AuthOk {
 		return &admin_auth_api.AuthResponse{
 			Code:          admin_auth_api.AuthResponse_CODE_OK,
-			AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(),
+			AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
 		}, nil
 	}
 
@@ -124,6 +125,6 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	}
 	return &admin_auth_api.AuthResponse{
 		Code:          admin_auth_api.AuthResponse_CODE_OK,
-		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(),
+		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
 	}, nil
 }

@@ -3,12 +3,12 @@ package admin_docker_template_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
-	"jihulab.com/linksaas/server/api-server/admin_api_serv/admin_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
 )
 
 func (apiImpl *DockerTemplateAdminImpl) CreateCate(ctx context.Context, req *docker_template_api.AdminCreateCateRequest) (*docker_template_api.AdminCreateCateResponse, error) {

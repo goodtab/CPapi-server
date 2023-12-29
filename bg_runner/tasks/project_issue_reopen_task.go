@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/alarm_dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
 )
 
 //检查整个项目工单重新打开次数的告警，在调整告警配置后触发

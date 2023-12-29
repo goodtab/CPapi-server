@@ -3,13 +3,13 @@ package project_comment_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/project_comment_api"
-	"jihulab.com/linksaas/proto-gen-go/project_watch_api"
-	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 )
 
 type ProjectCommentApiImpl struct {

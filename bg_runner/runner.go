@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
+	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
+	"atomgit.com/openlinksaas/api-server/dao"
 	"go.uber.org/zap"
-	bg_runner_core "jihulab.com/linksaas/server/api-server/bg_runner/core"
-	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
-	"jihulab.com/linksaas/server/api-server/dao"
 )
 
 var _taskTypeMap map[string]bg_runner_core.BackGroundTask

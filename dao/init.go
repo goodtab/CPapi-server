@@ -3,33 +3,31 @@ package dao
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/alarm_dao"
+	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
+	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
+	"atomgit.com/openlinksaas/api-server/dao/code_dao"
+	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
+	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/group_dao"
+	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/short_note_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"github.com/redis/go-redis/v9"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
-	"jihulab.com/linksaas/server/api-server/dao/api_coll_dao"
-	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
-	"jihulab.com/linksaas/server/api-server/dao/bulletin_dao"
-	"jihulab.com/linksaas/server/api-server/dao/client_cfg_dao"
-	"jihulab.com/linksaas/server/api-server/dao/code_dao"
-	"jihulab.com/linksaas/server/api-server/dao/comment_dao"
-	"jihulab.com/linksaas/server/api-server/dao/data_anno_dao"
-	"jihulab.com/linksaas/server/api-server/dao/dev_container_dao"
-	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
-	"jihulab.com/linksaas/server/api-server/dao/fs_dao"
-	"jihulab.com/linksaas/server/api-server/dao/group_dao"
-	"jihulab.com/linksaas/server/api-server/dao/idea_dao"
-	"jihulab.com/linksaas/server/api-server/dao/issue_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_board_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_doc_dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_entry_dao"
-	"jihulab.com/linksaas/server/api-server/dao/pub_search_dao"
-	"jihulab.com/linksaas/server/api-server/dao/requirement_dao"
-	"jihulab.com/linksaas/server/api-server/dao/short_note_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_app_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/dao/watch_dao"
 )
 
 var _mongoClient *mongo.Client
@@ -108,11 +106,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 
-	err = user_app_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
 	err = code_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -144,11 +137,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = api_coll_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = pub_search_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

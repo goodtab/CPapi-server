@@ -38,13 +38,10 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	BrokerAddr              string `yaml:"brokerAddr"`
-	ServerAddr              string `yaml:"serverAddr"`
-	CanInvite               bool   `yaml:"canInvite"`
-	CanRegister             bool   `yaml:"canRegister"`
-	EnablePubAppStore       bool   `yaml:"enablePubAppStore"`
-	EnablePubDockerTemplate bool   `yaml:"enablePubDockerTemplate"`
-	EnablePubSearch         bool   `yaml:"enablePubSearch"`
+	BrokerAddr  string `yaml:"brokerAddr"`
+	ServerAddr  string `yaml:"serverAddr"`
+	CanInvite   bool   `yaml:"canInvite"`
+	CanRegister bool   `yaml:"canRegister"`
 }
 
 type LoggingCfg struct {
@@ -81,15 +78,16 @@ func (cfg *AdminCfg) AdjustPath(baseCfgFileName string) error {
 }
 
 type ServerConfig struct {
-	GrpcPort   uint16      `yaml:"grpcPort"`
-	HttpPort   uint16      `yaml:"httpPort"`
-	MetricPort uint16      `yaml:"metricPort"`
-	WebAddr    string      `yaml:"webAddr"`
-	TraceAddr  string      `yaml:"traceAddr"`
-	Logging    LoggingCfg  `yaml:"logging"`
-	DataBase   DataBaseCfg `yaml:"dataBase"`
-	ClientCfg  ClientCfg   `yaml:"clientCfg"`
-	Admin      AdminCfg    `yaml:"admin"`
+	GrpcPort     uint16      `yaml:"grpcPort"`
+	HttpPort     uint16      `yaml:"httpPort"`
+	MetricPort   uint16      `yaml:"metricPort"`
+	WebAddr      string      `yaml:"webAddr"`
+	TraceAddr    string      `yaml:"traceAddr"`
+	GlobalServer bool        `yaml:"globalServer"`
+	Logging      LoggingCfg  `yaml:"logging"`
+	DataBase     DataBaseCfg `yaml:"dataBase"`
+	ClientCfg    ClientCfg   `yaml:"clientCfg"`
+	Admin        AdminCfg    `yaml:"admin"`
 }
 
 func ReadConfig(fileName string) (*ServerConfig, error) {

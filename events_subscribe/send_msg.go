@@ -11,8 +11,8 @@ import (
 	"net/url"
 	"time"
 
-	"jihulab.com/linksaas/proto-gen-go/events_subscribe_api"
-	"jihulab.com/linksaas/server/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
 )
 
 func sendChatMsg(msg string, subItem *event_dao.SubscribeInfoDbItem) error {
@@ -35,7 +35,7 @@ type QywxMsg struct {
 	Text    QywxMsgText `json:"text"`
 }
 
-//发送到企业微信
+// 发送到企业微信
 func sendToQywx(msg, addr string) error {
 	data, err := json.Marshal(&QywxMsg{
 		MsgType: "text",
@@ -64,7 +64,7 @@ type DingMsg struct {
 	Text    DingMsgText `json:"text"`
 }
 
-//发送到钉钉
+// 发送到钉钉
 func sendToDing(msg, addr, sec string) error {
 	nowTime := time.Now().UnixNano() / 1e6
 	toSignStr := fmt.Sprintf("%d\n%s", nowTime, sec)
@@ -112,7 +112,7 @@ type FsMsg struct {
 	Content   FsMsgContent `json:"content"`
 }
 
-//发送到飞书
+// 发送到飞书
 func sendToFs(msg, addr, sec string) error {
 	nowTime := time.Now().Unix()
 	toSignStr := fmt.Sprintf("%v\n%s", nowTime, sec)

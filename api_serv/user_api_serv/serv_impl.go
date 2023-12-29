@@ -6,19 +6,19 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/notice_serv"
+	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"github.com/mojocn/base64Captcha"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.uber.org/zap"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/proto-gen-go/user_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/project_dao"
-	"jihulab.com/linksaas/server/api-server/dao/user_dao"
-	"jihulab.com/linksaas/server/api-server/notice_serv"
-	"jihulab.com/linksaas/server/api-server/utils"
 )
 
 type UserApiImpl struct {

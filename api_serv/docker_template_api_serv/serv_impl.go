@@ -3,8 +3,8 @@ package docker_template_api_serv
 import (
 	"context"
 
-	"jihulab.com/linksaas/proto-gen-go/docker_template_api"
-	"jihulab.com/linksaas/server/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 )
 
 type DockerTemplateImpl struct {

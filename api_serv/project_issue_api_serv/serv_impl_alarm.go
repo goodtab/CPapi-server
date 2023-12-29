@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/alarm_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
 	"google.golang.org/protobuf/proto"
-	"jihulab.com/linksaas/proto-gen-go/notices/notices_project"
-	"jihulab.com/linksaas/proto-gen-go/project_alarm_api"
-	"jihulab.com/linksaas/server/api-server/api_common"
-	"jihulab.com/linksaas/server/api-server/bg_runner/tasks"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/alarm_dao"
 )
 
 func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId string, issueState int32, hasDeadLineTime bool, deadLineTime int64) error {

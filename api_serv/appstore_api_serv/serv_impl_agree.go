@@ -3,10 +3,10 @@ package appstore_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/appstore_api"
-	"jihulab.com/linksaas/server/api-server/dao"
-	"jihulab.com/linksaas/server/api-server/dao/appstore_dao"
 )
 
 func (apiImpl *AppstoreApiImpl) AgreeApp(ctx context.Context, req *appstore_api.AgreeAppRequest) (*appstore_api.AgreeAppResponse, error) {

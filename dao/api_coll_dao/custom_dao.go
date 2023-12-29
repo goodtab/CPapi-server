@@ -3,10 +3,10 @@ package api_coll_dao
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
-	"jihulab.com/linksaas/proto-gen-go/http_custom_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type CustomExtraInfoDbItem struct {

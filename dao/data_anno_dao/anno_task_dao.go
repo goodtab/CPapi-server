@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"jihulab.com/linksaas/proto-gen-go/data_anno_task_api"
-	"jihulab.com/linksaas/server/api-server/dao/db_ns"
 )
 
 type TaskInfoDbItem struct {

@@ -3,8 +3,8 @@ package events_subscribe
 import (
 	"fmt"
 
-	"jihulab.com/linksaas/proto-gen-go/events/events_harbor"
-	"jihulab.com/linksaas/proto-gen-go/events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_harbor"
+	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 )
 
 func processHarborEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
