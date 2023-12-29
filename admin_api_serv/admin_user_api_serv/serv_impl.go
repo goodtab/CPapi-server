@@ -263,6 +263,64 @@ func (apiImpl *UserAdminApiImpl) SetState(ctx context.Context, req *user_api.Adm
 	return ret.(*user_api.AdminSetStateResponse), nil
 }
 
+func (apiImpl *UserAdminApiImpl) SetTestAccount(ctx context.Context, req *user_api.AdminSetTestAccountRequest) (*user_api.AdminSetTestAccountResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &user_api.AdminSetTestAccountResponse{
+			Code:   user_api.AdminSetTestAccountResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+	if !sess.AuthOk {
+		return &user_api.AdminSetTestAccountResponse{
+			Code:   user_api.AdminSetTestAccountResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.User.SetTestAccount {
+		return &user_api.AdminSetTestAccountResponse{
+			Code:   user_api.AdminSetTestAccountResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	exist, err := user_dao.UserInfoDao.ExistById(ctx, req.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &user_api.AdminSetTestAccountResponse{
+			Code:   user_api.AdminSetTestAccountResponse_CODE_NO_USER,
+			ErrMsg: "用户不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = user_dao.UserInfoDao.UpdateUserTestAccount(sessCtx, req.UserId, req.TestAccount)
+		if err != nil {
+			return nil, err
+		}
+		return &user_api.AdminSetTestAccountResponse{
+			Code: user_api.AdminSetTestAccountResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*user_api.AdminSetTestAccountResponse), nil
+}
+
 func (apiImpl *UserAdminApiImpl) Create(ctx context.Context, req *user_api.AdminCreateRequest) (*user_api.AdminCreateResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
