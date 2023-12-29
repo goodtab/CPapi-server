@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, passwd string) error {
+func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, passwd string, testAccount bool) error {
 	nowTime := time.Now().UnixNano() / 1e6
 	//创建默认文件系统
 	userFsId := uuid.NewString()
@@ -32,9 +32,10 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 			DisplayName: displayName,
 			LogoUri:     logoUri,
 		},
-		CreateTime: nowTime,
-		UpdateTime: nowTime,
-		UserFsId:   userFsId,
+		CreateTime:  nowTime,
+		UpdateTime:  nowTime,
+		UserFsId:    userFsId,
+		TestAccount: testAccount,
 	})
 	if err != nil {
 		return err

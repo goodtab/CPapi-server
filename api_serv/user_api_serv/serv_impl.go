@@ -185,7 +185,7 @@ func (apiImpl *UserApiImpl) Register(ctx context.Context, req *user_api.Register
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Passwd)
+		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Passwd, false)
 		if err != nil {
 			return nil, err
 		}
@@ -248,6 +248,7 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		UserName:    userInfoItem.UserName,
 		DisplayName: userInfoItem.BasicInfo.DisplayName,
 		LogoUri:     userInfoItem.BasicInfo.LogoUri,
+		TestAccount: userInfoItem.TestAccount,
 	})
 
 	go sendOnlineNotice(userInfoItem.UserId)
@@ -304,6 +305,7 @@ func (apiImpl *UserApiImpl) Update(ctx context.Context, req *user_api.UpdateRequ
 		UserName:    sessItem.UserName,
 		DisplayName: req.BasicInfo.DisplayName,
 		LogoUri:     req.BasicInfo.LogoUri,
+		TestAccount: sessItem.TestAccount,
 	})
 	//发送更新信息通知
 	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessItem.UserId)
@@ -326,11 +328,20 @@ func (apiImpl *UserApiImpl) ChangePasswd(ctx context.Context, req *user_api.Chan
 			ErrMsg: "会话不存在",
 		}, nil
 	}
+
+	if sessItem.TestAccount {
+		return &user_api.ChangePasswdResponse{
+			Code:   user_api.ChangePasswdResponse_CODE_WRONG_OLD_PASSWD,
+			ErrMsg: "体验账号无法修改密码",
+		}, nil
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
 	}
 	defer dao.EndSession(dbSess)
+
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err := user_dao.UserPasswdDao.ChangePasswd(sessCtx, sessItem.UserId, req.OldPasswd, req.NewPasswd)
 		if err != nil {
@@ -437,6 +448,13 @@ func (apiImpl *UserApiImpl) ResetPassword(ctx context.Context, req *user_api.Res
 		return &user_api.ResetPasswordResponse{
 			Code:   user_api.ResetPasswordResponse_CODE_WRONG_USERNAME,
 			ErrMsg: "错误的用户名",
+		}, nil
+	}
+
+	if userInfo.TestAccount {
+		return &user_api.ResetPasswordResponse{
+			Code:   user_api.ResetPasswordResponse_CODE_WRONG_USERNAME,
+			ErrMsg: "体验账号无法重置密码",
 		}, nil
 	}
 

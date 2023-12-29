@@ -5,6 +5,7 @@
       read: true
       create: true
       setState: true
+      setTestAccount: true
       resetPassword: true
       accessEvent: true
     project:
