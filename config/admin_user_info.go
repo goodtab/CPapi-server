@@ -8,11 +8,12 @@ import (
 )
 
 type UserPermConfig struct {
-	Read          bool `yaml:"read"`
-	Create        bool `yaml:"create"`
-	SetState      bool `yaml:"setState"`
-	ResetPassword bool `yaml:"resetPassword"`
-	AccessEvent   bool `yaml:"accessEvent"`
+	Read           bool `yaml:"read"`
+	Create         bool `yaml:"create"`
+	SetState       bool `yaml:"setState"`
+	SetTestAccount bool `yaml:"setTestAccount"`
+	ResetPassword  bool `yaml:"resetPassword"`
+	AccessEvent    bool `yaml:"accessEvent"`
 }
 
 type ProjectPermConfig struct {
@@ -88,11 +89,12 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 	return &admin_auth_api.AdminPermInfo{
 		GlobalServer: globalServer,
 		UserPerm: &admin_auth_api.UserPerm{
-			Read:          perm.User.Read,
-			Create:        perm.User.Create,
-			SetState:      perm.User.SetState,
-			ResetPassword: perm.User.ResetPassword,
-			AccessEvent:   perm.User.AccessEvent,
+			Read:           perm.User.Read,
+			Create:         perm.User.Create,
+			SetState:       perm.User.SetState,
+			ResetPassword:  perm.User.ResetPassword,
+			AccessEvent:    perm.User.AccessEvent,
+			SetTestAccount: perm.User.SetTestAccount,
 		},
 		ProjectPerm: &admin_auth_api.ProjectPerm{
 			Read:        perm.Project.Read,

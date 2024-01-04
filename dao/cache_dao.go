@@ -32,6 +32,7 @@ type SessionDbItem struct {
 	UserName    string `json:"userName"`
 	DisplayName string `json:"displayName"`
 	LogoUri     string `json:"logUri"`
+	TestAccount bool   `json:"testAccount"`
 }
 
 type AdminSessionDbItem struct {
