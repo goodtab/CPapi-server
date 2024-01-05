@@ -567,6 +567,7 @@ func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.L
 		projectItem.PagesFsId,
 		projectItem.BoardFsId,
 		projectItem.FileFsId,
+		projectItem.ChatGroupFsId,
 	})
 	if err != nil {
 		return nil, err

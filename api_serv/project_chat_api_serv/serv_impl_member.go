@@ -52,9 +52,16 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 		}, nil
 	}
 	//检查目标成员是否存在
-	newMemberUserIdMap := map[string]bool{groupItem.OwnerUserId: true}
+	newMemberUserIdMap := map[string]bool{}
 	for _, memberUserId := range req.MemberUserIdList {
 		newMemberUserIdMap[memberUserId] = true
+	}
+	exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, groupItem.OwnerUserId)
+	if err != nil {
+		return nil, err
+	}
+	if exist {
+		newMemberUserIdMap[groupItem.OwnerUserId] = true
 	}
 	for memberUserId := range newMemberUserIdMap {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, memberUserId)
@@ -69,7 +76,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 		}
 	}
 	//获取老成员
-	oldMemberUserIdMap := map[string]bool{groupItem.OwnerUserId: true}
+	oldMemberUserIdMap := map[string]bool{}
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err != nil {
 		return nil, err

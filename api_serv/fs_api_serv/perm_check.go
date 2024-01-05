@@ -5,6 +5,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
+	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/group_dao"
@@ -86,6 +87,19 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHAT_GROUP) {
+		memberItem, err := project_dao.MemberInfoDao.Get(ctx, projectId, userId)
+		if err != nil {
+			return false, err
+		}
+		roleItem, err := project_dao.MemberRoleDao.Get(ctx, projectId, memberItem.RoleId)
+		if err != nil {
+			return false, err
+		}
+		if roleItem.BasicInfo.Admin {
+			return true, nil
+		}
+		return chat_dao.GroupMemberDao.Exist(ctx, projectId, fileItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -164,6 +178,19 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_CHAT_GROUP {
+		memberItem, err := project_dao.MemberInfoDao.Get(ctx, projectId, userId)
+		if err != nil {
+			return false, err
+		}
+		roleItem, err := project_dao.MemberRoleDao.Get(ctx, projectId, memberItem.RoleId)
+		if err != nil {
+			return false, err
+		}
+		if roleItem.BasicInfo.Admin {
+			return true, nil
+		}
+		return chat_dao.GroupMemberDao.Exist(ctx, projectId, ownerId, userId)
 	}
 	return false, nil
 }
