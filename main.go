@@ -40,6 +40,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_board_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_bulletin_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/project_chat_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_code_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_comment_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_doc_api_serv"
@@ -78,6 +79,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_bulletin_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_code_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_doc_api"
@@ -147,6 +149,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
+	project_chat_api.RegisterProjectChatApiServer(grpcServer, &project_chat_api_serv.ProjectChatApiImpl{})
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 	project_alarm_api.RegisterProjectAlarmApiServer(grpcServer, &project_alarm_api_serv.ProjectAlarmApiImpl{})
 	project_bulletin_api.RegisterProjectBulletinApiServer(grpcServer, &project_bulletin_api_serv.ProjectBulletinApiImpl{})

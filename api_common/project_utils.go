@@ -3,6 +3,7 @@ package api_common
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
@@ -164,6 +165,29 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
+	defaultChatGroupId := uuid.NewString()
+	err = chat_dao.GroupDao.Insert(ctx, &chat_dao.ChatGroupInfoDbItem{
+		ChatGroupId: defaultChatGroupId,
+		ProjectId:   projectId,
+		Title:       "全体成员",
+		System:      true,
+		OwnerUserId: createUserId,
+		LastMsgId:   "",
+	})
+	if err != nil {
+		return err
+	}
+	err = chat_dao.GroupMemberDao.Insert(ctx, &chat_dao.MemberDbItem{
+		ProjectId:   projectId,
+		ChatGroupId: defaultChatGroupId,
+		UserId:      createUserId,
+		UnreadCount: 0,
+		LastMsgTime: nowTime,
+		JoinTime:    nowTime,
+	})
+	if err != nil {
+		return err
+	}
 	//创建项目
 	projectItem := &project_dao.ProjectInfoDbItem{
 		ProjectId: projectId,
@@ -171,22 +195,23 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			ProjectName: projectName,
 			ProjectDesc: projectDesc,
 		},
-		CreateTime:      nowTime,
-		UpdateTime:      nowTime,
-		Closed:          false,
-		OwnerUserId:     createUserId,
-		DefaultRoleId:   roleId,
-		IssueFsId:       issueFsId,
-		ProjectFsId:     projectFsId,
-		DocFsId:         docFsId,
-		RequireMentFsId: requireMentFsId,
-		IdeaFsId:        ideaFsId,
-		BulletinFsId:    bulletinFsId,
-		DataAnnoFsId:    dataAnnoFsId,
-		ApiCollFsId:     apiCollFsId,
-		PagesFsId:       pagesFsId,
-		BoardFsId:       boardFsId,
-		FileFsId:        fileFsId,
+		CreateTime:         nowTime,
+		UpdateTime:         nowTime,
+		Closed:             false,
+		OwnerUserId:        createUserId,
+		DefaultRoleId:      roleId,
+		IssueFsId:          issueFsId,
+		ProjectFsId:        projectFsId,
+		DocFsId:            docFsId,
+		RequireMentFsId:    requireMentFsId,
+		IdeaFsId:           ideaFsId,
+		BulletinFsId:       bulletinFsId,
+		DataAnnoFsId:       dataAnnoFsId,
+		ApiCollFsId:        apiCollFsId,
+		PagesFsId:          pagesFsId,
+		BoardFsId:          boardFsId,
+		FileFsId:           fileFsId,
+		DefaultChatGroupId: defaultChatGroupId,
 		Setting: project_dao.SettingDbItem{
 			DisableExtEvent:         false,
 			DisableDataAnno:         false,
