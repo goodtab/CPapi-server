@@ -383,7 +383,12 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 		return nil, err
 	}
 
-	memberItemList, err := chat_dao.GroupMemberDao.ListChatGroup(ctx, req.ProjectId, sessionItem.UserId, projectItem.DefaultChatGroupId)
+	skipChatGroupId := ""
+	if req.SkipSystemGroup {
+		skipChatGroupId = projectItem.DefaultChatGroupId
+	}
+
+	memberItemList, err := chat_dao.GroupMemberDao.ListChatGroup(ctx, req.ProjectId, sessionItem.UserId, skipChatGroupId)
 	if err != nil {
 		return nil, err
 	}

@@ -93,10 +93,26 @@ func (db *_GroupMemberDao) ListMember(ctx context.Context, projectId, chatGroupI
 	return retList, err
 }
 
+func (db *_GroupMemberDao) ListMemberByGroupList(ctx context.Context, projectId string, chatGroupIdList []string) ([]*MemberDbItem, error) {
+	if len(chatGroupIdList) == 0 {
+		return []*MemberDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "chatGroupId": bson.M{"$in": chatGroupIdList}}, options.Find().SetSort(bson.M{"joinTime": 1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MemberDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 // 列出聊天组
 func (db *_GroupMemberDao) ListChatGroup(ctx context.Context, projectId, userId, skipChatGroupId string) ([]*MemberDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "userId": userId, "chatGroupId": bson.M{"$ne": skipChatGroupId}},
-		options.Find().SetSort(bson.M{"lastMsgTime": -1}))
+	query := bson.M{"projectId": projectId, "userId": userId}
+	if skipChatGroupId != "" {
+		query["chatGroupId"] = bson.M{"$ne": skipChatGroupId}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"lastMsgTime": -1}))
 	if err != nil {
 		return nil, err
 	}
