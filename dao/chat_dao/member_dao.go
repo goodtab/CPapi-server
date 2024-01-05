@@ -93,16 +93,10 @@ func (db *_GroupMemberDao) ListMember(ctx context.Context, projectId, chatGroupI
 	return retList, err
 }
 
-// 获取聊天组数量
-func (db *_GroupMemberDao) CountChatGroup(ctx context.Context, projectId, userId, skipChatGroupId string) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"projectId": projectId, "userId": userId, "chatGroupId": bson.M{"$ne": skipChatGroupId}})
-	return uint32(count), err
-}
-
 // 列出聊天组
-func (db *_GroupMemberDao) ListChatGroup(ctx context.Context, projectId, userId, skipChatGroupId string, offset, limit uint32) ([]*MemberDbItem, error) {
+func (db *_GroupMemberDao) ListChatGroup(ctx context.Context, projectId, userId, skipChatGroupId string) ([]*MemberDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "userId": userId, "chatGroupId": bson.M{"$ne": skipChatGroupId}},
-		options.Find().SetSkip(int64(offset)).SetLimit(int64(limit)).SetSort(bson.M{"lastMsgTime": -1}))
+		options.Find().SetSort(bson.M{"lastMsgTime": -1}))
 	if err != nil {
 		return nil, err
 	}

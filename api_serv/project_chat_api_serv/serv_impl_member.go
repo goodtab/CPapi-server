@@ -4,11 +4,13 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_chat"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -128,7 +130,22 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	for newMemberUserId := range newMemberUserIdMap {
+		api_common.SendNoticeToUser(ctx, newMemberUserId, &notices_chat.UpdateGroupMemberNotice{
+			ProjectId:   req.ProjectId,
+			ChatGroupId: req.ChatGroupId,
+		})
+	}
+	for oldMemberUserId := range oldMemberUserIdMap {
+		_, ok := newMemberUserIdMap[oldMemberUserId]
+		if !ok {
+			api_common.SendNoticeToUser(ctx, oldMemberUserId, &notices_chat.LeaveGroupNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+			})
+		}
+	}
 	return ret.(*project_chat_api.UpdateGroupMemberResponse), nil
 }
 
@@ -189,7 +206,16 @@ func (apiImpl *ProjectChatApiImpl) LeaveGroup(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
+	if err == nil {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupMemberNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+			})
+		}
+	}
 	return ret.(*project_chat_api.LeaveGroupResponse), nil
 }
 
@@ -292,7 +318,16 @@ func (apiImpl *ProjectChatApiImpl) ChangeGroupOwner(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
+	if err == nil {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+			})
+		}
+	}
 	return ret.(*project_chat_api.ChangeGroupOwnerResponse), nil
 }
 

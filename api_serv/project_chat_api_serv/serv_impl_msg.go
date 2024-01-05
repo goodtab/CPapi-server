@@ -4,10 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_chat"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -110,7 +112,16 @@ func (apiImpl *ProjectChatApiImpl) SendMsg(ctx context.Context, req *project_cha
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
+	if err == nil {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.NewMsgNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+			})
+		}
+	}
 	return ret.(*project_chat_api.SendMsgResponse), nil
 }
 
@@ -141,6 +152,15 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 		}, nil
 	} else if err != nil {
 		return nil, err
+	}
+
+	groupItem, err := chat_dao.GroupDao.Get(ctx, req.ProjectId, req.ChatGroupId)
+	if err != nil {
+		return &project_chat_api.ListMsgResponse{
+			Code:    project_chat_api.ListMsgResponse_CODE_NO_CHAT_GROUP,
+			ErrMsg:  "沟通群不存在",
+			MsgList: emptyList,
+		}, nil
 	}
 
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
@@ -213,9 +233,11 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 		}
 		msgInfoList = append(msgInfoList, msgInfo)
 	}
+
 	return &project_chat_api.ListMsgResponse{
-		Code:    project_chat_api.ListMsgResponse_CODE_OK,
-		MsgList: msgInfoList,
+		Code:      project_chat_api.ListMsgResponse_CODE_OK,
+		LastMsgId: groupItem.LastMsgId,
+		MsgList:   msgInfoList,
 	}, nil
 }
 

@@ -4,11 +4,13 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_chat"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -38,12 +40,12 @@ func (apiImpl *ProjectChatApiImpl) CreateGroup(ctx context.Context, req *project
 		return nil, err
 	}
 
-	memberIdMap := map[string]bool{sessionItem.UserId: true}
+	memberUserIdMap := map[string]bool{sessionItem.UserId: true}
 	for _, memberUserId := range req.MemberUserIdList {
-		memberIdMap[memberUserId] = true
+		memberUserIdMap[memberUserId] = true
 	}
 
-	for memberUserId := range memberIdMap {
+	for memberUserId := range memberUserIdMap {
 		exist, err := project_dao.MemberInfoDao.Exist(ctx, req.ProjectId, memberUserId)
 		if err != nil {
 			return nil, err
@@ -77,7 +79,7 @@ func (apiImpl *ProjectChatApiImpl) CreateGroup(ctx context.Context, req *project
 		if err != nil {
 			return nil, err
 		}
-		for memberUserId := range memberIdMap {
+		for memberUserId := range memberUserIdMap {
 			err = chat_dao.GroupMemberDao.Insert(sessCtx, &chat_dao.MemberDbItem{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: chatGroupId,
@@ -98,7 +100,14 @@ func (apiImpl *ProjectChatApiImpl) CreateGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	for memberUserId := range memberUserIdMap {
+		api_common.SendNoticeToUser(ctx, memberUserId, &notices_chat.UpdateGroupMemberNotice{
+			ProjectId:   req.ProjectId,
+			ChatGroupId: chatGroupId,
+		})
+	}
+
 	return ret.(*project_chat_api.CreateGroupResponse), nil
 }
 
@@ -159,7 +168,16 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
+	if err == nil {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+			})
+		}
+	}
 	return ret.(*project_chat_api.UpdateGroupResponse), nil
 }
 
@@ -220,7 +238,11 @@ func (apiImpl *ProjectChatApiImpl) RemoveGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_chat.LeaveGroupNotice{
+		ProjectId:   req.ProjectId,
+		ChatGroupId: req.ChatGroupId,
+	})
 	return ret.(*project_chat_api.RemoveGroupResponse), nil
 }
 
@@ -361,11 +383,7 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 		return nil, err
 	}
 
-	count, err := chat_dao.GroupMemberDao.CountChatGroup(ctx, req.ProjectId, sessionItem.UserId, projectItem.DefaultChatGroupId)
-	if err != nil {
-		return nil, err
-	}
-	memberItemList, err := chat_dao.GroupMemberDao.ListChatGroup(ctx, req.ProjectId, sessionItem.UserId, projectItem.DefaultChatGroupId, req.Offset, req.Limit)
+	memberItemList, err := chat_dao.GroupMemberDao.ListChatGroup(ctx, req.ProjectId, sessionItem.UserId, projectItem.DefaultChatGroupId)
 	if err != nil {
 		return nil, err
 	}
@@ -456,7 +474,6 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 	}
 	return &project_chat_api.ListGroupResponse{
 		Code:          project_chat_api.ListGroupResponse_CODE_OK,
-		Count:         count,
 		ChatGroupList: groupInfoList,
 	}, nil
 }
