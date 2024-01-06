@@ -99,8 +99,6 @@ func (apiImpl *FsApiImpl) GcProjectFs(ctx context.Context, req *fs_api.GcProject
 		gcFileItemList, err = apiImpl.gcBoardFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.FileFsId {
 		gcFileItemList, err = apiImpl.gcFileFs(ctx, req.ProjectId, req.FsId)
-	} else if req.FsId == projectItem.ChatGroupFsId {
-		//TODO
 	}
 	if err != nil {
 		return nil, err

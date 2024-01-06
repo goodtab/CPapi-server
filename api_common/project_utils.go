@@ -165,17 +165,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
-	chatGroupFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      chatGroupFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-
 	defaultChatGroupId := uuid.NewString()
 	err = chat_dao.GroupDao.Insert(ctx, &chat_dao.ChatGroupInfoDbItem{
 		ChatGroupId: defaultChatGroupId,
@@ -222,7 +211,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		PagesFsId:          pagesFsId,
 		BoardFsId:          boardFsId,
 		FileFsId:           fileFsId,
-		ChatGroupFsId:      chatGroupFsId,
 		DefaultChatGroupId: defaultChatGroupId,
 		Setting: project_dao.SettingDbItem{
 			DisableExtEvent:         false,
