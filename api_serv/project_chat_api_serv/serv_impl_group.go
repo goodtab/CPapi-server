@@ -2,6 +2,7 @@ package project_chat_api_serv
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
@@ -75,6 +76,7 @@ func (apiImpl *ProjectChatApiImpl) CreateGroup(ctx context.Context, req *project
 			System:      false,
 			OwnerUserId: sessionItem.UserId,
 			LastMsgId:   "",
+			CreateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -335,19 +337,20 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 			lastMsg.SendLogoUri = userItem.BasicInfo.LogoUri
 		}
 	}
+	groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), lastMsgList)
 
-	groupInfo := &project_chat_api.ChatGroupInfo{
-		ChatGroupId: groupItem.ChatGroupId,
-		Title:       groupItem.Title,
-		System:      groupItem.System,
-		OwnerUserId: groupItem.OwnerUserId,
-		LastMsgList: lastMsgList,
-		UserPerm:    apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem),
-	}
 	userItem, ok := userItemMap[groupItem.OwnerUserId]
 	if ok {
 		groupInfo.OwnerDisplayName = userItem.BasicInfo.DisplayName
 		groupInfo.OwnerLogoUri = userItem.BasicInfo.LogoUri
+	}
+	//调整sortValue
+	if projectItem.DefaultChatGroupId == groupInfo.ChatGroupId {
+		groupInfo.SortValue = math.MaxInt64
+	} else {
+		if len(groupInfo.LastMsgList) > 0 {
+			groupInfo.SortValue = groupInfo.LastMsgList[0].SendTime
+		}
 	}
 	return &project_chat_api.GetGroupResponse{
 		Code:      project_chat_api.GetGroupResponse_CODE_OK,
@@ -444,15 +447,7 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 		if !ok {
 			continue
 		}
-		groupInfo := &project_chat_api.ChatGroupInfo{
-			ChatGroupId: groupItem.ChatGroupId,
-			Title:       groupItem.Title,
-			System:      groupItem.System,
-			OwnerUserId: groupItem.OwnerUserId,
-			LastMsgList: []*project_chat_api.ChatMsgInfo{},
-			UserPerm:    apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem),
-			UnreadCount: memberItem.UnreadCount,
-		}
+		groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), []*project_chat_api.ChatMsgInfo{})
 		userItem, ok := userItemMap[groupItem.OwnerUserId]
 		if ok {
 			groupInfo.OwnerDisplayName = userItem.BasicInfo.DisplayName
@@ -473,6 +468,14 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 					msgInfo.SendLogoUri = userItem.BasicInfo.LogoUri
 				}
 				groupInfo.LastMsgList = append(groupInfo.LastMsgList, msgInfo)
+			}
+		}
+		//调整sortValue
+		if projectItem.DefaultChatGroupId == groupInfo.ChatGroupId {
+			groupInfo.SortValue = math.MaxInt64
+		} else {
+			if len(groupInfo.LastMsgList) > 0 {
+				groupInfo.SortValue = groupInfo.LastMsgList[0].SendTime
 			}
 		}
 		groupInfoList = append(groupInfoList, groupInfo)

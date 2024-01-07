@@ -56,6 +56,7 @@ func (up *UpToVer26) fixProject(ctx context.Context, projectItem *project_dao.Pr
 				System:      true,
 				OwnerUserId: projectItem.OwnerUserId,
 				LastMsgId:   "",
+				CreateTime:  nowTime,
 			})
 			if err != nil {
 				return nil, err

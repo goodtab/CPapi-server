@@ -173,6 +173,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		System:      true,
 		OwnerUserId: createUserId,
 		LastMsgId:   "",
+		CreateTime:  nowTime,
 	})
 	if err != nil {
 		return err
