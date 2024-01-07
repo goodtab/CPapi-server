@@ -7,6 +7,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
@@ -697,7 +698,13 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 				break
 			}
 		}
+		//设置超管
 		err = project_dao.ProjectInfoDao.SetOwner(sessCtx, req.ProjectId, req.MemberUserId, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		//调整默认聊天组owner
+		err = chat_dao.GroupDao.UpdateOwnerUserId(sessCtx, req.ProjectId, projectItem.DefaultChatGroupId, req.MemberUserId)
 		if err != nil {
 			return nil, err
 		}
