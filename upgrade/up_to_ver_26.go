@@ -3,6 +3,7 @@ package upgrade
 import (
 	"context"
 	"math"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
@@ -32,6 +33,13 @@ func (up *UpToVer26) fixProject(ctx context.Context, projectItem *project_dao.Pr
 		return nil
 	}
 
+	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectItem.ProjectId)
+	if err != nil {
+		return err
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return err
@@ -57,6 +65,20 @@ func (up *UpToVer26) fixProject(ctx context.Context, projectItem *project_dao.Pr
 		err = project_dao.ProjectInfoDao.UpdateProject(sessCtx, projectItem)
 		if err != nil {
 			return nil, err
+		}
+
+		for _, memberItem := range memberItemList {
+			err = chat_dao.GroupMemberDao.Insert(ctx, &chat_dao.MemberDbItem{
+				ProjectId:   projectItem.ProjectId,
+				ChatGroupId: projectItem.DefaultChatGroupId,
+				UserId:      memberItem.MemberUserId,
+				UnreadCount: 0,
+				LastMsgTime: nowTime,
+				JoinTime:    nowTime,
+			})
+			if err != nil {
+				return nil, err
+			}
 		}
 		return nil, nil
 	})
