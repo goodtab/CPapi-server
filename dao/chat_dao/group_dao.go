@@ -19,13 +19,14 @@ type ChatGroupInfoDbItem struct {
 	CreateTime  int64  `bson:"createTime"`
 }
 
-func (item *ChatGroupInfoDbItem) ToChatGroupInfo(userPerm *project_chat_api.UserPerm) *project_chat_api.ChatGroupInfo {
+func (item *ChatGroupInfoDbItem) ToChatGroupInfo(userPerm *project_chat_api.UserPerm, unreadCount uint32) *project_chat_api.ChatGroupInfo {
 	return &project_chat_api.ChatGroupInfo{
 		ChatGroupId: item.ChatGroupId,
 		Title:       item.Title,
 		System:      item.System,
 		OwnerUserId: item.OwnerUserId,
 		UserPerm:    userPerm,
+		UnreadCount: unreadCount,
 		SortValue:   item.CreateTime,
 	}
 }

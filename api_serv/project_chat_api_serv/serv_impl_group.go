@@ -280,7 +280,10 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 	}
 
 	memberItem, _ := chat_dao.GroupMemberDao.Get(ctx, req.ProjectId, req.ChatGroupId, sessionItem.UserId) //skip error check
-
+	unreadCount := uint32(0)
+	if memberItem != nil {
+		unreadCount = memberItem.UnreadCount
+	}
 	if !(sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin) {
 		if memberItem == nil {
 			return &project_chat_api.GetGroupResponse{
@@ -311,7 +314,7 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 		userItemMap[userItem.UserId] = userItem
 	}
 
-	groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem))
+	groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), unreadCount)
 
 	userItem, ok := userItemMap[groupItem.OwnerUserId]
 	if ok {
@@ -400,7 +403,7 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 		if !ok {
 			continue
 		}
-		groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem))
+		groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), memberItem.UnreadCount)
 		userItem, ok := userItemMap[groupItem.OwnerUserId]
 		if ok {
 			groupInfo.OwnerDisplayName = userItem.BasicInfo.DisplayName
