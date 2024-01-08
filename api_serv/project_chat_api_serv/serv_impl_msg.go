@@ -119,6 +119,7 @@ func (apiImpl *ProjectChatApiImpl) SendMsg(ctx context.Context, req *project_cha
 			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.NewMsgNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
+				ChatMsgId:   msgId,
 			})
 		}
 	}
