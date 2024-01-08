@@ -289,7 +289,7 @@ func (apiImpl *ProjectChatApiImpl) ListAllLastMsg(ctx context.Context, req *proj
 
 	msgIdList := []string{}
 	for _, groupItem := range groupItemList {
-		if groupItem.LastMsgId != "" {
+		if groupItem.LastMsgId == "" {
 			continue
 		}
 		msgIdList = append(msgIdList, groupItem.LastMsgId)
