@@ -3,6 +3,7 @@ package chat_dao
 import (
 	"context"
 	"fmt"
+	"sort"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
@@ -58,16 +59,25 @@ func (db *_GroupMsgIndexDao) Get(ctx context.Context, chatGroupId, msgId string)
 
 func (db *_GroupMsgIndexDao) List(ctx context.Context, chatGroupId string, refTimeStamp int64, listType project_chat_api.LIST_MSG_TYPE, limit uint32) ([]*GroupMsgIndexDbItem, error) {
 	query := bson.M{"chatGroupId": chatGroupId}
+	order := 1
 	if listType == project_chat_api.LIST_MSG_TYPE_LIST_MSG_AFTER {
 		query["timeStamp"] = bson.M{"$gt": refTimeStamp}
+		order = 1
 	} else if listType == project_chat_api.LIST_MSG_TYPE_LIST_MSG_BEFORE {
 		query["timeStamp"] = bson.M{"$lt": refTimeStamp}
+		order = -1
 	}
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetLimit(int64(limit)).SetSort(bson.M{"timeStamp": 1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetLimit(int64(limit)).SetSort(bson.M{"timeStamp": order}))
 	if err != nil {
 		return nil, err
 	}
 	retList := []*GroupMsgIndexDbItem{}
 	err = cursor.All(ctx, &retList)
+	if err != nil {
+		return nil, err
+	}
+	sort.SliceStable(retList, func(i, j int) bool {
+		return retList[i].TimeStamp < retList[j].TimeStamp
+	})
 	return retList, err
 }
