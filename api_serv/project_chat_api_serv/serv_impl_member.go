@@ -47,7 +47,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem)
-	if !userPerm.CanUpdateMember {
+	if !userPerm.CanUpdate {
 		return &project_chat_api.UpdateGroupMemberResponse{
 			Code:   project_chat_api.UpdateGroupMemberResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
