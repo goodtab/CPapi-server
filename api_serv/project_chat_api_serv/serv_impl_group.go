@@ -250,8 +250,7 @@ func (apiImpl *ProjectChatApiImpl) RemoveGroup(ctx context.Context, req *project
 
 func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_chat_api.GetGroupRequest) (*project_chat_api.GetGroupResponse, error) {
 	emptyInfo := &project_chat_api.ChatGroupInfo{
-		LastMsgList: []*project_chat_api.ChatMsgInfo{},
-		UserPerm:    &project_chat_api.UserPerm{},
+		UserPerm: &project_chat_api.UserPerm{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -300,25 +299,7 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 		}, nil
 	}
 
-	lastMsgList := []*project_chat_api.ChatMsgInfo{}
-	if groupItem.LastMsgId != "" {
-		msgItem, err := dao.MsgDataDao.Get(ctx, groupItem.LastMsgId)
-		if err != nil {
-			return nil, err
-		}
-		msgInfo := &project_chat_api.ChatMsgInfo{
-			ChatMsgId:  msgItem.MsgId,
-			Content:    msgItem.Content,
-			SendUserId: msgItem.CreateUserId,
-			SendTime:   msgItem.CreateTime,
-		}
-		lastMsgList = append(lastMsgList, msgInfo)
-	}
-
 	userIdList := []string{groupItem.OwnerUserId}
-	for _, lastMsg := range lastMsgList {
-		userIdList = append(userIdList, lastMsg.SendUserId)
-	}
 
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
@@ -330,14 +311,7 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 		userItemMap[userItem.UserId] = userItem
 	}
 
-	for _, lastMsg := range lastMsgList {
-		userItem, ok := userItemMap[lastMsg.SendUserId]
-		if ok {
-			lastMsg.SendDisplayName = userItem.BasicInfo.DisplayName
-			lastMsg.SendLogoUri = userItem.BasicInfo.LogoUri
-		}
-	}
-	groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), lastMsgList)
+	groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem))
 
 	userItem, ok := userItemMap[groupItem.OwnerUserId]
 	if ok {
@@ -347,11 +321,8 @@ func (apiImpl *ProjectChatApiImpl) GetGroup(ctx context.Context, req *project_ch
 	//调整sortValue
 	if projectItem.DefaultChatGroupId == groupInfo.ChatGroupId {
 		groupInfo.SortValue = math.MaxInt64
-	} else {
-		if len(groupInfo.LastMsgList) > 0 {
-			groupInfo.SortValue = groupInfo.LastMsgList[0].SendTime
-		}
 	}
+
 	return &project_chat_api.GetGroupResponse{
 		Code:      project_chat_api.GetGroupResponse_CODE_OK,
 		ChatGroup: groupInfo,
@@ -408,27 +379,9 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 	for _, groupItem := range groupItemList {
 		groupItemMap[groupItem.ChatGroupId] = groupItem
 	}
-	//获取lastMsg
-	msgIdList := []string{}
-	for _, groupItem := range groupItemList {
-		if groupItem.LastMsgId != "" {
-			msgIdList = append(msgIdList, groupItem.LastMsgId)
-		}
-	}
-	msgItemList, err := dao.MsgDataDao.ListById(ctx, msgIdList)
-	if err != nil {
-		return nil, err
-	}
 
-	msgItemMap := map[string]*dao.MsgDataDBItem{}
-	for _, msgItem := range msgItemList {
-		msgItemMap[msgItem.MsgId] = msgItem
-	}
 	//获取用户信息
 	userIdList := []string{}
-	for _, msgItem := range msgItemList {
-		userIdList = append(userIdList, msgItem.CreateUserId)
-	}
 	for _, groupItem := range groupItemList {
 		userIdList = append(userIdList, groupItem.OwnerUserId)
 	}
@@ -447,36 +400,15 @@ func (apiImpl *ProjectChatApiImpl) ListGroup(ctx context.Context, req *project_c
 		if !ok {
 			continue
 		}
-		groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem), []*project_chat_api.ChatMsgInfo{})
+		groupInfo := groupItem.ToChatGroupInfo(apiImpl.calcUserPerm(groupItem, sessionItem.UserId, projectItem, roleItem))
 		userItem, ok := userItemMap[groupItem.OwnerUserId]
 		if ok {
 			groupInfo.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			groupInfo.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
-		if groupItem.LastMsgId != "" {
-			msgItem, ok := msgItemMap[groupItem.LastMsgId]
-			if ok {
-				msgInfo := &project_chat_api.ChatMsgInfo{
-					ChatMsgId:  msgItem.MsgId,
-					Content:    msgItem.Content,
-					SendUserId: msgItem.CreateUserId,
-					SendTime:   msgItem.CreateTime,
-				}
-				userItem, ok = userItemMap[msgItem.CreateUserId]
-				if ok {
-					msgInfo.SendDisplayName = userItem.BasicInfo.DisplayName
-					msgInfo.SendLogoUri = userItem.BasicInfo.LogoUri
-				}
-				groupInfo.LastMsgList = append(groupInfo.LastMsgList, msgInfo)
-			}
-		}
 		//调整sortValue
 		if projectItem.DefaultChatGroupId == groupInfo.ChatGroupId {
 			groupInfo.SortValue = math.MaxInt64
-		} else {
-			if len(groupInfo.LastMsgList) > 0 {
-				groupInfo.SortValue = groupInfo.LastMsgList[0].SendTime
-			}
 		}
 		groupInfoList = append(groupInfoList, groupInfo)
 	}

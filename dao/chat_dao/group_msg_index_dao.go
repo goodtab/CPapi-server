@@ -43,6 +43,12 @@ func (db *_GroupMsgIndexDao) genMsgIndexId(chatGroupId, msgId string) string {
 	return fmt.Sprintf("%s:%s", chatGroupId, msgId)
 }
 
+func (db *_GroupMsgIndexDao) Exist(ctx context.Context, chatGroupId, msgId string) (bool, error) {
+	msgIndexId := db.genMsgIndexId(chatGroupId, msgId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": msgIndexId})
+	return count > 0, err
+}
+
 func (db *_GroupMsgIndexDao) Get(ctx context.Context, chatGroupId, msgId string) (*GroupMsgIndexDbItem, error) {
 	msgIndexId := db.genMsgIndexId(chatGroupId, msgId)
 	retItem := &GroupMsgIndexDbItem{}

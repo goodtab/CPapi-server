@@ -154,8 +154,11 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 		return nil, err
 	}
 
-	groupItem, err := chat_dao.GroupDao.Get(ctx, req.ProjectId, req.ChatGroupId)
+	exist, err := chat_dao.GroupDao.Exist(ctx, req.ProjectId, req.ChatGroupId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &project_chat_api.ListMsgResponse{
 			Code:    project_chat_api.ListMsgResponse_CODE_NO_CHAT_GROUP,
 			ErrMsg:  "沟通群不存在",
@@ -221,10 +224,11 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 			continue
 		}
 		msgInfo := &project_chat_api.ChatMsgInfo{
-			ChatMsgId:  msgItem.MsgId,
-			Content:    msgItem.Content,
-			SendUserId: msgItem.CreateUserId,
-			SendTime:   msgItem.CreateTime,
+			ChatMsgId:   msgItem.MsgId,
+			ChatGroupId: msgIndexItem.ChatGroupId,
+			Content:     msgItem.Content,
+			SendUserId:  msgItem.CreateUserId,
+			SendTime:    msgItem.CreateTime,
 		}
 		userItem, ok := userItemMap[msgItem.CreateUserId]
 		if ok {
@@ -235,10 +239,208 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 	}
 
 	return &project_chat_api.ListMsgResponse{
-		Code:      project_chat_api.ListMsgResponse_CODE_OK,
-		LastMsgId: groupItem.LastMsgId,
-		MsgList:   msgInfoList,
+		Code:    project_chat_api.ListMsgResponse_CODE_OK,
+		MsgList: msgInfoList,
 	}, nil
+}
+
+func (apiImpl *ProjectChatApiImpl) ListAllLastMsg(ctx context.Context, req *project_chat_api.ListAllLastMsgRequest) (*project_chat_api.ListAllLastMsgResponse, error) {
+	emptyList := []*project_chat_api.ChatMsgInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_chat_api.ListAllLastMsgResponse{
+			Code:    project_chat_api.ListAllLastMsgResponse_CODE_WRONG_SESSION,
+			ErrMsg:  "会话不存在",
+			MsgList: emptyList,
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_chat_api.ListAllLastMsgResponse{
+			Code:    project_chat_api.ListAllLastMsgResponse_CODE_NO_PROJECT,
+			ErrMsg:  "项目不存在",
+			MsgList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_chat_api.ListAllLastMsgResponse{
+			Code:    project_chat_api.ListAllLastMsgResponse_CODE_NO_PERMISSION,
+			ErrMsg:  "没有权限",
+			MsgList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	memberItemList, err := chat_dao.GroupMemberDao.ListChatGroup(ctx, req.ProjectId, sessionItem.UserId, "")
+	if err != nil {
+		return nil, err
+	}
+	groupIdList := []string{}
+	for _, memberItem := range memberItemList {
+		groupIdList = append(groupIdList, memberItem.ChatGroupId)
+	}
+	groupItemList, err := chat_dao.GroupDao.ListById(ctx, req.ProjectId, groupIdList)
+	if err != nil {
+		return nil, err
+	}
+
+	msgIdList := []string{}
+	for _, groupItem := range groupItemList {
+		if groupItem.LastMsgId != "" {
+			continue
+		}
+		msgIdList = append(msgIdList, groupItem.LastMsgId)
+	}
+	msgItemList, err := dao.MsgDataDao.ListById(ctx, msgIdList)
+	if err != nil {
+		return nil, err
+	}
+	msgItemMap := map[string]*dao.MsgDataDBItem{}
+	userIdList := []string{}
+	for _, msgItem := range msgItemList {
+		msgItemMap[msgItem.MsgId] = msgItem
+		userIdList = append(userIdList, msgItem.CreateUserId)
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//生成结果
+	msgInfoList := []*project_chat_api.ChatMsgInfo{}
+	for _, groupItem := range groupItemList {
+		msgItem, ok := msgItemMap[groupItem.LastMsgId]
+		if !ok {
+			continue
+		}
+		msgInfo := &project_chat_api.ChatMsgInfo{
+			ChatMsgId:   msgItem.MsgId,
+			ChatGroupId: groupItem.ChatGroupId,
+			Content:     msgItem.Content,
+			SendUserId:  msgItem.CreateUserId,
+			SendTime:    msgItem.CreateTime,
+		}
+		userItem, ok := userItemMap[msgItem.CreateUserId]
+		if ok {
+			msgInfo.SendDisplayName = userItem.BasicInfo.DisplayName
+			msgInfo.SendLogoUri = userItem.BasicInfo.LogoUri
+		}
+		msgInfoList = append(msgInfoList, msgInfo)
+	}
+
+	return &project_chat_api.ListAllLastMsgResponse{
+		Code:    project_chat_api.ListAllLastMsgResponse_CODE_OK,
+		MsgList: msgInfoList,
+	}, nil
+}
+
+func (apiImpl *ProjectChatApiImpl) GetMsg(ctx context.Context, req *project_chat_api.GetMsgRequest) (*project_chat_api.GetMsgResponse, error) {
+	emptyMsg := &project_chat_api.ChatMsgInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Msg:    emptyMsg,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Msg:    emptyMsg,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Msg:    emptyMsg,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := chat_dao.GroupDao.Exist(ctx, req.ProjectId, req.ChatGroupId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_NO_CHAT_GROUP,
+			ErrMsg: "沟通群不存在",
+			Msg:    emptyMsg,
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		exist, err := chat_dao.GroupMemberDao.Exist(ctx, req.ProjectId, req.ChatGroupId, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_chat_api.GetMsgResponse{
+				Code:   project_chat_api.GetMsgResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+				Msg:    emptyMsg,
+			}, nil
+		}
+	}
+
+	//检查msg是否存在
+	exist, err = chat_dao.GroupMsgIndexDao.Exist(ctx, req.ChatGroupId, req.ChatMsgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_NO_MSG,
+			ErrMsg: "沟通内容不存在",
+			Msg:    emptyMsg,
+		}, nil
+	}
+
+	msgItem, err := dao.MsgDataDao.Get(ctx, req.ChatMsgId)
+	if err != nil {
+		return &project_chat_api.GetMsgResponse{
+			Code:   project_chat_api.GetMsgResponse_CODE_NO_MSG,
+			ErrMsg: "沟通内容不存在",
+			Msg:    emptyMsg,
+		}, nil
+	}
+
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{msgItem.CreateUserId})
+	if err != nil {
+		return nil, err
+	}
+
+	//生成结果
+	msgInfo := &project_chat_api.ChatMsgInfo{
+		ChatMsgId:   req.ChatMsgId,
+		ChatGroupId: req.ChatGroupId,
+		Content:     msgItem.Content,
+		SendUserId:  msgItem.CreateUserId,
+		SendTime:    msgItem.CreateTime,
+	}
+	if len(userItemList) > 0 {
+		msgInfo.SendDisplayName = userItemList[0].BasicInfo.DisplayName
+		msgInfo.SendLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+
+	return &project_chat_api.GetMsgResponse{
+		Code: project_chat_api.GetMsgResponse_CODE_OK,
+		Msg:  msgInfo,
+	}, nil
+
 }
 
 func (apiImpl *ProjectChatApiImpl) ClearUnread(ctx context.Context, req *project_chat_api.ClearUnreadRequest) (*project_chat_api.ClearUnreadResponse, error) {
