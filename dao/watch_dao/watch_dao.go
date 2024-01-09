@@ -156,7 +156,7 @@ func (db *_MyWatchDao) CalcWatchUserMap(ctx context.Context, projectId string, t
 }
 
 func (db *_MyWatchDao) DistinctTargetId(ctx context.Context, projectId, userId string, targetType uint32) ([]string, error) {
-	itemList, err := db.mc.Distinct(ctx, "targetId", bson.M{"projectId": projectId, "userId": userId})
+	itemList, err := db.mc.Distinct(ctx, "targetId", bson.M{"projectId": projectId, "userId": userId, "targetType": targetType})
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +168,7 @@ func (db *_MyWatchDao) DistinctTargetId(ctx context.Context, projectId, userId s
 }
 
 func (db *_MyWatchDao) DistinctUserId(ctx context.Context, projectId string, targetType uint32, targetId string) ([]string, error) {
-	itemList, err := db.mc.Distinct(ctx, "userId", bson.M{"targetType": targetType, "targetId": targetId})
+	itemList, err := db.mc.Distinct(ctx, "userId", bson.M{"projectId": projectId, "targetType": targetType, "targetId": targetId})
 	if err != nil {
 		return nil, err
 	}
