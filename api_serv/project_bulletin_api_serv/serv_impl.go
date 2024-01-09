@@ -83,6 +83,7 @@ func (apiImpl *ProjectBulletinApiImpl) Create(ctx context.Context, req *project_
 			Content:      req.Content,
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
+			HasChanged:   false,
 		})
 		if err != nil {
 			return nil, err

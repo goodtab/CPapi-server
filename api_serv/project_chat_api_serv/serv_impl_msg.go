@@ -76,6 +76,7 @@ func (apiImpl *ProjectChatApiImpl) SendMsg(ctx context.Context, req *project_cha
 			Content:      req.Content,
 			CreateUserId: sessionItem.UserId,
 			CreateTime:   nowTime,
+			HasChanged:   false,
 		})
 		if err != nil {
 			return nil, err
@@ -124,6 +125,113 @@ func (apiImpl *ProjectChatApiImpl) SendMsg(ctx context.Context, req *project_cha
 		}
 	}
 	return ret.(*project_chat_api.SendMsgResponse), nil
+}
+
+func (apiImpl *ProjectChatApiImpl) UpdateMsgContent(ctx context.Context, req *project_chat_api.UpdateMsgContentRequest) (*project_chat_api.UpdateMsgContentResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	exist, err := chat_dao.GroupDao.Exist(ctx, req.ProjectId, req.ChatGroupId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_CHAT_GROUP,
+			ErrMsg: "沟通群不存在",
+		}, nil
+	}
+
+	exist, err = chat_dao.GroupMemberDao.Exist(ctx, req.ProjectId, req.ChatGroupId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	msgIndexItem, err := chat_dao.GroupMsgIndexDao.Get(ctx, req.ChatGroupId, req.ChatMsgId)
+	if err != nil {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_MSG,
+			ErrMsg: "沟通消息不存在",
+		}, nil
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	if msgIndexItem.TimeStamp+_UPDATE_MSG_AGE < nowTime {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_TIME_EXPIRE,
+			ErrMsg: "超过修改时间限制",
+		}, nil
+	}
+
+	msgItem, err := dao.MsgDataDao.Get(ctx, req.ChatMsgId)
+	if err != nil {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_MSG,
+			ErrMsg: "沟通消息不存在",
+		}, nil
+	}
+	if msgItem.CreateUserId != sessionItem.UserId {
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code:   project_chat_api.UpdateMsgContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = dao.MsgDataDao.Update(ctx, req.ChatMsgId, req.Content)
+		if err != nil {
+			return nil, err
+		}
+		return &project_chat_api.UpdateMsgContentResponse{
+			Code: project_chat_api.UpdateMsgContentResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
+	if err == nil {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateMsgNotice{
+				ProjectId:   req.ProjectId,
+				ChatGroupId: req.ChatGroupId,
+				ChatMsgId:   req.ChatMsgId,
+			})
+		}
+	}
+	return ret.(*project_chat_api.UpdateMsgContentResponse), nil
 }
 
 func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_chat_api.ListMsgRequest) (*project_chat_api.ListMsgResponse, error) {
@@ -230,12 +338,14 @@ func (apiImpl *ProjectChatApiImpl) ListMsg(ctx context.Context, req *project_cha
 			Content:     msgItem.Content,
 			SendUserId:  msgItem.CreateUserId,
 			SendTime:    msgItem.CreateTime,
+			HasChanged:  msgItem.HasChanged,
 		}
 		userItem, ok := userItemMap[msgItem.CreateUserId]
 		if ok {
 			msgInfo.SendDisplayName = userItem.BasicInfo.DisplayName
 			msgInfo.SendLogoUri = userItem.BasicInfo.LogoUri
 		}
+		msgInfo.ChangeDeadLineTime = msgItem.CreateTime + _UPDATE_MSG_AGE
 		msgInfoList = append(msgInfoList, msgInfo)
 	}
 
@@ -294,6 +404,7 @@ func (apiImpl *ProjectChatApiImpl) ListAllLastMsg(ctx context.Context, req *proj
 		}
 		msgIdList = append(msgIdList, groupItem.LastMsgId)
 	}
+
 	msgItemList, err := dao.MsgDataDao.ListById(ctx, msgIdList)
 	if err != nil {
 		return nil, err
@@ -326,12 +437,15 @@ func (apiImpl *ProjectChatApiImpl) ListAllLastMsg(ctx context.Context, req *proj
 			Content:     msgItem.Content,
 			SendUserId:  msgItem.CreateUserId,
 			SendTime:    msgItem.CreateTime,
+			HasChanged:  msgItem.HasChanged,
 		}
 		userItem, ok := userItemMap[msgItem.CreateUserId]
 		if ok {
 			msgInfo.SendDisplayName = userItem.BasicInfo.DisplayName
 			msgInfo.SendLogoUri = userItem.BasicInfo.LogoUri
 		}
+
+		msgInfo.ChangeDeadLineTime = msgItem.CreateTime + _UPDATE_MSG_AGE
 		msgInfoList = append(msgInfoList, msgInfo)
 	}
 
@@ -431,11 +545,13 @@ func (apiImpl *ProjectChatApiImpl) GetMsg(ctx context.Context, req *project_chat
 		Content:     msgItem.Content,
 		SendUserId:  msgItem.CreateUserId,
 		SendTime:    msgItem.CreateTime,
+		HasChanged:  msgItem.HasChanged,
 	}
 	if len(userItemList) > 0 {
 		msgInfo.SendDisplayName = userItemList[0].BasicInfo.DisplayName
 		msgInfo.SendLogoUri = userItemList[0].BasicInfo.LogoUri
 	}
+	msgInfo.ChangeDeadLineTime = msgItem.CreateTime + _UPDATE_MSG_AGE
 
 	return &project_chat_api.GetMsgResponse{
 		Code: project_chat_api.GetMsgResponse_CODE_OK,
@@ -503,6 +619,18 @@ func (apiImpl *ProjectChatApiImpl) GetLastMsg(ctx context.Context, req *project_
 		}, nil
 	}
 
+	exist, err := chat_dao.GroupMsgIndexDao.Exist(ctx, req.ChatGroupId, groupItem.LastMsgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &project_chat_api.GetLastMsgResponse{
+			Code:   project_chat_api.GetLastMsgResponse_CODE_NO_MSG,
+			ErrMsg: "沟通内容不存在",
+			Msg:    emptyMsg,
+		}, nil
+	}
+
 	msgItem, err := dao.MsgDataDao.Get(ctx, groupItem.LastMsgId)
 	if err != nil {
 		return &project_chat_api.GetLastMsgResponse{
@@ -525,11 +653,13 @@ func (apiImpl *ProjectChatApiImpl) GetLastMsg(ctx context.Context, req *project_
 		Content:     msgItem.Content,
 		SendUserId:  msgItem.CreateUserId,
 		SendTime:    msgItem.CreateTime,
+		HasChanged:  msgItem.HasChanged,
 	}
 	if len(userItemList) > 0 {
 		msgInfo.SendDisplayName = userItemList[0].BasicInfo.DisplayName
 		msgInfo.SendLogoUri = userItemList[0].BasicInfo.LogoUri
 	}
+	msgInfo.ChangeDeadLineTime = msgItem.CreateTime + _UPDATE_MSG_AGE
 
 	return &project_chat_api.GetLastMsgResponse{
 		Code:   project_chat_api.GetLastMsgResponse_CODE_OK,
