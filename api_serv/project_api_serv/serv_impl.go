@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_chat"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"github.com/google/uuid"
@@ -722,6 +723,10 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 	}
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
+	})
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_chat.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		ChatGroupId: projectItem.DefaultChatGroupId,
 	})
 	return ret.(*project_api.ChangeOwnerResponse), nil
 }
