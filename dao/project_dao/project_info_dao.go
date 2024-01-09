@@ -80,11 +80,12 @@ type ProjectInfoDbItem struct {
 	DataAnnoFsId    string `bson:"dataAnnoFsId"`
 	ApiCollFsId     string `bson:"apiCollFsId"`
 	// CiCdFsId        string        `bson:"ciCdFsId"`
-	PagesFsId string        `bson:"pagesFsId"`
-	BoardFsId string        `bson:"boardFsId"`
-	FileFsId  string        `bson:"fileFsId"`
-	Setting   SettingDbItem `bson:"setting"`
-	TipList   []string      `bson:"tipList"`
+	PagesFsId          string        `bson:"pagesFsId"`
+	BoardFsId          string        `bson:"boardFsId"`
+	FileFsId           string        `bson:"fileFsId"`
+	DefaultChatGroupId string        `bson:"defaultChatGroupId"`
+	Setting            SettingDbItem `bson:"setting"`
+	TipList            []string      `bson:"tipList"`
 }
 
 func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserProjectPerm) *project_api.ProjectInfo {
@@ -98,23 +99,24 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			ProjectName: item.BasicInfo.ProjectName,
 			ProjectDesc: item.BasicInfo.ProjectDesc,
 		},
-		CreateTime:      item.CreateTime,
-		UpdateTime:      item.UpdateTime,
-		Closed:          item.Closed,
-		OwnerUserId:     item.OwnerUserId,
-		DefaultRoleId:   item.DefaultRoleId,
-		IssueFsId:       item.IssueFsId,
-		ProjectFsId:     item.ProjectFsId,
-		DocFsId:         item.DocFsId,
-		RequireMentFsId: item.RequireMentFsId,
-		IdeaFsId:        item.IdeaFsId,
-		BulletinFsId:    item.BulletinFsId,
-		DataAnnoFsId:    item.DataAnnoFsId,
-		ApiCollFsId:     item.ApiCollFsId,
-		PagesFsId:       item.PagesFsId,
-		BoardFsId:       item.BoardFsId,
-		FileFsId:        item.FileFsId,
-		UserProjectPerm: userProjectPerm,
+		CreateTime:         item.CreateTime,
+		UpdateTime:         item.UpdateTime,
+		Closed:             item.Closed,
+		OwnerUserId:        item.OwnerUserId,
+		DefaultRoleId:      item.DefaultRoleId,
+		IssueFsId:          item.IssueFsId,
+		ProjectFsId:        item.ProjectFsId,
+		DocFsId:            item.DocFsId,
+		RequireMentFsId:    item.RequireMentFsId,
+		IdeaFsId:           item.IdeaFsId,
+		BulletinFsId:       item.BulletinFsId,
+		DataAnnoFsId:       item.DataAnnoFsId,
+		ApiCollFsId:        item.ApiCollFsId,
+		PagesFsId:          item.PagesFsId,
+		BoardFsId:          item.BoardFsId,
+		FileFsId:           item.FileFsId,
+		DefaultChatGroupId: item.DefaultChatGroupId,
+		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
 			DisableExtEvent:         item.Setting.DisableExtEvent,
 			DisableDataAnno:         item.Setting.DisableDataAnno,
