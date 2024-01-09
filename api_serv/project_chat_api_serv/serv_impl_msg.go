@@ -532,8 +532,9 @@ func (apiImpl *ProjectChatApiImpl) GetLastMsg(ctx context.Context, req *project_
 	}
 
 	return &project_chat_api.GetLastMsgResponse{
-		Code: project_chat_api.GetLastMsgResponse_CODE_OK,
-		Msg:  msgInfo,
+		Code:   project_chat_api.GetLastMsgResponse_CODE_OK,
+		HasMsg: true,
+		Msg:    msgInfo,
 	}, nil
 }
 
