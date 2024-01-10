@@ -28,12 +28,11 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 		}
 
 		err = project_dao.MemberInfoDao.Insert(ctx, &project_dao.MemberInfoDbItem{
-			ProjectId:      projectItem.ProjectId,
-			MemberUserId:   memberUserId,
-			RoleId:         roleId,
-			CreateTime:     nowTime,
-			UpdateTime:     nowTime,
-			ExtraStateInfo: project_dao.ExtraStateInfoDbItem{},
+			ProjectId:    projectItem.ProjectId,
+			MemberUserId: memberUserId,
+			RoleId:       roleId,
+			CreateTime:   nowTime,
+			UpdateTime:   nowTime,
 		})
 		if err != nil {
 			return err

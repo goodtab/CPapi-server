@@ -12,13 +12,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-type ExtraStateInfoDbItem struct {
-	StateDesc       string `bson:"stateDesc"`
-	StateEndTime    int64  `bson:"stateEndTime"`
-	StateRemainHour uint32 `bson:"stateRemainHour"`
-	NeedHelpDesc    string `bson:"needHelpDesc"`
-}
-
 type MemberInfoDbItem struct {
 	MemberId     string `bson:"_id"`
 	ProjectId    string `bson:"projectId"`
@@ -27,8 +20,6 @@ type MemberInfoDbItem struct {
 	CreateTime   int64  `bson:"createTime"`
 	UpdateTime   int64  `bson:"updateTime"`
 	LastEventId  string `bson:"lastEventId"`
-	// ReminderChannelId string               `bson:"reminderChannelId"`
-	ExtraStateInfo ExtraStateInfoDbItem `bson:"extraStateInfo"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project_member_api.MemberInfo {
@@ -39,15 +30,8 @@ func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project
 		CreateTime:   item.CreateTime,
 		UpdateTime:   item.UpdateTime,
 		LastEventId:  item.LastEventId,
-		// ReminderChannelId: item.ReminderChannelId,
-		LogoUri:     logoUri,
-		DisplayName: displayName,
-		ExtraStateInfo: &project_member_api.ExtraStateInfo{
-			StateDesc:       item.ExtraStateInfo.StateDesc,
-			StateEndTime:    item.ExtraStateInfo.StateEndTime,
-			StateRemainHour: item.ExtraStateInfo.StateRemainHour,
-			NeedHelpDesc:    item.ExtraStateInfo.NeedHelpDesc,
-		},
+		LogoUri:      logoUri,
+		DisplayName:  displayName,
 	}
 }
 
