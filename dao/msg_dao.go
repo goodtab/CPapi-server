@@ -13,6 +13,7 @@ type MsgDataDBItem struct {
 	Content      string `bson:"content"`
 	CreateUserId string `bson:"createUserId"`
 	CreateTime   int64  `bson:"createTime"`
+	HasChanged   bool   `bson:"hasChanged"`
 }
 
 type _MsgDataDao struct {
@@ -30,7 +31,7 @@ func (db *_MsgDataDao) Insert(ctx context.Context, dbItem *MsgDataDBItem) error 
 }
 
 func (db *_MsgDataDao) Update(ctx context.Context, msgId, content string) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": msgId}, bson.M{"$set": bson.M{"content": content}})
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": msgId}, bson.M{"$set": bson.M{"content": content, "hasChanged": true}})
 	return err
 }
 

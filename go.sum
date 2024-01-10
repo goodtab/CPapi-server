@@ -46,6 +46,16 @@ atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109012237-7ab196f021ff h1:
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109012237-7ab196f021ff/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109023629-6f05062c83dd h1:4mVPQvIJusstFgfUceQ/CsJJgTY04MWd/x8lex9U8No=
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109023629-6f05062c83dd/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109101920-c79c05c088b1 h1:V7TiSL7Gph2HE09YFbBdr+CYMMCjZwxFw2zklR3pmjc=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240109101920-c79c05c088b1/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110005157-ffc2c9536026 h1:R/HIJObpzBp06q/WER2P9/+5B2FRzH0mS2IzosPMVGo=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110005157-ffc2c9536026/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110012847-f682ce484aa1 h1:0RVX9+SJQTPK5I72ipDoumBs1rKMpLpO7kBnqI5748w=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110012847-f682ce484aa1/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110013510-215802ff7634 h1:r90kYJ5x1l5MlviqBdxDDyL8lKg6JjzaFHeSY8kQ1AU=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110013510-215802ff7634/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110022528-872662e91d00 h1:zGpgrBgGE9aHbX4QJbQOrSQ2WYwfvEtE+uasKhv90FM=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240110022528-872662e91d00/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
 atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7 h1:nZ4FhkoYEEGBNYoWvEDHEhb1Dt0wvRg5F0ZpZkPvkYM=
 atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7/go.mod h1:dg0cROBXgoakcNd+57zHcwtcnWRMjwifWAivuN0FGiQ=
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=

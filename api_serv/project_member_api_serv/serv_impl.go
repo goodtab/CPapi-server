@@ -540,9 +540,7 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 }
 
 func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project_member_api.GetMemberRequest) (*project_member_api.GetMemberResponse, error) {
-	emptyMember := &project_member_api.MemberInfo{
-		ExtraStateInfo: &project_member_api.ExtraStateInfo{},
-	}
+	emptyMember := &project_member_api.MemberInfo{}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_member_api.GetMemberResponse{
@@ -607,118 +605,4 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 		Code:   project_member_api.GetMemberResponse_CODE_OK,
 		Member: member,
 	}, nil
-}
-
-func (apiImpl *ProjectMemberApiImpl) UpdateStateDesc(ctx context.Context, req *project_member_api.UpdateStateDescRequest) (*project_member_api.UpdateStateDescResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_member_api.UpdateStateDescResponse{
-			Code:   project_member_api.UpdateStateDescResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检测权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_member_api.UpdateStateDescResponse{
-			Code:   project_member_api.UpdateStateDescResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_member_api.UpdateStateDescResponse{
-			Code:   project_member_api.UpdateStateDescResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_member_api.UpdateStateDescResponse{
-			Code:   project_member_api.UpdateStateDescResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		endTime := nowTime + int64(req.StateRemainHour)*3600*1000
-		err = project_dao.MemberInfoDao.UpdateStateDesc(sessCtx, req.ProjectId, sessionItem.UserId, req.StateDesc, endTime, req.StateRemainHour)
-		if err != nil {
-			return nil, err
-		}
-		return &project_member_api.UpdateStateDescResponse{
-			Code: project_member_api.UpdateStateDescResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateMemberNotice{
-		ProjectId:    req.ProjectId,
-		MemberUserId: sessionItem.UserId,
-	})
-	return ret.(*project_member_api.UpdateStateDescResponse), nil
-}
-
-func (apiImpl *ProjectMemberApiImpl) UpdateNeedHelpDesc(ctx context.Context, req *project_member_api.UpdateNeedHelpDescRequest) (*project_member_api.UpdateNeedHelpDescResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_member_api.UpdateNeedHelpDescResponse{
-			Code:   project_member_api.UpdateNeedHelpDescResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检测权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_member_api.UpdateNeedHelpDescResponse{
-			Code:   project_member_api.UpdateNeedHelpDescResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_member_api.UpdateNeedHelpDescResponse{
-			Code:   project_member_api.UpdateNeedHelpDescResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_member_api.UpdateNeedHelpDescResponse{
-			Code:   project_member_api.UpdateNeedHelpDescResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_dao.MemberInfoDao.UpdateNeedHelpDesc(sessCtx, req.ProjectId, sessionItem.UserId, req.NeedHelpDesc)
-		if err != nil {
-			return nil, err
-		}
-		return &project_member_api.UpdateNeedHelpDescResponse{
-			Code: project_member_api.UpdateNeedHelpDescResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateMemberNotice{
-		ProjectId:    req.ProjectId,
-		MemberUserId: sessionItem.UserId,
-	})
-	return ret.(*project_member_api.UpdateNeedHelpDescResponse), nil
 }

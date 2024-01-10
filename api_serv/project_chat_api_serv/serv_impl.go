@@ -6,6 +6,10 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
 )
 
+const (
+	_UPDATE_MSG_AGE = int64(3600 * 1000) //1个小时内可以修改消息
+)
+
 type ProjectChatApiImpl struct {
 	project_chat_api.UnimplementedProjectChatApiServer
 }

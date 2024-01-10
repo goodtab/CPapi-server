@@ -175,8 +175,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			HideProjectInfo:         req.Setting.HideProjectInfo,
 			HideBulletin:            req.Setting.HideBulletin,
 			HideExtraInfo:           req.Setting.HideExtraInfo,
-			HideWatchTask:           req.Setting.HideWatchTask,
-			HideWatchBug:            req.Setting.HideWatchBug,
 
 			K8SProxyAddr:   req.Setting.K8SProxyAddr,
 			SwarmProxyAddr: req.Setting.SwarmProxyAddr,
