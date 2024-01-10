@@ -2,6 +2,7 @@ package client_cfg_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
@@ -43,5 +44,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		CanRegister: apiImpl.clientCfg.CanRegister,
 		EnableAdmin: apiImpl.enableAdmin,
 		LoginPrompt: apiImpl.clientCfg.LoginPrompt,
+		ServerTime:  time.Now().UnixNano() / 1e6,
 	}, nil
 }
