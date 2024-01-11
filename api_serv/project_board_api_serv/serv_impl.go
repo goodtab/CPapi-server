@@ -112,6 +112,17 @@ func (apiImpl *ProjectBoardApiImpl) RemoveBoard(ctx context.Context, req *projec
 		if err != nil {
 			return nil, err
 		}
+		//处理父目录状态
+		if entryItem.ParentFolderId != "" {
+			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, entryItem.ParentFolderId)
+			if err != nil {
+				return nil, err
+			}
+			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, entryItem.ParentFolderId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
 		//删除内容
 		err = project_board_dao.NodeDao.RemoveByBoard(sessCtx, req.ProjectId, req.BoardId)
 		if err != nil {

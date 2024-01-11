@@ -136,9 +136,21 @@ func (apiImpl *ProjectEntryApiImpl) RemovePages(ctx context.Context, req *projec
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		//删除内容入口
 		err = project_entry_dao.EntryDao.Remove(sessCtx, req.EntryId, req.ProjectId)
 		if err != nil {
 			return nil, err
+		}
+		//处理父目录状态
+		if entryItem.ParentFolderId != "" {
+			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, entryItem.ParentFolderId)
+			if err != nil {
+				return nil, err
+			}
+			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, entryItem.ParentFolderId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		//删除关注
 		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), req.EntryId)
@@ -215,9 +227,21 @@ func (apiImpl *ProjectEntryApiImpl) RemoveFile(ctx context.Context, req *project
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		//删除内容入口
 		err = project_entry_dao.EntryDao.Remove(sessCtx, req.EntryId, req.ProjectId)
 		if err != nil {
 			return nil, err
+		}
+		//处理父目录状态
+		if entryItem.ParentFolderId != "" {
+			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, entryItem.ParentFolderId)
+			if err != nil {
+				return nil, err
+			}
+			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, entryItem.ParentFolderId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		//删除关注
 		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), req.EntryId)

@@ -40,6 +40,7 @@ type ExtraFileInfoDbItem struct {
 type EntryInfoDbItem struct {
 	EntryId        string                `bson:"_id"`
 	ProjectId      string                `bson:"projectId"`
+	ParentFolderId string                `bson:"parentFolderId"`
 	EntryType      uint32                `bson:"entryType"`
 	EntryTitle     string                `bson:"entryTitle"`
 	MarkRemove     bool                  `bson:"markRemove"`
@@ -67,12 +68,13 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 			UpdateForAll:          item.EntryPerm.UpdateForAll,
 			ExtraUpdateUserIdList: item.EntryPerm.ExtraUpdateUserIdList,
 		},
-		CreateUserId:  item.CreateUserId,
-		CreateTime:    item.CreateTime,
-		UpdateUserId:  item.UpdateUserId,
-		UpdateTime:    item.UpdateTime,
-		MyWatch:       false,
-		WatchUserList: []*project_entry_api.WatchUser{},
+		CreateUserId:   item.CreateUserId,
+		CreateTime:     item.CreateTime,
+		UpdateUserId:   item.UpdateUserId,
+		UpdateTime:     item.UpdateTime,
+		MyWatch:        false,
+		WatchUserList:  []*project_entry_api.WatchUser{},
+		ParentFolderId: item.ParentFolderId,
 	}
 	if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraSpritInfo{
@@ -110,8 +112,13 @@ type _EntryDao struct {
 
 func newEntryDao(db *mongo.Database) (*_EntryDao, error) {
 	mc := db.Collection(db_ns.DB_NS_PROJECT_ENTRY + "entry")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"projectId", 1}, {"createTime", -1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"projectId", 1}, {"createTime", -1}},
+		},
+		{
+			Keys: bson.D{{"projectId", 1}, {"parentFolderId", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -141,9 +148,24 @@ func (db *_EntryDao) Count(ctx context.Context, projectId string, param *project
 	return uint32(count), err
 }
 
+func (db *_EntryDao) CountByParentFolder(ctx context.Context, projectId, parentFolderId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId})
+	return uint32(count), err
+}
+
 func (db *_EntryDao) List(ctx context.Context, projectId string, param *project_entry_api.ListParam, watchEntryIdList []string, offset, limit int64) ([]*EntryInfoDbItem, error) {
 	query := db.genListQuery(projectId, param, watchEntryIdList)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*EntryInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_EntryDao) ListByParentFolder(ctx context.Context, projectId, parentFolderId string) ([]*EntryInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId}, options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
@@ -279,6 +301,11 @@ func (db *_EntryDao) UpdateExtraFileInfo(ctx context.Context, entryId, projectId
 	return err
 }
 
+func (db *_EntryDao) UpdateParentFolder(ctx context.Context, entryId, projectId, parentFolderId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"parentFolderId": parentFolderId}})
+	return err
+}
+
 func (db *_EntryDao) SetUpdateInfo(ctx context.Context, entryId, projectId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"updateUserId": updateUserId, "updateTime": updateTime}})
 	return err
@@ -286,5 +313,11 @@ func (db *_EntryDao) SetUpdateInfo(ctx context.Context, entryId, projectId, upda
 
 func (db *_EntryDao) Remove(ctx context.Context, entryId, projectId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": entryId, "projectId": projectId})
+	return err
+}
+
+// 升级schema时使用，不要在业务逻辑里面调用
+func (db *_EntryDao) InitParentFolder(ctx context.Context) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{}, bson.M{"$set": bson.M{"parentFolderId": ""}})
 	return err
 }
