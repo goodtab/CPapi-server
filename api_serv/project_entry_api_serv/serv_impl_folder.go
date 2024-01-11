@@ -735,6 +735,7 @@ func (apiImpl *ProjectEntryApiImpl) GetFolderPath(ctx context.Context, req *proj
 				PathList: emptyList,
 			}, nil
 		}
+		tmpFolderId = folderItem.ParentFolderId
 		tmpPathList = append(tmpPathList, &project_entry_api.FolderPathItem{
 			FolderId:       folderItem.FolderId,
 			FolderTitle:    folderItem.FolderTitle,
