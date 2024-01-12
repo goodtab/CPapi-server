@@ -165,7 +165,8 @@ func (db *_EntryDao) List(ctx context.Context, projectId string, param *project_
 }
 
 func (db *_EntryDao) ListByParentFolder(ctx context.Context, projectId, parentFolderId string) ([]*EntryInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId}, options.Find().SetSort(bson.M{"createTime": -1}))
+	//不列出标记未删除的记录
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId, "markRemove": false}, options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
