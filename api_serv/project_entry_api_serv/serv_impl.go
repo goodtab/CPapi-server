@@ -46,6 +46,19 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 		return nil, err
 	}
 
+	//检查目录是否存在
+	if req.ParentFolderId != "" {
+		exist, err := project_entry_dao.FolderDao.Exist(ctx, req.ProjectId, req.ParentFolderId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_PARENT_FOLDER,
+				ErrMsg: "父目录不存在",
+			}, nil
+		}
+	}
 	//检查是否存在入口
 	exist, err := project_entry_dao.EntryDao.Exist(ctx, req.EntryId, req.ProjectId)
 	if err != nil {
@@ -139,13 +152,14 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		entryItem := &project_entry_dao.EntryInfoDbItem{
-			EntryId:    req.EntryId,
-			ProjectId:  req.ProjectId,
-			EntryType:  uint32(req.EntryType),
-			EntryTitle: req.EntryTitle,
-			MarkRemove: false,
-			MarkSys:    false,
-			TagIdList:  req.TagIdList,
+			EntryId:        req.EntryId,
+			ProjectId:      req.ProjectId,
+			ParentFolderId: req.ParentFolderId,
+			EntryType:      uint32(req.EntryType),
+			EntryTitle:     req.EntryTitle,
+			MarkRemove:     false,
+			MarkSys:        false,
+			TagIdList:      req.TagIdList,
 			EntryPerm: project_entry_dao.EntryPermDbItem{
 				UpdateForAll:          req.EntryPerm.UpdateForAll,
 				ExtraUpdateUserIdList: req.EntryPerm.ExtraUpdateUserIdList,
@@ -182,6 +196,17 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
 		if err != nil {
 			return nil, err
+		}
+		//更新父目录状态
+		if req.ParentFolderId != "" {
+			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, req.ParentFolderId)
+			if err != nil {
+				return nil, err
+			}
+			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, req.ParentFolderId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &project_entry_api.CreateResponse{
 			Code: project_entry_api.CreateResponse_CODE_OK,
