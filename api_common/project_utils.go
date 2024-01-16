@@ -215,8 +215,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DefaultChatGroupId: defaultChatGroupId,
 		Setting: project_dao.SettingDbItem{
 			DisableExtEvent:         false,
-			DisableDataAnno:         false,
-			DisableApiCollection:    false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,

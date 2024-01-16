@@ -2,13 +2,10 @@ package project_comment_api_serv
 
 import (
 	"context"
-	"math"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
@@ -111,8 +108,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 	entryIdList := []string{}
 	reqIdList := []string{}
 	issueIdList := []string{}
-	apiCollIdList := []string{}
-	dataAnnoIdList := []string{}
 
 	for _, unReadItem := range unReadItemList {
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY) {
@@ -126,12 +121,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG) {
 			issueIdList = append(issueIdList, unReadItem.TargetId)
-		}
-		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL) {
-			apiCollIdList = append(apiCollIdList, unReadItem.TargetId)
-		}
-		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO) {
-			dataAnnoIdList = append(dataAnnoIdList, unReadItem.TargetId)
 		}
 	}
 
@@ -161,24 +150,6 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		for _, item := range itemList {
 			retMap[item.IssueId] = item.BasicInfo.Title
-		}
-	}
-	if len(apiCollIdList) != 0 {
-		itemList, err := api_coll_dao.InfoDao.ListById(ctx, projectId, apiCollIdList)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			retMap[item.ApiCollId] = item.Name
-		}
-	}
-	if len(dataAnnoIdList) != 0 {
-		itemList, err := data_anno_dao.AnnoProjectDao.ListById(ctx, projectId, dataAnnoIdList, 0, math.MaxInt64)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			retMap[item.AnnoProjectId] = item.BaseInfo.Name
 		}
 	}
 	return retMap, nil

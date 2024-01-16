@@ -2,13 +2,14 @@ package api_collection_api_serv
 
 import (
 	"context"
-	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -54,7 +55,6 @@ func (apiImpl *ApiCollectionApiImpl) CreateRpc(ctx context.Context, req *api_col
 	}
 
 	apiCollId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -71,21 +71,7 @@ func (apiImpl *ApiCollectionApiImpl) CreateRpc(ctx context.Context, req *api_col
 		if err != nil {
 			return nil, err
 		}
-		err = api_coll_dao.InfoDao.Insert(sessCtx, &api_coll_dao.ApiCollInfoDbItem{
-			ApiCollId:            apiCollId,
-			ProjectId:            req.ProjectId,
-			Name:                 req.Name,
-			DefaultAddr:          req.DefaultAddr,
-			ApiCollType:          uint32(api_collection_api.API_COLL_TYPE_API_COLL_GRPC),
-			CreateTime:           nowTime,
-			CreateUserId:         sessionItem.UserId,
-			UpdateTime:           nowTime,
-			UpdateUserId:         sessionItem.UserId,
-			EditMemberUserIdList: []string{sessionItem.UserId},
-		})
-		if err != nil {
-			return nil, err
-		}
+
 		return &api_collection_api.CreateRpcResponse{
 			Code:      api_collection_api.CreateRpcResponse_CODE_OK,
 			ApiCollId: apiCollId,
@@ -94,8 +80,6 @@ func (apiImpl *ApiCollectionApiImpl) CreateRpc(ctx context.Context, req *api_col
 	if err != nil {
 		return nil, err
 	}
-	//记录事件
-	AddCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_GRPC, nowTime)
 	return ret.(*api_collection_api.CreateRpcResponse), nil
 }
 
@@ -149,7 +133,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateRpc(ctx context.Context, req *api_col
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &api_collection_api.UpdateRpcResponse{
 			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_PROJECT,
@@ -171,21 +155,35 @@ func (apiImpl *ApiCollectionApiImpl) UpdateRpc(ctx context.Context, req *api_col
 	}
 
 	//检查信息是否存在
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.ApiCollId, req.ProjectId)
 	if err != nil {
 		return &api_collection_api.UpdateRpcResponse{
 			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_GRPC_API,
 			ErrMsg: "GRPC定义不存在",
 		}, nil
 	}
-	canEdit := false
-	for _, memberUserId := range infoItem.EditMemberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canEdit = true
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		return &api_collection_api.UpdateRpcResponse{
+			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_GRPC_API,
+			ErrMsg: "GRPC定义不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
 			break
 		}
 	}
-	if !canEdit {
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
 		return &api_collection_api.UpdateRpcResponse{
 			Code:   api_collection_api.UpdateRpcResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -203,6 +201,7 @@ func (apiImpl *ApiCollectionApiImpl) UpdateRpc(ctx context.Context, req *api_col
 			ErrMsg: "协议文件不存在",
 		}, nil
 	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err

@@ -341,12 +341,12 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		}
 
 		//去除关注
-		err = watch_dao.MyWatchDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, req.AnnoProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO))
+		err = watch_dao.MyWatchDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, req.AnnoProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY))
 		if err != nil {
 			return nil, err
 		}
 		//去除未读评论
-		err = comment_dao.UnReadDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO), req.AnnoProjectId)
+		err = comment_dao.UnReadDao.Remove(sessCtx, req.ProjectId, req.MemberUserId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.AnnoProjectId)
 		if err != nil {
 			return nil, err
 		}

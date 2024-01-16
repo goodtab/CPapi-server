@@ -11,8 +11,8 @@ import (
 )
 
 type BaseAnnoProjectInfoDbItem struct {
-	Name       string `bson:"name"`
-	AnnoType   uint32 `bson:"annoType"`
+	Name       string `bson:"name"`     //后续废弃
+	AnnoType   uint32 `bson:"annoType"` //后续废弃
 	Desc       string `bson:"desc"`
 	Config     string `bson:"configData"`
 	PredictUrl string `bson:"predictUrl"`
@@ -36,8 +36,6 @@ func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.An
 	return &data_anno_project_api.AnnoProjectInfo{
 		AnnoProjectId: item.AnnoProjectId,
 		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{
-			Name:       item.BaseInfo.Name,
-			AnnoType:   data_anno_project_api.ANNO_PROJECT_TYPE(item.BaseInfo.AnnoType),
 			Desc:       item.BaseInfo.Desc,
 			Config:     item.BaseInfo.Config,
 			PredictUrl: item.BaseInfo.PredictUrl,
@@ -46,11 +44,6 @@ func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.An
 		AllTaskCount:  item.AllTaskCount,
 		DoneTaskCount: item.DoneTaskCount,
 		MemberCount:   item.MemberCount,
-		CreateTime:    item.CreateTime,
-		CreateUserId:  item.CreateUserId,
-		UpdateTime:    item.UpdateTime,
-		UpdateUserId:  item.UpdateUserId,
-		WatchUserList: []*data_anno_project_api.WatchUser{},
 	}
 }
 
