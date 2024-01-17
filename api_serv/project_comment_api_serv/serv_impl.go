@@ -3,8 +3,6 @@ package project_comment_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
-	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
@@ -26,12 +24,6 @@ func (apiImpl *ProjectCommentApiImpl) checkTarget(ctx context.Context, projectId
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TASK || targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return issue_dao.IssueDao.Exist(ctx, projectId, targetId)
 	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL {
-		return api_coll_dao.InfoDao.Exist(ctx, projectId, targetId)
-	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO {
-		return data_anno_dao.AnnoProjectDao.Exist(ctx, projectId, targetId)
-	}
 	return false, nil
 }
 
@@ -47,12 +39,6 @@ func (apiImpl *ProjectCommentApiImpl) convertWatchTargetType(targetType project_
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG
-	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_API_COLL {
-		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL
-	}
-	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_DATA_ANNO {
-		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO
 	}
 	//never here
 	return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY

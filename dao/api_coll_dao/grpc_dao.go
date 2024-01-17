@@ -42,6 +42,11 @@ func (db *_GrpcExtraDao) Update(ctx context.Context, apiCollId, protoFileId stri
 	return err
 }
 
+func (db *_GrpcExtraDao) Exist(ctx context.Context, apiCollId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": apiCollId})
+	return count > 0, err
+}
+
 func (db *_GrpcExtraDao) Get(ctx context.Context, apiCollId string) (*GrpcExtraInfoDbItem, error) {
 	retItem := &GrpcExtraInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": apiCollId}).Decode(retItem)

@@ -33,12 +33,6 @@ func getWatchTargetStr(targetType uint32) string {
 	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG) {
 		return "缺陷"
 	}
-	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL) {
-		return "API集合"
-	}
-	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO) {
-		return "数据标注"
-	}
 	return ""
 }
 

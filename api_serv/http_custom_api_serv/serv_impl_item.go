@@ -6,8 +6,10 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -20,7 +22,7 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.CreateApiItemResponse{
 			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_PROJECT,
@@ -42,22 +44,35 @@ func (apiImpl *HttpCustomApiImpl) CreateApiItem(ctx context.Context, req *http_c
 	}
 
 	//检查信息是否存在
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.ApiCollId, req.ProjectId)
 	if err != nil {
 		return &http_custom_api.CreateApiItemResponse{
 			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_CUSTOM_API,
-			ErrMsg: "自定义接口集不存在",
+			ErrMsg: "自定义接口不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		return &http_custom_api.CreateApiItemResponse{
+			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_CUSTOM_API,
+			ErrMsg: "自定义接口不存在",
 		}, nil
 	}
 
-	canEdit := false
-	for _, memberUserId := range infoItem.EditMemberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canEdit = true
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
 			break
 		}
 	}
-	if !canEdit {
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
 		return &http_custom_api.CreateApiItemResponse{
 			Code:   http_custom_api.CreateApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -177,7 +192,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.UpdateApiItemResponse{
 			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_PROJECT,
@@ -199,22 +214,35 @@ func (apiImpl *HttpCustomApiImpl) UpdateApiItem(ctx context.Context, req *http_c
 	}
 
 	//检查信息是否存在
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.ApiCollId, req.ProjectId)
 	if err != nil {
 		return &http_custom_api.UpdateApiItemResponse{
 			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_CUSTOM_API,
-			ErrMsg: "自定义接口集不存在",
+			ErrMsg: "自定义接口不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		return &http_custom_api.UpdateApiItemResponse{
+			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_CUSTOM_API,
+			ErrMsg: "自定义接口不存在",
 		}, nil
 	}
 
-	canEdit := false
-	for _, memberUserId := range infoItem.EditMemberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canEdit = true
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
 			break
 		}
 	}
-	if !canEdit {
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
 		return &http_custom_api.UpdateApiItemResponse{
 			Code:   http_custom_api.UpdateApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -474,7 +502,7 @@ func (apiImpl *HttpCustomApiImpl) RemoveApiItem(ctx context.Context, req *http_c
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.RemoveApiItemResponse{
 			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_PROJECT,
@@ -496,22 +524,35 @@ func (apiImpl *HttpCustomApiImpl) RemoveApiItem(ctx context.Context, req *http_c
 	}
 
 	//检查信息是否存在
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.ApiCollId, req.ProjectId)
 	if err != nil {
 		return &http_custom_api.RemoveApiItemResponse{
 			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_CUSTOM_API,
-			ErrMsg: "自定义接口集不存在",
+			ErrMsg: "自定义接口不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		return &http_custom_api.RemoveApiItemResponse{
+			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_CUSTOM_API,
+			ErrMsg: "自定义接口不存在",
 		}, nil
 	}
 
-	canEdit := false
-	for _, memberUserId := range infoItem.EditMemberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canEdit = true
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
 			break
 		}
 	}
-	if !canEdit {
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
+
+	if !hasUpdatePerm {
 		return &http_custom_api.RemoveApiItemResponse{
 			Code:   http_custom_api.RemoveApiItemResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

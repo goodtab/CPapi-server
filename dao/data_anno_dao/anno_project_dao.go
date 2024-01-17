@@ -11,8 +11,8 @@ import (
 )
 
 type BaseAnnoProjectInfoDbItem struct {
-	Name       string `bson:"name"`
-	AnnoType   uint32 `bson:"annoType"`
+	Name       string `bson:"name"`     //后续废弃
+	AnnoType   uint32 `bson:"annoType"` //后续废弃
 	Desc       string `bson:"desc"`
 	Config     string `bson:"configData"`
 	PredictUrl string `bson:"predictUrl"`
@@ -26,18 +26,16 @@ type AnnoProjectInfoDbItem struct {
 	AllTaskCount  uint32                    `bson:"allTaskCount"`
 	DoneTaskCount uint32                    `bson:"doneTaskCount"`
 	MemberCount   uint32                    `bson:"memberCount"`
-	CreateTime    int64                     `bson:"createTime"`
-	CreateUserId  string                    `bson:"createUserId"`
-	UpdateTime    int64                     `bson:"updateTime"`
-	UpdateUserId  string                    `bson:"updateUserId"`
+	CreateTime    int64                     `bson:"createTime"`   //后续废弃
+	CreateUserId  string                    `bson:"createUserId"` //后续废弃
+	UpdateTime    int64                     `bson:"updateTime"`   //后续废弃
+	UpdateUserId  string                    `bson:"updateUserId"` //后续废弃
 }
 
 func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.AnnoProjectInfo {
 	return &data_anno_project_api.AnnoProjectInfo{
 		AnnoProjectId: item.AnnoProjectId,
 		BaseInfo: &data_anno_project_api.BaseAnnoProjectInfo{
-			Name:       item.BaseInfo.Name,
-			AnnoType:   data_anno_project_api.ANNO_PROJECT_TYPE(item.BaseInfo.AnnoType),
 			Desc:       item.BaseInfo.Desc,
 			Config:     item.BaseInfo.Config,
 			PredictUrl: item.BaseInfo.PredictUrl,
@@ -46,11 +44,6 @@ func (item *AnnoProjectInfoDbItem) ToAnnoProjectInfo() *data_anno_project_api.An
 		AllTaskCount:  item.AllTaskCount,
 		DoneTaskCount: item.DoneTaskCount,
 		MemberCount:   item.MemberCount,
-		CreateTime:    item.CreateTime,
-		CreateUserId:  item.CreateUserId,
-		UpdateTime:    item.UpdateTime,
-		UpdateUserId:  item.UpdateUserId,
-		WatchUserList: []*data_anno_project_api.WatchUser{},
 	}
 }
 
@@ -85,6 +78,16 @@ func (db *_AnnoProjectDao) List(ctx context.Context, projectId string, filterByW
 		query["_id"] = bson.M{"$in": watchAnnoProjectIdList}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AnnoProjectInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AnnoProjectDao) ListAllForUpgrade(ctx context.Context) ([]*AnnoProjectInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{})
 	if err != nil {
 		return nil, err
 	}

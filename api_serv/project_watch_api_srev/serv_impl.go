@@ -3,13 +3,10 @@ package project_watch_api_serv
 import (
 	"context"
 	"fmt"
-	"math"
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
@@ -123,20 +120,6 @@ func (apiImpl *ProjectWatchApiImpl) getTargetTitle(ctx context.Context, projectI
 		}
 		return item.BasicInfo.Title, nil
 	}
-	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL {
-		item, err := api_coll_dao.InfoDao.Get(ctx, projectId, targetId)
-		if err != nil {
-			return "", err
-		}
-		return item.Name, nil
-	}
-	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO {
-		item, err := data_anno_dao.AnnoProjectDao.Get(ctx, projectId, targetId)
-		if err != nil {
-			return "", err
-		}
-		return item.BaseInfo.Name, nil
-	}
 	return "", fmt.Errorf("unkwown target type")
 }
 
@@ -249,8 +232,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 	entryIdList := []string{}
 	reqIdList := []string{}
 	issueIdList := []string{}
-	apiCollIdList := []string{}
-	dataAnnoIdList := []string{}
 	for _, myWatchItem := range myWatchItemList {
 		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY) {
 			entryIdList = append(entryIdList, myWatchItem.TargetId)
@@ -260,12 +241,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 		}
 		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK) || myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG) {
 			issueIdList = append(issueIdList, myWatchItem.TargetId)
-		}
-		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_API_COLL) {
-			apiCollIdList = append(apiCollIdList, myWatchItem.TargetId)
-		}
-		if myWatchItem.TargetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_DATA_ANNO) {
-			dataAnnoIdList = append(dataAnnoIdList, myWatchItem.TargetId)
 		}
 	}
 
@@ -295,24 +270,6 @@ func (apiImpl *ProjectWatchApiImpl) ListMyWatch(ctx context.Context, req *projec
 		}
 		for _, item := range itemList {
 			titleMap[item.IssueId] = item.BasicInfo.Title
-		}
-	}
-	if len(apiCollIdList) > 0 {
-		itemList, err := api_coll_dao.InfoDao.ListById(ctx, req.ProjectId, apiCollIdList)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			titleMap[item.ApiCollId] = item.Name
-		}
-	}
-	if len(dataAnnoIdList) > 0 {
-		itemList, err := data_anno_dao.AnnoProjectDao.ListById(ctx, req.ProjectId, dataAnnoIdList, 0, math.MaxInt64)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range itemList {
-			titleMap[item.AnnoProjectId] = item.BaseInfo.Name
 		}
 	}
 	//生成结果
