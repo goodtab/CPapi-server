@@ -51,3 +51,13 @@ func (db *_InfoDao) List(ctx context.Context, projectId string, filterByWatch bo
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_InfoDao) ListAllForUpgrade(ctx context.Context) ([]*ApiCollInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ApiCollInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}

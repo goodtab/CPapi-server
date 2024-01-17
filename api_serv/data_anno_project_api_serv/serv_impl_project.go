@@ -55,7 +55,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 	}
 
 	annProjectId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -76,10 +75,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 			AllTaskCount:  0,
 			DoneTaskCount: 0,
 			MemberCount:   0,
-			CreateTime:    nowTime,
-			CreateUserId:  sessionItem.UserId,
-			UpdateTime:    nowTime,
-			UpdateUserId:  sessionItem.UserId,
 		})
 		if err != nil {
 			return nil, err
@@ -349,8 +344,17 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 		return nil, err
 	}
 
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_project_api.GetResponse{
+			Code:   data_anno_project_api.GetResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+			Info:   emptyItem,
+		}, nil
+	}
+
 	memberItem, _ := data_anno_dao.AnnoMemberDao.Get(ctx, req.AnnoProjectId, sessionItem.UserId)
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
 		if memberItem == nil {
 			return &data_anno_project_api.GetResponse{
 				Code:   data_anno_project_api.GetResponse_CODE_NO_PERMISSION,
