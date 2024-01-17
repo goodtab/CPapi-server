@@ -2,14 +2,13 @@ package http_custom_api_serv
 
 import (
 	"context"
-	"time"
 
-	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -48,7 +47,6 @@ func (apiImpl *HttpCustomApiImpl) CreateCustom(ctx context.Context, req *http_cu
 	}
 
 	apiCollId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -64,21 +62,6 @@ func (apiImpl *HttpCustomApiImpl) CreateCustom(ctx context.Context, req *http_cu
 		if err != nil {
 			return nil, err
 		}
-		err = api_coll_dao.InfoDao.Insert(sessCtx, &api_coll_dao.ApiCollInfoDbItem{
-			ApiCollId:            apiCollId,
-			ProjectId:            req.ProjectId,
-			Name:                 req.Name,
-			DefaultAddr:          req.DefaultAddr,
-			ApiCollType:          uint32(api_collection_api.API_COLL_TYPE_API_COLL_CUSTOM),
-			CreateTime:           nowTime,
-			CreateUserId:         sessionItem.UserId,
-			UpdateTime:           nowTime,
-			UpdateUserId:         sessionItem.UserId,
-			EditMemberUserIdList: []string{sessionItem.UserId},
-		})
-		if err != nil {
-			return nil, err
-		}
 		return &http_custom_api.CreateCustomResponse{
 			Code:      http_custom_api.CreateCustomResponse_CODE_OK,
 			ApiCollId: apiCollId,
@@ -87,8 +70,6 @@ func (apiImpl *HttpCustomApiImpl) CreateCustom(ctx context.Context, req *http_cu
 	if err != nil {
 		return nil, err
 	}
-	//记录事件
-	api_collection_api_serv.AddCreateApiCollectionEvent(sessionItem, projectItem, apiCollId, req.Name, api_collection_api.API_COLL_TYPE_API_COLL_CUSTOM, nowTime)
 	return ret.(*http_custom_api.CreateCustomResponse), nil
 }
 
@@ -142,7 +123,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateCustom(ctx context.Context, req *http_cu
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &http_custom_api.UpdateCustomResponse{
 			Code:   http_custom_api.UpdateCustomResponse_CODE_NO_PROJECT,
@@ -164,23 +145,35 @@ func (apiImpl *HttpCustomApiImpl) UpdateCustom(ctx context.Context, req *http_cu
 	}
 
 	//检查信息是否存在
-	infoItem, err := api_coll_dao.InfoDao.Get(ctx, req.ProjectId, req.ApiCollId)
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.ApiCollId, req.ProjectId)
 	if err != nil {
 		return &http_custom_api.UpdateCustomResponse{
 			Code:   http_custom_api.UpdateCustomResponse_CODE_NO_CUSTOM_API,
-			ErrMsg: "自定义接口集不存在",
+			ErrMsg: "自定义接口不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		return &http_custom_api.UpdateCustomResponse{
+			Code:   http_custom_api.UpdateCustomResponse_CODE_NO_CUSTOM_API,
+			ErrMsg: "自定义接口不存在",
 		}, nil
 	}
 
-	canEdit := false
-	for _, memberUserId := range infoItem.EditMemberUserIdList {
-		if memberUserId == sessionItem.UserId {
-			canEdit = true
+	hasUpdatePerm := false
+	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		hasUpdatePerm = true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			hasUpdatePerm = true
 			break
 		}
 	}
+	if entryItem.MarkRemove {
+		hasUpdatePerm = false
+	}
 
-	if !canEdit {
+	if !hasUpdatePerm {
 		return &http_custom_api.UpdateCustomResponse{
 			Code:   http_custom_api.UpdateCustomResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

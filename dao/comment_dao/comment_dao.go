@@ -89,14 +89,6 @@ func (db *_CommentDao) RemoveByTarget(ctx context.Context, projectId string, tar
 	return err
 }
 
-func (db *_CommentDao) RemoveCicdTarget(ctx context.Context) error {
-	// COMMENT_TARGET_CI_CD = 4;         // CI/CD(废弃)
-	_, err := db.mc.DeleteMany(ctx, bson.M{
-		"targetType": 4,
-	})
-	return err
-}
-
 func (db *_CommentDao) Count(ctx context.Context, projectId string, targetType uint32, targetId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{
 		"projectId":  projectId,
@@ -127,5 +119,21 @@ func (db *_CommentDao) UpdateContent(ctx context.Context, commentId, projectId s
 		"targetType": targetType,
 		"targetId":   targetId,
 	}, bson.M{"$set": bson.M{"content": content}})
+	return err
+}
+
+func (db *_CommentDao) RemoveCicdTarget(ctx context.Context) error {
+	// COMMENT_TARGET_CI_CD = 4;         // CI/CD(废弃)
+	_, err := db.mc.DeleteMany(ctx, bson.M{
+		"targetType": 4,
+	})
+	return err
+}
+
+// 把api coll和dta anno 类型设置为entry
+// COMMENT_TARGET_API_COLL = 5;      // API集合
+// COMMENT_TARGET_DATA_ANNO = 6;     // 数据标注
+func (db *_CommentDao) Upgrade(ctx context.Context) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{"targetType": bson.M{"$in": []uint32{5, 6}}}, bson.M{"$set": bson.M{"targetType": 0}})
 	return err
 }

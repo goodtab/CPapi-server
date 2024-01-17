@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
@@ -357,7 +356,7 @@ func (apiImpl *FsApiImpl) gcApiCollFs(ctx context.Context, projectId, fsId strin
 		return nil, err
 	}
 
-	apiCollIdList, err := api_coll_dao.InfoDao.DistinctApiCollIdByProject(ctx, projectId)
+	apiCollIdList, err := project_entry_dao.EntryDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL)
 	if err != nil {
 		return nil, err
 	}

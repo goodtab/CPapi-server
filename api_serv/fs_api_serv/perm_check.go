@@ -3,7 +3,6 @@ package fs_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
@@ -74,14 +73,7 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		}
 		return data_anno_dao.AnnoMemberDao.Exist(ctx, resourceItem.AnnoProjectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL) {
-		exist, err := project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
-		if err != nil {
-			return false, err
-		}
-		if !exist {
-			return false, nil
-		}
-		return api_coll_dao.InfoDao.Exist(ctx, projectId, fileItem.OwnerId)
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE) {
@@ -159,7 +151,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_DATA_ANNO {
 		return data_anno_dao.ResourceDao.Exist(ctx, ownerId, "")
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL {
-		return api_coll_dao.InfoDao.Exist(ctx, projectId, ownerId)
+		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE {

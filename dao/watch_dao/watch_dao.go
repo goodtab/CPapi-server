@@ -178,3 +178,11 @@ func (db *_MyWatchDao) DistinctUserId(ctx context.Context, projectId string, tar
 	}
 	return retList, nil
 }
+
+// 把api coll和dta anno 类型设置为entry
+// WATCH_TARGET_API_COLL = 5;      // API集合
+// WATCH_TARGET_DATA_ANNO = 6;     // 数据标注
+func (db *_MyWatchDao) Upgrade(ctx context.Context) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{"targetType": bson.M{"$in": []uint32{5, 6}}}, bson.M{"$set": bson.M{"targetType": 0}})
+	return err
+}
