@@ -219,7 +219,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			HideCustomEventForAdmin: false,
 			HideProjectInfo:         false,
 			HideBulletin:            false,
-			HideExtraInfo:           false,
 
 			K8SProxyAddr:   "",
 			SwarmProxyAddr: "",
