@@ -4,15 +4,18 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -46,12 +49,31 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	//检查信息是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_task_api.AddMemberResponse{
+			Code:   data_anno_task_api.AddMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_task_api.AddMemberResponse{
+			Code:   data_anno_task_api.AddMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+	if !hasUpdatePerm {
 		return &data_anno_task_api.AddMemberResponse{
 			Code:   data_anno_task_api.AddMemberResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	//检查标注项目是否存在
 	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
@@ -155,13 +177,34 @@ func (apiImpl *DataAnnoTaskApiImpl) ListMember(ctx context.Context, req *data_an
 	} else if err != nil {
 		return nil, err
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	//检查信息是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_task_api.ListMemberResponse{
+			Code:     data_anno_task_api.ListMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg:   "标注项目不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_task_api.ListMemberResponse{
+			Code:     data_anno_task_api.ListMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg:   "标注项目不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+	if !hasUpdatePerm {
 		return &data_anno_task_api.ListMemberResponse{
 			Code:     data_anno_task_api.ListMemberResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
 			InfoList: emptyList,
 		}, nil
 	}
+
 	//检查标注项目是否存在
 	exist, err := data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
@@ -249,12 +292,31 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	//检查信息是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_task_api.RemoveMemberResponse{
+			Code:   data_anno_task_api.RemoveMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_task_api.RemoveMemberResponse{
+			Code:   data_anno_task_api.RemoveMemberResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+	if !hasUpdatePerm {
 		return &data_anno_task_api.RemoveMemberResponse{
 			Code:   data_anno_task_api.RemoveMemberResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
+
 	//检查标注项目是否存在
 	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {

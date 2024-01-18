@@ -5,12 +5,15 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -44,7 +47,24 @@ func (apiImpl *DataAnnoTaskApiImpl) SetTaskCount(ctx context.Context, req *data_
 		}, nil
 	}
 
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	//检查信息是否存在
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_task_api.SetTaskCountResponse{
+			Code:   data_anno_task_api.SetTaskCountResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_task_api.SetTaskCountResponse{
+			Code:   data_anno_task_api.SetTaskCountResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+	if !hasUpdatePerm {
 		return &data_anno_task_api.SetTaskCountResponse{
 			Code:   data_anno_task_api.SetTaskCountResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -202,7 +222,25 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 	}
 
 	if sessionItem.UserId != req.MemberUserId {
-		if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+		if err != nil {
+			return &data_anno_task_api.ListTaskResponse{
+				Code:     data_anno_task_api.ListTaskResponse_CODE_NO_ANNO_PROJECT,
+				ErrMsg:   "标注项目不存在",
+				InfoList: emptyList,
+			}, nil
+		}
+		if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+			return &data_anno_task_api.ListTaskResponse{
+				Code:     data_anno_task_api.ListTaskResponse_CODE_NO_ANNO_PROJECT,
+				ErrMsg:   "标注项目不存在",
+				InfoList: emptyList,
+			}, nil
+		}
+
+		hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+
+		if !hasUpdatePerm {
 			return &data_anno_task_api.ListTaskResponse{
 				Code:     data_anno_task_api.ListTaskResponse_CODE_NO_PERMISSION,
 				ErrMsg:   "没有权限",
@@ -210,6 +248,7 @@ func (apiImpl *DataAnnoTaskApiImpl) ListTask(ctx context.Context, req *data_anno
 			}, nil
 		}
 	}
+
 	//检查标注项目是否存在
 	exist, err := data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
