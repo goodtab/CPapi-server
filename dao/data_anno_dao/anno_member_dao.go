@@ -83,7 +83,10 @@ func (db *_AnnoMemberDao) Get(ctx context.Context, annoProjectId, memberUserId s
 	memberId := db.genMemberId(annoProjectId, memberUserId)
 	retItem := &MemberInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": memberId, "annoProjectId": annoProjectId}).Decode(retItem)
-	return retItem, err
+	if err != nil {
+		return nil, err
+	}
+	return retItem, nil
 }
 
 func (db *_AnnoMemberDao) UpdateTaskCount(ctx context.Context, annoProjectId, memberUserId string, count uint32) error {
