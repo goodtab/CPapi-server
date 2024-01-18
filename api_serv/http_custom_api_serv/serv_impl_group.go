@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -58,19 +59,7 @@ func (apiImpl *HttpCustomApiImpl) CreateGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &http_custom_api.CreateGroupResponse{
@@ -154,19 +143,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &http_custom_api.UpdateGroupResponse{
@@ -304,19 +281,7 @@ func (apiImpl *HttpCustomApiImpl) RemoveGroup(ctx context.Context, req *http_cus
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &http_custom_api.RemoveGroupResponse{

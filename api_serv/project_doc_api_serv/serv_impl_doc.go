@@ -137,19 +137,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &project_doc_api.UpdateDocContentResponse{
@@ -427,20 +415,8 @@ func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *proje
 			ErrMsg: "文档不存在",
 		}, nil
 	}
-	canUpdate := false
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId || entryItem.EntryPerm.UpdateForAll {
-		canUpdate = true
-	}
 
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			canUpdate = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		canUpdate = false
-	}
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !canUpdate {
 		return &project_doc_api.StartUpdateDocResponse{

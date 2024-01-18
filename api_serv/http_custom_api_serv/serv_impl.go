@@ -3,6 +3,7 @@ package http_custom_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -159,19 +160,7 @@ func (apiImpl *HttpCustomApiImpl) UpdateCustom(ctx context.Context, req *http_cu
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &http_custom_api.UpdateCustomResponse{

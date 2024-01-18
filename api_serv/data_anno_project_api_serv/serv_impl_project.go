@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
@@ -135,19 +136,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &data_anno_project_api.UpdateResponse{

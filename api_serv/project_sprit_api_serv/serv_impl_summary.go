@@ -139,19 +139,7 @@ func (apiImpl *ProjectSpritApiImpl) AddSummaryItem(ctx context.Context, req *pro
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &project_sprit_api.AddSummaryItemResponse{
@@ -266,19 +254,7 @@ func (apiImpl *ProjectSpritApiImpl) UpdateSummaryItem(ctx context.Context, req *
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &project_sprit_api.UpdateSummaryItemResponse{
@@ -496,19 +472,7 @@ func (apiImpl *ProjectSpritApiImpl) RemoveSummaryItem(ctx context.Context, req *
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &project_sprit_api.RemoveSummaryItemResponse{
@@ -596,19 +560,7 @@ func (apiImpl *ProjectSpritApiImpl) GroupSummaryItem(ctx context.Context, req *p
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &project_sprit_api.GroupSummaryItemResponse{

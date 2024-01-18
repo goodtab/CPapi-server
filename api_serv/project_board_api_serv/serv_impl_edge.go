@@ -43,7 +43,8 @@ func (apiImpl *ProjectBoardApiImpl) CreateEdge(ctx context.Context, req *project
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.CreateEdgeResponse{
 			Code:   project_board_api.CreateEdgeResponse_CODE_NO_PERMISSION,
@@ -140,7 +141,7 @@ func (apiImpl *ProjectBoardApiImpl) RemoveEdge(ctx context.Context, req *project
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.RemoveEdgeResponse{
 			Code:   project_board_api.RemoveEdgeResponse_CODE_NO_PERMISSION,
@@ -218,7 +219,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateEdge(ctx context.Context, req *project
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.UpdateEdgeResponse{
 			Code:   project_board_api.UpdateEdgeResponse_CODE_NO_PERMISSION,

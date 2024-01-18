@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -201,17 +202,7 @@ func (apiImpl *ProjectDocApiImpl) RecoverDocInHistory(ctx context.Context, req *
 		}, nil
 	}
 
-	canUpdate := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		canUpdate = true
-	}
-
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			canUpdate = true
-			break
-		}
-	}
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !canUpdate {
 		return &project_doc_api.RecoverDocInHistoryResponse{

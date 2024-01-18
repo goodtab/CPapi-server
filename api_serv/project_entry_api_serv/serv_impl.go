@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
@@ -386,7 +387,7 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 			entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
-		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
@@ -508,7 +509,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 			entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
-		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
@@ -630,7 +631,7 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
-	entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	watchUserIdList, ok = watchItemMap[entryItem.EntryId]
 	if ok {
 		for _, watchUserId := range watchUserIdList {
@@ -686,7 +687,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdateTagResponse{
 			Code:   project_entry_api.UpdateTagResponse_CODE_NO_PERMISSION,
@@ -765,7 +766,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTitle(ctx context.Context, req *projec
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdateTitleResponse{
 			Code:   project_entry_api.UpdateTitleResponse_CODE_NO_PERMISSION,
@@ -826,7 +827,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdatePermResponse{
 			Code:   project_entry_api.UpdatePermResponse_CODE_NO_PERMISSION,
@@ -910,7 +911,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkSys(ctx context.Context, req *proj
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdateMarkSysResponse{
 			Code:   project_entry_api.UpdateMarkSysResponse_CODE_NO_PERMISSION,
@@ -972,7 +973,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdateExtraInfoResponse{
 			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_PERMISSION,

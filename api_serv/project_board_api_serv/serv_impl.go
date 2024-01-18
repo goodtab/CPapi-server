@@ -8,7 +8,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
@@ -21,25 +20,6 @@ import (
 
 type ProjectBoardApiImpl struct {
 	project_board_api.UnimplementedProjectBoardApiServer
-}
-
-func (apiImpl *ProjectBoardApiImpl) checkCanUpdate(userId string, projectItem *project_dao.ProjectInfoDbItem, roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
-	if projectItem.Closed {
-		return false
-	}
-	if userId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || userId == entryItem.CreateUserId {
-		return true
-	}
-	if entryItem.EntryPerm.UpdateForAll {
-		return true
-	}
-	canUpdate := false
-	for _, cmpUserId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if cmpUserId == userId {
-			canUpdate = true
-		}
-	}
-	return canUpdate
 }
 
 func (apiImpl *ProjectBoardApiImpl) RemoveBoard(ctx context.Context, req *project_board_api.RemoveBoardRequest) (*project_board_api.RemoveBoardResponse, error) {

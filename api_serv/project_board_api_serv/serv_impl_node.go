@@ -44,7 +44,7 @@ func (apiImpl *ProjectBoardApiImpl) CreateNode(ctx context.Context, req *project
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.CreateNodeResponse{
 			Code:   project_board_api.CreateNodeResponse_CODE_NO_PERMISSION,
@@ -146,7 +146,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodePosition(ctx context.Context, req 
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.UpdateNodePositionResponse{
 			Code:   project_board_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
@@ -222,7 +222,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeSize(ctx context.Context, req *pro
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.UpdateNodeSizeResponse{
 			Code:   project_board_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
@@ -297,7 +297,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeBgColor(ctx context.Context, req *
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.UpdateNodeBgColorResponse{
 			Code:   project_board_api.UpdateNodeBgColorResponse_CODE_NO_PERMISSION,
@@ -372,7 +372,7 @@ func (apiImpl *ProjectBoardApiImpl) StartUpdateContent(ctx context.Context, req 
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.StartUpdateContentResponse{
 			Code:   project_board_api.StartUpdateContentResponse_CODE_NO_PERMISSION,
@@ -607,7 +607,7 @@ func (apiImpl *ProjectBoardApiImpl) RemoveNode(ctx context.Context, req *project
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem.UserId, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_board_api.RemoveNodeResponse{
 			Code:   project_board_api.RemoveNodeResponse_CODE_NO_PERMISSION,
