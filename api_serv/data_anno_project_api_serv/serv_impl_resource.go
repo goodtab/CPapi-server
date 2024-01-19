@@ -5,11 +5,14 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -43,7 +46,23 @@ func (apiImpl *DataAnnoProjectApiImpl) AddResource(ctx context.Context, req *dat
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_project_api.AddResourceResponse{
+			Code:   data_anno_project_api.AddResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_project_api.AddResourceResponse{
+			Code:   data_anno_project_api.AddResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !hasUpdatePerm {
 		return &data_anno_project_api.AddResourceResponse{
 			Code:   data_anno_project_api.AddResourceResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -144,7 +163,23 @@ func (apiImpl *DataAnnoProjectApiImpl) RemoveResource(ctx context.Context, req *
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_project_api.RemoveResourceResponse{
+			Code:   data_anno_project_api.RemoveResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_project_api.RemoveResourceResponse{
+			Code:   data_anno_project_api.RemoveResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg: "标注项目不存在",
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !hasUpdatePerm {
 		return &data_anno_project_api.RemoveResourceResponse{
 			Code:   data_anno_project_api.RemoveResourceResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -290,7 +325,25 @@ func (apiImpl *DataAnnoProjectApiImpl) ListResource(ctx context.Context, req *da
 			InfoList: emptyList,
 		}, nil
 	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
+	if err != nil {
+		return &data_anno_project_api.ListResourceResponse{
+			Code:     data_anno_project_api.ListResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg:   "标注项目不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &data_anno_project_api.ListResourceResponse{
+			Code:     data_anno_project_api.ListResourceResponse_CODE_NO_ANNO_PROJECT,
+			ErrMsg:   "标注项目不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	if !hasUpdatePerm {
 		return &data_anno_project_api.ListResourceResponse{
 			Code:     data_anno_project_api.ListResourceResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",

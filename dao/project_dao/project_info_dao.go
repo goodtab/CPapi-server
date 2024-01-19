@@ -45,7 +45,7 @@ type SettingDbItem struct {
 	// 项目概览页面相关
 	HideProjectInfo bool `bson:"hideProjectInfo"`
 	HideBulletin    bool `bson:"hideBulletin"`
-	HideExtraInfo   bool `bson:"hideExtraInfo"`
+	// HideExtraInfo   bool `bson:"hideExtraInfo"`
 	// HideWatchDoc      bool `bson:"hideWatchDoc"`
 	// HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
 	// HideWatchTask bool `bson:"hideWatchTask"`
@@ -123,7 +123,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 			HideProjectInfo:         item.Setting.HideProjectInfo,
 			HideBulletin:            item.Setting.HideBulletin,
-			HideExtraInfo:           item.Setting.HideExtraInfo,
 
 			K8SProxyAddr:   item.Setting.K8SProxyAddr,
 			SwarmProxyAddr: item.Setting.SwarmProxyAddr,

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
@@ -27,7 +28,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 		}, nil
 	}
 	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &data_anno_project_api.CreateResponse{
 			Code:   data_anno_project_api.CreateResponse_CODE_NO_PROJECT,
@@ -42,12 +43,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 		return nil, err
 	}
 	if projectItem.Closed {
-		return &data_anno_project_api.CreateResponse{
-			Code:   data_anno_project_api.CreateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &data_anno_project_api.CreateResponse{
 			Code:   data_anno_project_api.CreateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -135,19 +130,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 		}, nil
 	}
 
-	hasUpdatePerm := false
-	if entryItem.EntryPerm.UpdateForAll || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
-		hasUpdatePerm = true
-	}
-	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
-		if userId == sessionItem.UserId {
-			hasUpdatePerm = true
-			break
-		}
-	}
-	if entryItem.MarkRemove {
-		hasUpdatePerm = false
-	}
+	hasUpdatePerm := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 
 	if !hasUpdatePerm {
 		return &data_anno_project_api.UpdateResponse{
@@ -327,7 +310,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 		}, nil
 	}
 	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &data_anno_project_api.GetResponse{
 			Code:   data_anno_project_api.GetResponse_CODE_NO_PROJECT,
@@ -344,25 +327,8 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 		return nil, err
 	}
 
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
-	if err != nil {
-		return &data_anno_project_api.GetResponse{
-			Code:   data_anno_project_api.GetResponse_CODE_NO_ANNO_PROJECT,
-			ErrMsg: "标注项目不存在",
-			Info:   emptyItem,
-		}, nil
-	}
+	memberItem, _ := data_anno_dao.AnnoMemberDao.Get(ctx, req.AnnoProjectId, sessionItem.UserId) //skip error
 
-	memberItem, _ := data_anno_dao.AnnoMemberDao.Get(ctx, req.AnnoProjectId, sessionItem.UserId)
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
-		if memberItem == nil {
-			return &data_anno_project_api.GetResponse{
-				Code:   data_anno_project_api.GetResponse_CODE_NO_PERMISSION,
-				ErrMsg: "没有权限",
-				Info:   emptyItem,
-			}, nil
-		}
-	}
 	annoProjectItem, err := data_anno_dao.AnnoProjectDao.Get(ctx, req.ProjectId, req.AnnoProjectId)
 	if err != nil {
 		return &data_anno_project_api.GetResponse{
@@ -380,6 +346,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_p
 	if memberItem != nil {
 		info.MyTaskCount = memberItem.TaskCount
 		info.MyDoneCount = memberItem.DoneCount
+		info.IsMember = true
 	}
 
 	return &data_anno_project_api.GetResponse{

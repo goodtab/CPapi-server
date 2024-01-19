@@ -48,7 +48,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *p
 			ErrMsg: "内容入口不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.UpdateMarkRemoveResponse{
 			Code:   project_entry_api.UpdateMarkRemoveResponse_CODE_NO_PERMISSION,
@@ -115,7 +115,7 @@ func (apiImpl *ProjectEntryApiImpl) RemovePages(ctx context.Context, req *projec
 			ErrMsg: "静态页面不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.RemovePagesResponse{
 			Code:   project_entry_api.RemovePagesResponse_CODE_NO_PERMISSION,
@@ -206,7 +206,7 @@ func (apiImpl *ProjectEntryApiImpl) RemoveFile(ctx context.Context, req *project
 			ErrMsg: "文件不存在",
 		}, nil
 	}
-	canUpdate := apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	canUpdate := api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 	if !canUpdate {
 		return &project_entry_api.RemoveFileResponse{
 			Code:   project_entry_api.RemoveFileResponse_CODE_NO_PERMISSION,

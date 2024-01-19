@@ -54,3 +54,22 @@ func AddRemoveEntryEvent(
 		return nil, err
 	})
 }
+
+func CheckEntryCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
+	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		return true
+	}
+	if entryItem.MarkRemove {
+		return false
+	}
+	if entryItem.EntryPerm.UpdateForAll {
+		return true
+	}
+	for _, userId := range entryItem.EntryPerm.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			return true
+		}
+	}
+	return false
+}

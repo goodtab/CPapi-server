@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -610,7 +611,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSubEntry(ctx context.Context, req *proje
 			entry.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
-		entry.CanUpdate = apiImpl.checkCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
