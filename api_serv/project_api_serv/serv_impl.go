@@ -545,7 +545,11 @@ func (apiImpl *ProjectApiImpl) Close(ctx context.Context, req *project_api.Close
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err := project_dao.ProjectInfoDao.UpdateCloseFlag(sessCtx, req.ProjectId, true)
+		err = project_dao.ProjectInfoDao.UpdateCloseFlag(sessCtx, req.ProjectId, true)
+		if err != nil {
+			return nil, err
+		}
+		err = project_dao.MemberInfoDao.UpdateProjectWeight(sessCtx, req.ProjectId, sessionItem.UserId, 0)
 		if err != nil {
 			return nil, err
 		}
