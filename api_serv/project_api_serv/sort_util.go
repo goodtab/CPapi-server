@@ -13,5 +13,9 @@ func (l ProjectList) Swap(i, j int) {
 }
 
 func (l ProjectList) Less(i, j int) bool {
-	return l[i].UpdateTime < l[j].UpdateTime
+	if l[i].MyWeight == l[j].MyWeight {
+		return l[i].UpdateTime < l[j].UpdateTime
+	} else {
+		return l[i].MyWeight < l[j].MyWeight
+	}
 }
