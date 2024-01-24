@@ -321,9 +321,15 @@ func (apiImpl *ProjectApiImpl) List(ctx context.Context, req *project_api.ListRe
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
+	myProjectList, err := project_dao.MemberInfoDao.ListMyProject(ctx, sessionItem.UserId)
 	if err != nil {
 		return nil, err
+	}
+	projectIdList := []string{}
+	myProjectWeightMap := map[string]uint32{}
+	for _, myProject := range myProjectList {
+		projectIdList = append(projectIdList, myProject.ProjectId)
+		myProjectWeightMap[myProject.ProjectId] = myProject.ProjectWeight
 	}
 	infoItemList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, req.FilterClosed, req.Closed)
 	if err != nil {
@@ -373,6 +379,7 @@ func (apiImpl *ProjectApiImpl) List(ctx context.Context, req *project_api.ListRe
 			info.OwnerDisplayName = userItem.BasicInfo.DisplayName
 			info.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
+		info.MyWeight = myProjectWeightMap[infoItem.ProjectId]
 		infoList = append(infoList, info)
 	}
 	sort.Sort(sort.Reverse(ProjectList(infoList)))
@@ -724,4 +731,55 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 		ChatGroupId: projectItem.DefaultChatGroupId,
 	})
 	return ret.(*project_api.ChangeOwnerResponse), nil
+}
+
+func (apiImpl *ProjectApiImpl) SetWeight(ctx context.Context, req *project_api.SetWeightRequest) (*project_api.SetWeightResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_api.SetWeightResponse{
+			Code:   project_api.SetWeightResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_api.SetWeightResponse{
+			Code:   project_api.SetWeightResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_api.SetWeightResponse{
+			Code:   project_api.SetWeightResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	if projectItem.Closed {
+		return &project_api.SetWeightResponse{
+			Code:   project_api.SetWeightResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = project_dao.MemberInfoDao.UpdateProjectWeight(sessCtx, req.ProjectId, sessionItem.UserId, req.Weight)
+		if err != nil {
+			return nil, err
+		}
+		return &project_api.SetWeightResponse{
+			Code: project_api.SetWeightResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_api.SetWeightResponse), nil
 }

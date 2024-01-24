@@ -13,13 +13,14 @@ import (
 )
 
 type MemberInfoDbItem struct {
-	MemberId     string `bson:"_id"`
-	ProjectId    string `bson:"projectId"`
-	MemberUserId string `bson:"memberUserId"`
-	RoleId       string `bson:"roleId"`
-	CreateTime   int64  `bson:"createTime"`
-	UpdateTime   int64  `bson:"updateTime"`
-	LastEventId  string `bson:"lastEventId"`
+	MemberId      string `bson:"_id"`
+	ProjectId     string `bson:"projectId"`
+	MemberUserId  string `bson:"memberUserId"`
+	RoleId        string `bson:"roleId"`
+	CreateTime    int64  `bson:"createTime"`
+	UpdateTime    int64  `bson:"updateTime"`
+	ProjectWeight uint32 `bson:"projectWeight"`
+	LastEventId   string `bson:"lastEventId"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo(logoUri, displayName string) *project_member_api.MemberInfo {
@@ -65,11 +66,6 @@ func (db *_MemberInfoDao) Insert(ctx context.Context, dbItem *MemberInfoDbItem) 
 		return errors.New("wrong member id")
 	}
 	_, err := db.mc.InsertOne(ctx, dbItem)
-	return err
-}
-
-func (db *_MemberInfoDao) UpdateByAdmin(ctx context.Context, dbItem *MemberInfoDbItem) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.MemberId, "projectId": dbItem.ProjectId}, bson.M{"$set": dbItem})
 	return err
 }
 
@@ -133,6 +129,17 @@ func (db *_MemberInfoDao) Exist(ctx context.Context, projectId, memberUserId str
 
 func (db *_MemberInfoDao) ListMember(ctx context.Context, projectId string) ([]*MemberInfoDbItem, error) {
 	query := bson.M{"projectId": projectId}
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MemberInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_MemberInfoDao) ListMyProject(ctx context.Context, memberUserId string) ([]*MemberInfoDbItem, error) {
+	query := bson.M{"memberUserId": memberUserId}
 	cursor, err := db.mc.Find(ctx, query)
 	if err != nil {
 		return nil, err
@@ -207,6 +214,13 @@ func (db *_MemberInfoDao) UpdateRole(ctx context.Context, projectId, memberUserI
 	return err
 }
 
+func (db *_MemberInfoDao) UpdateProjectWeight(ctx context.Context, projectId, memberUserId string, weight uint32) error {
+	memberId := db.genMemberId(projectId, memberUserId)
+	nowTime := time.Now().UnixNano() / 1e6
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"projectWeight": weight, "updateTime": nowTime}})
+	return err
+}
+
 func (db *_MemberInfoDao) CountByRole(ctx context.Context, projectId, roleId string) (uint32, error) {
 	query := bson.M{"projectId": projectId, "roleId": roleId}
 	count, err := db.mc.CountDocuments(ctx, query)
@@ -221,17 +235,5 @@ func (db *_MemberInfoDao) SetLastEventId(ctx context.Context, projectId, memberU
 	nowTime := time.Now().UnixNano() / 1e6
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId},
 		bson.M{"$set": bson.M{"lastEventId": lastEventId, "updateTime": nowTime}})
-	return err
-}
-
-func (db *_MemberInfoDao) UpdateStateDesc(ctx context.Context, projectId, memberUserId, stateDesc string, stateEndTime int64, stateRemainHour uint32) error {
-	memberId := db.genMemberId(projectId, memberUserId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"extraStateInfo.stateDesc": stateDesc, "extraStateInfo.stateEndTime": stateEndTime, "extraStateInfo.stateRemainHour": stateRemainHour}})
-	return err
-}
-
-func (db *_MemberInfoDao) UpdateNeedHelpDesc(ctx context.Context, projectId, memberUserId, needHelpDesc string) error {
-	memberId := db.genMemberId(projectId, memberUserId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "projectId": projectId}, bson.M{"$set": bson.M{"extraStateInfo.needHelpDesc": needHelpDesc}})
 	return err
 }
