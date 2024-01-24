@@ -900,14 +900,20 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		if issueItem.HasRemainMinutes && issueItem.RemainMinutes > 0 && req.State == project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE {
+			err = issue_dao.IssueDao.SetRemainMinutes(sessCtx, req.ProjectId, req.IssueId, 0, nowTime)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN) && req.State == project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS {
-			err := issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId,
+			err = issue_dao.IssueDao.AssignExecUser(sessCtx, req.ProjectId, req.IssueId, sessionItem.UserId,
 				int32(req.State), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
 			if err != nil {
 				return nil, err
 			}
 		} else {
-			err := issue_dao.IssueDao.UpdateState(sessCtx, req.ProjectId, req.IssueId, int32(req.State), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
+			err = issue_dao.IssueDao.UpdateState(sessCtx, req.ProjectId, req.IssueId, int32(req.State), int32(project_issue_api.PROCESS_STAGE_PROCESS_STAGE_TODO), nowTime)
 			if err != nil {
 				return nil, err
 			}
