@@ -918,6 +918,29 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 				return nil, err
 			}
 		}
+		if req.State == project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE {
+			//删除关注
+			if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+				err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK), req.IssueId)
+				if err != nil {
+					return nil, err
+				}
+				err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TASK), req.IssueId)
+				if err != nil {
+					return nil, err
+				}
+			}
+			if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+				err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG), req.IssueId)
+				if err != nil {
+					return nil, err
+				}
+				err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG), req.IssueId)
+				if err != nil {
+					return nil, err
+				}
+			}
+		}
 		dirtyUserIdList := []string{issueItem.CreateUserId}
 		if issueItem.ExecUserId != "" {
 			dirtyUserIdList = append(dirtyUserIdList, issueItem.ExecUserId)

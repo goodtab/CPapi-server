@@ -122,6 +122,7 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 					ProxyMongo:      req.AppPerm.NetPerm.ProxyMongo,
 					ProxySsh:        req.AppPerm.NetPerm.ProxySsh,
 					NetUtil:         req.AppPerm.NetPerm.NetUtil,
+					ProxyGrpc:       req.AppPerm.NetPerm.ProxyGrpc,
 				},
 				FsPerm: appstore_dao.AppFsPermDbItem{
 					ReadFile:  req.AppPerm.FsPerm.ReadFile,
@@ -506,6 +507,7 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 				ProxyMongo:      req.AppPerm.NetPerm.ProxyMongo,
 				ProxySsh:        req.AppPerm.NetPerm.ProxySsh,
 				NetUtil:         req.AppPerm.NetPerm.NetUtil,
+				ProxyGrpc:       req.AppPerm.NetPerm.ProxyGrpc,
 			},
 			FsPerm: appstore_dao.AppFsPermDbItem{
 				ReadFile:  req.AppPerm.FsPerm.ReadFile,
