@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	SCHEAM_VERSION = uint32(28)
+	SCHEAM_VERSION = uint32(29)
 )
 
 func UpgradeDb() error {
@@ -200,6 +200,12 @@ func execUpgrade(ctx context.Context, version uint32) error {
 		}
 	} else if version == 27 {
 		uper := &UpToVer28{}
+		err := uper.Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else if version == 28 {
+		uper := &UpToVer29{}
 		err := uper.Exec(ctx)
 		if err != nil {
 			return err
