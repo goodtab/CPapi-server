@@ -27,6 +27,7 @@ const (
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
 	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
 	DB_NS_DATA_ANNO            = "dataanno_"
+	DB_NS_PROJECT_TEST_CASE    = "prjtc_"
 	DB_NS_DOCKER               = "docker_"
 	DB_NS_API_COLLECTION       = "apicoll_"
 	// DB_NS_RSS                  = "rss_"
