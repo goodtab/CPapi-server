@@ -10,6 +10,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -105,20 +106,24 @@ func (apiImpl *ProjectWatchApiImpl) getTargetTitle(ctx context.Context, projectI
 			return "", err
 		}
 		return item.EntryTitle, nil
-	}
-	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT {
+	} else if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_REQUIRE_MENT {
 		item, err := requirement_dao.RequirementInfoDao.Get(ctx, projectId, targetId)
 		if err != nil {
 			return "", err
 		}
 		return item.BaseInfo.Title, nil
-	}
-	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK || targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG {
+	} else if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK || targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG {
 		item, err := issue_dao.IssueDao.Get(ctx, projectId, targetId)
 		if err != nil {
 			return "", err
 		}
 		return item.BasicInfo.Title, nil
+	} else if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE {
+		item, err := testcase_dao.CaseInfoDao.Get(ctx, targetId, projectId)
+		if err != nil {
+			return "", err
+		}
+		return item.Title, nil
 	}
 	return "", fmt.Errorf("unkwown target type")
 }

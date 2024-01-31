@@ -36,3 +36,24 @@ func (apiImpl *ProjectTestCaseApiImpl) calcFolderPerm(sessionItem *dao.SessionDb
 	}
 	return retPerm
 }
+
+func (apiImpl *ProjectTestCaseApiImpl) calcCasePerm(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem, roleItem *project_dao.RoleInfoDbItem, caseInfo *testcase_dao.CaseInfoDbItem) *project_testcase_api.UserPerm {
+	retPerm := &project_testcase_api.UserPerm{}
+
+	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin {
+		retPerm.CanUpdate = true
+		retPerm.CanRemove = true
+
+	} else if caseInfo.PermSetting.UpdateForAll {
+		retPerm.CanUpdate = true
+		retPerm.CanRemove = true
+	} else {
+		for _, userId := range caseInfo.PermSetting.ExtraUpdateUserIdList {
+			if userId == sessionItem.UserId {
+				retPerm.CanUpdate = true
+				retPerm.CanRemove = true
+			}
+		}
+	}
+	return retPerm
+}
