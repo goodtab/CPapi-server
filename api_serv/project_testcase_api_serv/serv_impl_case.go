@@ -303,6 +303,116 @@ func (apiImpl *ProjectTestCaseApiImpl) ListCase(ctx context.Context, req *projec
 	}, nil
 }
 
+func (apiImpl *ProjectTestCaseApiImpl) ListCaseFlat(ctx context.Context, req *project_testcase_api.ListCaseFlatRequest) (*project_testcase_api.ListCaseFlatResponse, error) {
+	emptyList := []*project_testcase_api.CaseInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.ListCaseFlatResponse{
+			Code:     project_testcase_api.ListCaseFlatResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			CaseList: emptyList,
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.ListCaseFlatResponse{
+			Code:     project_testcase_api.ListCaseFlatResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			CaseList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.ListCaseFlatResponse{
+			Code:     project_testcase_api.ListCaseFlatResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			CaseList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	count := uint32(0)
+	caseItemList := []*testcase_dao.CaseInfoDbItem{}
+	if req.ListParam.MyWatch {
+		caseIdList, err := watch_dao.MyWatchDao.DistinctTargetId(ctx, req.ProjectId, sessionItem.UserId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE))
+		if err != nil {
+			return nil, err
+		}
+		count, err = testcase_dao.CaseInfoDao.CountWithParamById(ctx, req.ProjectId, caseIdList, req.ListParam)
+		if err != nil {
+			return nil, err
+		}
+		caseItemList, err = testcase_dao.CaseInfoDao.ListWithParamById(ctx, req.ProjectId, caseIdList, req.ListParam, int64(req.Offset), int64(req.Limit))
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		count, err = testcase_dao.CaseInfoDao.CountWithParam(ctx, req.ProjectId, req.ListParam)
+		if err != nil {
+			return nil, err
+		}
+		caseItemList, err = testcase_dao.CaseInfoDao.ListWithParam(ctx, req.ProjectId, req.ListParam, int64(req.Offset), int64(req.Limit))
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	caseIdList := []string{}
+	userIdList := []string{}
+	for _, caseItem := range caseItemList {
+		caseIdList = append(caseIdList, caseItem.CaseId)
+		userIdList = append(userIdList, caseItem.CreateUserId)
+		userIdList = append(userIdList, caseItem.UpdateUserId)
+	}
+
+	//获取关注信息
+	watchItemMap, _, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE), caseIdList)
+	if err != nil {
+		return nil, err
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	caseList := []*project_testcase_api.CaseInfo{}
+	for _, caseItem := range caseItemList {
+		caseInfo := caseItem.ToCaseInfo()
+		createUser, ok := userItemMap[caseItem.CreateUserId]
+		if ok {
+			caseInfo.CreateDisplayName = createUser.BasicInfo.DisplayName
+			caseInfo.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		updateUser, ok := userItemMap[caseItem.UpdateUserId]
+		if ok {
+			caseInfo.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+			caseInfo.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		caseInfo.UserPerm = apiImpl.calcCasePerm(sessionItem, projectItem, roleItem, caseItem)
+		watchUserIdList, ok := watchItemMap[caseItem.CaseId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					caseInfo.MyWatch = true
+				}
+			}
+		}
+		caseList = append(caseList, caseInfo)
+	}
+
+	return &project_testcase_api.ListCaseFlatResponse{
+		Code:     project_testcase_api.ListCaseFlatResponse_CODE_OK,
+		Count:    count,
+		CaseList: caseList,
+	}, nil
+}
+
 func (apiImpl *ProjectTestCaseApiImpl) GetCase(ctx context.Context, req *project_testcase_api.GetCaseRequest) (*project_testcase_api.GetCaseResponse, error) {
 	emptyInfo := &project_testcase_api.CaseDetailInfo{
 		CaseInfo: &project_testcase_api.CaseInfo{
@@ -391,6 +501,16 @@ func (apiImpl *ProjectTestCaseApiImpl) GetCase(ctx context.Context, req *project
 			}
 		}
 	}
+
+	if req.SpritId != "" {
+		linkItem, err := testcase_dao.LinkSpritDao.Get(ctx, req.CaseId, req.SpritId)
+		if err != nil { //没有关联工作计划
+			caseInfo.ResultCount = 0
+		} else {
+			caseInfo.ResultCount = linkItem.ResultCount
+		}
+	}
+
 	return &project_testcase_api.GetCaseResponse{
 		Code: project_testcase_api.GetCaseResponse_CODE_OK,
 		CaseDetail: &project_testcase_api.CaseDetailInfo{
@@ -588,7 +708,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO记录事件
+	//TODO 记录事件
 	return ret.(*project_testcase_api.RemoveCaseResponse), nil
 }
 

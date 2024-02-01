@@ -2,10 +2,12 @@ package testcase_dao
 
 import (
 	"context"
+	"regexp"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -28,6 +30,7 @@ type CaseInfoDbItem struct {
 	CreateTime     int64             `bson:"createTime"`
 	UpdateUserId   string            `bson:"updateUserId"`
 	UpdateTime     int64             `bson:"updateTime"`
+	ResultCount    uint32            `bson:"resultCount"`
 }
 
 func (item *CaseInfoDbItem) ToCaseInfo() *project_testcase_api.CaseInfo {
@@ -47,6 +50,7 @@ func (item *CaseInfoDbItem) ToCaseInfo() *project_testcase_api.CaseInfo {
 		UpdateUserId: item.UpdateUserId,
 		UpdateTime:   item.UpdateTime,
 		UserPerm:     &project_testcase_api.UserPerm{},
+		ResultCount:  item.ResultCount,
 	}
 }
 
@@ -111,6 +115,53 @@ func (db *_CaseInfoDao) ListById(ctx context.Context, projectId string, caseIdLi
 	return retList, err
 }
 
+func (db *_CaseInfoDao) genQueryByListParam(projectId string, listParam *project_testcase_api.ListCaseFlatParam) bson.M {
+	query := bson.M{"projectId": projectId}
+	if listParam.FilterByTitle {
+		query["title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(listParam.Title),
+			Options: "i",
+		}
+	}
+	return query
+}
+
+func (db *_CaseInfoDao) CountWithParam(ctx context.Context, projectId string, listParam *project_testcase_api.ListCaseFlatParam) (uint32, error) {
+	query := db.genQueryByListParam(projectId, listParam)
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_CaseInfoDao) ListWithParam(ctx context.Context, projectId string, listParam *project_testcase_api.ListCaseFlatParam, offset, limit int64) ([]*CaseInfoDbItem, error) {
+	query := db.genQueryByListParam(projectId, listParam)
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CaseInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_CaseInfoDao) CountWithParamById(ctx context.Context, projectId string, caseIdList []string, listParam *project_testcase_api.ListCaseFlatParam) (uint32, error) {
+	query := db.genQueryByListParam(projectId, listParam)
+	query["_id"] = bson.M{"$in": caseIdList}
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_CaseInfoDao) ListWithParamById(ctx context.Context, projectId string, caseIdList []string, listParam *project_testcase_api.ListCaseFlatParam, offset, limit int64) ([]*CaseInfoDbItem, error) {
+	query := db.genQueryByListParam(projectId, listParam)
+	query["_id"] = bson.M{"$in": caseIdList}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CaseInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_CaseInfoDao) Update(ctx context.Context, caseId, projectId, title string, testMethod *TestMethodDbItem, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": caseId, "projectId": projectId},
 		bson.M{"$set": bson.M{"title": title, "testMethod": testMethod, "updateUserId": updateUserId, "updateTime": updateTime}})
@@ -124,5 +175,10 @@ func (db *_CaseInfoDao) UpdatePermSetting(ctx context.Context, caseId, projectId
 
 func (db *_CaseInfoDao) UpdateParentFolder(ctx context.Context, caseId, projectId, parentFolderId, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": caseId, "projectId": projectId}, bson.M{"$set": bson.M{"parentFolderId": parentFolderId, "updateUserId": updateUserId, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_CaseInfoDao) UpdateResultCount(ctx context.Context, caseId, projectId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": caseId, "projectId": projectId}, bson.M{"$set": bson.M{"resultCount": count}})
 	return err
 }

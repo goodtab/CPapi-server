@@ -260,9 +260,12 @@ func (apiImpl *ProjectTestCaseApiImpl) ListBySprit(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
+
 	caseIdList := []string{}
+	linkItemMap := map[string]*testcase_dao.LinkSpritDbItem{}
 	for _, linkItem := range linkItemList {
 		caseIdList = append(caseIdList, linkItem.CaseId)
+		linkItemMap[linkItem.CaseId] = linkItem
 	}
 
 	caseItemList, err := testcase_dao.CaseInfoDao.ListById(ctx, req.ProjectId, caseIdList)
@@ -313,6 +316,12 @@ func (apiImpl *ProjectTestCaseApiImpl) ListBySprit(ctx context.Context, req *pro
 					caseInfo.MyWatch = true
 				}
 			}
+		}
+		linkItem, ok := linkItemMap[caseInfo.CaseId]
+		if ok {
+			caseInfo.ResultCount = linkItem.ResultCount
+		} else {
+			caseInfo.ResultCount = 0
 		}
 		caseList = append(caseList, caseInfo)
 	}

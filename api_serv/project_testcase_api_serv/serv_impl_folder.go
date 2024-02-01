@@ -618,3 +618,74 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateFolderPerm(ctx context.Context, req
 	}
 	return ret.(*project_testcase_api.UpdateFolderPermResponse), nil
 }
+
+func (apiImpl *ProjectTestCaseApiImpl) GetFolderPath(ctx context.Context, req *project_testcase_api.GetFolderPathRequest) (*project_testcase_api.GetFolderPathResponse, error) {
+	emptyList := []*project_testcase_api.FolderPathItem{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.GetFolderPathResponse{
+			Code:     project_testcase_api.GetFolderPathResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			PathList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.GetFolderPathResponse{
+			Code:     project_testcase_api.GetFolderPathResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			PathList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.GetFolderPathResponse{
+			Code:     project_testcase_api.GetFolderPathResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			PathList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	//列出所有目录信息
+	allFolderItemList, err := testcase_dao.FolderInfoDao.ListByProject(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	allFolderItemMap := map[string]*testcase_dao.FolderInfoDbItem{}
+	for _, allFolderItem := range allFolderItemList {
+		allFolderItemMap[allFolderItem.FolderId] = allFolderItem
+	}
+
+	//生成结果
+	tmpFolderId := req.FolderId
+	pathList := []*project_testcase_api.FolderPathItem{}
+	for i := 0; i < 99; i++ { //防止死循环
+		if tmpFolderId == "" {
+			break
+		}
+		folderItem, ok := allFolderItemMap[tmpFolderId]
+		if !ok {
+			return &project_testcase_api.GetFolderPathResponse{
+				Code:     project_testcase_api.GetFolderPathResponse_CODE_NO_FOLDER,
+				ErrMsg:   "目录不存在",
+				PathList: emptyList,
+			}, nil
+		}
+		pathList = append(pathList, &project_testcase_api.FolderPathItem{
+			FolderId: folderItem.FolderId,
+			Title:    folderItem.Title,
+		})
+		tmpFolderId = folderItem.ParentFolderId
+	}
+	//倒序
+	retList := make([]*project_testcase_api.FolderPathItem, len(pathList))
+	for index, path := range pathList {
+		retList[len(pathList)-index-1] = path
+	}
+
+	return &project_testcase_api.GetFolderPathResponse{
+		Code:     project_testcase_api.GetFolderPathResponse_CODE_OK,
+		PathList: retList,
+	}, nil
+}

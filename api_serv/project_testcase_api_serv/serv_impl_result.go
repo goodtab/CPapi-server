@@ -102,7 +102,25 @@ func (apiImpl *ProjectTestCaseApiImpl) AddTestResult(ctx context.Context, req *p
 		if err != nil {
 			return nil, err
 		}
-		//TODO 更新结果计数
+		//更新结果计数
+		count, err := testcase_dao.ResultDao.Count(sessCtx, req.ProjectId, req.CaseId, false, "")
+		if err != nil {
+			return nil, err
+		}
+		err = testcase_dao.CaseInfoDao.UpdateResultCount(sessCtx, req.CaseId, req.ProjectId, count)
+		if err != nil {
+			return nil, err
+		}
+		if req.SpritId != "" {
+			count, err := testcase_dao.ResultDao.Count(sessCtx, req.ProjectId, req.CaseId, true, req.SpritId)
+			if err != nil {
+				return nil, err
+			}
+			err = testcase_dao.LinkSpritDao.UpdateResultCount(sessCtx, req.CaseId, req.SpritId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &project_testcase_api.AddTestResultResponse{
 			Code:         project_testcase_api.AddTestResultResponse_CODE_OK,
 			TestResultId: testResultId,
@@ -355,7 +373,25 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveTestResult(ctx context.Context, req
 		if err != nil {
 			return nil, err
 		}
-		//TODO 更新结果计数
+		//更新结果计数
+		count, err := testcase_dao.ResultDao.Count(sessCtx, req.ProjectId, resultItem.CaseId, false, "")
+		if err != nil {
+			return nil, err
+		}
+		err = testcase_dao.CaseInfoDao.UpdateResultCount(sessCtx, resultItem.CaseId, req.ProjectId, count)
+		if err != nil {
+			return nil, err
+		}
+		if resultItem.SpritId != "" {
+			count, err := testcase_dao.ResultDao.Count(sessCtx, req.ProjectId, resultItem.CaseId, true, resultItem.SpritId)
+			if err != nil {
+				return nil, err
+			}
+			err = testcase_dao.LinkSpritDao.UpdateResultCount(sessCtx, resultItem.CaseId, resultItem.SpritId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
 		return &project_testcase_api.RemoveTestResultResponse{
 			Code: project_testcase_api.RemoveTestResultResponse_CODE_OK,
 		}, nil
