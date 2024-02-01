@@ -576,7 +576,11 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
-		//TODO 取消工作计划关联
+		//取消工作计划关联
+		err = testcase_dao.LinkSpritDao.RemoveByCase(sessCtx, req.CaseId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_testcase_api.RemoveCaseResponse{
 			Code: project_testcase_api.RemoveCaseResponse_CODE_OK,
 		}, nil
