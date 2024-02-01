@@ -5,6 +5,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 var FolderInfoDao *_FolderInfoDao
 var CaseInfoDao *_CaseInfoDao
 var LinkSpritDao *_LinkSpritDao
+var ResultDao *_ResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	FolderInfoDao, err = newFolderInfoDao(mgoDb)
@@ -19,6 +20,9 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
+	ResultDao, err = newResultDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }
