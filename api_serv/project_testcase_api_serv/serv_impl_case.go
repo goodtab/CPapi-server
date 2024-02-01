@@ -118,7 +118,8 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateCase(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addCreateCaseEvent(sessionItem, req, projectItem, caseId, timeNow)
 	return ret.(*project_testcase_api.CreateCaseResponse), nil
 }
 
@@ -197,7 +198,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCase(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUpdateCaseEvent(sessionItem, req, projectItem, caseItem.Title, timeNow)
 	return ret.(*project_testcase_api.UpdateCaseResponse), nil
 }
 
@@ -708,7 +710,8 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_testcase_api.RemoveCaseResponse), nil
 }
 

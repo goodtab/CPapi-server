@@ -43,339 +43,383 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 	var err error
 	var msg string
 
-	createProjectEvent := &events_project.CreateProjectEvent{}
-	if event.EventData.MessageIs(createProjectEvent) {
-		err = event.EventData.UnmarshalTo(createProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 创建项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CreateProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		createProjectEvent := &events_project.CreateProjectEvent{}
+		if event.EventData.MessageIs(createProjectEvent) {
+			err = event.EventData.UnmarshalTo(createProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 创建项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.CreateProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	updateProjectEvent := &events_project.UpdateProjectEvent{}
-	if event.EventData.MessageIs(updateProjectEvent) {
-		err = event.EventData.UnmarshalTo(updateProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 更新项目 %s(原项目名 %s)。", event.UserDisplayName, updateProjectEvent.NewProjectName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.UpdateProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		updateProjectEvent := &events_project.UpdateProjectEvent{}
+		if event.EventData.MessageIs(updateProjectEvent) {
+			err = event.EventData.UnmarshalTo(updateProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 更新项目 %s(原项目名 %s)。", event.UserDisplayName, updateProjectEvent.NewProjectName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.UpdateProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	openProjectEvent := &events_project.OpenProjectEvent{}
-	if event.EventData.MessageIs(openProjectEvent) {
-		err = event.EventData.UnmarshalTo(openProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 激活项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.OpenProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		openProjectEvent := &events_project.OpenProjectEvent{}
+		if event.EventData.MessageIs(openProjectEvent) {
+			err = event.EventData.UnmarshalTo(openProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 激活项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.OpenProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	closeProjectEvent := &events_project.CloseProjectEvent{}
-	if event.EventData.MessageIs(closeProjectEvent) {
-		err = event.EventData.UnmarshalTo(closeProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 关闭项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CloseProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		closeProjectEvent := &events_project.CloseProjectEvent{}
+		if event.EventData.MessageIs(closeProjectEvent) {
+			err = event.EventData.UnmarshalTo(closeProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 关闭项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.CloseProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeProjectEvent := &events_project.RemoveProjectEvent{}
-	if event.EventData.MessageIs(removeProjectEvent) {
-		err = event.EventData.UnmarshalTo(removeProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 删除项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeProjectEvent := &events_project.RemoveProjectEvent{}
+		if event.EventData.MessageIs(removeProjectEvent) {
+			err = event.EventData.UnmarshalTo(removeProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 删除项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RemoveProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	genInviteEvent := &events_project.GenInviteEvent{}
-	if event.EventData.MessageIs(genInviteEvent) {
-		err = event.EventData.UnmarshalTo(genInviteEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 发送项目邀请。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.GenInvite {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		genInviteEvent := &events_project.GenInviteEvent{}
+		if event.EventData.MessageIs(genInviteEvent) {
+			err = event.EventData.UnmarshalTo(genInviteEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 发送项目邀请。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.GenInvite {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	joinProjectEvent := &events_project.JoinProjectEvent{}
-	if event.EventData.MessageIs(joinProjectEvent) {
-		err = event.EventData.UnmarshalTo(joinProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 加入项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.JoinProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		joinProjectEvent := &events_project.JoinProjectEvent{}
+		if event.EventData.MessageIs(joinProjectEvent) {
+			err = event.EventData.UnmarshalTo(joinProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 加入项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.JoinProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	leaveProjectEvent := &events_project.LeaveProjectEvent{}
-	if event.EventData.MessageIs(leaveProjectEvent) {
-		err = event.EventData.UnmarshalTo(leaveProjectEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 离开项目 %s。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.LeaveProject {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		leaveProjectEvent := &events_project.LeaveProjectEvent{}
+		if event.EventData.MessageIs(leaveProjectEvent) {
+			err = event.EventData.UnmarshalTo(leaveProjectEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 离开项目 %s。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.LeaveProject {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	createRoleEvent := &events_project.CreateRoleEvent{}
-	if event.EventData.MessageIs(createRoleEvent) {
-		err = event.EventData.UnmarshalTo(createRoleEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建角色 %s。", event.UserDisplayName, event.ProjectName, createRoleEvent.RoleName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CreateRole {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		createRoleEvent := &events_project.CreateRoleEvent{}
+		if event.EventData.MessageIs(createRoleEvent) {
+			err = event.EventData.UnmarshalTo(createRoleEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 创建角色 %s。", event.UserDisplayName, event.ProjectName, createRoleEvent.RoleName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.CreateRole {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	updateRoleEvent := &events_project.UpdateRoleEvent{}
-	if event.EventData.MessageIs(updateRoleEvent) {
-		err = event.EventData.UnmarshalTo(updateRoleEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新角色 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
-			updateRoleEvent.NewRoleName, updateRoleEvent.OldRoleName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.UpdateRole {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		updateRoleEvent := &events_project.UpdateRoleEvent{}
+		if event.EventData.MessageIs(updateRoleEvent) {
+			err = event.EventData.UnmarshalTo(updateRoleEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 更新角色 %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+				updateRoleEvent.NewRoleName, updateRoleEvent.OldRoleName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.UpdateRole {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeRoleEvent := &events_project.RemoveRoleEvent{}
-	if event.EventData.MessageIs(removeRoleEvent) {
-		err = event.EventData.UnmarshalTo(removeRoleEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除角色 %s。", event.UserDisplayName, event.ProjectName, removeRoleEvent.RoleName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveRole {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeRoleEvent := &events_project.RemoveRoleEvent{}
+		if event.EventData.MessageIs(removeRoleEvent) {
+			err = event.EventData.UnmarshalTo(removeRoleEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 删除角色 %s。", event.UserDisplayName, event.ProjectName, removeRoleEvent.RoleName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RemoveRole {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	updateProjectMemberEvent := &events_project.UpdateProjectMemberEvent{}
-	if event.EventData.MessageIs(updateProjectMemberEvent) {
-		err = event.EventData.UnmarshalTo(updateProjectMemberEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新项目成员 %s。", event.UserDisplayName, event.ProjectName, updateProjectMemberEvent.NewMemberDisplayName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.UpdateProjectMember {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		updateProjectMemberEvent := &events_project.UpdateProjectMemberEvent{}
+		if event.EventData.MessageIs(updateProjectMemberEvent) {
+			err = event.EventData.UnmarshalTo(updateProjectMemberEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 更新项目成员 %s。", event.UserDisplayName, event.ProjectName, updateProjectMemberEvent.NewMemberDisplayName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.UpdateProjectMember {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeProjectMemberEvent := &events_project.RemoveProjectMemberEvent{}
-	if event.EventData.MessageIs(removeProjectMemberEvent) {
-		err = event.EventData.UnmarshalTo(removeProjectMemberEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除项目成员 %s。", event.UserDisplayName, event.ProjectName, removeProjectMemberEvent.MemberDisplayName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveProjectMember {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeProjectMemberEvent := &events_project.RemoveProjectMemberEvent{}
+		if event.EventData.MessageIs(removeProjectMemberEvent) {
+			err = event.EventData.UnmarshalTo(removeProjectMemberEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 删除项目成员 %s。", event.UserDisplayName, event.ProjectName, removeProjectMemberEvent.MemberDisplayName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RemoveProjectMember {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	setProjectMemberRoleEvent := &events_project.SetProjectMemberRoleEvent{}
-	if event.EventData.MessageIs(setProjectMemberRoleEvent) {
-		err = event.EventData.UnmarshalTo(setProjectMemberRoleEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 设置 项目成员 %s 角色 %s。", event.UserDisplayName, event.ProjectName,
-			setProjectMemberRoleEvent.MemberDisplayName, setProjectMemberRoleEvent.RoleName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.SetProjectMemberRole {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		setProjectMemberRoleEvent := &events_project.SetProjectMemberRoleEvent{}
+		if event.EventData.MessageIs(setProjectMemberRoleEvent) {
+			err = event.EventData.UnmarshalTo(setProjectMemberRoleEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 设置 项目成员 %s 角色 %s。", event.UserDisplayName, event.ProjectName,
+				setProjectMemberRoleEvent.MemberDisplayName, setProjectMemberRoleEvent.RoleName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.SetProjectMemberRole {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	changeOwnerEvent := &events_project.ChangeOwnerEvent{}
-	if event.EventData.MessageIs(changeOwnerEvent) {
-		err = event.EventData.UnmarshalTo(changeOwnerEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 转移 超级管理员 给 %s。", event.UserDisplayName, event.ProjectName, changeOwnerEvent.MemberDisplayName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.ChangeOwner {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		changeOwnerEvent := &events_project.ChangeOwnerEvent{}
+		if event.EventData.MessageIs(changeOwnerEvent) {
+			err = event.EventData.UnmarshalTo(changeOwnerEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 转移 超级管理员 给 %s。", event.UserDisplayName, event.ProjectName, changeOwnerEvent.MemberDisplayName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.ChangeOwner {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	createEventSubscribeEvent := &events_project.CreateEventSubscribeEvent{}
-	if event.EventData.MessageIs(createEventSubscribeEvent) {
-		err = event.EventData.UnmarshalTo(createEventSubscribeEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 增加事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
-			getChatBotStr(createEventSubscribeEvent.ChatBotType), createEventSubscribeEvent.ChatBotName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CreateSubscribe {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		createEventSubscribeEvent := &events_project.CreateEventSubscribeEvent{}
+		if event.EventData.MessageIs(createEventSubscribeEvent) {
+			err = event.EventData.UnmarshalTo(createEventSubscribeEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 增加事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
+				getChatBotStr(createEventSubscribeEvent.ChatBotType), createEventSubscribeEvent.ChatBotName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.CreateSubscribe {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	updateEventSubscribeEvent := &events_project.UpdateEventSubscribeEvent{}
-	if event.EventData.MessageIs(updateEventSubscribeEvent) {
-		err = event.EventData.UnmarshalTo(updateEventSubscribeEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新事件订阅 %s %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
-			getChatBotStr(updateEventSubscribeEvent.ChatBotType), updateEventSubscribeEvent.NewChatBotName, updateEventSubscribeEvent.OldChatBotName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.UpdateSubscribe {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		updateEventSubscribeEvent := &events_project.UpdateEventSubscribeEvent{}
+		if event.EventData.MessageIs(updateEventSubscribeEvent) {
+			err = event.EventData.UnmarshalTo(updateEventSubscribeEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 更新事件订阅 %s %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+				getChatBotStr(updateEventSubscribeEvent.ChatBotType), updateEventSubscribeEvent.NewChatBotName, updateEventSubscribeEvent.OldChatBotName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.UpdateSubscribe {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeEventSubscribeEvent := &events_project.RemoveEventSubscribeEvent{}
-	if event.EventData.MessageIs(removeEventSubscribeEvent) {
-		err = event.EventData.UnmarshalTo(removeEventSubscribeEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
-			getChatBotStr(removeEventSubscribeEvent.ChatBotType), removeEventSubscribeEvent.ChatBotName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.RemoveSubscribe {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeEventSubscribeEvent := &events_project.RemoveEventSubscribeEvent{}
+		if event.EventData.MessageIs(removeEventSubscribeEvent) {
+			err = event.EventData.UnmarshalTo(removeEventSubscribeEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 删除事件订阅 %s %s。", event.UserDisplayName, event.ProjectName,
+				getChatBotStr(removeEventSubscribeEvent.ChatBotType), removeEventSubscribeEvent.ChatBotName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RemoveSubscribe {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	setAlarmConfigEvent := &events_project.SetAlarmConfigEvent{}
-	if event.EventData.MessageIs(setAlarmConfigEvent) {
-		err = event.EventData.UnmarshalTo(setAlarmConfigEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新预警配置 。", event.UserDisplayName, event.ProjectName)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.SetAlarmConfig {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		setAlarmConfigEvent := &events_project.SetAlarmConfigEvent{}
+		if event.EventData.MessageIs(setAlarmConfigEvent) {
+			err = event.EventData.UnmarshalTo(setAlarmConfigEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 更新预警配置 。", event.UserDisplayName, event.ProjectName)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.SetAlarmConfig {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	customEvent := &events_project.CustomEvent{}
-	if event.EventData.MessageIs(customEvent) {
-		err = event.EventData.UnmarshalTo(customEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s %s:%s", event.UserDisplayName, event.ProjectName, customEvent.EventType, customEvent.EventContent)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.CustomEvent {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		customEvent := &events_project.CustomEvent{}
+		if event.EventData.MessageIs(customEvent) {
+			err = event.EventData.UnmarshalTo(customEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s %s:%s", event.UserDisplayName, event.ProjectName, customEvent.EventType, customEvent.EventContent)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.CustomEvent {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	watchEvent := &events_project.WatchEvent{}
-	if event.EventData.MessageIs(watchEvent) {
-		err = event.EventData.UnmarshalTo(watchEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(watchEvent.TargetType), watchEvent.TargetTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.Watch {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		watchEvent := &events_project.WatchEvent{}
+		if event.EventData.MessageIs(watchEvent) {
+			err = event.EventData.UnmarshalTo(watchEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(watchEvent.TargetType), watchEvent.TargetTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.Watch {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	unwatchEvent := &events_project.UnwatchEvent{}
-	if event.EventData.MessageIs(unwatchEvent) {
-		err = event.EventData.UnmarshalTo(unwatchEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 取消关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(unwatchEvent.TargetType), unwatchEvent.TargetTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ProjectEvCfg.Unwatch {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		unwatchEvent := &events_project.UnwatchEvent{}
+		if event.EventData.MessageIs(unwatchEvent) {
+			err = event.EventData.UnmarshalTo(unwatchEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 取消关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(unwatchEvent.TargetType), unwatchEvent.TargetTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.Unwatch {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
 	return false, nil

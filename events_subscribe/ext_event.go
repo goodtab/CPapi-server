@@ -46,89 +46,99 @@ func processExtEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, err
 	var err error
 	var msg string
 
-	createEvent := &events_external_event.CreateEvent{}
-	if event.EventData.MessageIs(createEvent) {
-		err = event.EventData.UnmarshalTo(createEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 创建第三方接入 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEventSourceStr(createEvent.EventSource), createEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ExtEvCfg.Create {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		createEvent := &events_external_event.CreateEvent{}
+		if event.EventData.MessageIs(createEvent) {
+			err = event.EventData.UnmarshalTo(createEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 创建第三方接入 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEventSourceStr(createEvent.EventSource), createEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ExtEvCfg.Create {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	updateEvent := &events_external_event.UpdateEvent{}
-	if event.EventData.MessageIs(updateEvent) {
-		err = event.EventData.UnmarshalTo(updateEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 更新第三方接入 %s %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
-			getEventSourceStr(updateEvent.EventSource), updateEvent.NewTitle, updateEvent.OldTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ExtEvCfg.Update {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		updateEvent := &events_external_event.UpdateEvent{}
+		if event.EventData.MessageIs(updateEvent) {
+			err = event.EventData.UnmarshalTo(updateEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 更新第三方接入 %s %s(原标题 %s)。", event.UserDisplayName, event.ProjectName,
+				getEventSourceStr(updateEvent.EventSource), updateEvent.NewTitle, updateEvent.OldTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ExtEvCfg.Update {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	getSecretEvent := &events_external_event.GetSecretEvent{}
-	if event.EventData.MessageIs(getSecretEvent) {
-		err = event.EventData.UnmarshalTo(getSecretEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 获取 %s %s 密钥。", event.UserDisplayName, event.ProjectName,
-			getEventSourceStr(getSecretEvent.EventSource), getSecretEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ExtEvCfg.GetSecret {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		getSecretEvent := &events_external_event.GetSecretEvent{}
+		if event.EventData.MessageIs(getSecretEvent) {
+			err = event.EventData.UnmarshalTo(getSecretEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 获取 %s %s 密钥。", event.UserDisplayName, event.ProjectName,
+				getEventSourceStr(getSecretEvent.EventSource), getSecretEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ExtEvCfg.GetSecret {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeEvent := &events_external_event.RemoveEvent{}
-	if event.EventData.MessageIs(removeEvent) {
-		err = event.EventData.UnmarshalTo(removeEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 删除第三方接入 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEventSourceStr(removeEvent.EventSource), removeEvent.Title)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ExtEvCfg.Remove {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeEvent := &events_external_event.RemoveEvent{}
+		if event.EventData.MessageIs(removeEvent) {
+			err = event.EventData.UnmarshalTo(removeEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 删除第三方接入 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEventSourceStr(removeEvent.EventSource), removeEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ExtEvCfg.Remove {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	setSourceUserPolicyEvent := &events_external_event.SetSourceUserPolicyEvent{}
-	if event.EventData.MessageIs(setSourceUserPolicyEvent) {
-		err = event.EventData.UnmarshalTo(setSourceUserPolicyEvent)
-		if err != nil {
-			return false, err
-		}
-		msg = fmt.Sprintf("%s 在项目 %s 设置第三方接入 %s %s 用户策略,第三方用户 %s,策略 %s ", event.UserDisplayName, event.ProjectName,
-			getEventSourceStr(setSourceUserPolicyEvent.EventSource), setSourceUserPolicyEvent.Title,
-			setSourceUserPolicyEvent.SourceDisplayName, getUserPolicyStr(setSourceUserPolicyEvent.UserPolicy))
-		if setSourceUserPolicyEvent.MapUserId != "" && setSourceUserPolicyEvent.MapUserDisplayName != "" {
-			msg = msg + setSourceUserPolicyEvent.MapUserDisplayName
-		}
-		msg = msg + "。"
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.ExtEvCfg.SetSourceUserPolicy {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		setSourceUserPolicyEvent := &events_external_event.SetSourceUserPolicyEvent{}
+		if event.EventData.MessageIs(setSourceUserPolicyEvent) {
+			err = event.EventData.UnmarshalTo(setSourceUserPolicyEvent)
+			if err != nil {
+				return false, err
 			}
+			msg = fmt.Sprintf("%s 在项目 %s 设置第三方接入 %s %s 用户策略,第三方用户 %s,策略 %s ", event.UserDisplayName, event.ProjectName,
+				getEventSourceStr(setSourceUserPolicyEvent.EventSource), setSourceUserPolicyEvent.Title,
+				setSourceUserPolicyEvent.SourceDisplayName, getUserPolicyStr(setSourceUserPolicyEvent.UserPolicy))
+			if setSourceUserPolicyEvent.MapUserId != "" && setSourceUserPolicyEvent.MapUserDisplayName != "" {
+				msg = msg + setSourceUserPolicyEvent.MapUserDisplayName
+			}
+			msg = msg + "。"
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ExtEvCfg.SetSourceUserPolicy {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
 	return false, nil

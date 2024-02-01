@@ -2,6 +2,7 @@ package project_testcase_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -56,11 +57,8 @@ func (apiImpl *ProjectTestCaseApiImpl) LinkSprit(ctx context.Context, req *proje
 	}
 
 	//检查测试用例是否存在
-	exist, err = testcase_dao.CaseInfoDao.Exist(ctx, req.CaseId, req.ProjectId)
+	caseItem, err := testcase_dao.CaseInfoDao.Get(ctx, req.CaseId, req.ProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_testcase_api.LinkSpritResponse{
 			Code:   project_testcase_api.LinkSpritResponse_CODE_NO_CASE,
 			ErrMsg: "测试用例不存在",
@@ -119,7 +117,8 @@ func (apiImpl *ProjectTestCaseApiImpl) LinkSprit(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addLinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_testcase_api.LinkSpritResponse), nil
 }
 
@@ -164,11 +163,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UnlinkSprit(ctx context.Context, req *pro
 	}
 
 	//检查测试用例是否存在
-	exist, err = testcase_dao.CaseInfoDao.Exist(ctx, req.CaseId, req.ProjectId)
+	caseItem, err := testcase_dao.CaseInfoDao.Get(ctx, req.CaseId, req.ProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_testcase_api.UnlinkSpritResponse{
 			Code:   project_testcase_api.UnlinkSpritResponse_CODE_NO_CASE,
 			ErrMsg: "测试用例不存在",
@@ -224,7 +220,8 @@ func (apiImpl *ProjectTestCaseApiImpl) UnlinkSprit(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	apiImpl.addUnlinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_testcase_api.UnlinkSpritResponse), nil
 }
 
