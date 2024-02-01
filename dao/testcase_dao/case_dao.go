@@ -182,3 +182,17 @@ func (db *_CaseInfoDao) UpdateResultCount(ctx context.Context, caseId, projectId
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": caseId, "projectId": projectId}, bson.M{"$set": bson.M{"resultCount": count}})
 	return err
 }
+
+func (db *_CaseInfoDao) DistinctIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpValue := range tmpList {
+		if tmpValue.(string) != "" {
+			retList = append(retList, tmpValue.(string))
+		}
+	}
+	return retList, nil
+}

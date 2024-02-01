@@ -13,6 +13,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/extension-proto-gen-go.git/extension_fs_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
@@ -98,6 +99,10 @@ func (apiImpl *FsApiImpl) GcProjectFs(ctx context.Context, req *fs_api.GcProject
 		gcFileItemList, err = apiImpl.gcBoardFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.FileFsId {
 		gcFileItemList, err = apiImpl.gcFileFs(ctx, req.ProjectId, req.FsId)
+	} else if req.FsId == projectItem.TestCaseFsId {
+		gcFileItemList, err = apiImpl.gcTestCaseFs(ctx, req.ProjectId, req.FsId)
+	} else if req.FsId == projectItem.TestResultFsId {
+		gcFileItemList, err = apiImpl.gcTestResultFs(ctx, req.ProjectId, req.FsId)
 	}
 	if err != nil {
 		return nil, err
@@ -450,6 +455,58 @@ func (apiImpl *FsApiImpl) gcFileFs(ctx context.Context, projectId, fsId string) 
 	gcList := []*fs_dao.FileInfoDbItem{}
 	for _, fileItem := range fileItemList {
 		if entryIdMap[fileItem.OwnerId] {
+			continue
+		}
+		gcList = append(gcList, fileItem)
+	}
+	return gcList, nil
+}
+
+func (apiImpl *FsApiImpl) gcTestCaseFs(ctx context.Context, projectId, fsId string) ([]*fs_dao.FileInfoDbItem, error) {
+	//列出所有文件
+	fileItemList, err := fs_dao.FsFileDao.ListByFsId(ctx, fsId, 7)
+	if err != nil {
+		return nil, err
+	}
+
+	caseIdList, err := testcase_dao.CaseInfoDao.DistinctIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	caseIdMap := map[string]bool{}
+	for _, caseId := range caseIdList {
+		caseIdMap[caseId] = true
+	}
+
+	gcList := []*fs_dao.FileInfoDbItem{}
+	for _, fileItem := range fileItemList {
+		if caseIdMap[fileItem.OwnerId] {
+			continue
+		}
+		gcList = append(gcList, fileItem)
+	}
+	return gcList, nil
+}
+
+func (apiImpl *FsApiImpl) gcTestResultFs(ctx context.Context, projectId, fsId string) ([]*fs_dao.FileInfoDbItem, error) {
+	//列出所有文件
+	fileItemList, err := fs_dao.FsFileDao.ListByFsId(ctx, fsId, 7)
+	if err != nil {
+		return nil, err
+	}
+
+	testResultIdList, err := testcase_dao.ResultDao.DistinctIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	testResultIdMap := map[string]bool{}
+	for _, testResultId := range testResultIdList {
+		testResultIdMap[testResultId] = true
+	}
+
+	gcList := []*fs_dao.FileInfoDbItem{}
+	for _, fileItem := range fileItemList {
+		if testResultIdMap[fileItem.OwnerId] {
 			continue
 		}
 		gcList = append(gcList, fileItem)

@@ -13,6 +13,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 )
 
@@ -77,6 +78,10 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE) {
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE) {
+		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_RESULT) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	}
 	return false, nil
@@ -153,9 +158,13 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL {
 		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD {
-		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE {
-		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
+		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE {
+		return testcase_dao.CaseInfoDao.Exist(ctx, ownerId, projectId)
+	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_RESULT {
+		return testcase_dao.ResultDao.Exist(ctx, projectId, ownerId)
 	}
 	return false, nil
 }

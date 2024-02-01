@@ -43,10 +43,10 @@ func newResultDao(db *mongo.Database) (*_ResultDao, error) {
 	mc := db.Collection(db_ns.DB_NS_PROJECT_TEST_CASE + "result")
 	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
 		{
-			Keys: bson.D{{"caseId", 1}, {"spritId", 1}, {"createTime", 1}},
+			Keys: bson.D{{"projectId", 1}, {"caseId", 1}, {"spritId", 1}, {"createTime", 1}},
 		},
 		{
-			Keys: bson.D{{"caseId", 1}, {"createTime", 1}},
+			Keys: bson.D{{"projectId", 1}, {"caseId", 1}, {"createTime", 1}},
 		},
 	})
 	if err != nil {
@@ -108,4 +108,18 @@ func (db *_ResultDao) UpdateTestOk(ctx context.Context, projectId, testResultId 
 			"updateTime":   updateTime,
 		})
 	return err
+}
+
+func (db *_ResultDao) DistinctIdByProject(ctx context.Context, projectId string) ([]string, error) {
+	tmpList, err := db.mc.Distinct(ctx, "_id", bson.M{"projectId": projectId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpValue := range tmpList {
+		if tmpValue.(string) != "" {
+			retList = append(retList, tmpValue.(string))
+		}
+	}
+	return retList, nil
 }
