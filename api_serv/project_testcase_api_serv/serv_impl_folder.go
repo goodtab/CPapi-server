@@ -86,11 +86,11 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateFolder(ctx context.Context, req *pr
 			return nil, err
 		}
 		if req.ParentFolderId != "" {
-			count, err := testcase_dao.FolderInfoDao.CountSubFolder(ctx, req.ParentFolderId, req.ProjectId)
+			count, err := testcase_dao.FolderInfoDao.CountSubFolder(sessCtx, req.ParentFolderId, req.ProjectId)
 			if err != nil {
 				return nil, err
 			}
-			err = testcase_dao.FolderInfoDao.UpdateSubFolderCount(ctx, req.ParentFolderId, req.ProjectId, count)
+			err = testcase_dao.FolderInfoDao.UpdateSubFolderCount(sessCtx, req.ParentFolderId, req.ProjectId, count)
 			if err != nil {
 				return nil, err
 			}
