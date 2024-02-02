@@ -689,3 +689,50 @@ func (apiImpl *ProjectTestCaseApiImpl) GetFolderPath(ctx context.Context, req *p
 		PathList: retList,
 	}, nil
 }
+
+func (apiImpl *ProjectTestCaseApiImpl) ListAllFolder(ctx context.Context, req *project_testcase_api.ListAllFolderRequest) (*project_testcase_api.ListAllFolderResponse, error) {
+	emptyList := []*project_testcase_api.SimpleFolderInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.ListAllFolderResponse{
+			Code:       project_testcase_api.ListAllFolderResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			FolderList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.ListAllFolderResponse{
+			Code:       project_testcase_api.ListAllFolderResponse_CODE_NO_PROJECT,
+			ErrMsg:     "项目不存在",
+			FolderList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.ListAllFolderResponse{
+			Code:       project_testcase_api.ListAllFolderResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			FolderList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	folderItemList, err := testcase_dao.FolderInfoDao.ListByProject(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	folderList := []*project_testcase_api.SimpleFolderInfo{}
+	for _, folderItem := range folderItemList {
+		folderList = append(folderList, &project_testcase_api.SimpleFolderInfo{
+			FolderId:       folderItem.FolderId,
+			Title:          folderItem.Title,
+			ParentFolderId: folderItem.ParentFolderId,
+		})
+	}
+
+	return &project_testcase_api.ListAllFolderResponse{
+		Code:       project_testcase_api.ListAllFolderResponse_CODE_OK,
+		FolderList: folderList,
+	}, nil
+}
