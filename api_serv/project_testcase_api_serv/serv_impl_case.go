@@ -187,10 +187,6 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCase(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
-		err = dao.MsgDataDao.Update(sessCtx, req.CaseId, req.Content)
-		if err != nil {
-			return nil, err
-		}
 		return &project_testcase_api.UpdateCaseResponse{
 			Code: project_testcase_api.UpdateCaseResponse_CODE_OK,
 		}, nil
@@ -201,6 +197,72 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCase(ctx context.Context, req *proj
 	//记录事件
 	apiImpl.addUpdateCaseEvent(sessionItem, req, projectItem, caseItem.Title, timeNow)
 	return ret.(*project_testcase_api.UpdateCaseResponse), nil
+}
+
+func (apiImpl *ProjectTestCaseApiImpl) UpdateCaseContent(ctx context.Context, req *project_testcase_api.UpdateCaseContentRequest) (*project_testcase_api.UpdateCaseContentResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	caseItem, err := testcase_dao.CaseInfoDao.Get(ctx, req.CaseId, req.ProjectId)
+	if err != nil {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_NO_CASE,
+			ErrMsg: "测试用例不存在",
+		}, nil
+	}
+
+	userPerm := apiImpl.calcCasePerm(sessionItem, projectItem, roleItem, caseItem)
+	if !userPerm.CanUpdate {
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code:   project_testcase_api.UpdateCaseContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = dao.MsgDataDao.Update(sessCtx, req.CaseId, req.Content)
+		if err != nil {
+			return nil, err
+		}
+		return &project_testcase_api.UpdateCaseContentResponse{
+			Code: project_testcase_api.UpdateCaseContentResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*project_testcase_api.UpdateCaseContentResponse), nil
 }
 
 func (apiImpl *ProjectTestCaseApiImpl) ListCase(ctx context.Context, req *project_testcase_api.ListCaseRequest) (*project_testcase_api.ListCaseResponse, error) {
