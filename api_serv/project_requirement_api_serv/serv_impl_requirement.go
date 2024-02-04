@@ -927,7 +927,7 @@ func (apiImpl *ProjectRequirementApiImpl) calcUserPerm(sessionItem *dao.SessionD
 	}
 	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == reqItem.CreateUserId {
 		return &project_requirement_api.UserRequirementPerm{
-			CanUpdate: true,
+			CanUpdate: reqItem.Closed == false,
 			CanRemove: true,
 			CanOpen:   reqItem.Closed,
 			CanClose:  !reqItem.Closed,
