@@ -115,6 +115,16 @@ func (db *_CaseInfoDao) ListById(ctx context.Context, projectId string, caseIdLi
 	return retList, err
 }
 
+func (db *_CaseInfoDao) ListByProject(ctx context.Context, projectId string) ([]*CaseInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSort(bson.M{"createTime": 1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CaseInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_CaseInfoDao) genQueryByListParam(projectId string, listParam *project_testcase_api.ListCaseFlatParam) bson.M {
 	query := bson.M{"projectId": projectId}
 	if listParam.FilterByTitle {

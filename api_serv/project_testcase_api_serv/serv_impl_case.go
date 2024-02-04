@@ -477,6 +477,54 @@ func (apiImpl *ProjectTestCaseApiImpl) ListCaseFlat(ctx context.Context, req *pr
 	}, nil
 }
 
+func (apiImpl *ProjectTestCaseApiImpl) ListAllCase(ctx context.Context, req *project_testcase_api.ListAllCaseRequest) (*project_testcase_api.ListAllCaseResponse, error) {
+	emptyList := []*project_testcase_api.SimpleCaseInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.ListAllCaseResponse{
+			Code:     project_testcase_api.ListAllCaseResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			CaseList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.ListAllCaseResponse{
+			Code:     project_testcase_api.ListAllCaseResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			CaseList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.ListAllCaseResponse{
+			Code:     project_testcase_api.ListAllCaseResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			CaseList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	caseItemList, err := testcase_dao.CaseInfoDao.ListByProject(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+
+	caseList := []*project_testcase_api.SimpleCaseInfo{}
+	for _, caseItem := range caseItemList {
+		caseList = append(caseList, &project_testcase_api.SimpleCaseInfo{
+			CaseId:         caseItem.CaseId,
+			Title:          caseItem.Title,
+			ParentFolderId: caseItem.ParentFolderId,
+		})
+	}
+
+	return &project_testcase_api.ListAllCaseResponse{
+		Code:     project_testcase_api.ListAllCaseResponse_CODE_OK,
+		CaseList: caseList,
+	}, nil
+}
+
 func (apiImpl *ProjectTestCaseApiImpl) GetCase(ctx context.Context, req *project_testcase_api.GetCaseRequest) (*project_testcase_api.GetCaseResponse, error) {
 	emptyInfo := &project_testcase_api.CaseDetailInfo{
 		CaseInfo: &project_testcase_api.CaseInfo{

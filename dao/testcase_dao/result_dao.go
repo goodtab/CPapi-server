@@ -102,11 +102,11 @@ func (db *_ResultDao) Remove(ctx context.Context, projectId, testResultId string
 
 func (db *_ResultDao) UpdateTestOk(ctx context.Context, projectId, testResultId string, testOk bool, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": testResultId},
-		bson.M{
+		bson.M{"$set": bson.M{
 			"testOk":       testOk,
 			"updateUserId": updateUserId,
 			"updateTime":   updateTime,
-		})
+		}})
 	return err
 }
 
