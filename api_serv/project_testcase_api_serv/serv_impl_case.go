@@ -788,6 +788,10 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
+		err = dao.MsgDataDao.Remove(sessCtx, req.CaseId)
+		if err != nil {
+			return nil, err
+		}
 		if caseItem.ParentFolderId != "" {
 			count, err := testcase_dao.CaseInfoDao.CountSubCase(sessCtx, caseItem.ParentFolderId, req.ProjectId)
 			if err != nil {

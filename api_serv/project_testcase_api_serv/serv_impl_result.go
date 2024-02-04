@@ -309,6 +309,10 @@ func (apiImpl *ProjectTestCaseApiImpl) ListTestResult(ctx context.Context, req *
 			result.SpritTitle = entryItem.EntryTitle
 		}
 		result.CaseTitle = caseItem.Title
+		contentItem, ok := contentItemMap[resultItem.TestResultId]
+		if ok {
+			result.Content = contentItem.Content
+		}
 		resultList = append(resultList, result)
 	}
 
@@ -370,6 +374,10 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveTestResult(ctx context.Context, req
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = testcase_dao.ResultDao.Remove(sessCtx, req.ProjectId, req.TestResultId)
+		if err != nil {
+			return nil, err
+		}
+		err = dao.MsgDataDao.Remove(sessCtx, req.TestResultId)
 		if err != nil {
 			return nil, err
 		}
