@@ -42,6 +42,9 @@ func DispatchEvent(event *events_api.Event) error {
 		if eventCfg.HarborEvCfg == nil {
 			eventCfg.HarborEvCfg = &events_subscribe_api.HarborEvCfg{}
 		}
+		if eventCfg.TestcaseEvCfg == nil {
+			eventCfg.TestcaseEvCfg = &events_subscribe_api.TestcaseEvCfg{}
+		}
 		cfgItemList = append(cfgItemList, &CfgItem{
 			subItem:  subItem,
 			eventCfg: eventCfg,
@@ -137,6 +140,14 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processHarborEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
+	ok, err = processTestCaseEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}

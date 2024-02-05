@@ -18,5 +18,8 @@ func convertTargetType(targetType project_watch_api.WATCH_TARGET_TYPE) project_c
 	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG {
 		return project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG
 	}
+	if targetType == project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE {
+		return project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TEST_CASE
+	}
 	return project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY
 }

@@ -50,6 +50,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_requirement_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_sprit_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
@@ -89,6 +90,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
@@ -161,6 +163,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_watch_api.RegisterProjectWatchApiServer(grpcServer, &project_watch_api_serv.ProjectWatchApiImpl{})
 	project_comment_api.RegisterProjectCommentApiServer(grpcServer, &project_comment_api_serv.ProjectCommentApiImpl{})
 	project_board_api.RegisterProjectBoardApiServer(grpcServer, &project_board_api_serv.ProjectBoardApiImpl{})
+	project_testcase_api.RegisterProjectTestCaseApiServer(grpcServer, &project_testcase_api_serv.ProjectTestCaseApiImpl{})
 	group_api.RegisterGroupApiServer(grpcServer, &group_api_serv.GroupApiImpl{})
 	group_member_api.RegisterGroupMemberApiServer(grpcServer, &group_member_api_serv.GroupMemberApiImpl{})
 	group_post_api.RegisterGroupPostApiServer(grpcServer, &group_post_api_serv.GroupPostApiImpl{})

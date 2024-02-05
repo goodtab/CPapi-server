@@ -230,6 +230,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
 				HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
 				HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
+				HideTestPlanPanel: extraInfo.ExtraSpritInfo.HideTestPlanPanel,
 			}
 		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES {
 			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraPagesInfo)
@@ -1051,6 +1052,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 				HideBurndownPanel: extraInfo.ExtraSpritInfo.HideBurndownPanel,
 				HideStatPanel:     extraInfo.ExtraSpritInfo.HideStatPanel,
 				HideSummaryPanel:  extraInfo.ExtraSpritInfo.HideSummaryPanel,
+				HideTestPlanPanel: extraInfo.ExtraSpritInfo.HideTestPlanPanel,
 			}, sessionItem.UserId, nowTime)
 			if err != nil {
 				return nil, err

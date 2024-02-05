@@ -6,6 +6,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 )
@@ -24,6 +25,9 @@ func (apiImpl *ProjectCommentApiImpl) checkTarget(ctx context.Context, projectId
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TASK || targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return issue_dao.IssueDao.Exist(ctx, projectId, targetId)
 	}
+	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TEST_CASE {
+		return testcase_dao.CaseInfoDao.Exist(ctx, targetId, projectId)
+	}
 	return false, nil
 }
 
@@ -39,6 +43,9 @@ func (apiImpl *ProjectCommentApiImpl) convertWatchTargetType(targetType project_
 	}
 	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG {
 		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_BUG
+	}
+	if targetType == project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TEST_CASE {
+		return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE
 	}
 	//never here
 	return project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY
