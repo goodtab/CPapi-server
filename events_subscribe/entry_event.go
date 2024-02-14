@@ -25,72 +25,80 @@ func processEntryEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 	var err error
 	var msg string
 
-	createEvent := &events_entry.CreateEvent{}
-	if event.EventData.MessageIs(createEvent) {
-		err = event.EventData.UnmarshalTo(createEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 创建 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(createEvent.EntryType), createEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Create {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		createEvent := &events_entry.CreateEvent{}
+		if event.EventData.MessageIs(createEvent) {
+			err = event.EventData.UnmarshalTo(createEvent)
+			if err != nil {
+				return false, err
 			}
+
+			msg = fmt.Sprintf("%s 在项目 %s 创建 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEntryTypeStr(createEvent.EntryType), createEvent.EntryTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.EntryEvCfg.Create {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	openEvent := &events_entry.OpenEvent{}
-	if event.EventData.MessageIs(openEvent) {
-		err = event.EventData.UnmarshalTo(openEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 打开 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(openEvent.EntryType), openEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Open {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		openEvent := &events_entry.OpenEvent{}
+		if event.EventData.MessageIs(openEvent) {
+			err = event.EventData.UnmarshalTo(openEvent)
+			if err != nil {
+				return false, err
 			}
+
+			msg = fmt.Sprintf("%s 在项目 %s 打开 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEntryTypeStr(openEvent.EntryType), openEvent.EntryTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.EntryEvCfg.Open {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	closeEvent := &events_entry.CloseEvent{}
-	if event.EventData.MessageIs(closeEvent) {
-		err = event.EventData.UnmarshalTo(closeEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 关闭 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(closeEvent.EntryType), closeEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Close {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		closeEvent := &events_entry.CloseEvent{}
+		if event.EventData.MessageIs(closeEvent) {
+			err = event.EventData.UnmarshalTo(closeEvent)
+			if err != nil {
+				return false, err
 			}
+
+			msg = fmt.Sprintf("%s 在项目 %s 关闭 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEntryTypeStr(closeEvent.EntryType), closeEvent.EntryTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.EntryEvCfg.Close {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 
-	removeEvent := &events_entry.RemoveEvent{}
-	if event.EventData.MessageIs(removeEvent) {
-		err = event.EventData.UnmarshalTo(removeEvent)
-		if err != nil {
-			return false, err
-		}
-
-		msg = fmt.Sprintf("%s 在项目 %s 删除 %s %s。", event.UserDisplayName, event.ProjectName,
-			getEntryTypeStr(removeEvent.EntryType), removeEvent.EntryTitle)
-		for _, cfgItem := range cfgItemList {
-			if cfgItem.eventCfg.EntryEvCfg.Remove {
-				sendChatMsg(msg, cfgItem.subItem)
+	{
+		removeEvent := &events_entry.RemoveEvent{}
+		if event.EventData.MessageIs(removeEvent) {
+			err = event.EventData.UnmarshalTo(removeEvent)
+			if err != nil {
+				return false, err
 			}
+
+			msg = fmt.Sprintf("%s 在项目 %s 删除 %s %s。", event.UserDisplayName, event.ProjectName,
+				getEntryTypeStr(removeEvent.EntryType), removeEvent.EntryTitle)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.EntryEvCfg.Remove {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
 		}
-		return true, nil
 	}
 	return false, nil
 }

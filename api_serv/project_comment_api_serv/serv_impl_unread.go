@@ -9,6 +9,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_comment"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
@@ -108,6 +109,7 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 	entryIdList := []string{}
 	reqIdList := []string{}
 	issueIdList := []string{}
+	caseIdList := []string{}
 
 	for _, unReadItem := range unReadItemList {
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY) {
@@ -121,6 +123,9 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_BUG) {
 			issueIdList = append(issueIdList, unReadItem.TargetId)
+		}
+		if unReadItem.TargetType == uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_TEST_CASE) {
+			caseIdList = append(caseIdList, unReadItem.TargetId)
 		}
 	}
 
@@ -150,6 +155,15 @@ func (apiImpl *ProjectCommentApiImpl) calcTitleMap(ctx context.Context, projectI
 		}
 		for _, item := range itemList {
 			retMap[item.IssueId] = item.BasicInfo.Title
+		}
+	}
+	if len(caseIdList) != 0 {
+		itemList, err := testcase_dao.CaseInfoDao.ListById(ctx, projectId, caseIdList)
+		if err != nil {
+			return nil, err
+		}
+		for _, item := range itemList {
+			retMap[item.CaseId] = item.Title
 		}
 	}
 	return retMap, nil

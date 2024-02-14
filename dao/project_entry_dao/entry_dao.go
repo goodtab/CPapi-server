@@ -26,6 +26,7 @@ type ExtraSpritInfoDbItem struct {
 	HideBurndownPanel bool    `bson:"hideBurndownPanel"`
 	HideStatPanel     bool    `bson:"hideStatPanel"`
 	HideSummaryPanel  bool    `bson:"hideSummaryPanel"`
+	HideTestPlanPanel bool    `bson:"hideTestPlanPanel"`
 }
 
 type ExtraPagesInfoDbItem struct {
@@ -98,6 +99,7 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 				HideBurndownPanel: item.ExtraSpritInfo.HideBurndownPanel,
 				HideStatPanel:     item.ExtraSpritInfo.HideStatPanel,
 				HideSummaryPanel:  item.ExtraSpritInfo.HideSummaryPanel,
+				HideTestPlanPanel: item.ExtraSpritInfo.HideTestPlanPanel,
 			},
 		}
 	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
