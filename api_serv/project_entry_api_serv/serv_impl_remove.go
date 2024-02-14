@@ -83,8 +83,9 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *p
 	}
 	//发送通知
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
-		ProjectId: req.ProjectId,
-		EntryId:   req.EntryId,
+		ProjectId:    req.ProjectId,
+		EntryId:      req.EntryId,
+		CreateUserId: sessionItem.UserId,
 	})
 	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
 }

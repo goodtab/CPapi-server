@@ -124,8 +124,9 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateCase(ctx context.Context, req *proj
 	apiImpl.addCreateCaseEvent(sessionItem, req, projectItem, caseId, timeNow)
 	//发送通知
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.NewCaseNotice{
-		ProjectId: req.ProjectId,
-		CaseId:    caseId,
+		ProjectId:    req.ProjectId,
+		CaseId:       caseId,
+		CreateUserId: sessionItem.UserId,
 	})
 	return ret.(*project_testcase_api.CreateCaseResponse), nil
 }

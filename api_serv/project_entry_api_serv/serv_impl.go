@@ -282,8 +282,9 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 	apiImpl.addCreateEvent(sessionItem, req, projectItem, nowTime)
 	//发送通知
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
-		ProjectId: req.ProjectId,
-		EntryId:   req.EntryId,
+		ProjectId:    req.ProjectId,
+		EntryId:      req.EntryId,
+		CreateUserId: sessionItem.UserId,
 	})
 	return ret.(*project_entry_api.CreateResponse), nil
 }
@@ -805,7 +806,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTitle(ctx context.Context, req *projec
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.EntryId,
 	})
@@ -894,7 +895,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.EntryId,
 	})
@@ -960,7 +961,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkSys(ctx context.Context, req *proj
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.EntryId,
 	})
@@ -1117,7 +1118,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.EntryId,
 	})

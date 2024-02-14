@@ -186,8 +186,9 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 	apiImpl.addCreateEvent(sessionItem, req, projectItem, issueId, timeNow)
 	//发送通知
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.NewIssueNotice{
-		ProjectId: req.ProjectId,
-		IssueId:   issueId,
+		ProjectId:    req.ProjectId,
+		IssueId:      issueId,
+		CreateUserId: sessionItem.UserId,
 	})
 
 	return ret.(*project_issue_api.CreateResponse), nil

@@ -102,8 +102,9 @@ func (apiImpl *ProjectEntryApiImpl) CreateFolder(ctx context.Context, req *proje
 	}
 	//发送通知
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewFolderNotice{
-		ProjectId: req.ProjectId,
-		FolderId:  folderId,
+		ProjectId:    req.ProjectId,
+		FolderId:     folderId,
+		CreateUserId: sessionItem.UserId,
 	})
 	return ret.(*project_entry_api.CreateFolderResponse), nil
 }

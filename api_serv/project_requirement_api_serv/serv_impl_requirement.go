@@ -122,6 +122,7 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.NewRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: requireId,
+		CreateUserId:  sessionItem.UserId,
 	})
 	return ret.(*project_requirement_api.CreateRequirementResponse), nil
 }
