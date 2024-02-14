@@ -4,12 +4,14 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -120,6 +122,11 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateCase(ctx context.Context, req *proj
 	}
 	//记录事件
 	apiImpl.addCreateCaseEvent(sessionItem, req, projectItem, caseId, timeNow)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.NewCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    caseId,
+	})
 	return ret.(*project_testcase_api.CreateCaseResponse), nil
 }
 
@@ -196,6 +203,11 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCase(ctx context.Context, req *proj
 	}
 	//记录事件
 	apiImpl.addUpdateCaseEvent(sessionItem, req, projectItem, caseItem.Title, timeNow)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.UpdateCaseResponse), nil
 }
 
@@ -262,6 +274,11 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCaseContent(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.UpdateCaseContentResponse), nil
 }
 
@@ -730,6 +747,11 @@ func (apiImpl *ProjectTestCaseApiImpl) SetCaseParent(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.SetCaseParentResponse), nil
 }
 
@@ -826,6 +848,11 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 	}
 	//记录事件
 	apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.RemoveCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.RemoveCaseResponse), nil
 }
 
@@ -897,5 +924,10 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCasePerm(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.UpdateCasePermResponse), nil
 }

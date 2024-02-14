@@ -4,10 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -104,6 +106,11 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateFolder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.NewFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  folderId,
+	})
 	return ret.(*project_testcase_api.CreateFolderResponse), nil
 }
 
@@ -173,6 +180,11 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateFolder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_testcase_api.UpdateFolderResponse), nil
 }
 
@@ -308,6 +320,11 @@ func (apiImpl *ProjectTestCaseApiImpl) SetFolderParent(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_testcase_api.SetFolderParentResponse), nil
 }
 
@@ -544,6 +561,11 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveFolder(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.RemoveFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_testcase_api.RemoveFolderResponse), nil
 }
 
@@ -616,6 +638,11 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateFolderPerm(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_testcase_api.UpdateFolderPermResponse), nil
 }
 

@@ -94,6 +94,11 @@ func (apiImpl *ProjectIssueApiImpl) CreateSubIssue(ctx context.Context, req *pro
 	}
 	//记录事件
 	apiImpl.addCreateSubIssueEvent(sessionItem, req, projectItem, issueItem)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateSubIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.CreateSubIssueResponse), nil
 }
 
@@ -176,6 +181,11 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssue(ctx context.Context, req *pro
 	}
 	//记录事件
 	apiImpl.addUpdateSubIssueEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateSubIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: projectItem.ProjectId,
 		IssueId:   issueItem.IssueId,
@@ -261,9 +271,10 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssueState(ctx context.Context, req
 	}
 	//记录事件
 	apiImpl.addUpdateSubIssueStateEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
-	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
-		ProjectId: projectItem.ProjectId,
-		IssueId:   issueItem.IssueId,
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateSubIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.UpdateSubIssueStateResponse), nil
 }
@@ -415,5 +426,10 @@ func (apiImpl *ProjectIssueApiImpl) RemoveSubIssue(ctx context.Context, req *pro
 	}
 	//记录事件
 	apiImpl.addRemoveSubIssueEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateSubIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.RemoveSubIssueResponse), nil
 }

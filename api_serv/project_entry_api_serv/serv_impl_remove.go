@@ -10,6 +10,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -80,6 +81,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkRemove(ctx context.Context, req *p
 	} else {
 		apiImpl.addOpenEvent(sessionItem, req, projectItem, entryItem, nowTime)
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdateMarkRemoveResponse), nil
 }
 
@@ -171,6 +177,11 @@ func (apiImpl *ProjectEntryApiImpl) RemovePages(ctx context.Context, req *projec
 	}
 	//记录事件
 	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.RemovePagesResponse), nil
 }
 
@@ -262,5 +273,10 @@ func (apiImpl *ProjectEntryApiImpl) RemoveFile(ctx context.Context, req *project
 	}
 	//记录事件
 	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.RemoveFileResponse), nil
 }

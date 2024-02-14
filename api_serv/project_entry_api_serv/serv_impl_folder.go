@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -99,6 +100,11 @@ func (apiImpl *ProjectEntryApiImpl) CreateFolder(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  folderId,
+	})
 	return ret.(*project_entry_api.CreateFolderResponse), nil
 }
 
@@ -160,6 +166,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateFolderTitle(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_entry_api.UpdateFolderTitleResponse), nil
 }
 
@@ -263,6 +274,11 @@ func (apiImpl *ProjectEntryApiImpl) setEntryParentFolder(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.FolderOrEntryId,
+	})
 	return ret.(*project_entry_api.SetParentFolderResponse), nil
 }
 
@@ -359,6 +375,11 @@ func (apiImpl *ProjectEntryApiImpl) setFolderParentFolder(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderOrEntryId,
+	})
 	return ret.(*project_entry_api.SetParentFolderResponse), nil
 }
 
@@ -443,6 +464,11 @@ func (apiImpl *ProjectEntryApiImpl) RemoveFolder(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveFolderNotice{
+		ProjectId: req.ProjectId,
+		FolderId:  req.FolderId,
+	})
 	return ret.(*project_entry_api.RemoveFolderResponse), nil
 }
 

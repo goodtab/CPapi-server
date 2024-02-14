@@ -4,10 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_requirement"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -111,6 +113,11 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 	}
 	//记录事件
 	apiImpl.addLinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.LinkIssueResponse), nil
 }
 
@@ -202,6 +209,11 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 	}
 	//记录事件
 	apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
+	//发送通知
+	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.UnlinkIssueResponse), nil
 }
 
