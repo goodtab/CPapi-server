@@ -101,7 +101,7 @@ func (apiImpl *ProjectEntryApiImpl) CreateFolder(ctx context.Context, req *proje
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.NewFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.NewFolderNotice{
 		ProjectId:    req.ProjectId,
 		FolderId:     folderId,
 		CreateUserId: sessionItem.UserId,
@@ -168,7 +168,7 @@ func (apiImpl *ProjectEntryApiImpl) UpdateFolderTitle(ctx context.Context, req *
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})
@@ -276,7 +276,7 @@ func (apiImpl *ProjectEntryApiImpl) setEntryParentFolder(ctx context.Context, re
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateEntryNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.FolderOrEntryId,
 	})
@@ -377,7 +377,7 @@ func (apiImpl *ProjectEntryApiImpl) setFolderParentFolder(ctx context.Context, r
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.UpdateFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderOrEntryId,
 	})
@@ -466,7 +466,7 @@ func (apiImpl *ProjectEntryApiImpl) RemoveFolder(ctx context.Context, req *proje
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})

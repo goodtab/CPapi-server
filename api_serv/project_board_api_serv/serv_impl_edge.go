@@ -100,7 +100,7 @@ func (apiImpl *ProjectBoardApiImpl) CreateEdge(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.CreateEdgeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.CreateEdgeNotice{
 		ProjectId:    req.ProjectId,
 		BoardId:      req.BoardId,
 		FromNodeId:   req.Edge.EdgeKey.FromNodeId,
@@ -178,7 +178,7 @@ func (apiImpl *ProjectBoardApiImpl) RemoveEdge(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.RemoveEdgeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.RemoveEdgeNotice{
 		ProjectId:    req.ProjectId,
 		BoardId:      req.BoardId,
 		FromNodeId:   req.EdgeKey.FromNodeId,
@@ -258,7 +258,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateEdge(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateEdgeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateEdgeNotice{
 		ProjectId:    req.ProjectId,
 		BoardId:      req.BoardId,
 		FromNodeId:   req.Edge.EdgeKey.FromNodeId,

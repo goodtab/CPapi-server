@@ -89,7 +89,7 @@ func (apiImpl *ProjectSpritApiImpl) SetSummaryState(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateSpritNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateSpritNotice{
 		ProjectId: req.ProjectId,
 		SpritId:   req.SpritId,
 	})

@@ -294,7 +294,7 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveEntryNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.AnnoProjectId,
 	})

@@ -376,7 +376,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 	//记录事件
 	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveEntryNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.DocId,
 	})

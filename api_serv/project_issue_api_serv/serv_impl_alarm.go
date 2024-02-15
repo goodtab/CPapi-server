@@ -20,9 +20,11 @@ func (apiImpl *ProjectIssueApiImpl) adjustDelayCheckTask(projectId, issueId stri
 		return nil //配置不存在
 	}
 
-	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
-		ProjectId: projectId,
-	})
+	defer func() {
+		go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+			ProjectId: projectId,
+		})
+	}()
 
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -75,9 +77,11 @@ func (apiImpl *ProjectIssueApiImpl) checkReOpen(projectId, issueId string, issue
 		return nil //配置不存在
 	}
 
-	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
-		ProjectId: projectId,
-	})
+	defer func() {
+		go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+			ProjectId: projectId,
+		})
+	}()
 
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -157,9 +161,11 @@ func (apiImpl *ProjectIssueApiImpl) checkDependMe(projectId, issueId string, iss
 		return nil //配置不存在
 	}
 
-	defer api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
-		ProjectId: projectId,
-	})
+	defer func() {
+		go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateAlarmStatNotice{
+			ProjectId: projectId,
+		})
+	}()
 
 	nowTime := time.Now().UnixNano() / 1e6
 

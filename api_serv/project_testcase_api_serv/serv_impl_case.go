@@ -121,9 +121,9 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateCase(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateCaseEvent(sessionItem, req, projectItem, caseId, timeNow)
+	go apiImpl.addCreateCaseEvent(sessionItem, req, projectItem, caseId, timeNow)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.NewCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.NewCaseNotice{
 		ProjectId:    req.ProjectId,
 		CaseId:       caseId,
 		CreateUserId: sessionItem.UserId,
@@ -203,9 +203,9 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCase(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateCaseEvent(sessionItem, req, projectItem, caseItem.Title, timeNow)
+	go apiImpl.addUpdateCaseEvent(sessionItem, req, projectItem, caseItem.Title, timeNow)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})
@@ -276,7 +276,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCaseContent(ctx context.Context, re
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})
@@ -749,7 +749,7 @@ func (apiImpl *ProjectTestCaseApiImpl) SetCaseParent(ctx context.Context, req *p
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})
@@ -848,9 +848,9 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.RemoveCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.RemoveCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})
@@ -926,7 +926,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateCasePerm(ctx context.Context, req *
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})

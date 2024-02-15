@@ -132,7 +132,7 @@ func (apiImpl *ProjectTestCaseApiImpl) AddTestResult(ctx context.Context, req *p
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 	})
@@ -208,7 +208,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateTestResult(ctx context.Context, req
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    resultItem.CaseId,
 	})
@@ -420,7 +420,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveTestResult(ctx context.Context, req
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateCaseNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    resultItem.CaseId,
 	})

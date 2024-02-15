@@ -120,9 +120,9 @@ func (apiImpl *ProjectTestCaseApiImpl) LinkSprit(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addLinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.LinkSpritNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.LinkSpritNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 		SpritId:   req.SpritId,
@@ -229,9 +229,9 @@ func (apiImpl *ProjectTestCaseApiImpl) UnlinkSprit(ctx context.Context, req *pro
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUnlinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addUnlinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UnlinkSpritNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UnlinkSpritNotice{
 		ProjectId: req.ProjectId,
 		CaseId:    req.CaseId,
 		SpritId:   req.SpritId,

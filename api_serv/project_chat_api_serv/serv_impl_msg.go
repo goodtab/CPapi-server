@@ -117,7 +117,7 @@ func (apiImpl *ProjectChatApiImpl) SendMsg(ctx context.Context, req *project_cha
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err == nil {
 		for _, memberItem := range memberItemList {
-			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.NewMsgNotice{
+			go api_common.SendNoticeToUser(context.Background(), memberItem.UserId, &notices_chat.NewMsgNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 				ChatMsgId:   msgId,
@@ -224,7 +224,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateMsgContent(ctx context.Context, req *pr
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err == nil {
 		for _, memberItem := range memberItemList {
-			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateMsgNotice{
+			go api_common.SendNoticeToUser(context.Background(), memberItem.UserId, &notices_chat.UpdateMsgNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 				ChatMsgId:   req.ChatMsgId,

@@ -136,10 +136,10 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagInfoList, ideaId, nowTime)
+	go apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagInfoList, ideaId, nowTime)
 	if len(newKeywordList) != 0 {
 		//发送keyword变化的通知
-		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
 			ProjectId:         req.ProjectId,
 			AddKeywordList:    newKeywordList,
 			RemoveKeywordList: []string{},
@@ -213,7 +213,7 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaContent(ctx context.Context, req *p
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpateIdeaContentEvent(sessionItem, req, projectItem, ideaItem, nowTime)
+	go apiImpl.addUpateIdeaContentEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaContentResponse), nil
 }
 
@@ -306,7 +306,7 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagInfoList, newTagInfoList, ideaItem, nowTime)
+	go apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagInfoList, newTagInfoList, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaTagResponse), nil
 
 }
@@ -414,10 +414,10 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateIdeaKeywordEvent(sessionItem, req, projectItem, ideaItem, nowTime)
+	go apiImpl.addUpdateIdeaKeywordEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	if len(newKeywordList) != 0 || len(removeKeywordList) != 0 {
 		//发送keyword变化的通知
-		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
 			ProjectId:         req.ProjectId,
 			AddKeywordList:    newKeywordList,
 			RemoveKeywordList: removeKeywordList,
@@ -731,7 +731,7 @@ func (apiImpl *ProjectIdeaApiImpl) LockIdea(ctx context.Context, req *project_id
 		return nil, err
 	}
 	//记录行为
-	apiImpl.addLockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
+	go apiImpl.addLockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.LockIdeaResponse), nil
 }
 
@@ -806,7 +806,7 @@ func (apiImpl *ProjectIdeaApiImpl) UnlockIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录行为
-	apiImpl.addUnlockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
+	go apiImpl.addUnlockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.UnlockIdeaResponse), nil
 }
 
@@ -904,10 +904,10 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, time.Now().UnixNano()/1e6)
 	if len(removeKeywordList) != 0 {
 		//发送keyword变化通知
-		api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_idea.KeywordChangeNotice{
+		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
 			ProjectId:         req.ProjectId,
 			AddKeywordList:    []string{},
 			RemoveKeywordList: removeKeywordList,

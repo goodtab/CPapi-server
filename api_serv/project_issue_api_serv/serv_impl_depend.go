@@ -105,9 +105,9 @@ func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addAddDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.addAddDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueDepNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueDepNotice{
 		ProjectId:  req.ProjectId,
 		IssueId:    req.IssueId,
 		DepIssueId: req.DependIssueId,
@@ -199,9 +199,9 @@ func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *p
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.addRemoveDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueDepNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueDepNotice{
 		ProjectId:  req.ProjectId,
 		IssueId:    req.IssueId,
 		DepIssueId: req.DependIssueId,

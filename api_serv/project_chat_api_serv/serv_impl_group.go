@@ -104,7 +104,7 @@ func (apiImpl *ProjectChatApiImpl) CreateGroup(ctx context.Context, req *project
 	}
 	//发送通知
 	for memberUserId := range memberUserIdMap {
-		api_common.SendNoticeToUser(ctx, memberUserId, &notices_chat.UpdateGroupMemberNotice{
+		go api_common.SendNoticeToUser(context.Background(), memberUserId, &notices_chat.UpdateGroupMemberNotice{
 			ProjectId:   req.ProjectId,
 			ChatGroupId: chatGroupId,
 		})
@@ -174,7 +174,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroup(ctx context.Context, req *project
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err == nil {
 		for _, memberItem := range memberItemList {
-			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupNotice{
+			go api_common.SendNoticeToUser(context.Background(), memberItem.UserId, &notices_chat.UpdateGroupNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 			})
@@ -241,7 +241,7 @@ func (apiImpl *ProjectChatApiImpl) RemoveGroup(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_chat.LeaveGroupNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_chat.LeaveGroupNotice{
 		ProjectId:   req.ProjectId,
 		ChatGroupId: req.ChatGroupId,
 	})

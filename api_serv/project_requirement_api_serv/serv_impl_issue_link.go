@@ -112,9 +112,9 @@ func (apiImpl *ProjectRequirementApiImpl) LinkIssue(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
+	go apiImpl.addLinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.LinkIssueNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.LinkIssueNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 		IssueId:       req.IssueId,
@@ -210,9 +210,9 @@ func (apiImpl *ProjectRequirementApiImpl) UnlinkIssue(ctx context.Context, req *
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
+	go apiImpl.addUnlinkIssueEvent(sessionItem, projectItem, reqItem, issueItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UnlinkIssueNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UnlinkIssueNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 		IssueId:       req.IssueId,

@@ -145,7 +145,7 @@ func (apiImpl *DataAnnoTaskApiImpl) AddMember(ctx context.Context, req *data_ann
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addAddAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
+	go apiImpl.addAddAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
 	return ret.(*data_anno_task_api.AddMemberResponse), nil
 }
 
@@ -421,6 +421,6 @@ func (apiImpl *DataAnnoTaskApiImpl) RemoveMember(ctx context.Context, req *data_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
+	go apiImpl.addRemoveAnnoMemberEvent(sessionItem, projectItem, annoProjectItem, userItem)
 	return ret.(*data_anno_task_api.RemoveMemberResponse), nil
 }

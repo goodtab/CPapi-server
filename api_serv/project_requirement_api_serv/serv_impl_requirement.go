@@ -117,9 +117,9 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, requireId, nowTime)
+	go apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, requireId, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.NewRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.NewRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: requireId,
 		CreateUserId:  sessionItem.UserId,
@@ -595,9 +595,9 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, reqItem, nowTime)
+	go apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, reqItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
@@ -702,9 +702,9 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateTagEvent(sessionItem, projectItem, reqItem, nowTime, oldTagList, newTagList)
+	go apiImpl.addUpdateTagEvent(sessionItem, projectItem, reqItem, nowTime, oldTagList, newTagList)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
@@ -798,9 +798,9 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录时事件
-	apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.RemoveRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.RemoveRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
@@ -870,9 +870,9 @@ func (apiImpl *ProjectRequirementApiImpl) CloseRequirement(ctx context.Context, 
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCloseRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addCloseRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
@@ -942,9 +942,9 @@ func (apiImpl *ProjectRequirementApiImpl) OpenRequirement(ctx context.Context, r
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})

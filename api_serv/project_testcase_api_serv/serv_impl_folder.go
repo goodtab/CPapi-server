@@ -107,7 +107,7 @@ func (apiImpl *ProjectTestCaseApiImpl) CreateFolder(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.NewFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.NewFolderNotice{
 		ProjectId:    req.ProjectId,
 		FolderId:     folderId,
 		CreateUserId: sessionItem.UserId,
@@ -182,7 +182,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateFolder(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})
@@ -322,7 +322,7 @@ func (apiImpl *ProjectTestCaseApiImpl) SetFolderParent(ctx context.Context, req 
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})
@@ -563,7 +563,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveFolder(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.RemoveFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.RemoveFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})
@@ -640,7 +640,7 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateFolderPerm(ctx context.Context, req
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_testcase.UpdateFolderNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateFolderNotice{
 		ProjectId: req.ProjectId,
 		FolderId:  req.FolderId,
 	})

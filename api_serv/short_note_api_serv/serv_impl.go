@@ -103,7 +103,7 @@ func (apiImpl *ShortNoteApiImpl) Add(ctx context.Context, req *short_note_api.Ad
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateShortNoteNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateShortNoteNotice{
 		ProjectId:    req.ProjectId,
 		MemberUserId: sessionItem.UserId,
 	})
@@ -163,7 +163,7 @@ func (apiImpl *ShortNoteApiImpl) Remove(ctx context.Context, req *short_note_api
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateShortNoteNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateShortNoteNotice{
 		ProjectId:    req.ProjectId,
 		MemberUserId: sessionItem.UserId,
 	})

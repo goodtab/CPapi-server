@@ -147,7 +147,7 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_entry.RemoveEntryNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
 		ProjectId: req.ProjectId,
 		EntryId:   req.ApiCollId,
 	})

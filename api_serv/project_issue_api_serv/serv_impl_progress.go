@@ -73,8 +73,8 @@ func (apiImpl *ProjectIssueApiImpl) SetStartTime(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addSetStartTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addSetStartTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -140,8 +140,8 @@ func (apiImpl *ProjectIssueApiImpl) SetEndTime(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addSetEndTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addSetEndTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -208,8 +208,8 @@ func (apiImpl *ProjectIssueApiImpl) SetEstimateMinutes(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addSetEstimateMinutesEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addSetEstimateMinutesEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -271,8 +271,8 @@ func (apiImpl *ProjectIssueApiImpl) SetRemainMinutes(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addSetRemainMinutesEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addSetRemainMinutesEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -338,8 +338,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelStartTime(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCancelStartTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addCancelStartTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -405,8 +405,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelEndTime(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCancelEndTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addCancelEndTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -472,8 +472,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelEstimateMinutes(ctx context.Context, r
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCancelEstimateMinutesEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addCancelEstimateMinutesEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -539,8 +539,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelRemainMinutes(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCancelRemainMinutesEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addCancelRemainMinutesEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -609,8 +609,8 @@ func (apiImpl *ProjectIssueApiImpl) SetDeadLineTime(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addSetDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addSetDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
@@ -680,8 +680,8 @@ func (apiImpl *ProjectIssueApiImpl) CancelDeadLineTime(ctx context.Context, req 
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCancelDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addCancelDeadLineTimeEvent(sessionItem, req, projectItem, issueItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})

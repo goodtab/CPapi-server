@@ -117,7 +117,7 @@ func (apiImpl *ProjectAlarmApiImpl) SetConfig(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addSetConfigEvent(sessionItem, projectItem, nowTime)
+	go apiImpl.addSetConfigEvent(sessionItem, projectItem, nowTime)
 	go func() {
 		err = apiImpl.adjustTasks(oldConfigItem, req.Config)
 		if err != nil {
@@ -234,7 +234,7 @@ func (apiImpl *ProjectAlarmApiImpl) adjustTasks(oldCfg *alarm_dao.ConfigDbItem, 
 		}
 	}
 	//发送警告变动通知
-	api_common.SendNoticeToProjectScope(context.Background(), oldCfg.ProjectId, &notices_project.UpdateAlarmStatNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), oldCfg.ProjectId, &notices_project.UpdateAlarmStatNotice{
 		ProjectId: oldCfg.ProjectId,
 	})
 	return nil
@@ -515,7 +515,7 @@ func (apiImpl *ProjectAlarmApiImpl) RemoveAlarm(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateAlarmStatNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateAlarmStatNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_alarm_api.RemoveAlarmResponse), nil

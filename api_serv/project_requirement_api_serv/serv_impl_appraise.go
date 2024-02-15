@@ -89,9 +89,9 @@ func (apiImpl *ProjectRequirementApiImpl) SetKanoInfo(ctx context.Context, req *
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addSetKanoInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addSetKanoInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
@@ -225,9 +225,9 @@ func (apiImpl *ProjectRequirementApiImpl) SetFourQInfo(ctx context.Context, req 
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addSetFourQInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addSetFourQInfoEvent(sessionItem, projectItem, reqItem, time.Now().UnixNano()/1e6)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
 		ProjectId:     req.ProjectId,
 		RequirementId: req.RequirementId,
 	})
