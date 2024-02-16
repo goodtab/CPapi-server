@@ -98,7 +98,7 @@ func (apiImpl *ProjectIdeaApiImpl) SetAppraise(ctx context.Context, req *project
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addSetAppraiseEvent(sessionItem, req, projectItem, ideaItem, nowTime)
+	go apiImpl.addSetAppraiseEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.SetAppraiseResponse), nil
 }
 
@@ -182,7 +182,7 @@ func (apiImpl *ProjectIdeaApiImpl) CancelAppraise(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCancelAppraiseEvent(sessionItem, projectItem, ideaItem, appraiseItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addCancelAppraiseEvent(sessionItem, projectItem, ideaItem, appraiseItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_idea_api.CancelAppraiseResponse), nil
 }
 

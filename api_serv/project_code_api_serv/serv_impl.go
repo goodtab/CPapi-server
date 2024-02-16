@@ -186,7 +186,7 @@ func (apiImpl *ProjectCodeApiImpl) AddComment(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addAddCommentEvent(sessionItem, req, projectItem, commentId, nowTime)
+	go apiImpl.addAddCommentEvent(sessionItem, req, projectItem, commentId, nowTime)
 	return ret.(*project_code_api.AddCommentResponse), nil
 }
 
@@ -254,7 +254,7 @@ func (apiImpl *ProjectCodeApiImpl) UpdateComment(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateCommentEvent(sessionItem, req, projectItem, commentItem, nowTime)
+	go apiImpl.addUpdateCommentEvent(sessionItem, req, projectItem, commentItem, nowTime)
 	return ret.(*project_code_api.UpdateCommentResponse), nil
 }
 
@@ -471,6 +471,6 @@ func (apiImpl *ProjectCodeApiImpl) RemoveComment(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveommentEvent(sessionItem, req, projectItem, commentItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addRemoveommentEvent(sessionItem, req, projectItem, commentItem, time.Now().UnixNano()/1e6)
 	return ret.(*project_code_api.RemoveCommentResponse), nil
 }

@@ -103,7 +103,7 @@ func (apiImpl *EventSubscribeApiImpl) Create(ctx context.Context, req *events_su
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateEventSubscribeEvent(sessionItem, req, projectItem, subscribeId, nowTime)
+	go apiImpl.addCreateEventSubscribeEvent(sessionItem, req, projectItem, subscribeId, nowTime)
 	return ret.(*events_subscribe_api.CreateResponse), nil
 }
 
@@ -178,7 +178,7 @@ func (apiImpl *EventSubscribeApiImpl) Update(ctx context.Context, req *events_su
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateEventSubscribeEvent(sessionItem, req, projectItem, subItem, nowTime)
+	go apiImpl.addUpdateEventSubscribeEvent(sessionItem, req, projectItem, subItem, nowTime)
 	return ret.(*events_subscribe_api.UpdateResponse), nil
 }
 
@@ -347,6 +347,6 @@ func (apiImpl *EventSubscribeApiImpl) Remove(ctx context.Context, req *events_su
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveEventSubscribeEvent(sessionItem, projectItem, subItem)
+	go apiImpl.addRemoveEventSubscribeEvent(sessionItem, projectItem, subItem)
 	return ret.(*events_subscribe_api.RemoveResponse), nil
 }

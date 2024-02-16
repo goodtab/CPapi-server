@@ -3,6 +3,7 @@ package api_collection_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
@@ -10,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -144,5 +146,10 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.ApiCollId,
+	})
 	return ret.(*api_collection_api.RemoveResponse), nil
 }

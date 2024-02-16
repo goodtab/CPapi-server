@@ -4,12 +4,14 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -118,7 +120,13 @@ func (apiImpl *ProjectTestCaseApiImpl) LinkSprit(ctx context.Context, req *proje
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addLinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.LinkSpritNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+		SpritId:   req.SpritId,
+	})
 	return ret.(*project_testcase_api.LinkSpritResponse), nil
 }
 
@@ -221,7 +229,13 @@ func (apiImpl *ProjectTestCaseApiImpl) UnlinkSprit(ctx context.Context, req *pro
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUnlinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addUnlinkSpritEvent(sessionItem, projectItem, caseItem, entryItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UnlinkSpritNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+		SpritId:   req.SpritId,
+	})
 	return ret.(*project_testcase_api.UnlinkSpritResponse), nil
 }
 

@@ -182,8 +182,10 @@ func (apiImpl *ProjectIssueApiImpl) Create(ctx context.Context, req *project_iss
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCreateEvent(sessionItem, req, projectItem, issueId, timeNow)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.NewIssueNotice{
+	//记录事件
+	go apiImpl.addCreateEvent(sessionItem, req, projectItem, issueId, timeNow)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.NewIssueNotice{
 		ProjectId:    req.ProjectId,
 		IssueId:      issueId,
 		CreateUserId: sessionItem.UserId,
@@ -265,8 +267,8 @@ func (apiImpl *ProjectIssueApiImpl) checkUpdateExtra(issueItem *issue_dao.IssueI
 }
 
 func (apiImpl *ProjectIssueApiImpl) afterUpdate(ctx context.Context, sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem, issueItem *issue_dao.IssueInfoDbItem, newTitle string) {
-	apiImpl.addUpdateEvent(sessionItem, projectItem, issueItem, newTitle)
-	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addUpdateEvent(sessionItem, projectItem, issueItem, newTitle)
+	go api_common.SendNoticeToProjectScope(context.Background(), projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: projectItem.ProjectId,
 		IssueId:   issueItem.IssueId,
 	})
@@ -485,8 +487,9 @@ func (apiImpl *ProjectIssueApiImpl) UpdateTagIdList(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateTagEvent(sessionItem, projectItem, issueItem, oldTagList, newTagList)
-	api_common.SendNoticeToProjectScope(ctx, projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
+	go apiImpl.addUpdateTagEvent(sessionItem, projectItem, issueItem, oldTagList, newTagList)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: projectItem.ProjectId,
 		IssueId:   issueItem.IssueId,
 	})
@@ -683,12 +686,12 @@ func (apiImpl *ProjectIssueApiImpl) AssignExecUser(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addAssignExecUserEvent(sessionItem, req, projectItem, issueItem, userItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.SetExecUserNotice{
-		ProjectId:     req.ProjectId,
-		IssueId:       req.IssueId,
-		ExecUserId:    req.ExecUserId,
-		OldExecUserId: issueItem.ExecUserId,
+	//记录事件
+	go apiImpl.addAssignExecUserEvent(sessionItem, req, projectItem, issueItem, userItem)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.AssignExecUserResponse), nil
 }
@@ -808,12 +811,12 @@ func (apiImpl *ProjectIssueApiImpl) AssignCheckUser(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	//记录事件
 	apiImpl.addAssignCheckUser(sessionItem, req, projectItem, issueItem, userItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.SetCheckUserNotice{
-		ProjectId:      req.ProjectId,
-		IssueId:        req.IssueId,
-		CheckUserId:    req.CheckUserId,
-		OldCheckUserId: issueItem.CheckUserId,
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.AssignCheckUserResponse), nil
 }
@@ -967,12 +970,12 @@ func (apiImpl *ProjectIssueApiImpl) ChangeState(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addChangeStateEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueStateNotice{
-		ProjectId:   req.ProjectId,
-		IssueId:     req.IssueId,
-		ExecUserId:  issueItem.ExecUserId,
-		CheckUserId: issueItem.CheckUserId,
+	//记录事件
+	go apiImpl.addChangeStateEvent(sessionItem, req, projectItem, issueItem)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
 	})
 	//检查是否触发reopen告警
 	if reOpen {
@@ -1057,12 +1060,12 @@ func (apiImpl *ProjectIssueApiImpl) UpdateProcessStage(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addUpdateProcessStageEvent(sessionItem, req, projectItem, issueItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueStateNotice{
-		ProjectId:   req.ProjectId,
-		IssueId:     req.IssueId,
-		ExecUserId:  issueItem.ExecUserId,
-		CheckUserId: issueItem.CheckUserId,
+	//记录事件
+	go apiImpl.addUpdateProcessStageEvent(sessionItem, req, projectItem, issueItem)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
 	})
 	return ret.(*project_issue_api.UpdateProcessStageResponse), nil
 }
@@ -1798,9 +1801,9 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 	}
 
 	//记录事件
-	apiImpl.addRemoveEvent(sessionItem, req, projectItem, issueItem)
+	go apiImpl.addRemoveEvent(sessionItem, req, projectItem, issueItem)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.RemoveIssueNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.RemoveIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})

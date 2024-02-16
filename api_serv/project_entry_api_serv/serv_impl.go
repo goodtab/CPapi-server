@@ -15,6 +15,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -278,7 +279,13 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateEvent(sessionItem, req, projectItem, nowTime)
+	go apiImpl.addCreateEvent(sessionItem, req, projectItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.NewEntryNotice{
+		ProjectId:    req.ProjectId,
+		EntryId:      req.EntryId,
+		CreateUserId: sessionItem.UserId,
+	})
 	return ret.(*project_entry_api.CreateResponse), nil
 }
 
@@ -732,6 +739,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdateTagResponse), nil
 }
 
@@ -793,6 +805,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateTitle(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdateTitleResponse), nil
 }
 
@@ -877,6 +894,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdatePerm(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdatePermResponse), nil
 }
 
@@ -938,7 +960,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateMarkSys(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdateMarkSysResponse), nil
 }
 
@@ -1091,5 +1117,10 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.UpdateEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
 	return ret.(*project_entry_api.UpdateExtraInfoResponse), nil
 }

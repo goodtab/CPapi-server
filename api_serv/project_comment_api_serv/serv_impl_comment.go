@@ -119,7 +119,7 @@ func (apiImpl *ProjectCommentApiImpl) AddComment(ctx context.Context, req *proje
 		if watchUserId == sessionItem.UserId { //不通知自己
 			continue
 		}
-		api_common.SendNoticeToUser(ctx, watchUserId, &notices_comment.AddCommentNotice{
+		go api_common.SendNoticeToUser(context.Background(), watchUserId, &notices_comment.AddCommentNotice{
 			ProjectId:  req.ProjectId,
 			CommentId:  commentId,
 			TargetType: uint32(req.TargetType),
@@ -331,7 +331,7 @@ func (apiImpl *ProjectCommentApiImpl) UpdateComment(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送更新通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_comment.UpdateCommentNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_comment.UpdateCommentNotice{
 		ProjectId:  req.ProjectId,
 		CommentId:  req.CommentId,
 		TargetType: uint32(req.TargetType),
@@ -401,7 +401,7 @@ func (apiImpl *ProjectCommentApiImpl) RemoveComment(ctx context.Context, req *pr
 		return nil, err
 	}
 	//发送删除通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_comment.RemoveCommentNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_comment.RemoveCommentNotice{
 		ProjectId:  req.ProjectId,
 		CommentId:  req.CommentId,
 		TargetType: uint32(req.TargetType),

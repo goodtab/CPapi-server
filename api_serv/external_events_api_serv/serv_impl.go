@@ -133,7 +133,7 @@ func (apiImpl *ExternalEventsApiImpl) Create(ctx context.Context, req *external_
 		if err != nil {
 			return nil, err
 		}
-		apiImpl.addCreateEvent(sessionItem, req, projectItem, req.EventSourceId, nowTime)
+		go apiImpl.addCreateEvent(sessionItem, req, projectItem, req.EventSourceId, nowTime)
 		return &external_events_api.CreateResponse{
 			Code: external_events_api.CreateResponse_CODE_OK,
 		}, nil
@@ -195,7 +195,7 @@ func (apiImpl *ExternalEventsApiImpl) Update(ctx context.Context, req *external_
 		if err != nil {
 			return nil, err
 		}
-		apiImpl.addUpdateEvent(sessionItem, req, projectItem, eventSourceItem)
+		go apiImpl.addUpdateEvent(sessionItem, req, projectItem, eventSourceItem)
 		return &external_events_api.UpdateResponse{
 			Code: external_events_api.UpdateResponse_CODE_OK,
 		}, nil
@@ -398,7 +398,7 @@ func (apiImpl *ExternalEventsApiImpl) GetSecret(ctx context.Context, req *extern
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	apiImpl.addGetSecretEvent(sessionItem, req, projectItem, eventSourceItem)
+	go apiImpl.addGetSecretEvent(sessionItem, req, projectItem, eventSourceItem)
 	return &external_events_api.GetSecretResponse{
 		Code:   external_events_api.GetSecretResponse_CODE_OK,
 		Secret: eventSourceItem.Secret,
@@ -459,7 +459,7 @@ func (apiImpl *ExternalEventsApiImpl) Remove(ctx context.Context, req *external_
 		if err != nil {
 			return nil, err
 		}
-		apiImpl.addRemoveEvent(sessionItem, req, projectItem, eventSourceItem)
+		go apiImpl.addRemoveEvent(sessionItem, req, projectItem, eventSourceItem)
 		return &external_events_api.RemoveResponse{
 			Code: external_events_api.RemoveResponse_CODE_OK,
 		}, nil
@@ -610,7 +610,7 @@ func (apiImpl *ExternalEventsApiImpl) SetSourceUserPolicy(ctx context.Context, r
 		if err != nil {
 			return nil, err
 		}
-		apiImpl.addSetSourceUserPolicyEvent(sessionItem, req, projectItem, eventSourceItem, sourceUserItem, mapUserDisplayName)
+		go apiImpl.addSetSourceUserPolicyEvent(sessionItem, req, projectItem, eventSourceItem, sourceUserItem, mapUserDisplayName)
 		if req.UserPolicy == external_events_api.SOURCE_USER_POLICY_SOURCE_USER_POLICY_MAPPING && req.MapUserId != "" {
 			err = dao.BgTaskDao.Insert(sessCtx, uuid.NewString(), nowTime, nowTime, &tasks.SetSourceUserMapping{
 				ProjectId:      req.ProjectId,

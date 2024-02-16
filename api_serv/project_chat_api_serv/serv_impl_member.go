@@ -132,7 +132,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 	}
 	//发送通知
 	for newMemberUserId := range newMemberUserIdMap {
-		api_common.SendNoticeToUser(ctx, newMemberUserId, &notices_chat.UpdateGroupMemberNotice{
+		go api_common.SendNoticeToUser(context.Background(), newMemberUserId, &notices_chat.UpdateGroupMemberNotice{
 			ProjectId:   req.ProjectId,
 			ChatGroupId: req.ChatGroupId,
 		})
@@ -140,7 +140,7 @@ func (apiImpl *ProjectChatApiImpl) UpdateGroupMember(ctx context.Context, req *p
 	for oldMemberUserId := range oldMemberUserIdMap {
 		_, ok := newMemberUserIdMap[oldMemberUserId]
 		if !ok {
-			api_common.SendNoticeToUser(ctx, oldMemberUserId, &notices_chat.LeaveGroupNotice{
+			go api_common.SendNoticeToUser(context.Background(), oldMemberUserId, &notices_chat.LeaveGroupNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 			})
@@ -210,7 +210,7 @@ func (apiImpl *ProjectChatApiImpl) LeaveGroup(ctx context.Context, req *project_
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err == nil {
 		for _, memberItem := range memberItemList {
-			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupMemberNotice{
+			go api_common.SendNoticeToUser(context.Background(), memberItem.UserId, &notices_chat.UpdateGroupMemberNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 			})
@@ -322,7 +322,7 @@ func (apiImpl *ProjectChatApiImpl) ChangeGroupOwner(ctx context.Context, req *pr
 	memberItemList, err := chat_dao.GroupMemberDao.ListMember(ctx, req.ProjectId, req.ChatGroupId)
 	if err == nil {
 		for _, memberItem := range memberItemList {
-			api_common.SendNoticeToUser(ctx, memberItem.UserId, &notices_chat.UpdateGroupNotice{
+			go api_common.SendNoticeToUser(context.Background(), memberItem.UserId, &notices_chat.UpdateGroupNotice{
 				ProjectId:   req.ProjectId,
 				ChatGroupId: req.ChatGroupId,
 			})

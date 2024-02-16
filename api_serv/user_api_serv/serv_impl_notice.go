@@ -49,6 +49,6 @@ func sendNotice(userId string, notice proto.Message) {
 		tmpMap[memberItem.MemberUserId] = true
 	}
 	for memberUserId := range tmpMap {
-		api_common.SendNoticeToUser(context.Background(), memberUserId, notice)
+		go api_common.SendNoticeToUser(context.Background(), memberUserId, notice)
 	}
 }

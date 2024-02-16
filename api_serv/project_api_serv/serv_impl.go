@@ -52,9 +52,9 @@ func (apiImpl *ProjectApiImpl) Create(ctx context.Context, req *project_api.Crea
 		return nil, err
 	}
 	//add event
-	apiImpl.addCreateEvent(sessionItem, req, projectId, nowTime)
+	go apiImpl.addCreateEvent(sessionItem, req, projectId, nowTime)
 	//send notice
-	api_common.SendNoticeToProjectScope(ctx, projectId, &notices_project.AddMemberNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.AddMemberNotice{
 		ProjectId:    projectId,
 		MemberUserId: sessionItem.UserId,
 	})
@@ -117,8 +117,8 @@ func (apiImpl *ProjectApiImpl) Update(ctx context.Context, req *project_api.Upda
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addUpdateEvent(sessionItem, req, projectItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go apiImpl.addUpdateEvent(sessionItem, req, projectItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_api.UpdateResponse), nil
@@ -189,7 +189,7 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 	if err != nil {
 		return nil, err
 	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_api.UpdateSettingResponse), nil
@@ -248,7 +248,7 @@ func (apiImpl *ProjectApiImpl) UpdateTipList(ctx context.Context, req *project_a
 	if err != nil {
 		return nil, err
 	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_api.UpdateTipListResponse), nil
@@ -497,8 +497,8 @@ func (apiImpl *ProjectApiImpl) Open(ctx context.Context, req *project_api.OpenRe
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addOpenEvent(sessionItem, req, projectItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go apiImpl.addOpenEvent(sessionItem, req, projectItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_api.OpenResponse), nil
@@ -560,8 +560,8 @@ func (apiImpl *ProjectApiImpl) Close(ctx context.Context, req *project_api.Close
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addCloseEvent(sessionItem, req, projectItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go apiImpl.addCloseEvent(sessionItem, req, projectItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_api.CloseResponse), nil
@@ -629,13 +629,13 @@ func (apiImpl *ProjectApiImpl) Remove(ctx context.Context, req *project_api.Remo
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveEvent(sessionItem, req, projectItem)
+	go apiImpl.addRemoveEvent(sessionItem, req, projectItem)
 	//发送通知
 	notice := &notices_project.RemoveProjectNotice{
 		ProjectId: req.ProjectId,
 	}
 	for _, memberItem := range memberItemList {
-		api_common.SendNoticeToUser(ctx, memberItem.MemberUserId, notice)
+		go api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, notice)
 	}
 	return ret.(*project_api.RemoveResponse), nil
 }
@@ -725,12 +725,12 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 	//记录事件
 	userItem, err := user_dao.UserInfoDao.Get(ctx, req.MemberUserId)
 	if err == nil {
-		apiImpl.addChangeOwnerEvent(sessionItem, projectItem, userItem, nowTime)
+		go apiImpl.addChangeOwnerEvent(sessionItem, projectItem, userItem, nowTime)
 	}
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateProjectNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
 	})
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_chat.UpdateGroupNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_chat.UpdateGroupNotice{
 		ProjectId:   req.ProjectId,
 		ChatGroupId: projectItem.DefaultChatGroupId,
 	})
