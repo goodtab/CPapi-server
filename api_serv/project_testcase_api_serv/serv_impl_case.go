@@ -385,6 +385,92 @@ func (apiImpl *ProjectTestCaseApiImpl) ListCase(ctx context.Context, req *projec
 	}, nil
 }
 
+func (apiImpl *ProjectTestCaseApiImpl) ListCaseById(ctx context.Context, req *project_testcase_api.ListCaseByIdRequest) (*project_testcase_api.ListCaseByIdResponse, error) {
+	emptyList := []*project_testcase_api.CaseInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_testcase_api.ListCaseByIdResponse{
+			Code:     project_testcase_api.ListCaseByIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			CaseList: emptyList,
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_testcase_api.ListCaseByIdResponse{
+			Code:     project_testcase_api.ListCaseByIdResponse_CODE_NO_PROJECT,
+			ErrMsg:   "项目不存在",
+			CaseList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_testcase_api.ListCaseByIdResponse{
+			Code:     project_testcase_api.ListCaseByIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:   "没有权限",
+			CaseList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	caseItemList, err := testcase_dao.CaseInfoDao.ListById(ctx, req.ProjectId, req.CaseIdList)
+	if err != nil {
+		return nil, err
+	}
+
+	userIdList := []string{}
+	for _, caseItem := range caseItemList {
+		userIdList = append(userIdList, caseItem.CreateUserId)
+		userIdList = append(userIdList, caseItem.UpdateUserId)
+	}
+
+	//获取关注信息
+	watchItemMap, _, err := watch_dao.MyWatchDao.CalcWatchUserMap(ctx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE), req.CaseIdList)
+	if err != nil {
+		return nil, err
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	caseList := []*project_testcase_api.CaseInfo{}
+	for _, caseItem := range caseItemList {
+		caseInfo := caseItem.ToCaseInfo()
+		createUser, ok := userItemMap[caseItem.CreateUserId]
+		if ok {
+			caseInfo.CreateDisplayName = createUser.BasicInfo.DisplayName
+			caseInfo.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		updateUser, ok := userItemMap[caseItem.UpdateUserId]
+		if ok {
+			caseInfo.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+			caseInfo.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+		}
+		caseInfo.UserPerm = apiImpl.calcCasePerm(sessionItem, projectItem, roleItem, caseItem)
+		watchUserIdList, ok := watchItemMap[caseItem.CaseId]
+		if ok {
+			for _, watchUserId := range watchUserIdList {
+				if watchUserId == sessionItem.UserId {
+					caseInfo.MyWatch = true
+				}
+			}
+		}
+		caseList = append(caseList, caseInfo)
+	}
+
+	return &project_testcase_api.ListCaseByIdResponse{
+		Code:     project_testcase_api.ListCaseByIdResponse_CODE_OK,
+		CaseList: caseList,
+	}, nil
+}
+
 func (apiImpl *ProjectTestCaseApiImpl) ListCaseFlat(ctx context.Context, req *project_testcase_api.ListCaseFlatRequest) (*project_testcase_api.ListCaseFlatResponse, error) {
 	emptyList := []*project_testcase_api.CaseInfo{}
 
