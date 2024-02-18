@@ -82,7 +82,7 @@ func (apiImpl *ProjectApiImpl) AddTag(ctx context.Context, req *project_api.AddT
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.AddTagNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.AddTagNotice{
 		ProjectId: req.ProjectId,
 		TagId:     tagId,
 	})
@@ -166,7 +166,7 @@ func (apiImpl *ProjectApiImpl) UpdateTag(ctx context.Context, req *project_api.U
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateTagNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateTagNotice{
 		ProjectId: req.ProjectId,
 		TagId:     req.TagId,
 	})
@@ -235,7 +235,7 @@ func (apiImpl *ProjectApiImpl) RemoveTag(ctx context.Context, req *project_api.R
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.RemoveTagNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.RemoveTagNotice{
 		ProjectId: req.ProjectId,
 		TagId:     req.TagId,
 	})

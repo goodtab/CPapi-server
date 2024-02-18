@@ -95,7 +95,7 @@ func (apiImpl *ProjectWatchApiImpl) Watch(ctx context.Context, req *project_watc
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addWatchEvent(sessionItem, req, projectItem, targetTitle, nowTime)
+	go apiImpl.addWatchEvent(sessionItem, req, projectItem, targetTitle, nowTime)
 	return ret.(*project_watch_api.WatchResponse), nil
 }
 
@@ -193,7 +193,7 @@ func (apiImpl *ProjectWatchApiImpl) Unwatch(ctx context.Context, req *project_wa
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUnwatchEvent(sessionItem, req, projectItem, targetTitle, time.Now().UnixNano()/1e6)
+	go apiImpl.addUnwatchEvent(sessionItem, req, projectItem, targetTitle, time.Now().UnixNano()/1e6)
 	return ret.(*project_watch_api.UnwatchResponse), nil
 }
 

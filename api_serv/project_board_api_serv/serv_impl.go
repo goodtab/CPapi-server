@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
@@ -131,5 +132,10 @@ func (apiImpl *ProjectBoardApiImpl) RemoveBoard(ctx context.Context, req *projec
 	}
 	//记录事件
 	api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.BoardId,
+	})
 	return ret.(*project_board_api.RemoveBoardResponse), nil
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
@@ -13,6 +14,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_requirement"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_requirement"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
@@ -115,7 +117,13 @@ func (apiImpl *ProjectRequirementApiImpl) CreateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, requireId, nowTime)
+	go apiImpl.addCreateRequirementEvent(sessionItem, req, projectItem, requireId, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.NewRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: requireId,
+		CreateUserId:  sessionItem.UserId,
+	})
 	return ret.(*project_requirement_api.CreateRequirementResponse), nil
 }
 
@@ -587,7 +595,12 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, reqItem, nowTime)
+	go apiImpl.addUpdateRequirementEvent(sessionItem, req, projectItem, reqItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.UpdateRequirementResponse), nil
 }
 
@@ -689,7 +702,12 @@ func (apiImpl *ProjectRequirementApiImpl) UpdateTagIdList(ctx context.Context, r
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addUpdateTagEvent(sessionItem, projectItem, reqItem, nowTime, oldTagList, newTagList)
+	go apiImpl.addUpdateTagEvent(sessionItem, projectItem, reqItem, nowTime, oldTagList, newTagList)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.UpdateTagIdListResponse), nil
 }
 
@@ -780,7 +798,12 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		return nil, err
 	}
 	//记录时事件
-	apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addRemoveRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.RemoveRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.RemoveRequirementResponse), nil
 }
 
@@ -847,7 +870,12 @@ func (apiImpl *ProjectRequirementApiImpl) CloseRequirement(ctx context.Context, 
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCloseRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addCloseRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.CloseRequirementResponse), nil
 }
 
@@ -914,7 +942,12 @@ func (apiImpl *ProjectRequirementApiImpl) OpenRequirement(ctx context.Context, r
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	go apiImpl.addOpenRequirementEvent(sessionItem, projectItem, reqItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_requirement.UpdateRequirementNotice{
+		ProjectId:     req.ProjectId,
+		RequirementId: req.RequirementId,
+	})
 	return ret.(*project_requirement_api.OpenRequirementResponse), nil
 }
 

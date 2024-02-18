@@ -83,7 +83,7 @@ func (apiImpl *ProjectMemberApiImpl) CreateRole(ctx context.Context, req *projec
 		return nil, err
 	}
 	//add event
-	apiImpl.addCreateRoleEvent(sessionItem, req, projectItem, roleId, nowTime)
+	go apiImpl.addCreateRoleEvent(sessionItem, req, projectItem, roleId, nowTime)
 	return ret.(*project_member_api.CreateRoleResponse), nil
 }
 
@@ -148,7 +148,7 @@ func (apiImpl *ProjectMemberApiImpl) UpdateRole(ctx context.Context, req *projec
 		return nil, err
 	}
 	//add event
-	apiImpl.addUpdateRoleEvent(sessionItem, req, projectItem, roleItem)
+	go apiImpl.addUpdateRoleEvent(sessionItem, req, projectItem, roleItem)
 	return ret.(*project_member_api.UpdateRoleResponse), nil
 }
 
@@ -234,7 +234,7 @@ func (apiImpl *ProjectMemberApiImpl) RemoveRole(ctx context.Context, req *projec
 		return nil, err
 	}
 	//add event
-	apiImpl.addRemoveRoleEvent(sessionItem, req, projectItem, roleItem)
+	go apiImpl.addRemoveRoleEvent(sessionItem, req, projectItem, roleItem)
 	return ret.(*project_member_api.RemoveRoleResponse), nil
 }
 
@@ -356,8 +356,8 @@ func (apiImpl *ProjectMemberApiImpl) SetMemberRole(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addSetMemberRoleEvent(sessionItem, req, projectItem, roleItem, userItem)
-	api_common.SendNoticeToUser(ctx, req.MemberUserId, &notices_project.SetMemberRoleNotice{
+	go apiImpl.addSetMemberRoleEvent(sessionItem, req, projectItem, roleItem, userItem)
+	go api_common.SendNoticeToUser(context.Background(), req.MemberUserId, &notices_project.SetMemberRoleNotice{
 		ProjectId:    req.ProjectId,
 		MemberUserId: req.MemberUserId,
 		RoleId:       req.RoleId,

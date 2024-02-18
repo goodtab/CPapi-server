@@ -311,7 +311,7 @@ func (apiImpl *UserApiImpl) Update(ctx context.Context, req *user_api.UpdateRequ
 	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessItem.UserId)
 	if err == nil {
 		for _, projectId := range projectIdList {
-			api_common.SendNoticeToProjectScope(ctx, projectId, &notices_project.UpdateMemberNotice{
+			go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateMemberNotice{
 				ProjectId:    projectId,
 				MemberUserId: sessItem.UserId,
 			})

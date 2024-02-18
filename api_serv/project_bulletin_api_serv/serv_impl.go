@@ -112,7 +112,7 @@ func (apiImpl *ProjectBulletinApiImpl) Create(ctx context.Context, req *project_
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.CreateBulletinNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.CreateBulletinNotice{
 		ProjectId:  req.ProjectId,
 		BulletinId: bulletInId,
 	})
@@ -190,7 +190,7 @@ func (apiImpl *ProjectBulletinApiImpl) Update(ctx context.Context, req *project_
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.UpdateBulletinNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateBulletinNotice{
 		ProjectId:  req.ProjectId,
 		BulletinId: req.BulletinId,
 	})
@@ -271,7 +271,7 @@ func (apiImpl *ProjectBulletinApiImpl) Remove(ctx context.Context, req *project_
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.RemoveBulletinNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.RemoveBulletinNotice{
 		ProjectId:  req.ProjectId,
 		BulletinId: req.BulletinId,
 	})

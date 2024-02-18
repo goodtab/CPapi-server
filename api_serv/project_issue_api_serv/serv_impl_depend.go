@@ -3,9 +3,11 @@ package project_issue_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_issue"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -103,7 +105,13 @@ func (apiImpl *ProjectIssueApiImpl) AddDependence(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addAddDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.addAddDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueDepNotice{
+		ProjectId:  req.ProjectId,
+		IssueId:    req.IssueId,
+		DepIssueId: req.DependIssueId,
+	})
 	go apiImpl.checkDependMe(req.ProjectId, req.DependIssueId, uint32(issueItem.IssueType), newDependMeCount)
 	return ret.(*project_issue_api.AddDependenceResponse), nil
 }
@@ -191,7 +199,13 @@ func (apiImpl *ProjectIssueApiImpl) RemoveDependence(ctx context.Context, req *p
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addRemoveDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	go apiImpl.addRemoveDependenceEvent(sessionItem, projectItem, issueItem, dependIssueItem)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueDepNotice{
+		ProjectId:  req.ProjectId,
+		IssueId:    req.IssueId,
+		DepIssueId: req.DependIssueId,
+	})
 	go apiImpl.checkDependMe(req.ProjectId, req.DependIssueId, uint32(issueItem.IssueType), newDependMeCount)
 	return ret.(*project_issue_api.RemoveDependenceResponse), nil
 }

@@ -4,11 +4,13 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -129,6 +131,11 @@ func (apiImpl *ProjectTestCaseApiImpl) AddTestResult(ctx context.Context, req *p
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    req.CaseId,
+	})
 	return ret.(*project_testcase_api.AddTestResultResponse), nil
 }
 
@@ -200,6 +207,11 @@ func (apiImpl *ProjectTestCaseApiImpl) UpdateTestResult(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    resultItem.CaseId,
+	})
 	return ret.(*project_testcase_api.UpdateTestResultResponse), nil
 }
 
@@ -407,5 +419,10 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveTestResult(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.UpdateCaseNotice{
+		ProjectId: req.ProjectId,
+		CaseId:    resultItem.CaseId,
+	})
 	return ret.(*project_testcase_api.RemoveTestResultResponse), nil
 }

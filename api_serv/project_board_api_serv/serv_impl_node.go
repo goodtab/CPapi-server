@@ -108,7 +108,7 @@ func (apiImpl *ProjectBoardApiImpl) CreateNode(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.CreateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.CreateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    nodeId,
@@ -184,7 +184,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodePosition(ctx context.Context, req 
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,
@@ -259,7 +259,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeSize(ctx context.Context, req *pro
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,
@@ -334,7 +334,7 @@ func (apiImpl *ProjectBoardApiImpl) UpdateNodeBgColor(ctx context.Context, req *
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,
@@ -408,7 +408,7 @@ func (apiImpl *ProjectBoardApiImpl) StartUpdateContent(ctx context.Context, req 
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,
@@ -469,7 +469,7 @@ func (apiImpl *ProjectBoardApiImpl) EndUpdateContent(ctx context.Context, req *p
 
 	dao.CacheDao.RemoveBoardNodeEdit(ctx, req.NodeId)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.UpdateNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.UpdateNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,
@@ -653,7 +653,7 @@ func (apiImpl *ProjectBoardApiImpl) RemoveNode(ctx context.Context, req *project
 		return nil, err
 	}
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_board.RemoveNodeNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_board.RemoveNodeNotice{
 		ProjectId: req.ProjectId,
 		BoardId:   req.BoardId,
 		NodeId:    req.NodeId,

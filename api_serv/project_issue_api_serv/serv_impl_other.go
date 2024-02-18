@@ -131,13 +131,13 @@ func (apiImpl *ProjectIssueApiImpl) LinkSprit(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLinkSpritEvent(sessionItem, req, projectItem, issueItem, entryItem)
+	go apiImpl.addLinkSpritEvent(sessionItem, req, projectItem, issueItem, entryItem)
 
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.SetSpritNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.SetSpritNotice{
 		ProjectId:  req.ProjectId,
 		IssueId:    req.IssueId,
 		OldSpritId: issueItem.SpritId,
@@ -234,13 +234,13 @@ func (apiImpl *ProjectIssueApiImpl) CancelLinkSprit(ctx context.Context, req *pr
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addCancelLinkSpritEvent(sessionItem, projectItem, issueItem, entryItem)
+	go apiImpl.addCancelLinkSpritEvent(sessionItem, projectItem, issueItem, entryItem)
 
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.UpdateIssueNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_issue.SetSpritNotice{
+	api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.SetSpritNotice{
 		ProjectId:  req.ProjectId,
 		IssueId:    req.IssueId,
 		OldSpritId: issueItem.SpritId,

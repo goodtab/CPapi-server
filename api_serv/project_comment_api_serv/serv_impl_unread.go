@@ -253,7 +253,7 @@ func (apiImpl *ProjectCommentApiImpl) RemoveUnRead(ctx context.Context, req *pro
 	if err != nil {
 		return nil, err
 	}
-	api_common.SendNoticeToUser(ctx, sessionItem.UserId, &notices_comment.RemoveUnReadNotice{
+	go api_common.SendNoticeToUser(context.Background(), sessionItem.UserId, &notices_comment.RemoveUnReadNotice{
 		ProjectId: req.ProjectId,
 	})
 	return ret.(*project_comment_api.RemoveUnReadResponse), nil

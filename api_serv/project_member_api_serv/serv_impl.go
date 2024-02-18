@@ -89,7 +89,7 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 		return nil, err
 	}
 	//add event
-	apiImpl.addGenInviteEvent(sessionItem, req, projectItem)
+	go apiImpl.addGenInviteEvent(sessionItem, req, projectItem)
 	return ret.(*project_member_api.GenInviteResponse), nil
 }
 
@@ -301,9 +301,9 @@ func (apiImpl *ProjectMemberApiImpl) Join(ctx context.Context, req *project_memb
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addJoinEvent(sessionItem, req, projectItem)
+	go apiImpl.addJoinEvent(sessionItem, req, projectItem)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, inviteItem.ProjectId, &notices_project.AddMemberNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), inviteItem.ProjectId, &notices_project.AddMemberNotice{
 		ProjectId:    inviteItem.ProjectId,
 		MemberUserId: sessionItem.UserId,
 	})
@@ -360,9 +360,9 @@ func (apiImpl *ProjectMemberApiImpl) Leave(ctx context.Context, req *project_mem
 		return nil, err
 	}
 	//记录事件
-	apiImpl.addLeaveEvent(sessionItem, req, projectItem)
+	go apiImpl.addLeaveEvent(sessionItem, req, projectItem)
 	//发送通知
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.RemoveMemberNotice{
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.RemoveMemberNotice{
 		ProjectId:    req.ProjectId,
 		MemberUserId: sessionItem.UserId,
 	})
@@ -437,8 +437,8 @@ func (apiImpl *ProjectMemberApiImpl) RemoveMember(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.addRemoveMemberEvent(sessionItem, req, projectItem, userItem)
-	api_common.SendNoticeToProjectScope(ctx, req.ProjectId, &notices_project.RemoveMemberNotice{
+	go apiImpl.addRemoveMemberEvent(sessionItem, req, projectItem, userItem)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.RemoveMemberNotice{
 		ProjectId:    req.ProjectId,
 		MemberUserId: req.MemberUserId,
 	})
