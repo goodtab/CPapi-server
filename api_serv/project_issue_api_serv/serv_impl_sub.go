@@ -99,6 +99,10 @@ func (apiImpl *ProjectIssueApiImpl) CreateSubIssue(ctx context.Context, req *pro
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.CreateSubIssueResponse), nil
 }
 
@@ -276,6 +280,10 @@ func (apiImpl *ProjectIssueApiImpl) UpdateSubIssueState(ctx context.Context, req
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
 	return ret.(*project_issue_api.UpdateSubIssueStateResponse), nil
 }
 
@@ -428,6 +436,10 @@ func (apiImpl *ProjectIssueApiImpl) RemoveSubIssue(ctx context.Context, req *pro
 	go apiImpl.addRemoveSubIssueEvent(sessionItem, req, projectItem, issueItem, subIssueItem)
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateSubIssueNotice{
+		ProjectId: req.ProjectId,
+		IssueId:   req.IssueId,
+	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: req.ProjectId,
 		IssueId:   req.IssueId,
 	})
