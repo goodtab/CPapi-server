@@ -113,8 +113,9 @@ func (apiImpl *ProjectBulletinApiImpl) Create(ctx context.Context, req *project_
 	}
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.CreateBulletinNotice{
-		ProjectId:  req.ProjectId,
-		BulletinId: bulletInId,
+		ProjectId:    req.ProjectId,
+		BulletinId:   bulletInId,
+		CreateUserId: sessionItem.UserId,
 	})
 	return ret.(*project_bulletin_api.CreateResponse), nil
 }
@@ -335,6 +336,19 @@ func (apiImpl *ProjectBulletinApiImpl) ListKey(ctx context.Context, req *project
 			return nil, err
 		}
 	}
+	//获取所有未读公告
+	bulletinIdList := []string{}
+	for _, bulletinItem := range bulletinItemList {
+		bulletinIdList = append(bulletinIdList, bulletinItem.BulletinId)
+	}
+	unReadBulletinIdList, err := bulletin_dao.UnReadInfoDao.DistinctById(ctx, req.ProjectId, sessionItem.UserId, bulletinIdList)
+	if err != nil {
+		return nil, err
+	}
+	unReadBulletinIdMap := map[string]bool{}
+	for _, unReadBulletinId := range unReadBulletinIdList {
+		unReadBulletinIdMap[unReadBulletinId] = true
+	}
 	//补充用户信息
 	userIdList := []string{}
 	for _, bulletinItem := range bulletinItemList {
@@ -363,6 +377,7 @@ func (apiImpl *ProjectBulletinApiImpl) ListKey(ctx context.Context, req *project
 			info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
+		info.MyUnRead = unReadBulletinIdMap[bulletinItem.BulletinId]
 		infoList = append(infoList, info)
 	}
 	return &project_bulletin_api.ListKeyResponse{
@@ -407,6 +422,10 @@ func (apiImpl *ProjectBulletinApiImpl) Get(ctx context.Context, req *project_bul
 			KeyInfo: emptyInfo,
 		}, nil
 	}
+	unReadExist, err := bulletin_dao.UnReadInfoDao.Exist(ctx, req.ProjectId, sessionItem.UserId, req.BulletinId)
+	if err != nil {
+		return nil, err
+	}
 	//获取内容
 	contentItem, err := dao.MsgDataDao.Get(ctx, req.BulletinId)
 	if err != nil {
@@ -437,6 +456,7 @@ func (apiImpl *ProjectBulletinApiImpl) Get(ctx context.Context, req *project_bul
 		info.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		info.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
+	info.MyUnRead = unReadExist
 	return &project_bulletin_api.GetResponse{
 		Code:    project_bulletin_api.GetResponse_CODE_OK,
 		KeyInfo: info,
