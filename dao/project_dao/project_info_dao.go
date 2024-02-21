@@ -23,7 +23,7 @@ type SettingDbItem struct {
 	// DisableTestCase       bool   `bson:"disableTestCase"`
 	// DisableSprit         bool `bson:"disableSprit"`
 	// DisableServerAgent   bool `bson:"disableServerAgent"`
-	DisableExtEvent bool `bson:"disableExtEvent"`
+	// DisableExtEvent bool `bson:"disableExtEvent"`
 	// DisableAppStore      bool `bson:"disableAppStore"`
 	// DisableDataAnno      bool `bson:"disableDataAnno"`
 	// DisableApiCollection bool `bson:"disableApiCollection"`
@@ -43,8 +43,8 @@ type SettingDbItem struct {
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
 
 	// 项目概览页面相关
-	HideProjectInfo bool `bson:"hideProjectInfo"`
-	HideBulletin    bool `bson:"hideBulletin"`
+	// HideProjectInfo bool `bson:"hideProjectInfo"`
+	// HideBulletin    bool `bson:"hideBulletin"`
 	// HideExtraInfo   bool `bson:"hideExtraInfo"`
 	// HideWatchDoc      bool `bson:"hideWatchDoc"`
 	// HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
@@ -122,11 +122,8 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultChatGroupId: item.DefaultChatGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
-			DisableExtEvent:         item.Setting.DisableExtEvent,
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
-			HideProjectInfo:         item.Setting.HideProjectInfo,
-			HideBulletin:            item.Setting.HideBulletin,
 
 			K8SProxyAddr:   item.Setting.K8SProxyAddr,
 			SwarmProxyAddr: item.Setting.SwarmProxyAddr,

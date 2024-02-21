@@ -48,6 +48,12 @@ func (db *_UnReadInfoDao) genUnReadId(projectId, memberUserId, bulletinId string
 	return fmt.Sprintf("%s:%s:%s", projectId, memberUserId, bulletinId)
 }
 
+func (db *_UnReadInfoDao) Exist(ctx context.Context, projectId, memberUserId, bulletinId string) (bool, error) {
+	unReadId := db.genUnReadId(projectId, memberUserId, bulletinId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": unReadId, "projectId": projectId})
+	return count > 0, err
+}
+
 func (db *_UnReadInfoDao) Remove(ctx context.Context, projectId, memberUserId, bulletinId string) error {
 	unReadId := db.genUnReadId(projectId, memberUserId, bulletinId)
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": unReadId, "projectId": projectId})
@@ -77,5 +83,21 @@ func (db *_UnReadInfoDao) List(ctx context.Context, projectId, memberUserId stri
 	}
 	retList := []*UnReadInfoDbItem{}
 	err = cursor.All(ctx, &retList)
+	if err != nil {
+		return nil, err
+	}
+	return retList, nil
+}
+
+func (db *_UnReadInfoDao) DistinctById(ctx context.Context, projectId, memberUserId string, bulletinIdList []string) ([]string, error) {
+	tmpItemList, err := db.mc.Distinct(ctx, "bulletinId",
+		bson.M{"projectId": projectId, "memberUserId": memberUserId, "bulletinId": bson.M{"$in": bulletinIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpItem := range tmpItemList {
+		retList = append(retList, tmpItem.(string))
+	}
 	return retList, nil
 }

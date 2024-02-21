@@ -238,11 +238,8 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		TestResultFsId:     testResultFsId,
 		DefaultChatGroupId: defaultChatGroupId,
 		Setting: project_dao.SettingDbItem{
-			DisableExtEvent:         false,
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
-			HideProjectInfo:         false,
-			HideBulletin:            false,
 
 			K8SProxyAddr:   "",
 			SwarmProxyAddr: "",
