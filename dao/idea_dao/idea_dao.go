@@ -210,3 +210,9 @@ func (db *_IdeaDao) DistinctIdeaIdByProject(ctx context.Context, projectId strin
 	}
 	return retList, nil
 }
+
+// 只在升级脚本中调用
+func (db *_IdeaDao) FixIdeaGroup(ctx context.Context, projectId, ideaGroupId string) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId}, bson.M{"$set": bson.M{"ideaGroupId": ideaGroupId}})
+	return err
+}

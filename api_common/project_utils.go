@@ -2,9 +2,11 @@ package api_common
 
 import (
 	"context"
+	"math"
 
 	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"github.com/google/uuid"
@@ -211,6 +213,23 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	if err != nil {
 		return err
 	}
+
+	defaultIdeaGroupId := uuid.NewString()
+	err = idea_dao.IdeaGroupDao.Insert(ctx, &idea_dao.IdeaGroupDbItem{
+		IdeaGroupId:  defaultIdeaGroupId,
+		Name:         "项目知识点",
+		ProjectId:    projectId,
+		Weight:       math.MaxUint32,
+		IdeaCount:    0,
+		CreateUserId: createUserId,
+		UpdateUserId: createUserId,
+		CreateTime:   nowTime,
+		UpdateTime:   nowTime,
+	})
+	if err != nil {
+		return err
+	}
+
 	//创建项目
 	projectItem := &project_dao.ProjectInfoDbItem{
 		ProjectId: projectId,
@@ -237,6 +256,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		TestCaseFsId:       testCaseFsId,
 		TestResultFsId:     testResultFsId,
 		DefaultChatGroupId: defaultChatGroupId,
+		DefaultIdeaGroupId: defaultIdeaGroupId,
 		Setting: project_dao.SettingDbItem{
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
