@@ -12,7 +12,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -61,22 +60,6 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	//检查标签是否存在
-	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	tagInfoList := []*project_idea_api.IdeaTag{}
-	for _, tagId := range req.BasicInfo.TagIdList {
-		tagInfo, ok := tagMap[tagId]
-		if !ok {
-			return &project_idea_api.CreateIdeaResponse{
-				Code:   project_idea_api.CreateIdeaResponse_CODE_NO_TAG,
-				ErrMsg: "部分标签不存在",
-			}, nil
-		}
-		tagInfoList = append(tagInfoList, tagInfo)
-	}
 
 	//计算keyword变化
 	existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, req.BasicInfo.KeywordList)
@@ -112,13 +95,11 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 			BasicInfo: idea_dao.BasicIdeaDbItem{
 				Title:       req.BasicInfo.Title,
 				Content:     req.BasicInfo.Content,
-				TagIdList:   req.BasicInfo.TagIdList,
 				KeywordList: req.BasicInfo.KeywordList,
 			},
 			AgreeValue:    0,
 			AgreeCount:    0,
 			DisagreeCount: 0,
-			Locked:        false,
 			CreateUserId:  sessionItem.UserId,
 			UpdateUserId:  sessionItem.UserId,
 			CreateTime:    nowTime,
@@ -136,7 +117,7 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	go apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, tagInfoList, ideaId, nowTime)
+	go apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, ideaId, nowTime)
 	if len(newKeywordList) != 0 {
 		//发送keyword变化的通知
 		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
@@ -185,13 +166,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaContent(ctx context.Context, req *p
 			ErrMsg: "知识点不存在",
 		}, nil
 	}
-	//检查idea是否是锁定状态
-	if ideaItem.Locked {
-		return &project_idea_api.UpdateIdeaContentResponse{
-			Code:   project_idea_api.UpdateIdeaContentResponse_CODE_NO_PERMISSION,
-			ErrMsg: "知识点处于锁定状态",
-		}, nil
-	}
 
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
@@ -215,100 +189,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaContent(ctx context.Context, req *p
 	//记录事件
 	go apiImpl.addUpateIdeaContentEvent(sessionItem, req, projectItem, ideaItem, nowTime)
 	return ret.(*project_idea_api.UpdateIdeaContentResponse), nil
-}
-
-func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaTag(ctx context.Context, req *project_idea_api.UpdateIdeaTagRequest) (*project_idea_api.UpdateIdeaTagResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	//检查idea是否存在
-	ideaItem, err := idea_dao.IdeaDao.Get(ctx, req.ProjectId, req.IdeaId)
-	if err != nil {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_IDEA,
-			ErrMsg: "知识点不存在",
-		}, nil
-	}
-	//检查idea是否是锁定状态
-	if ideaItem.Locked {
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_PERMISSION,
-			ErrMsg: "知识点处于锁定状态",
-		}, nil
-	}
-	//检查标签是否存在
-	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	oldTagInfoList := []*project_idea_api.IdeaTag{}
-	for _, tagId := range ideaItem.BasicInfo.TagIdList {
-		tagInfo, ok := tagMap[tagId]
-		if ok {
-			oldTagInfoList = append(oldTagInfoList, tagInfo)
-		}
-
-	}
-	newTagInfoList := []*project_idea_api.IdeaTag{}
-	for _, tagId := range req.TagIdList {
-		tagInfo, ok := tagMap[tagId]
-		if !ok {
-			return &project_idea_api.UpdateIdeaTagResponse{
-				Code:   project_idea_api.UpdateIdeaTagResponse_CODE_NO_TAG,
-				ErrMsg: "部分标签不存在",
-			}, nil
-		}
-		newTagInfoList = append(newTagInfoList, tagInfo)
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = idea_dao.IdeaDao.UpdateTagIdList(sessCtx, req.ProjectId, req.IdeaId, req.TagIdList, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_idea_api.UpdateIdeaTagResponse{
-			Code: project_idea_api.UpdateIdeaTagResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录事件
-	go apiImpl.addUpdateIdeaTagEvent(sessionItem, projectItem, oldTagInfoList, newTagInfoList, ideaItem, nowTime)
-	return ret.(*project_idea_api.UpdateIdeaTagResponse), nil
-
 }
 
 func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *project_idea_api.UpdateIdeaKeywordRequest) (*project_idea_api.UpdateIdeaKeywordResponse, error) {
@@ -348,13 +228,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 		return &project_idea_api.UpdateIdeaKeywordResponse{
 			Code:   project_idea_api.UpdateIdeaKeywordResponse_CODE_NO_IDEA,
 			ErrMsg: "知识点不存在",
-		}, nil
-	}
-	//检查idea是否是锁定状态
-	if ideaItem.Locked {
-		return &project_idea_api.UpdateIdeaKeywordResponse{
-			Code:   project_idea_api.UpdateIdeaKeywordResponse_CODE_NO_PERMISSION,
-			ErrMsg: "知识点处于锁定状态",
 		}, nil
 	}
 	//计算新增keyword
@@ -429,11 +302,9 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_idea_api.GetIdeaRequest) (*project_idea_api.GetIdeaResponse, error) {
 	emptyIdea := &project_idea_api.Idea{
 		BasicInfo: &project_idea_api.BasicIdea{
-			TagIdList:   []string{},
 			KeywordList: []string{},
 		},
-		TagInfoList: []*project_idea_api.IdeaTag{},
-		UserPerm:    &project_idea_api.UserPerm{},
+		UserPerm: &project_idea_api.UserPerm{},
 	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -478,11 +349,6 @@ func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_ide
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
-	//补充tag信息
-	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
 	//获取我的点赞信息
 	hasMyAppraise := false
 	myAppraiseType := project_idea_api.APPRAISE_TYPE_APPRAISE_AGREE
@@ -493,13 +359,6 @@ func (apiImpl *ProjectIdeaApiImpl) GetIdea(ctx context.Context, req *project_ide
 	}
 	//生成结果
 	ideaInfo := ideaItem.ToIdea()
-	ideaInfo.TagInfoList = []*project_idea_api.IdeaTag{}
-	for _, tagId := range ideaItem.BasicInfo.TagIdList {
-		tagInfo, ok := tagMap[tagId]
-		if ok {
-			ideaInfo.TagInfoList = append(ideaInfo.TagInfoList, tagInfo)
-		}
-	}
 	ideaInfo.HasMyAppraise = hasMyAppraise
 	ideaInfo.MyAppraiseType = myAppraiseType
 	ideaInfo.UserPerm = apiImpl.calcUserPerm(projectItem, roleItem, sessionItem.UserId, ideaItem)
@@ -524,38 +383,12 @@ func (apiImpl *ProjectIdeaApiImpl) calcUserPerm(projectItem *project_dao.Project
 	if projectItem.Closed {
 		return retPerm
 	}
-	if ideaItem.Locked {
-		if projectItem.OwnerUserId == memberUserId || roleItem.BasicInfo.Admin {
-			retPerm.CanChangeLock = true
-		}
-		return retPerm
-	}
-	if projectItem.OwnerUserId == memberUserId || roleItem.BasicInfo.Admin {
-		retPerm.CanChangeLock = true
-	}
 	if projectItem.OwnerUserId == memberUserId || roleItem.BasicInfo.Admin || ideaItem.CreateUserId == memberUserId {
 		retPerm.CanRemove = true
 	}
 	retPerm.CanUpdate = true
 	retPerm.CanAppraise = true
 	return retPerm
-}
-
-func (apiImpl *ProjectIdeaApiImpl) getTagInfoMap(ctx context.Context, projectId string) (map[string]*project_idea_api.IdeaTag, error) {
-	tagItemList, err := project_dao.TagInfoDao.List(ctx, projectId, project_api.TAG_SCOPE_TYPE_TAG_SCOPE_IDEA)
-	if err != nil {
-		return nil, err
-	}
-	retMap := map[string]*project_idea_api.IdeaTag{}
-	for _, tagItem := range tagItemList {
-		retMap[tagItem.TagId] = &project_idea_api.IdeaTag{
-			TagId:   tagItem.TagId,
-			TagName: tagItem.TagName,
-			BgColor: tagItem.BgColor,
-		}
-
-	}
-	return retMap, nil
 }
 
 func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_idea_api.ListIdeaRequest) (*project_idea_api.ListIdeaResponse, error) {
@@ -608,11 +441,6 @@ func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_id
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
-	//补充tag信息
-	tagMap, err := apiImpl.getTagInfoMap(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
 	//获取我的点赞信息
 	ideaIdList := []string{}
 	for _, ideaItem := range ideaItemList {
@@ -630,13 +458,6 @@ func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_id
 	ideaInfoList := []*project_idea_api.Idea{}
 	for _, ideaItem := range ideaItemList {
 		ideaInfo := ideaItem.ToIdea()
-		ideaInfo.TagInfoList = []*project_idea_api.IdeaTag{}
-		for _, tagId := range ideaItem.BasicInfo.TagIdList {
-			tag, ok := tagMap[tagId]
-			if ok {
-				ideaInfo.TagInfoList = append(ideaInfo.TagInfoList, tag)
-			}
-		}
 		myAppraiseType, ok := appraiseMap[ideaItem.IdeaId]
 		ideaInfo.HasMyAppraise = ok
 		ideaInfo.MyAppraiseType = myAppraiseType
@@ -658,156 +479,6 @@ func (apiImpl *ProjectIdeaApiImpl) ListIdea(ctx context.Context, req *project_id
 		TotalCount: count,
 		IdeaList:   ideaInfoList,
 	}, nil
-}
-
-func (apiImpl *ProjectIdeaApiImpl) LockIdea(ctx context.Context, req *project_idea_api.LockIdeaRequest) (*project_idea_api.LockIdeaResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	//检查idea是否存在
-	ideaItem, err := idea_dao.IdeaDao.Get(ctx, req.ProjectId, req.IdeaId)
-	if err != nil {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_NO_IDEA,
-			ErrMsg: "知识点不存在",
-		}, nil
-	}
-	//检查idea是否是锁定状态
-	if ideaItem.Locked {
-		return &project_idea_api.LockIdeaResponse{
-			Code: project_idea_api.LockIdeaResponse_CODE_OK,
-		}, nil
-	}
-
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_idea_api.LockIdeaResponse{
-			Code:   project_idea_api.LockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = idea_dao.IdeaDao.UpdateLock(sessCtx, req.ProjectId, req.IdeaId, true, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_idea_api.LockIdeaResponse{
-			Code: project_idea_api.LockIdeaResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录行为
-	go apiImpl.addLockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
-	return ret.(*project_idea_api.LockIdeaResponse), nil
-}
-
-func (apiImpl *ProjectIdeaApiImpl) UnlockIdea(ctx context.Context, req *project_idea_api.UnlockIdeaRequest) (*project_idea_api.UnlockIdeaResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	//检查idea是否存在
-	ideaItem, err := idea_dao.IdeaDao.Get(ctx, req.ProjectId, req.IdeaId)
-	if err != nil {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_NO_IDEA,
-			ErrMsg: "知识点不存在",
-		}, nil
-	}
-	//检查idea是否是锁定状态
-	if !ideaItem.Locked {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code: project_idea_api.UnlockIdeaResponse_CODE_OK,
-		}, nil
-	}
-
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_idea_api.UnlockIdeaResponse{
-			Code:   project_idea_api.UnlockIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = idea_dao.IdeaDao.UpdateLock(sessCtx, req.ProjectId, req.IdeaId, false, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_idea_api.UnlockIdeaResponse{
-			Code: project_idea_api.UnlockIdeaResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//记录行为
-	go apiImpl.addUnlockIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
-	return ret.(*project_idea_api.UnlockIdeaResponse), nil
 }
 
 func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_idea_api.RemoveIdeaRequest) (*project_idea_api.RemoveIdeaResponse, error) {
@@ -845,13 +516,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		return &project_idea_api.RemoveIdeaResponse{
 			Code:   project_idea_api.RemoveIdeaResponse_CODE_NO_IDEA,
 			ErrMsg: "知识点不存在",
-		}, nil
-	}
-	//检查idea是否是锁定状态
-	if ideaItem.Locked {
-		return &project_idea_api.RemoveIdeaResponse{
-			Code:   project_idea_api.RemoveIdeaResponse_CODE_NO_PERMISSION,
-			ErrMsg: "知识点处于锁定状态",
 		}, nil
 	}
 

@@ -24,7 +24,6 @@ type IdeaDbItem struct {
 	AgreeValue    int32           `bson:"agreeValue"`
 	AgreeCount    uint32          `bson:"agreeCount"`
 	DisagreeCount uint32          `bson:"disagreeCount"`
-	Locked        bool            `bson:"locked"`
 	CreateUserId  string          `bson:"createUserId"`
 	UpdateUserId  string          `bson:"updateUserId"`
 	CreateTime    int64           `bson:"createTime"`
@@ -37,12 +36,10 @@ func (item *IdeaDbItem) ToIdea() *project_idea_api.Idea {
 		BasicInfo: &project_idea_api.BasicIdea{
 			Title:       item.BasicInfo.Title,
 			Content:     item.BasicInfo.Content,
-			TagIdList:   item.BasicInfo.TagIdList,
 			KeywordList: item.BasicInfo.KeywordList,
 		},
 		AgreeCount:    item.AgreeCount,
 		DisagreeCount: item.DisagreeCount,
-		Locked:        item.Locked,
 		CreateUserId:  item.CreateUserId,
 		UpdateUserId:  item.UpdateUserId,
 		CreateTime:    item.CreateTime,
@@ -112,12 +109,6 @@ func (db *_IdeaDao) UpdateKeywordList(ctx context.Context, projectId, ideaId str
 	return err
 }
 
-func (db *_IdeaDao) UpdateLock(ctx context.Context, projectId, ideaId string, locked bool, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
-		bson.M{"$set": bson.M{"locked": locked, "updateUserId": updateUserId, "updateTime": updateTime}})
-	return err
-}
-
 func (db *_IdeaDao) UpdateAgreeValue(ctx context.Context, projectId, ideaId string, agreeCount, disagreeCount uint32) error {
 	agreeValue := int32(agreeCount) - int32(disagreeCount)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
@@ -151,9 +142,6 @@ func (db *_IdeaDao) List(ctx context.Context, projectId string, listParam *proje
 
 func (db *_IdeaDao) genListQuery(projectId string, listParam *project_idea_api.ListIdeaParam) bson.M {
 	query := bson.M{"projectId": projectId}
-	if listParam.FilterByTag {
-		query["basicInfo.tagIdList"] = bson.M{"$in": listParam.TagIdList}
-	}
 	if listParam.FilterByKeyword {
 		if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_AND {
 			query["basicInfo.keywordList"] = bson.M{"$all": listParam.KeywordList}
