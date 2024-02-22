@@ -121,5 +121,22 @@ func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, er
 		}
 	}
 
+	{
+		importIdeaEvent := &events_idea.ImportIdeaEvent{}
+		if event.EventData.MessageIs(importIdeaEvent) {
+			err = event.EventData.UnmarshalTo(importIdeaEvent)
+			if err != nil {
+				return false, err
+			}
+			msg = fmt.Sprintf("%s 在项目 %s 导入知识点仓库 %s(导入%d条)。", event.UserDisplayName, event.ProjectName, importIdeaEvent.Name, importIdeaEvent.Count)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.IdeaEvCfg.ImportIdea {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
+		}
+	}
+
 	return false, nil
 }

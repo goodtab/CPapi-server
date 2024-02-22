@@ -172,7 +172,8 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
+	//记录事件
+	go apiImpl.addImportIdeaEvent(sessionItem, projectItem, ideaGroupId, storeItem.Name, storeItem.IdeaCount, nowTime)
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.CreateGroupNotice{
 		ProjectId: req.ProjectId,

@@ -581,7 +581,6 @@ func (apiImpl *ProjectIdeaApiImpl) MoveIdea(ctx context.Context, req *project_id
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.MoveIdeaNotice{
 		ProjectId:       req.ProjectId,

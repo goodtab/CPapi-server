@@ -82,7 +82,6 @@ func (apiImpl *ProjectIdeaApiImpl) CreateGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.CreateGroupNotice{
 		ProjectId: req.ProjectId,
@@ -157,7 +156,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
 		ProjectId:   req.ProjectId,
@@ -303,7 +301,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveGroup(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.RemoveGroupNotice{
 		ProjectId:   req.ProjectId,
