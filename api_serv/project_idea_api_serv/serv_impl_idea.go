@@ -77,6 +77,7 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 	//检查权限用户
 	if req.IdeaPerm == nil {
 		req.IdeaPerm = &project_idea_api.IdeaPerm{
+			UpdateForAll:          true,
 			ExtraUpdateUserIdList: []string{},
 		}
 	}
@@ -464,7 +465,11 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaPerm(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.UpdateIdeaPermResponse), nil
 }
 
@@ -577,6 +582,13 @@ func (apiImpl *ProjectIdeaApiImpl) MoveIdea(ctx context.Context, req *project_id
 		return nil, err
 	}
 	//TODO 记录事件
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.MoveIdeaNotice{
+		ProjectId:       req.ProjectId,
+		IdeaId:          req.IdeaId,
+		FromIdeaGroupId: ideaItem.IdeaGroupId,
+		ToIdeaGroupId:   req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.MoveIdeaResponse), nil
 }
 

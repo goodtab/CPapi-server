@@ -4,10 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -81,7 +83,10 @@ func (apiImpl *ProjectIdeaApiImpl) CreateGroup(ctx context.Context, req *project
 		return nil, err
 	}
 	//TODO 记录事件
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.CreateGroupNotice{
+		ProjectId: req.ProjectId,
+	})
 	return ret.(*project_idea_api.CreateGroupResponse), nil
 }
 
@@ -153,7 +158,11 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateGroup(ctx context.Context, req *project
 		return nil, err
 	}
 	//TODO 记录事件
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.UpdateGroupResponse), nil
 }
 
@@ -295,6 +304,10 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveGroup(ctx context.Context, req *project
 		return nil, err
 	}
 	//TODO 记录事件
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.RemoveGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.RemoveGroupResponse), nil
 }
