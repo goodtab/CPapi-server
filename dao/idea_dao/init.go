@@ -5,6 +5,9 @@ import "go.mongodb.org/mongo-driver/mongo"
 var IdeaGroupDao *_IdeaGroupDao
 var IdeaDao *_IdeaDao
 var AppraiseDao *_AppraiseDao
+var IdeaStoreCateDao *_IdeaStoreCateDao
+var IdeaStoreDao *_IdeaStoreDao
+var StoreIdeaDao *_StoreIdeaDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	IdeaGroupDao, err = newIdeaGroupDao(mgoDb)
@@ -16,6 +19,18 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	AppraiseDao, err = newAppraiseDao(mgoDb)
+	if err != nil {
+		return
+	}
+	IdeaStoreCateDao, err = newIdeaStoreCateDao(mgoDb)
+	if err != nil {
+		return
+	}
+	IdeaStoreDao, err = newIdeaStoreDao(mgoDb)
+	if err != nil {
+		return
+	}
+	StoreIdeaDao, err = newStoreIdeaDao(mgoDb)
 	if err != nil {
 		return
 	}
