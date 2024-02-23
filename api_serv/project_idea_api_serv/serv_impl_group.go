@@ -234,6 +234,71 @@ func (apiImpl *ProjectIdeaApiImpl) ListGroup(ctx context.Context, req *project_i
 	}, nil
 }
 
+func (apiImpl *ProjectIdeaApiImpl) GetGroup(ctx context.Context, req *project_idea_api.GetGroupRequest) (*project_idea_api.GetGroupResponse, error) {
+	emptyGroup := &project_idea_api.IdeaGroup{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_idea_api.GetGroupResponse{
+			Code:   project_idea_api.GetGroupResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Group:  emptyGroup,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_idea_api.GetGroupResponse{
+			Code:   project_idea_api.GetGroupResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Group:  emptyGroup,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_idea_api.GetGroupResponse{
+			Code:   project_idea_api.GetGroupResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Group:  emptyGroup,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	groupItem, err := idea_dao.IdeaGroupDao.Get(ctx, req.ProjectId, req.IdeaGroupId)
+	if err != nil {
+		return &project_idea_api.GetGroupResponse{
+			Code:   project_idea_api.GetGroupResponse_CODE_NO_IDEA_GROUP,
+			ErrMsg: "知识点分组不存在",
+			Group:  emptyGroup,
+		}, nil
+	}
+
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{groupItem.CreateUserId, groupItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	group := groupItem.ToIdeaGroup()
+	createUser, ok := userItemMap[group.CreateUserId]
+	if ok {
+		group.CreateDisplayName = createUser.BasicInfo.DisplayName
+		group.CreateLogoUri = createUser.BasicInfo.LogoUri
+	}
+	updateUser, ok := userItemMap[group.UpdateUserId]
+	if ok {
+		group.UpdateDisplayName = updateUser.BasicInfo.DisplayName
+		group.UpdateLogoUri = updateUser.BasicInfo.LogoUri
+	}
+
+	return &project_idea_api.GetGroupResponse{
+		Code:  project_idea_api.GetGroupResponse_CODE_OK,
+		Group: group,
+	}, nil
+}
+
 func (apiImpl *ProjectIdeaApiImpl) RemoveGroup(ctx context.Context, req *project_idea_api.RemoveGroupRequest) (*project_idea_api.RemoveGroupResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
