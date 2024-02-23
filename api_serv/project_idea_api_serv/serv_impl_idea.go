@@ -187,6 +187,10 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		ProjectId:   req.ProjectId,
 		IdeaGroupId: req.IdeaGroupId,
 	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.CreateIdeaResponse), nil
 }
 
@@ -600,6 +604,14 @@ func (apiImpl *ProjectIdeaApiImpl) MoveIdea(ctx context.Context, req *project_id
 		FromIdeaGroupId: ideaItem.IdeaGroupId,
 		ToIdeaGroupId:   req.IdeaGroupId,
 	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: ideaItem.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.MoveIdeaResponse), nil
 }
 
@@ -910,6 +922,10 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.RemoveIdeaNotice{
 		ProjectId: req.ProjectId,
 		IdeaId:    req.IdeaId,
+	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: ideaItem.IdeaGroupId,
 	})
 	return ret.(*project_idea_api.RemoveIdeaResponse), nil
 }
