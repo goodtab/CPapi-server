@@ -470,7 +470,10 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaPerm(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = idea_dao.IdeaDao.UpdateIdeaPerm(sessCtx, req.ProjectId, req.IdeaId, &idea_dao.IdeaPermDbItem{}, sessionItem.UserId, nowTime)
+		err = idea_dao.IdeaDao.UpdateIdeaPerm(sessCtx, req.ProjectId, req.IdeaId, &idea_dao.IdeaPermDbItem{
+			UpdateForAll:          req.IdeaPerm.UpdateForAll,
+			ExtraUpdateUserIdList: req.IdeaPerm.ExtraUpdateUserIdList,
+		}, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}
