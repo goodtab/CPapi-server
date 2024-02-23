@@ -183,6 +183,10 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 			RemoveKeywordList: []string{},
 		})
 	}
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.CreateIdeaNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.CreateIdeaResponse), nil
 }
 
@@ -254,6 +258,10 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaContent(ctx context.Context, req *p
 	}
 	//记录事件
 	go apiImpl.addUpateIdeaContentEvent(sessionItem, req, projectItem, ideaItem, nowTime)
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.UpdateIdeaContentResponse), nil
 }
 
@@ -370,6 +378,10 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 			RemoveKeywordList: removeKeywordList,
 		})
 	}
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.UpdateIdeaKeywordResponse), nil
 }
 
@@ -895,6 +907,10 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 			RemoveKeywordList: removeKeywordList,
 		})
 	}
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.RemoveIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.RemoveIdeaResponse), nil
 }
 
