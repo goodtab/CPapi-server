@@ -24,6 +24,7 @@ func (item *IdeaStoreDbItem) ToIdeaStore() *project_idea_api.IdeaStore {
 		Name:        item.Name,
 		Weight:      item.Weight,
 		IdeaCount:   item.IdeaCount,
+		StoreCateId: item.StoreCateId,
 	}
 }
 
