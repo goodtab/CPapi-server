@@ -33,19 +33,21 @@ func (apiImpl *ProjectIdeaApiImpl) ListStoreCate(ctx context.Context, req *proje
 }
 
 func (apiImpl *ProjectIdeaApiImpl) ListStore(ctx context.Context, req *project_idea_api.ListStoreRequest) (*project_idea_api.ListStoreResponse, error) {
-	exist, err := idea_dao.IdeaStoreCateDao.Exist(ctx, req.StoreCateId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_idea_api.ListStoreResponse{
-			Code:      project_idea_api.ListStoreResponse_CODE_NO_STORE_CATE,
-			ErrMsg:    "知识点仓库分类不存在",
-			StoreList: []*project_idea_api.IdeaStore{},
-		}, nil
+	if req.FilterByStoreCateId {
+		exist, err := idea_dao.IdeaStoreCateDao.Exist(ctx, req.StoreCateId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_idea_api.ListStoreResponse{
+				Code:      project_idea_api.ListStoreResponse_CODE_NO_STORE_CATE,
+				ErrMsg:    "知识点仓库分类不存在",
+				StoreList: []*project_idea_api.IdeaStore{},
+			}, nil
+		}
 	}
 
-	storeItemList, err := idea_dao.IdeaStoreDao.ListByCate(ctx, req.StoreCateId)
+	storeItemList, err := idea_dao.IdeaStoreDao.List(ctx, req.FilterByStoreCateId, req.StoreCateId)
 	if err != nil {
 		return nil, err
 	}

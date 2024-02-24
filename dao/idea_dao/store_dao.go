@@ -68,8 +68,12 @@ func (db *_IdeaStoreDao) CountByCate(ctx context.Context, storeCateId string) (u
 	return uint32(count), err
 }
 
-func (db *_IdeaStoreDao) ListByCate(ctx context.Context, storeCateId string) ([]*IdeaStoreDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"storeCateId": storeCateId}, options.Find().SetSort(bson.M{"weight": -1}))
+func (db *_IdeaStoreDao) List(ctx context.Context, filterByStoreCateId bool, storeCateId string) ([]*IdeaStoreDbItem, error) {
+	query := bson.M{}
+	if filterByStoreCateId {
+		query["storeCateId"] = storeCateId
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"weight": -1}))
 	if err != nil {
 		return nil, err
 	}
