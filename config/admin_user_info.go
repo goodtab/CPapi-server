@@ -74,6 +74,21 @@ type DevContainerConfig struct {
 	RemovePackageVersion bool `yaml:"removePackageVersion"`
 }
 
+type IdeaStoreConfig struct {
+	Read            bool `yaml:"read"`
+	CreateStoreCate bool `yaml:"createStoreCate"`
+	UpdateStoreCate bool `yaml:"updateStoreCate"`
+	RemoveStoreCate bool `yaml:"removeStoreCate"`
+	CreateStore     bool `yaml:"createStore"`
+	UpdateStore     bool `yaml:"updateStore"`
+	MoveStore       bool `yaml:"moveStore"`
+	RemoveStore     bool `yaml:"removeStore"`
+	CreateIdea      bool `yaml:"createIdea"`
+	UpdateIdea      bool `yaml:"updateIdea"`
+	MoveIdea        bool `yaml:"moveIdea"`
+	RemoveIdea      bool `yaml:"removeIdea"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -83,6 +98,7 @@ type AdminPermConfig struct {
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	Group          GroupConfig          `yaml:"group"`
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
+	IdeaStore      IdeaStoreConfig      `yaml:"ideaStore"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -146,6 +162,20 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			RemovePackage:        perm.DevContainer.RemovePackage,
 			AddPackageVersion:    perm.DevContainer.AddPackageVersion,
 			RemovePackageVersion: perm.DevContainer.RemovePackageVersion,
+		},
+		IdeaStorePerm: &admin_auth_api.IdeaStorePerm{
+			Read:            perm.IdeaStore.Read,
+			CreateStoreCate: perm.IdeaStore.CreateStoreCate,
+			UpdateStoreCate: perm.IdeaStore.UpdateStoreCate,
+			RemoveStoreCate: perm.IdeaStore.RemoveStoreCate,
+			CreateStore:     perm.IdeaStore.CreateStore,
+			UpdateStore:     perm.IdeaStore.UpdateStore,
+			MoveStore:       perm.IdeaStore.MoveStore,
+			RemoveStore:     perm.IdeaStore.RemoveStore,
+			CreateIdea:      perm.IdeaStore.CreateIdea,
+			UpdateIdea:      perm.IdeaStore.UpdateIdea,
+			MoveIdea:        perm.IdeaStore.MoveIdea,
+			RemoveIdea:      perm.IdeaStore.RemoveIdea,
 		},
 	}
 }

@@ -86,6 +86,7 @@ type ProjectInfoDbItem struct {
 	TestCaseFsId       string        `bson:"testCaseFsId"`
 	TestResultFsId     string        `bson:"testResultFsId"`
 	DefaultChatGroupId string        `bson:"defaultChatGroupId"`
+	DefaultIdeaGroupId string        `bson:"defaultIdeaGroupId"`
 	Setting            SettingDbItem `bson:"setting"`
 	TipList            []string      `bson:"tipList"`
 }
@@ -120,6 +121,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		TestCaseFsId:       item.TestCaseFsId,
 		TestResultFsId:     item.TestResultFsId,
 		DefaultChatGroupId: item.DefaultChatGroupId,
+		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
 			HideCustomEvent:         item.Setting.HideCustomEvent,

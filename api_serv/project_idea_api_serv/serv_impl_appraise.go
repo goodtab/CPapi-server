@@ -48,12 +48,7 @@ func (apiImpl *ProjectIdeaApiImpl) SetAppraise(ctx context.Context, req *project
 			ErrMsg: "知识点不存在",
 		}, nil
 	}
-	if ideaItem.Locked {
-		return &project_idea_api.SetAppraiseResponse{
-			Code:   project_idea_api.SetAppraiseResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
+
 	appraiseItem, err := idea_dao.AppraiseDao.Get(ctx, req.IdeaId, sessionItem.UserId)
 	if err == nil && appraiseItem.AppraiseType == uint32(req.AppraiseType) {
 		return &project_idea_api.SetAppraiseResponse{
@@ -138,12 +133,7 @@ func (apiImpl *ProjectIdeaApiImpl) CancelAppraise(ctx context.Context, req *proj
 			ErrMsg: "知识点不存在",
 		}, nil
 	}
-	if ideaItem.Locked {
-		return &project_idea_api.CancelAppraiseResponse{
-			Code:   project_idea_api.CancelAppraiseResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
+
 	appraiseItem, err := idea_dao.AppraiseDao.Get(ctx, req.IdeaId, sessionItem.UserId)
 	if err != nil { //投票不存在
 		return &project_idea_api.CancelAppraiseResponse{

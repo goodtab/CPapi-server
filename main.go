@@ -18,6 +18,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_events_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_group_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_group_post_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
@@ -181,6 +182,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
 		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
 		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))
+		project_idea_api.RegisterProjectIdeaAdminApiServer(grpcServer, admin_idea_api_serv.NewProjectIdeaAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
