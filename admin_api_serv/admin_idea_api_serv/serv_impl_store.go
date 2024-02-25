@@ -19,7 +19,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateStore(ctx context.Context, req *pr
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminCreateStoreResponse{
 			Code:   project_idea_api.AdminCreateStoreResponse_CODE_NOT_AUTH,
@@ -94,7 +93,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStore(ctx context.Context, req *pr
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminUpdateStoreResponse{
 			Code:   project_idea_api.AdminUpdateStoreResponse_CODE_NOT_AUTH,
@@ -152,7 +150,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveStore(ctx context.Context, req *proj
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminMoveStoreResponse{
 			Code:   project_idea_api.AdminMoveStoreResponse_CODE_NOT_AUTH,
@@ -243,7 +240,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveStore(ctx context.Context, req *pr
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminRemoveStoreResponse{
 			Code:   project_idea_api.AdminRemoveStoreResponse_CODE_NOT_AUTH,

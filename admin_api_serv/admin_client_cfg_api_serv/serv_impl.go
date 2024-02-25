@@ -32,7 +32,6 @@ func (apiImpl *ClientCfgAdminApiImpl) ListExtraMenu(ctx context.Context, req *cl
 			MenuList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &client_cfg_api.AdminListExtraMenuResponse{
 			Code:     client_cfg_api.AdminListExtraMenuResponse_CODE_NOT_AUTH,
@@ -75,7 +74,6 @@ func (apiImpl *ClientCfgAdminApiImpl) SetExtraMenuWeight(ctx context.Context, re
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &client_cfg_api.AdminSetExtraMenuWeightResponse{
 			Code:   client_cfg_api.AdminSetExtraMenuWeightResponse_CODE_NOT_AUTH,
@@ -133,7 +131,6 @@ func (apiImpl *ClientCfgAdminApiImpl) AddExtraMenu(ctx context.Context, req *cli
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &client_cfg_api.AdminAddExtraMenuResponse{
 			Code:   client_cfg_api.AdminAddExtraMenuResponse_CODE_NOT_AUTH,
@@ -190,7 +187,6 @@ func (apiImpl *ClientCfgAdminApiImpl) RemoveExtraMenu(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &client_cfg_api.AdminRemoveExtraMenuResponse{
 			Code:   client_cfg_api.AdminRemoveExtraMenuResponse_CODE_NOT_AUTH,

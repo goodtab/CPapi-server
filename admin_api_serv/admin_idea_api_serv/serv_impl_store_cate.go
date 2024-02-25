@@ -19,7 +19,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateStoreCate(ctx context.Context, req
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminCreateStoreCateResponse{
 			Code:   project_idea_api.AdminCreateStoreCateResponse_CODE_NOT_AUTH,
@@ -74,7 +73,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStoreCate(ctx context.Context, req
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminUpdateStoreCateResponse{
 			Code:   project_idea_api.AdminUpdateStoreCateResponse_CODE_NOT_AUTH,
@@ -132,7 +130,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveStoreCate(ctx context.Context, req
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminRemoveStoreCateResponse{
 			Code:   project_idea_api.AdminRemoveStoreCateResponse_CODE_NOT_AUTH,

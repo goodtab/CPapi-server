@@ -21,7 +21,6 @@ func (apiImpl *DockerTemplateAdminImpl) CreateApp(ctx context.Context, req *dock
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminCreateAppResponse{
 			Code:   docker_template_api.AdminCreateAppResponse_CODE_NOT_AUTH,
@@ -121,7 +120,6 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateApp(ctx context.Context, req *dock
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminUpdateAppResponse{
 			Code:   docker_template_api.AdminUpdateAppResponse_CODE_NOT_AUTH,
@@ -226,7 +224,6 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveApp(ctx context.Context, req *dock
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminRemoveAppResponse{
 			Code:   docker_template_api.AdminRemoveAppResponse_CODE_NOT_AUTH,
@@ -299,7 +296,6 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveComment(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminRemoveCommentResponse{
 			Code:   docker_template_api.AdminRemoveCommentResponse_CODE_NOT_AUTH,

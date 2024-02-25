@@ -31,7 +31,6 @@ func (apiImpl *GroupAdminApiImpl) List(ctx context.Context, req *group_api.Admin
 			GroupList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &group_api.AdminListResponse{
 			Code:      group_api.AdminListResponse_CODE_NOT_AUTH,
@@ -101,7 +100,6 @@ func (apiImpl *GroupAdminApiImpl) UpdatePub(ctx context.Context, req *group_api.
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &group_api.AdminUpdatePubResponse{
 			Code:   group_api.AdminUpdatePubResponse_CODE_NOT_AUTH,

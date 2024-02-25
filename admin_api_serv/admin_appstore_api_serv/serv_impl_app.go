@@ -21,7 +21,6 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminAddAppResponse{
 			Code:   appstore_api.AdminAddAppResponse_CODE_NOT_AUTH,
@@ -166,7 +165,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateApp(ctx context.Context, req *appstore_a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateAppResponse{
 			Code:   appstore_api.AdminUpdateAppResponse_CODE_NOT_AUTH,
@@ -229,7 +227,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppFile(ctx context.Context, req *appsto
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateAppFileResponse{
 			Code:   appstore_api.AdminUpdateAppFileResponse_CODE_NOT_AUTH,
@@ -302,7 +299,6 @@ func (apiImpl *AppstoreAdminImpl) RemoveApp(ctx context.Context, req *appstore_a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminRemoveAppResponse{
 			Code:   appstore_api.AdminRemoveAppResponse_CODE_NOT_AUTH,
@@ -368,7 +364,6 @@ func (apiImpl *AppstoreAdminImpl) MoveApp(ctx context.Context, req *appstore_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminMoveAppResponse{
 			Code:   appstore_api.AdminMoveAppResponse_CODE_NOT_AUTH,
@@ -463,7 +458,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateAppPermResponse{
 			Code:   appstore_api.AdminUpdateAppPermResponse_CODE_NOT_AUTH,
@@ -539,7 +533,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppOs(ctx context.Context, req *appstore
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateAppOsResponse{
 			Code:   appstore_api.AdminUpdateAppOsResponse_CODE_NOT_AUTH,
@@ -597,7 +590,6 @@ func (apiImpl *AppstoreAdminImpl) RemoveComment(ctx context.Context, req *appsto
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminRemoveCommentResponse{
 			Code:   appstore_api.AdminRemoveCommentResponse_CODE_NOT_AUTH,

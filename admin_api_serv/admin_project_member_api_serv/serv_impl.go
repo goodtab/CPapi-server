@@ -33,7 +33,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) ListRole(ctx context.Context, req *pro
 			RoleInfoList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_member_api.AdminListRoleResponse{
 			Code:         project_member_api.AdminListRoleResponse_CODE_NOT_AUTH,
@@ -92,7 +91,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 			MemberInfoList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_member_api.AdminListResponse{
 			Code:           project_member_api.AdminListResponse_CODE_NOT_AUTH,
@@ -188,7 +186,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) Add(ctx context.Context, req *project_
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_member_api.AdminAddResponse{
 			Code:   project_member_api.AdminAddResponse_CODE_NOT_AUTH,
@@ -284,7 +281,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) Remove(ctx context.Context, req *proje
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_member_api.AdminRemoveResponse{
 			Code:   project_member_api.AdminRemoveResponse_CODE_NOT_AUTH,

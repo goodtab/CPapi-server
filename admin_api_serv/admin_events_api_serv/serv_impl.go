@@ -33,7 +33,6 @@ func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *event
 			EventList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &events_api.AdminListProjectEvResponse{
 			Code:      events_api.AdminListProjectEvResponse_CODE_NOT_AUTH,

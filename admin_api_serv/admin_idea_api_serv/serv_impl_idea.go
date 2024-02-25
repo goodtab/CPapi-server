@@ -20,7 +20,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *pro
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminCreateIdeaResponse{
 			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_NOT_AUTH,
@@ -102,7 +101,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateIdea(ctx context.Context, req *pro
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminUpdateIdeaResponse{
 			Code:   project_idea_api.AdminUpdateIdeaResponse_CODE_NOT_AUTH,
@@ -164,7 +162,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminMoveIdeaResponse{
 			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_NOT_AUTH,
@@ -255,7 +252,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveIdea(ctx context.Context, req *pro
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminRemoveIdeaResponse{
 			Code:   project_idea_api.AdminRemoveIdeaResponse_CODE_NOT_AUTH,
@@ -323,7 +319,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) ListIdea(ctx context.Context, req *proje
 			IdeaList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminListIdeaResponse{
 			Code:     project_idea_api.AdminListIdeaResponse_CODE_NOT_AUTH,
@@ -378,7 +373,6 @@ func (apiImpl *ProjectIdeaAdminApiImpl) GetIdea(ctx context.Context, req *projec
 			Idea:   emptyIdea,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_idea_api.AdminGetIdeaResponse{
 			Code:   project_idea_api.AdminGetIdeaResponse_CODE_NOT_AUTH,

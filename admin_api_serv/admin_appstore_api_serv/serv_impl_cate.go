@@ -19,7 +19,6 @@ func (apiImpl *AppstoreAdminImpl) CreateMajorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminCreateMajorCateResponse{
 			Code:   appstore_api.AdminCreateMajorCateResponse_CODE_NOT_AUTH,
@@ -74,7 +73,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateMajorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateMajorCateResponse{
 			Code:   appstore_api.AdminUpdateMajorCateResponse_CODE_NOT_AUTH,
@@ -132,7 +130,6 @@ func (apiImpl *AppstoreAdminImpl) RemoveMajorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminRemoveMajorCateResponse{
 			Code:   appstore_api.AdminRemoveMajorCateResponse_CODE_NOT_AUTH,
@@ -216,7 +213,6 @@ func (apiImpl *AppstoreAdminImpl) CreateMinorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminCreateMinorCateResponse{
 			Code:   appstore_api.AdminCreateMinorCateResponse_CODE_NOT_AUTH,
@@ -289,7 +285,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateMinorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateMinorCateResponse{
 			Code:   appstore_api.AdminUpdateMinorCateResponse_CODE_NOT_AUTH,
@@ -346,7 +341,6 @@ func (apiImpl *AppstoreAdminImpl) RemoveMinorCate(ctx context.Context, req *apps
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminRemoveMinorCateResponse{
 			Code:   appstore_api.AdminRemoveMinorCateResponse_CODE_NOT_AUTH,
@@ -435,7 +429,6 @@ func (apiImpl *AppstoreAdminImpl) CreateSubMinorCate(ctx context.Context, req *a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminCreateSubMinorCateResponse{
 			Code:   appstore_api.AdminCreateSubMinorCateResponse_CODE_NOT_AUTH,
@@ -508,7 +501,6 @@ func (apiImpl *AppstoreAdminImpl) UpdateSubMinorCate(ctx context.Context, req *a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminUpdateSubMinorCateResponse{
 			Code:   appstore_api.AdminUpdateSubMinorCateResponse_CODE_NOT_AUTH,
@@ -566,7 +558,6 @@ func (apiImpl *AppstoreAdminImpl) RemoveSubMinorCate(ctx context.Context, req *a
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &appstore_api.AdminRemoveSubMinorCateResponse{
 			Code:   appstore_api.AdminRemoveSubMinorCateResponse_CODE_NOT_AUTH,
