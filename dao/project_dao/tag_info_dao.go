@@ -19,7 +19,6 @@ type TagInfoDbItem struct {
 	UseInTask         bool   `bson:"useInTask"`
 	UseInBug          bool   `bson:"useInBug"`
 	UseInReq          bool   `bson:"useInReq"`
-	UseInIdea         bool   `bson:"useInIdea"`
 	UseInSpritSummary bool   `bson:"useInSpritSummary"`
 	UseInEntry        bool   `bson:"useInEntry"`
 }
@@ -33,7 +32,6 @@ func (item *TagInfoDbItem) ToTagInfo() *project_api.TagInfo {
 		UseInTask:         item.UseInTask,
 		UseInBug:          item.UseInBug,
 		UseInReq:          item.UseInReq,
-		UseInIdea:         item.UseInIdea,
 		UseInSpritSummary: item.UseInSpritSummary,
 		UseInEntry:        item.UseInEntry,
 	}

@@ -52,3 +52,16 @@
       removePackage: true
       addPackageVersion: true
       removePackageVersion: true
+    ideaStore:
+      read: true
+      createStoreCate: true
+      updateStoreCate: true
+      removeStoreCate: true
+      createStore: true
+      updateStore: true
+      moveStore: true
+      removeStore: true
+      createIdea: true
+      updateIdea: true
+      moveIdea: true
+      removeIdea: true

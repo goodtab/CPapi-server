@@ -13,8 +13,12 @@ import (
 type BasicIdeaDbItem struct {
 	Title       string   `bson:"title"`
 	Content     string   `bson:"content"`
-	TagIdList   []string `bson:"tagIdList"`
 	KeywordList []string `bson:"keywordList"`
+}
+
+type IdeaPermDbItem struct {
+	UpdateForAll          bool     `bson:"updateForAll"`
+	ExtraUpdateUserIdList []string `bson:"extraUpdateUserIdList"`
 }
 
 type IdeaDbItem struct {
@@ -24,11 +28,12 @@ type IdeaDbItem struct {
 	AgreeValue    int32           `bson:"agreeValue"`
 	AgreeCount    uint32          `bson:"agreeCount"`
 	DisagreeCount uint32          `bson:"disagreeCount"`
-	Locked        bool            `bson:"locked"`
 	CreateUserId  string          `bson:"createUserId"`
 	UpdateUserId  string          `bson:"updateUserId"`
 	CreateTime    int64           `bson:"createTime"`
 	UpdateTime    int64           `bson:"updateTime"`
+	IdeaGroupId   string          `bson:"ideaGroupId"`
+	IdeaPerm      IdeaPermDbItem  `bson:"ideaPerm"`
 }
 
 func (item *IdeaDbItem) ToIdea() *project_idea_api.Idea {
@@ -37,16 +42,19 @@ func (item *IdeaDbItem) ToIdea() *project_idea_api.Idea {
 		BasicInfo: &project_idea_api.BasicIdea{
 			Title:       item.BasicInfo.Title,
 			Content:     item.BasicInfo.Content,
-			TagIdList:   item.BasicInfo.TagIdList,
 			KeywordList: item.BasicInfo.KeywordList,
 		},
 		AgreeCount:    item.AgreeCount,
 		DisagreeCount: item.DisagreeCount,
-		Locked:        item.Locked,
 		CreateUserId:  item.CreateUserId,
 		UpdateUserId:  item.UpdateUserId,
 		CreateTime:    item.CreateTime,
 		UpdateTime:    item.UpdateTime,
+		IdeaGroupId:   item.IdeaGroupId,
+		IdeaPerm: &project_idea_api.IdeaPerm{
+			UpdateForAll:          item.IdeaPerm.UpdateForAll,
+			ExtraUpdateUserIdList: item.IdeaPerm.ExtraUpdateUserIdList,
+		},
 	}
 }
 
@@ -58,7 +66,7 @@ func newIdeaDao(db *mongo.Database) (*_IdeaDao, error) {
 	mc := db.Collection(db_ns.DB_NS_PROJECT_IDEA + "idea")
 	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
 		{
-			Keys: bson.D{{"projectId", 1}, {"basicInfo.TagIdList", 1}, {"updateTime", 1}},
+			Keys: bson.D{{"projectId", 1}, {"ideaGroupId", 1}, {"updateTime", 1}},
 		},
 		{
 			Keys: bson.D{{"projectId", 1}, {"updateTime", 1}},
@@ -100,21 +108,9 @@ func (db *_IdeaDao) UpdateContent(ctx context.Context, projectId, ideaId, title,
 	return err
 }
 
-func (db *_IdeaDao) UpdateTagIdList(ctx context.Context, projectId, ideaId string, tagIdList []string, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
-		bson.M{"$set": bson.M{"basicInfo.tagIdList": tagIdList, "updateUserId": updateUserId, "updateTime": updateTime}})
-	return err
-}
-
 func (db *_IdeaDao) UpdateKeywordList(ctx context.Context, projectId, ideaId string, keywordList []string, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
 		bson.M{"$set": bson.M{"basicInfo.keywordList": keywordList, "updateUserId": updateUserId, "updateTime": updateTime}})
-	return err
-}
-
-func (db *_IdeaDao) UpdateLock(ctx context.Context, projectId, ideaId string, locked bool, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
-		bson.M{"$set": bson.M{"locked": locked, "updateUserId": updateUserId, "updateTime": updateTime}})
 	return err
 }
 
@@ -122,6 +118,18 @@ func (db *_IdeaDao) UpdateAgreeValue(ctx context.Context, projectId, ideaId stri
 	agreeValue := int32(agreeCount) - int32(disagreeCount)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
 		bson.M{"$set": bson.M{"agreeValue": agreeValue, "agreeCount": agreeCount, "disagreeCount": disagreeCount}})
+	return err
+}
+
+func (db *_IdeaDao) UpdateIdeaPerm(ctx context.Context, projectId, ideaId string, dbItem *IdeaPermDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
+		bson.M{"$set": bson.M{"ideaPerm": dbItem, "updateUserId": updateUserId, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_IdeaDao) UpdateIdeaGroupId(ctx context.Context, projectId, ideaId, ideaGroupId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": ideaId, "projectId": projectId},
+		bson.M{"$set": bson.M{"ideaGroupId": ideaGroupId}})
 	return err
 }
 
@@ -151,15 +159,15 @@ func (db *_IdeaDao) List(ctx context.Context, projectId string, listParam *proje
 
 func (db *_IdeaDao) genListQuery(projectId string, listParam *project_idea_api.ListIdeaParam) bson.M {
 	query := bson.M{"projectId": projectId}
-	if listParam.FilterByTag {
-		query["basicInfo.tagIdList"] = bson.M{"$in": listParam.TagIdList}
-	}
 	if listParam.FilterByKeyword {
 		if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_AND {
 			query["basicInfo.keywordList"] = bson.M{"$all": listParam.KeywordList}
 		} else if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_OR {
 			query["basicInfo.keywordList"] = bson.M{"$in": listParam.KeywordList}
 		}
+	}
+	if listParam.FilterByGroupOrStoreId {
+		query["ideaGroupId"] = listParam.GroupOrStoreId
 	}
 	return query
 }
@@ -201,4 +209,10 @@ func (db *_IdeaDao) DistinctIdeaIdByProject(ctx context.Context, projectId strin
 		retList = append(retList, item.(string))
 	}
 	return retList, nil
+}
+
+// 只在升级脚本中调用
+func (db *_IdeaDao) FixIdeaGroup(ctx context.Context, projectId, ideaGroupId string) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{"projectId": projectId}, bson.M{"$set": bson.M{"ideaGroupId": ideaGroupId}})
+	return err
 }
