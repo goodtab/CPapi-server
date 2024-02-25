@@ -134,7 +134,7 @@ func (db *_CacheDao) SetAdminSession(ctx context.Context, dbItem *AdminSessionDb
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 10*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 3*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetAdminSession(ctx context.Context, adminSessionId string) (*AdminSessionDbItem, bool) {
@@ -157,7 +157,7 @@ func (db *_CacheDao) RemoveAdminSession(ctx context.Context, adminSessionId stri
 func (db *_CacheDao) KeepAdminSessionAlive(ctx context.Context, adminSessionId string) {
 	_, ok := db.GetSession(ctx, adminSessionId)
 	if ok {
-		db.rdb.Expire(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId, 10*time.Minute).Result()
+		db.rdb.Expire(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId, 3*time.Minute).Result()
 	}
 }
 

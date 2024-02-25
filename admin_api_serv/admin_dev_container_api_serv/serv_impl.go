@@ -27,7 +27,6 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackage(ctx context.Context, req *de
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &dev_container_api.AdminAddPackageResponse{
 			Code:   dev_container_api.AdminAddPackageResponse_CODE_NOT_AUTH,
@@ -86,7 +85,6 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackage(ctx context.Context, req 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &dev_container_api.AdminRemovePackageResponse{
 			Code:   dev_container_api.AdminRemovePackageResponse_CODE_NOT_AUTH,
@@ -152,7 +150,6 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackageVersion(ctx context.Context, 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &dev_container_api.AdminAddPackageVersionResponse{
 			Code:   dev_container_api.AdminAddPackageVersionResponse_CODE_NOT_AUTH,
@@ -222,7 +219,6 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackageVersion(ctx context.Contex
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &dev_container_api.AdminRemovePackageVersionResponse{
 			Code:   dev_container_api.AdminRemovePackageVersionResponse_CODE_NOT_AUTH,

@@ -19,7 +19,6 @@ func (apiImpl *DockerTemplateAdminImpl) CreateCate(ctx context.Context, req *doc
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminCreateCateResponse{
 			Code:   docker_template_api.AdminCreateCateResponse_CODE_NOT_AUTH,
@@ -72,7 +71,6 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateCate(ctx context.Context, req *doc
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminUpdateCateResponse{
 			Code:   docker_template_api.AdminUpdateCateResponse_CODE_NOT_AUTH,
@@ -130,7 +128,6 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveCate(ctx context.Context, req *doc
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminRemoveCateResponse{
 			Code:   docker_template_api.AdminRemoveCateResponse_CODE_NOT_AUTH,

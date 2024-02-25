@@ -20,7 +20,6 @@ func (apiImpl *DockerTemplateAdminImpl) CreateTemplate(ctx context.Context, req 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminCreateTemplateResponse{
 			Code:   docker_template_api.AdminCreateTemplateResponse_CODE_NOT_AUTH,
@@ -122,7 +121,6 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveTemplate(ctx context.Context, req 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminRemoveTemplateResponse{
 			Code:   docker_template_api.AdminRemoveTemplateResponse_CODE_NOT_AUTH,
