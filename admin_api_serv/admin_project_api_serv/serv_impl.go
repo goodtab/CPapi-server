@@ -35,7 +35,6 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			ProjectInfoList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminListResponse{
 			Code:            project_api.AdminListResponse_CODE_NOT_AUTH,
@@ -127,7 +126,6 @@ func (apiImpl *ProjectAdminApiImpl) Get(ctx context.Context, req *project_api.Ad
 			ProjectInfo: emptyInfo,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminGetResponse{
 			Code:        project_api.AdminGetResponse_CODE_NOT_AUTH,
@@ -180,7 +178,6 @@ func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminCreateResponse{
 			Code:   project_api.AdminCreateResponse_CODE_NOT_AUTH,
@@ -221,7 +218,7 @@ func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime)
+		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime, project_api.MAIN_CONTENT_TYPE_MAIN_CONTENT_CONTENT_LIST)
 		if err != nil {
 			return nil, err
 		}
@@ -244,7 +241,6 @@ func (apiImpl *ProjectAdminApiImpl) Update(ctx context.Context, req *project_api
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &project_api.AdminUpdateResponse{
 			Code:   project_api.AdminUpdateResponse_CODE_NOT_AUTH,

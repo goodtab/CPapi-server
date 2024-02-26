@@ -32,7 +32,6 @@ func (apiImpl *GroupPostAdminApiImpl) ListAudit(ctx context.Context, req *group_
 			PostKeyList: emptyList,
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &group_post_api.AdminListAuditResponse{
 			Code:        group_post_api.AdminListAuditResponse_CODE_NOT_AUTH,
@@ -131,7 +130,6 @@ func (apiImpl *GroupPostAdminApiImpl) AgreeRecommend(ctx context.Context, req *g
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &group_post_api.AdminAgreeRecommendResponse{
 			Code:   group_post_api.AdminAgreeRecommendResponse_CODE_NOT_AUTH,
@@ -201,7 +199,6 @@ func (apiImpl *GroupPostAdminApiImpl) RefuseRecommend(ctx context.Context, req *
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &group_post_api.AdminRefuseRecommendResponse{
 			Code:   group_post_api.AdminRefuseRecommendResponse_CODE_NOT_AUTH,

@@ -128,3 +128,24 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
 	}, nil
 }
+
+func (apiImpl *AdminAuthApiImpl) KeepAlive(ctx context.Context, req *admin_auth_api.KeepAliveRequest) (*admin_auth_api.KeepAliveResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &admin_auth_api.KeepAliveResponse{
+			Code:   admin_auth_api.KeepAliveResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	if !sess.AuthOk {
+		return &admin_auth_api.KeepAliveResponse{
+			Code:   admin_auth_api.KeepAliveResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
+
+	return &admin_auth_api.KeepAliveResponse{
+		Code: admin_auth_api.KeepAliveResponse_CODE_OK,
+	}, nil
+}

@@ -29,6 +29,7 @@ type SettingDbItem struct {
 	// DisableApiCollection bool `bson:"disableApiCollection"`
 	// DisableCodeComment   bool `bson:"disableCodeComment"`
 	// DisableCiCd bool `bson:"disableCiCd"`
+	MainContent uint32 `bson:"mainContent"`
 
 	// DisableChat     bool `bson:"disableChat"`
 	// DisableKb       bool `bson:"disableKb"`
@@ -124,6 +125,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
+			MainContent:             project_api.MAIN_CONTENT_TYPE(item.Setting.MainContent),
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 

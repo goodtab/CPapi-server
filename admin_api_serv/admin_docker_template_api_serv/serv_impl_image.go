@@ -19,7 +19,6 @@ func (apiImpl *DockerTemplateAdminImpl) AddImage(ctx context.Context, req *docke
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminAddImageResponse{
 			Code:   docker_template_api.AdminAddImageResponse_CODE_NOT_AUTH,
@@ -108,7 +107,6 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveImage(ctx context.Context, req *do
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminRemoveImageResponse{
 			Code:   docker_template_api.AdminRemoveImageResponse_CODE_NOT_AUTH,
@@ -177,7 +175,6 @@ func (apiImpl *DockerTemplateAdminImpl) SetImageWeight(ctx context.Context, req 
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	dao.CacheDao.KeepAdminSessionAlive(ctx, req.AdminSessionId) //skip error check
 	if !sess.AuthOk {
 		return &docker_template_api.AdminSetImageWeightResponse{
 			Code:   docker_template_api.AdminSetImageWeightResponse_CODE_NOT_AUTH,

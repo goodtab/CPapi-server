@@ -134,7 +134,7 @@ func (db *_CacheDao) SetAdminSession(ctx context.Context, dbItem *AdminSessionDb
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 10*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ADMIN_SESS+dbItem.AdminSessionId, data, 3*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetAdminSession(ctx context.Context, adminSessionId string) (*AdminSessionDbItem, bool) {
@@ -150,14 +150,10 @@ func (db *_CacheDao) GetAdminSession(ctx context.Context, adminSessionId string)
 	return retItem, true
 }
 
-func (db *_CacheDao) RemoveAdminSession(ctx context.Context, adminSessionId string) {
-	db.rdb.Del(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId).Result()
-}
-
 func (db *_CacheDao) KeepAdminSessionAlive(ctx context.Context, adminSessionId string) {
-	_, ok := db.GetSession(ctx, adminSessionId)
+	_, ok := db.GetAdminSession(ctx, adminSessionId)
 	if ok {
-		db.rdb.Expire(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId, 10*time.Minute).Result()
+		db.rdb.Expire(ctx, _CACHE_PREFIX_ADMIN_SESS+adminSessionId, 3*time.Minute).Result()
 	}
 }
 
@@ -240,7 +236,7 @@ func (db *_CacheDao) GetDocEdit(ctx context.Context, docId string) (*DocEditDbIt
 func (db *_CacheDao) KeepDocEdit(ctx context.Context, docId string) {
 	ok, _ := db.ExistDocEdit(ctx, docId)
 	if ok {
-		db.rdb.Expire(ctx, _CACHE_PREFIX_DOC_EDIT+docId, 1*time.Minute)
+		db.rdb.Expire(ctx, _CACHE_PREFIX_DOC_EDIT+docId, 1*time.Minute).Result()
 	}
 }
 
@@ -349,7 +345,7 @@ func (db *_CacheDao) GetBoardNodeEdit(ctx context.Context, nodeId string) (*Boar
 func (db *_CacheDao) KeepBoardNodeEdit(ctx context.Context, nodeId string) {
 	ok, _ := db.ExistBoardNodeEdit(ctx, nodeId)
 	if ok {
-		db.rdb.Expire(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId, 1*time.Minute)
+		db.rdb.Expire(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId, 1*time.Minute).Result()
 	}
 }
 
