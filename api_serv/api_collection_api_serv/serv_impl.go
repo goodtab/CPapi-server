@@ -66,13 +66,6 @@ func (apiImpl *ApiCollectionApiImpl) Remove(ctx context.Context, req *api_collec
 		}, nil
 	}
 
-	if !entryItem.MarkRemove {
-		return &api_collection_api.RemoveResponse{
-			Code:   api_collection_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "API定义未关闭",
-		}, nil
-	}
-
 	//只有管理员和文档创建者可以删除
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
 		return &api_collection_api.RemoveResponse{

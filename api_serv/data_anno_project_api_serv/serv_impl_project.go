@@ -213,13 +213,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_ann
 		}, nil
 	}
 
-	if !entryItem.MarkRemove {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "标注项目未关闭",
-		}, nil
-	}
-
 	//只有管理员和创建者可以删除
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
 		return &data_anno_project_api.RemoveResponse{

@@ -309,12 +309,7 @@ func (apiImpl *ProjectDocApiImpl) RemoveDoc(ctx context.Context, req *project_do
 			ErrMsg: "文档不存在",
 		}, nil
 	}
-	if !entryItem.MarkRemove {
-		return &project_doc_api.RemoveDocResponse{
-			Code:   project_doc_api.RemoveDocResponse_CODE_NO_PERMISSION,
-			ErrMsg: "文档未关闭",
-		}, nil
-	}
+
 	//只有管理员和文档创建者可以删除
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
 		return &project_doc_api.RemoveDocResponse{

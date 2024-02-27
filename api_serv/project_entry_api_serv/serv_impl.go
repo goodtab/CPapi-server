@@ -208,7 +208,6 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			ParentFolderId: req.ParentFolderId,
 			EntryType:      uint32(req.EntryType),
 			EntryTitle:     req.EntryTitle,
-			MarkRemove:     false,
 			MarkSys:        false,
 			TagIdList:      req.TagIdList,
 			EntryPerm: project_entry_dao.EntryPermDbItem{

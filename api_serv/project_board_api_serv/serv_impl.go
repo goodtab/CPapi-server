@@ -66,12 +66,6 @@ func (apiImpl *ProjectBoardApiImpl) RemoveBoard(ctx context.Context, req *projec
 			ErrMsg: "信息面板不存在",
 		}, nil
 	}
-	if !entryItem.MarkRemove {
-		return &project_board_api.RemoveBoardResponse{
-			Code:   project_board_api.RemoveBoardResponse_CODE_NO_PERMISSION,
-			ErrMsg: "信息面板未关闭",
-		}, nil
-	}
 
 	//只有管理员和信息面板创建者可以删除
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {

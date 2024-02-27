@@ -238,12 +238,6 @@ func (apiImpl *ProjectSpritApiImpl) Remove(ctx context.Context, req *project_spr
 			ErrMsg: "迭代不存在",
 		}, nil
 	}
-	if !entryItem.MarkRemove {
-		return &project_sprit_api.RemoveResponse{
-			Code:   project_sprit_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "迭代未关闭",
-		}, nil
-	}
 
 	exist, err := issue_dao.SpritDao.Exist(ctx, req.ProjectId, req.SpritId)
 	if err != nil {

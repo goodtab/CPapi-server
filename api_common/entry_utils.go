@@ -60,9 +60,6 @@ func CheckEntryCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_da
 	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 		return true
 	}
-	if entryItem.MarkRemove {
-		return false
-	}
 	if entryItem.EntryPerm.UpdateForAll {
 		return true
 	}

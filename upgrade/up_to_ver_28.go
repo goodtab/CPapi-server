@@ -65,7 +65,6 @@ func (up *UpToVer28) processApiColl(ctx context.Context) error {
 			ParentFolderId: "",
 			EntryType:      uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL),
 			EntryTitle:     apiCollItem.Name,
-			MarkRemove:     false,
 			MarkSys:        false,
 			TagIdList:      []string{},
 			EntryPerm: project_entry_dao.EntryPermDbItem{
@@ -107,7 +106,6 @@ func (up *UpToVer28) processDataAnno(ctx context.Context) error {
 			ParentFolderId: "",
 			EntryType:      uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO),
 			EntryTitle:     annoPrjItem.BaseInfo.Name,
-			MarkRemove:     false,
 			MarkSys:        false,
 			TagIdList:      []string{},
 			EntryPerm: project_entry_dao.EntryPermDbItem{
