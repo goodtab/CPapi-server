@@ -17,6 +17,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_requirement"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
@@ -772,11 +773,22 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		if err != nil {
 			return nil, err
 		}
-		err = requirement_dao.KanoInfoDao.Remove(sessCtx, req.RequirementId)
+		err = requirement_dao.RequirementRecycleDao.Insert(sessCtx, reqItem)
 		if err != nil {
 			return nil, err
 		}
-		err = requirement_dao.FourQInfoDao.Remove(sessCtx, req.RequirementId)
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.RequirementId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_REQUIREMENT),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+		//移除工单关联
+		err = requirement_dao.LinkIssueInfoDao.RemoveByRequirement(sessCtx, req.ProjectId, req.RequirementId)
 		if err != nil {
 			return nil, err
 		}

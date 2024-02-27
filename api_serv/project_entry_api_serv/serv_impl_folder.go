@@ -639,6 +639,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSubEntry(ctx context.Context, req *proje
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanRemove = api_common.CheckEntryCanRemove(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {

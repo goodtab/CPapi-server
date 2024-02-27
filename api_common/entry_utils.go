@@ -57,7 +57,10 @@ func AddRemoveEntryEvent(
 
 func CheckEntryCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
 	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
-	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+	if projectItem.Closed {
+		return false
+	}
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
 		return true
 	}
 	if entryItem.EntryPerm.UpdateForAll {
@@ -67,6 +70,17 @@ func CheckEntryCanUpdate(sessionItem *dao.SessionDbItem, projectItem *project_da
 		if userId == sessionItem.UserId {
 			return true
 		}
+	}
+	return false
+}
+
+func CheckEntryCanRemove(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem,
+	roleItem *project_dao.RoleInfoDbItem, entryItem *project_entry_dao.EntryInfoDbItem) bool {
+	if projectItem.Closed {
+		return false
+	}
+	if projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId {
+		return true
 	}
 	return false
 }

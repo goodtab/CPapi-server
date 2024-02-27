@@ -6,6 +6,7 @@ var RequirementInfoDao *_RequirementInfoDao
 var LinkIssueInfoDao *_LinkIssueInfoDao
 var KanoInfoDao *_KanoInfoDao
 var FourQInfoDao *_FourQInfoDao
+var RequirementRecycleDao *_RequirementRecycleDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	RequirementInfoDao, err = newRequirementInfoDao(mgoDb)
@@ -21,6 +22,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return err
 	}
 	FourQInfoDao, err = newFourQInfoDao(mgoDb)
+	if err != nil {
+		return err
+	}
+	RequirementRecycleDao, err = newRequirementRecycleDao(mgoDb)
 	if err != nil {
 		return err
 	}

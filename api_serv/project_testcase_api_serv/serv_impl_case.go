@@ -7,12 +7,14 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
@@ -886,6 +888,8 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -897,10 +901,22 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		if err != nil {
 			return nil, err
 		}
-		err = dao.MsgDataDao.Remove(sessCtx, req.CaseId)
+		err = testcase_dao.CaseRecycleDao.Insert(sessCtx, caseItem)
 		if err != nil {
 			return nil, err
 		}
+
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.CaseId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_TESTCASE),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+
 		if caseItem.ParentFolderId != "" {
 			count, err := testcase_dao.CaseInfoDao.CountSubCase(sessCtx, caseItem.ParentFolderId, req.ProjectId)
 			if err != nil {
@@ -934,7 +950,7 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		return nil, err
 	}
 	//记录事件
-	go apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addRemoveCaseEvent(sessionItem, projectItem, caseItem, nowTime)
 	//发送通知
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_testcase.RemoveCaseNotice{
 		ProjectId: req.ProjectId,

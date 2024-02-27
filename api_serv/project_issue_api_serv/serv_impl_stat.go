@@ -41,7 +41,6 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS)
 		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 			nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE)
-			canRemove = true
 		}
 	} else if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS) {
 		//只有管理员和执行者可以指定执行者和检查者
@@ -72,10 +71,11 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 		}
 	} else if issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
 		nextStateList = append(nextStateList, project_issue_api.ISSUE_STATE_ISSUE_STATE_PROCESS)
-		if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
-			canRemove = true
-		}
 	}
+	if projectItem.OwnerUserId == sessionItem.UserId || issueItem.CreateUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		canRemove = true
+	}
+
 	canOptDependence := false
 	canOptSubIssue := false
 

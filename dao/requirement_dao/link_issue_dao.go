@@ -85,6 +85,11 @@ func (db *_LinkIssueInfoDao) Remove(ctx context.Context, issueId, requirementId 
 	return err
 }
 
+func (db *_LinkIssueInfoDao) RemoveByRequirement(ctx context.Context, projectId, requirementId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "requirementId": requirementId})
+	return err
+}
+
 func (db *_LinkIssueInfoDao) Get(ctx context.Context, issueId, requirementId string) (*LinkIssueInfoDbItem, error) {
 	query := bson.M{"_id": issueId}
 	if requirementId != "" {
