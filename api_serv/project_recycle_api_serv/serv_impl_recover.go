@@ -2,6 +2,7 @@ package project_recycle_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
@@ -60,6 +61,11 @@ func (apiImpl *ProjectRecycleApiImpl) Recover(ctx context.Context, req *project_
 		}, nil
 	}
 
+	title, err := apiImpl.getTitle(ctx, req.ProjectId, req.RecycleItemId, project_recycle_api.RECYCLE_ITEM_TYPE(recycleItem.RecycleItemType))
+	if err != nil {
+		return nil, err
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -114,8 +120,9 @@ func (apiImpl *ProjectRecycleApiImpl) Recover(ctx context.Context, req *project_
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
-	//TODO 发送通知
+	//记录事件
+	go apiImpl.addRecoverFromRecycleEvent(sessionItem, projectItem, req.RecycleItemId,
+		project_recycle_api.RECYCLE_ITEM_TYPE(recycleItem.RecycleItemType), title, time.Now().UnixNano()/1e6)
 	return ret.(*project_recycle_api.RecoverResponse), nil
 }
 

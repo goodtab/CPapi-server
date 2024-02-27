@@ -2,6 +2,7 @@ package project_recycle_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
@@ -64,6 +65,11 @@ func (apiImpl *ProjectRecycleApiImpl) Remove(ctx context.Context, req *project_r
 		return &project_recycle_api.RemoveResponse{
 			Code: project_recycle_api.RemoveResponse_CODE_OK,
 		}, nil
+	}
+
+	title, err := apiImpl.getTitle(ctx, req.ProjectId, req.RecycleItemId, project_recycle_api.RECYCLE_ITEM_TYPE(recycleItem.RecycleItemType))
+	if err != nil {
+		return nil, err
 	}
 
 	dbSess, err := dao.StartSession()
@@ -150,8 +156,9 @@ func (apiImpl *ProjectRecycleApiImpl) Remove(ctx context.Context, req *project_r
 	if err != nil {
 		return nil, err
 	}
-	//TODO 记录事件
-	//TODO 发送通知
+	//记录事件
+	go apiImpl.addRemoveFromRecycleEvent(sessionItem, projectItem, req.RecycleItemId,
+		project_recycle_api.RECYCLE_ITEM_TYPE(recycleItem.RecycleItemType), title, time.Now().UnixNano()/1e6)
 	return ret.(*project_recycle_api.RemoveResponse), nil
 }
 

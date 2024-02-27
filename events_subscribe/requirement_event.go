@@ -81,7 +81,7 @@ func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (b
 			if err != nil {
 				return false, err
 			}
-			msg = fmt.Sprintf("%s 在项目 %s 删除需求 %s。", event.UserDisplayName, event.ProjectName,
+			msg = fmt.Sprintf("%s 在项目 %s 把需求 %s 移入回收站。", event.UserDisplayName, event.ProjectName,
 				removeRequirementEvent.Title)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.RequirementEvCfg.RemoveRequirement {

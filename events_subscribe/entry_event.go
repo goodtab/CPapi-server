@@ -52,7 +52,7 @@ func processEntryEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 				return false, err
 			}
 
-			msg = fmt.Sprintf("%s 在项目 %s 删除 %s %s。", event.UserDisplayName, event.ProjectName,
+			msg = fmt.Sprintf("%s 在项目 %s 把 %s %s 移入回收站。", event.UserDisplayName, event.ProjectName,
 				getEntryTypeStr(removeEvent.EntryType), removeEvent.EntryTitle)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.EntryEvCfg.Remove {
