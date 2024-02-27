@@ -246,6 +246,10 @@ func (apiImpl *ProjectRecycleApiImpl) removeSprit(ctx context.Context, projectIt
 	if err != nil {
 		return err
 	}
+	err = issue_dao.IssueDao.ClearSprit(ctx, projectItem.ProjectId, recycleItemId)
+	if err != nil {
+		return err
+	}
 	err = issue_dao.SpritDao.Remove(ctx, projectItem.ProjectId, recycleItemId)
 	if err != nil {
 		return err
