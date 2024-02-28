@@ -13,6 +13,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -860,6 +861,8 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 	}
 
 	removeKeywordList := []string{}
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -868,6 +871,20 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 
 	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = idea_dao.IdeaDao.Remove(sessCtx, req.ProjectId, req.IdeaId)
+		if err != nil {
+			return nil, err
+		}
+		err = idea_dao.IdeaRecycleDao.Insert(sessCtx, ideaItem)
+		if err != nil {
+			return nil, err
+		}
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.IdeaId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_IDEA),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -880,11 +897,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 			return nil, err
 		}
 		err = idea_dao.IdeaGroupDao.UpdateIdeaCount(sessCtx, req.ProjectId, ideaItem.IdeaGroupId, count)
-		if err != nil {
-			return nil, err
-		}
-		//移除评价
-		err = idea_dao.AppraiseDao.RemoveByIdea(sessCtx, req.IdeaId)
 		if err != nil {
 			return nil, err
 		}
@@ -913,7 +925,7 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		return nil, err
 	}
 	//记录事件
-	go apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, time.Now().UnixNano()/1e6)
+	go apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
 	if len(removeKeywordList) != 0 {
 		//发送keyword变化通知
 		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{

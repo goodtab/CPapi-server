@@ -7,6 +7,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
@@ -17,7 +18,9 @@ import (
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -208,7 +211,6 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			ParentFolderId: req.ParentFolderId,
 			EntryType:      uint32(req.EntryType),
 			EntryTitle:     req.EntryTitle,
-			MarkRemove:     false,
 			MarkSys:        false,
 			TagIdList:      req.TagIdList,
 			EntryPerm: project_entry_dao.EntryPermDbItem{
@@ -396,6 +398,7 @@ func (apiImpl *ProjectEntryApiImpl) List(ctx context.Context, req *project_entry
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanRemove = api_common.CheckEntryCanRemove(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
@@ -518,6 +521,7 @@ func (apiImpl *ProjectEntryApiImpl) ListSys(ctx context.Context, req *project_en
 			entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
 		entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+		entry.CanRemove = api_common.CheckEntryCanRemove(sessionItem, projectItem, roleItem, entryItem)
 		watchUserIdList, ok := watchItemMap[entryItem.EntryId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
@@ -640,6 +644,7 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		entry.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
 	entry.CanUpdate = api_common.CheckEntryCanUpdate(sessionItem, projectItem, roleItem, entryItem)
+	entry.CanRemove = api_common.CheckEntryCanRemove(sessionItem, projectItem, roleItem, entryItem)
 	watchUserIdList, ok = watchItemMap[entryItem.EntryId]
 	if ok {
 		for _, watchUserId := range watchUserIdList {
@@ -661,6 +666,130 @@ func (apiImpl *ProjectEntryApiImpl) Get(ctx context.Context, req *project_entry_
 		Code:  project_entry_api.GetResponse_CODE_OK,
 		Entry: entry,
 	}, nil
+}
+
+func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_entry_api.RemoveRequest) (*project_entry_api.RemoveResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.RemoveResponse{
+			Code:   project_entry_api.RemoveResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.RemoveResponse{
+			Code:   project_entry_api.RemoveResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.RemoveResponse{
+			Code:   project_entry_api.RemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.EntryId, req.ProjectId)
+	if err != nil { //记录不存在
+		return &project_entry_api.RemoveResponse{
+			Code: project_entry_api.RemoveResponse_CODE_OK,
+		}, nil
+	}
+
+	canRemove := api_common.CheckEntryCanRemove(sessionItem, projectItem, roleItem, entryItem)
+	if !canRemove {
+		return &project_entry_api.RemoveResponse{
+			Code:   project_entry_api.RemoveResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	recycleItemType := project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_SPRIT
+	if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_SPRIT
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DOC
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BOARD
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DATA_ANNO
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		//删除内容入口
+		err = project_entry_dao.EntryDao.Remove(sessCtx, req.EntryId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		err = project_entry_dao.EntryRecycleDao.Insert(sessCtx, entryItem)
+		if err != nil {
+			return nil, err
+		}
+
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.EntryId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(recycleItemType),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+
+		//处理父目录状态
+		if entryItem.ParentFolderId != "" {
+			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, entryItem.ParentFolderId)
+			if err != nil {
+				return nil, err
+			}
+			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, entryItem.ParentFolderId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//删除关注
+		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		//删除未读评论通知
+		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_entry_api.RemoveResponse{
+			Code: project_entry_api.RemoveResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	go api_common.AddRemoveEntryEvent(sessionItem, projectItem, entryItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
+		ProjectId: req.ProjectId,
+		EntryId:   req.EntryId,
+	})
+	return ret.(*project_entry_api.RemoveResponse), nil
 }
 
 func (apiImpl *ProjectEntryApiImpl) UpdateTag(ctx context.Context, req *project_entry_api.UpdateTagRequest) (*project_entry_api.UpdateTagResponse, error) {

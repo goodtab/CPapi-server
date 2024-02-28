@@ -101,6 +101,11 @@ func (db *_SubIssueDao) Remove(ctx context.Context, projectId, issueId, subIssue
 	return err
 }
 
+func (db *_SubIssueDao) RemoveByIssue(ctx context.Context, projectId, issueId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"projectId": projectId, "issueId": issueId})
+	return err
+}
+
 func (db *_SubIssueDao) Get(ctx context.Context, projectId, issueId, subIssueId string) (*SubIssueInfoDbItem, error) {
 	retItem := &SubIssueInfoDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": subIssueId, "projectId": projectId, "issueId": issueId}).Decode(retItem)

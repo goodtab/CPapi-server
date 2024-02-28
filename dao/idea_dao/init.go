@@ -8,6 +8,7 @@ var AppraiseDao *_AppraiseDao
 var IdeaStoreCateDao *_IdeaStoreCateDao
 var IdeaStoreDao *_IdeaStoreDao
 var StoreIdeaDao *_StoreIdeaDao
+var IdeaRecycleDao *_IdeaRecycleDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	IdeaGroupDao, err = newIdeaGroupDao(mgoDb)
@@ -31,6 +32,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	StoreIdeaDao, err = newStoreIdeaDao(mgoDb)
+	if err != nil {
+		return
+	}
+	IdeaRecycleDao, err = newIdeaRecycleDao(mgoDb)
 	if err != nil {
 		return
 	}

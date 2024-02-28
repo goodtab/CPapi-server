@@ -10,6 +10,7 @@ var ProjectCounterDao *_ProjectCounterDao
 var ProjectInviteDao *_ProjectInviteDao
 var LocalPermDao *_LocalPermDao
 var TagInfoDao *_TagInfoDao
+var RecycleDao *_RecycleDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ProjectInfoDao, err = newProjectInfoDao(mgoDb)
@@ -41,6 +42,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	TagInfoDao, err = newTagInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	RecycleDao, err = newRecycleDao(mgoDb)
 	if err != nil {
 		return
 	}

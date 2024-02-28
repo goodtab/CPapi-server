@@ -6,16 +6,11 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -166,139 +161,6 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 		return nil, err
 	}
 	return ret.(*data_anno_project_api.UpdateResponse), nil
-}
-
-func (apiImpl *DataAnnoProjectApiImpl) Remove(ctx context.Context, req *data_anno_project_api.RemoveRequest) (*data_anno_project_api.RemoveResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.AnnoProjectId, req.ProjectId)
-	if err != nil {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_ANNO_PROJECT,
-			ErrMsg: "标注项目不存在",
-		}, nil
-	}
-
-	if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_ANNO_PROJECT,
-			ErrMsg: "标注项目不存在",
-		}, nil
-	}
-
-	if !entryItem.MarkRemove {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "标注项目未关闭",
-		}, nil
-	}
-
-	//只有管理员和创建者可以删除
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin || entryItem.CreateUserId == sessionItem.UserId) {
-		return &data_anno_project_api.RemoveResponse{
-			Code:   data_anno_project_api.RemoveResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//删除入口
-		err = project_entry_dao.EntryDao.Remove(sessCtx, req.AnnoProjectId, req.ProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//处理父目录状态
-		if entryItem.ParentFolderId != "" {
-			count, err := project_entry_dao.EntryDao.CountByParentFolder(sessCtx, req.ProjectId, entryItem.ParentFolderId)
-			if err != nil {
-				return nil, err
-			}
-			err = project_entry_dao.FolderDao.UpdateSubEntryCount(sessCtx, req.ProjectId, entryItem.ParentFolderId, count)
-			if err != nil {
-				return nil, err
-			}
-		}
-		//删除标注成员
-		err = data_anno_dao.AnnoMemberDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除标注资源
-		err = data_anno_dao.ResourceDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除任务
-		err = data_anno_dao.AnnoTaskDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除结果
-		err = data_anno_dao.AnnoResultDao.RemoveByAnnoProject(sessCtx, req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除标注项目
-		err = data_anno_dao.AnnoProjectDao.Remove(sessCtx, req.ProjectId, req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除关注
-		err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY), req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		//删除未读评论通知
-		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.AnnoProjectId)
-		if err != nil {
-			return nil, err
-		}
-		return &data_anno_project_api.RemoveResponse{
-			Code: data_anno_project_api.RemoveResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//发送通知
-	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_entry.RemoveEntryNotice{
-		ProjectId: req.ProjectId,
-		EntryId:   req.AnnoProjectId,
-	})
-	return ret.(*data_anno_project_api.RemoveResponse), nil
 }
 
 func (apiImpl *DataAnnoProjectApiImpl) Get(ctx context.Context, req *data_anno_project_api.GetRequest) (*data_anno_project_api.GetResponse, error) {
