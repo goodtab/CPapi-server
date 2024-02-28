@@ -749,17 +749,6 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		}, nil
 	}
 
-	count, err := requirement_dao.LinkIssueInfoDao.Count(ctx, req.ProjectId, req.RequirementId)
-	if err != nil {
-		return nil, err
-	}
-	if count > 0 {
-		return &project_requirement_api.RemoveRequirementResponse{
-			Code:   project_requirement_api.RemoveRequirementResponse_CODE_HAS_ISSUE_LINK,
-			ErrMsg: "存在工单关联",
-		}, nil
-	}
-
 	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
@@ -784,11 +773,6 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 			RemoveUserId:    sessionItem.UserId,
 			RemoveTime:      nowTime,
 		})
-		if err != nil {
-			return nil, err
-		}
-		//移除工单关联
-		err = requirement_dao.LinkIssueInfoDao.RemoveByRequirement(sessCtx, req.ProjectId, req.RequirementId)
 		if err != nil {
 			return nil, err
 		}

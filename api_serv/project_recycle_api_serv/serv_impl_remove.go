@@ -180,6 +180,11 @@ func (apiImpl *ProjectRecycleApiImpl) removeRequirement(ctx context.Context, pro
 	if err != nil {
 		return err
 	}
+	//移除工单关联
+	err = requirement_dao.LinkIssueInfoDao.RemoveByRequirement(ctx, projectItem.ProjectId, recycleItemId)
+	if err != nil {
+		return err
+	}
 	//移除相关评价
 	err = requirement_dao.KanoInfoDao.Remove(ctx, recycleItemId)
 	if err != nil {
