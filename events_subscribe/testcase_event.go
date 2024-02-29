@@ -55,7 +55,7 @@ func processTestCaseEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool
 				return false, err
 			}
 
-			msg = fmt.Sprintf("%s 在项目 %s 删除测试用例 %s", event.UserDisplayName, event.ProjectName,
+			msg = fmt.Sprintf("%s 在项目 %s 把测试用例 %s 移入回收站", event.UserDisplayName, event.ProjectName,
 				removeCaseEvent.CaseTitle)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.TestcaseEvCfg.RemoveCase {

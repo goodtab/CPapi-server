@@ -6,6 +6,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 )
 
@@ -35,6 +36,37 @@ func getWatchTargetStr(targetType uint32) string {
 	}
 	if targetType == uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TEST_CASE) {
 		return "测试用例"
+	}
+	return ""
+}
+
+func getRecycleItemTypeStr(recycleItemType uint32) string {
+	if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_IDEA) {
+		return "知识点"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_REQUIREMENT) {
+		return "项目需求"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_TASK) {
+		return "任务"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BUG) {
+		return "缺陷"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_TESTCASE) {
+		return "测试用例"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BULLETIN) {
+		return "项目公告"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_SPRIT) {
+		return "工作计划"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DOC) {
+		return "项目文档"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES) {
+		return "静态网页"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BOARD) {
+		return "信息面板"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE) {
+		return "文件"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {
+		return "接口集合"
+	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DATA_ANNO) {
+		return "数据标注"
 	}
 	return ""
 }
@@ -415,6 +447,39 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			msg = fmt.Sprintf("%s 在项目 %s 取消关注 %s %s", event.UserDisplayName, event.ProjectName, getWatchTargetStr(unwatchEvent.TargetType), unwatchEvent.TargetTitle)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.ProjectEvCfg.Unwatch {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
+		}
+	}
+
+	{
+		recoverFromRecycleEvent := &events_project.RecoverFromRecycleEvent{}
+		if event.EventData.MessageIs(recoverFromRecycleEvent) {
+			err = event.EventData.UnmarshalTo(recoverFromRecycleEvent)
+			if err != nil {
+				return false, err
+			}
+			msg = fmt.Sprintf("%s 在项目 %s 从回收站恢复 %s %s", event.UserDisplayName, event.ProjectName, getRecycleItemTypeStr(recoverFromRecycleEvent.RecycleItemType), recoverFromRecycleEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RecoverFromRecycle {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
+		}
+	}
+	{
+		removeFromRecycleEvent := &events_project.RemoveFromRecycleEvent{}
+		if event.EventData.MessageIs(removeFromRecycleEvent) {
+			err = event.EventData.UnmarshalTo(removeFromRecycleEvent)
+			if err != nil {
+				return false, err
+			}
+			msg = fmt.Sprintf("%s 在项目 %s 从回收站删除 %s %s", event.UserDisplayName, event.ProjectName, getRecycleItemTypeStr(removeFromRecycleEvent.RecycleItemType), removeFromRecycleEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.RemoveFromRecycle {
 					sendChatMsg(msg, cfgItem.subItem)
 				}
 			}

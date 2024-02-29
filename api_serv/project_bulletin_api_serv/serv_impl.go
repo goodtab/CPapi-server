@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_bulletin_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -234,16 +235,15 @@ func (apiImpl *ProjectBulletinApiImpl) Remove(ctx context.Context, req *project_
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	exist, err := bulletin_dao.BulletinInfoDao.Exist(ctx, req.BulletinId, req.ProjectId)
+	bulletinItem, err := bulletin_dao.BulletinInfoDao.Get(ctx, req.BulletinId, req.ProjectId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_bulletin_api.RemoveResponse{
 			Code:   project_bulletin_api.RemoveResponse_CODE_NO_BULLETIN,
 			ErrMsg: "公告不存在",
 		}, nil
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -256,7 +256,18 @@ func (apiImpl *ProjectBulletinApiImpl) Remove(ctx context.Context, req *project_
 		if err != nil {
 			return nil, err
 		}
-		err = dao.MsgDataDao.Remove(sessCtx, req.BulletinId)
+		//写入回收站
+		err = bulletin_dao.BulletinRecycleDao.Insert(sessCtx, bulletinItem)
+		if err != nil {
+			return nil, err
+		}
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.BulletinId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BULLETIN),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
 		if err != nil {
 			return nil, err
 		}

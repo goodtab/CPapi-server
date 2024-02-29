@@ -198,6 +198,11 @@ func (apiImpl *FsApiImpl) gcIssueFs(ctx context.Context, projectId, fsId string)
 	if err != nil {
 		return nil, err
 	}
+	recycleIssueIdList, err := issue_dao.IssueRecycleDao.DistinctIssueIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	issueIdList = append(issueIdList, recycleIssueIdList...)
 
 	issueIdMap := map[string]bool{}
 	for _, issueId := range issueIdList {
@@ -225,6 +230,11 @@ func (apiImpl *FsApiImpl) gcDocFs(ctx context.Context, projectId, fsId string) (
 	if err != nil {
 		return nil, err
 	}
+	recycleDocIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC)
+	if err != nil {
+		return nil, err
+	}
+	docIdList = append(docIdList, recycleDocIdList...)
 
 	docIdMap := map[string]bool{}
 	for _, docId := range docIdList {
@@ -252,6 +262,11 @@ func (apiImpl *FsApiImpl) gcRequireMentFs(ctx context.Context, projectId, fsId s
 	if err != nil {
 		return nil, err
 	}
+	recycleReqIdList, err := requirement_dao.RequirementRecycleDao.DistinctRequirementIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	reqIdList = append(reqIdList, recycleReqIdList...)
 
 	reqIdMap := map[string]bool{}
 	for _, reqId := range reqIdList {
@@ -279,6 +294,11 @@ func (apiImpl *FsApiImpl) gcIdeaFs(ctx context.Context, projectId, fsId string) 
 	if err != nil {
 		return nil, err
 	}
+	recycleIdeaIdList, err := idea_dao.IdeaRecycleDao.DistinctIdeaIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	ideaIdList = append(ideaIdList, recycleIdeaIdList...)
 
 	ideaIdMap := map[string]bool{}
 	for _, ideaId := range ideaIdList {
@@ -306,6 +326,11 @@ func (apiImpl *FsApiImpl) gcBulletinFs(ctx context.Context, projectId, fsId stri
 	if err != nil {
 		return nil, err
 	}
+	recycleBulletIdList, err := bulletin_dao.BulletinRecycleDao.DistinctBulletIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	bulletIdList = append(bulletIdList, recycleBulletIdList...)
 
 	bulletIdMap := map[string]bool{}
 	for _, bulletId := range bulletIdList {
@@ -366,6 +391,12 @@ func (apiImpl *FsApiImpl) gcApiCollFs(ctx context.Context, projectId, fsId strin
 		return nil, err
 	}
 
+	recycleApiCollIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL)
+	if err != nil {
+		return nil, err
+	}
+	apiCollIdList = append(apiCollIdList, recycleApiCollIdList...)
+
 	apiCollIdMap := map[string]bool{}
 	for _, apiCollId := range apiCollIdList {
 		apiCollIdMap[apiCollId] = true
@@ -392,6 +423,11 @@ func (apiImpl *FsApiImpl) gcPagesFs(ctx context.Context, projectId, fsId string)
 	if err != nil {
 		return nil, err
 	}
+	recycleEntryIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES)
+	if err != nil {
+		return nil, err
+	}
+	entryIdList = append(entryIdList, recycleEntryIdList...)
 
 	entryIdMap := map[string]bool{}
 	for _, entryId := range entryIdList {
@@ -419,6 +455,11 @@ func (apiImpl *FsApiImpl) gcBoardFs(ctx context.Context, projectId, fsId string)
 	if err != nil {
 		return nil, err
 	}
+	recycleEntryIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD)
+	if err != nil {
+		return nil, err
+	}
+	entryIdList = append(entryIdList, recycleEntryIdList...)
 
 	entryIdMap := map[string]bool{}
 	for _, entryId := range entryIdList {
@@ -447,6 +488,12 @@ func (apiImpl *FsApiImpl) gcFileFs(ctx context.Context, projectId, fsId string) 
 		return nil, err
 	}
 
+	recycleEntryIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE)
+	if err != nil {
+		return nil, err
+	}
+	entryIdList = append(entryIdList, recycleEntryIdList...)
+
 	entryIdMap := map[string]bool{}
 	for _, entryId := range entryIdList {
 		entryIdMap[entryId] = true
@@ -473,6 +520,12 @@ func (apiImpl *FsApiImpl) gcTestCaseFs(ctx context.Context, projectId, fsId stri
 	if err != nil {
 		return nil, err
 	}
+	recycleCaseIdList, err := testcase_dao.CaseRecycleDao.DistinctIdByProject(ctx, projectId)
+	if err != nil {
+		return nil, err
+	}
+	caseIdList = append(caseIdList, recycleCaseIdList...)
+
 	caseIdMap := map[string]bool{}
 	for _, caseId := range caseIdList {
 		caseIdMap[caseId] = true

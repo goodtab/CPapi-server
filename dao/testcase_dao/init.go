@@ -6,6 +6,7 @@ var FolderInfoDao *_FolderInfoDao
 var CaseInfoDao *_CaseInfoDao
 var LinkSpritDao *_LinkSpritDao
 var ResultDao *_ResultDao
+var CaseRecycleDao *_CaseRecycleDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	FolderInfoDao, err = newFolderInfoDao(mgoDb)
@@ -21,6 +22,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ResultDao, err = newResultDao(mgoDb)
+	if err != nil {
+		return
+	}
+	CaseRecycleDao, err = newCaseRecycleDao(mgoDb)
 	if err != nil {
 		return
 	}

@@ -53,7 +53,6 @@ type EntryInfoDbItem struct {
 	ParentFolderId    string                   `bson:"parentFolderId"`
 	EntryType         uint32                   `bson:"entryType"`
 	EntryTitle        string                   `bson:"entryTitle"`
-	MarkRemove        bool                     `bson:"markRemove"`
 	MarkSys           bool                     `bson:"markSys"`
 	TagIdList         []string                 `bson:"tagIdList"`
 	EntryPerm         EntryPermDbItem          `bson:"entryPerm"`
@@ -73,7 +72,6 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 		EntryId:    item.EntryId,
 		EntryType:  project_entry_api.ENTRY_TYPE(item.EntryType),
 		EntryTitle: item.EntryTitle,
-		MarkRemove: item.MarkRemove,
 		MarkSys:    item.MarkSys,
 		TagList:    tagList,
 		EntryPerm: &project_entry_api.EntryPerm{
@@ -192,7 +190,7 @@ func (db *_EntryDao) List(ctx context.Context, projectId string, param *project_
 
 func (db *_EntryDao) ListByParentFolder(ctx context.Context, projectId, parentFolderId string) ([]*EntryInfoDbItem, error) {
 	//不列出标记未删除的记录
-	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId, "markRemove": false}, options.Find().SetSort(bson.M{"createTime": -1}))
+	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "parentFolderId": parentFolderId}, options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
@@ -255,18 +253,10 @@ func (db *_EntryDao) genListQuery(projectId string, param *project_entry_api.Lis
 	if param.FilterByTagId {
 		query["tagIdList"] = bson.M{"$in": param.TagIdList}
 	}
-	if param.FilterByMarkRemove {
-		query["markRemove"] = param.MarkRemove
-	}
 	if param.FilterByEntryType {
 		query["entryType"] = bson.M{"$in": param.EntryTypeList}
 	}
 	return query
-}
-
-func (db *_EntryDao) UpdateMarkRemove(ctx context.Context, entryId, projectId string, markRemove bool) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{"markRemove": markRemove}})
-	return err
 }
 
 func (db *_EntryDao) UpdateMarkSys(ctx context.Context, entryId, projectId string, markSys bool) error {

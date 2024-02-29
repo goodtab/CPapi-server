@@ -123,7 +123,7 @@ func processIssueEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, e
 			if err != nil {
 				return false, err
 			}
-			msg = fmt.Sprintf("%s 在项目 %s 删除 %s %s。", event.UserDisplayName, event.ProjectName,
+			msg = fmt.Sprintf("%s 在项目 %s 把 %s %s 移入回收站。", event.UserDisplayName, event.ProjectName,
 				getIssueTypeStr(removeEvent.IssueType), removeEvent.Title)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.IssueEvCfg.Remove {

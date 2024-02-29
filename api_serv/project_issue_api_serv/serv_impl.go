@@ -20,6 +20,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -1711,19 +1712,14 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 		}, nil
 	}
 
-	if !(issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) || issueItem.State == int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_PLAN)) {
-		return &project_issue_api.RemoveResponse{
-			Code:   project_issue_api.RemoveResponse_CODE_NOT_CLOSE,
-			ErrMsg: "只能删除规划和关闭状态的工单",
-		}, nil
-	}
-
 	//获取关联的需求
 	requirementId := ""
 	linkItem, err := requirement_dao.LinkIssueInfoDao.Get(ctx, req.IssueId, "")
 	if err == nil {
 		requirementId = linkItem.RequirementId
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -1732,14 +1728,29 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = issue_dao.RemoveIssueDao.Insert(sessCtx, issueItem)
-		if err != nil {
-			return nil, err
-		}
 		err = issue_dao.IssueDao.Remove(sessCtx, req.ProjectId, req.IssueId)
 		if err != nil {
 			return nil, err
 		}
+		err = issue_dao.IssueRecycleDao.Insert(sessCtx, issueItem)
+		if err != nil {
+			return nil, err
+		}
+		recycleItemType := project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_TASK
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_BUG) {
+			recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BUG
+		}
+		err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+			RecycleItemId:   req.IssueId,
+			ProjectId:       req.ProjectId,
+			RecycleItemType: uint32(recycleItemType),
+			RemoveUserId:    sessionItem.UserId,
+			RemoveTime:      nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+
 		err = issue_dao.DependDao.RemoveByIssue(sessCtx, req.ProjectId, req.IssueId)
 		if err != nil {
 			return nil, err
@@ -1771,7 +1782,7 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 				return nil, err
 			}
 		}
-		//删除关注
+		//删除关注和未读评论
 		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
 			err = watch_dao.MyWatchDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_TASK), req.IssueId)
 			if err != nil {

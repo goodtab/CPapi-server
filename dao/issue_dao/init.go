@@ -5,11 +5,11 @@ import "go.mongodb.org/mongo-driver/mongo"
 var SpritDao *_SpritDao
 var SpritStateDao *_SpritStateDao
 var IssueDao *_IssueDao
-var RemoveIssueDao *_RemoveIssueDao
 var SubIssueDao *_SubIssueDao
 var DependDao *_DependDao
 var BurnDownInfoDao *_BurnDownInfoDao
 var SummaryItemDao *_SummaryItemDao
+var IssueRecycleDao *_IssueRecycleDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	SpritDao, err = newSpritDao(mgoDb)
@@ -21,10 +21,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	IssueDao, err = newIssueDao(mgoDb)
-	if err != nil {
-		return
-	}
-	RemoveIssueDao, err = newRemoveIssueDao(mgoDb)
 	if err != nil {
 		return
 	}
@@ -41,6 +37,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	SummaryItemDao, err = newSummaryItemDao(mgoDb)
+	if err != nil {
+		return
+	}
+	IssueRecycleDao, err = newIssueRecycleDao(mgoDb)
 	if err != nil {
 		return
 	}

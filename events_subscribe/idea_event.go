@@ -73,7 +73,7 @@ func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, er
 			if err != nil {
 				return false, err
 			}
-			msg = fmt.Sprintf("%s 在项目 %s 删除知识点 %s。", event.UserDisplayName, event.ProjectName, removeIdeaEvent.Title)
+			msg = fmt.Sprintf("%s 在项目 %s 把知识点 %s 移入回收站。", event.UserDisplayName, event.ProjectName, removeIdeaEvent.Title)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.IdeaEvCfg.RemoveIdea {
 					sendChatMsg(msg, cfgItem.subItem)
