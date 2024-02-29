@@ -109,6 +109,75 @@ func (apiImpl *ProjectEntryApiImpl) CreateFolder(ctx context.Context, req *proje
 	return ret.(*project_entry_api.CreateFolderResponse), nil
 }
 
+func (apiImpl *ProjectEntryApiImpl) GetFolder(ctx context.Context, req *project_entry_api.GetFolderRequest) (*project_entry_api.GetFolderResponse, error) {
+	emptyFolder := &project_entry_api.FolderInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_entry_api.GetFolderResponse{
+			Code:   project_entry_api.GetFolderResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Folder: emptyFolder,
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_entry_api.GetFolderResponse{
+			Code:   project_entry_api.GetFolderResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+			Folder: emptyFolder,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_entry_api.GetFolderResponse{
+			Code:   project_entry_api.GetFolderResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Folder: emptyFolder,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	folderItem, err := project_entry_dao.FolderDao.Get(ctx, req.ProjectId, req.FolderId)
+	if err != nil {
+		return &project_entry_api.GetFolderResponse{
+			Code:   project_entry_api.GetFolderResponse_CODE_NO_FOLDER,
+			ErrMsg: "目录不存在",
+			Folder: emptyFolder,
+		}, nil
+	}
+
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{folderItem.CreateUserId, folderItem.UpdateUserId})
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	folderInfo := folderItem.ToFolderInfo()
+	userItem, ok := userItemMap[folderItem.CreateUserId]
+	if ok {
+		folderInfo.CreateDisplayName = userItem.BasicInfo.DisplayName
+		folderInfo.CreateLogoUri = userItem.BasicInfo.LogoUri
+	}
+	userItem, ok = userItemMap[folderItem.UpdateUserId]
+	if ok {
+		folderInfo.UpdateDisplayName = userItem.BasicInfo.DisplayName
+		folderInfo.UpdateLogoUri = userItem.BasicInfo.LogoUri
+	}
+	folderInfo.CanUpdate = (folderItem.CreateUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin)
+	folderInfo.CanRemove = (folderItem.CreateUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) && folderItem.SubEntryCount == 0 && folderItem.SubFolderCount == 0
+
+	return &project_entry_api.GetFolderResponse{
+		Code:   project_entry_api.GetFolderResponse_CODE_OK,
+		Folder: folderInfo,
+	}, nil
+}
+
 func (apiImpl *ProjectEntryApiImpl) UpdateFolderTitle(ctx context.Context, req *project_entry_api.UpdateFolderTitleRequest) (*project_entry_api.UpdateFolderTitleResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
