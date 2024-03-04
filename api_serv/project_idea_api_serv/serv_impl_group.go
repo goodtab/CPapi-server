@@ -520,5 +520,9 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 		ProjectId:   req.ProjectId,
 		IdeaGroupId: req.IdeaGroupId,
 	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.ClearGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
 	return ret.(*project_idea_api.ClearGroupResponse), nil
 }
