@@ -4,10 +4,12 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -94,6 +96,11 @@ func (apiImpl *ProjectIdeaApiImpl) SetAppraise(ctx context.Context, req *project
 	}
 	//记录事件
 	go apiImpl.addSetAppraiseEvent(sessionItem, req, projectItem, ideaItem, nowTime)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.SetAppraiseResponse), nil
 }
 
@@ -173,6 +180,11 @@ func (apiImpl *ProjectIdeaApiImpl) CancelAppraise(ctx context.Context, req *proj
 	}
 	//记录事件
 	go apiImpl.addCancelAppraiseEvent(sessionItem, projectItem, ideaItem, appraiseItem, time.Now().UnixNano()/1e6)
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
+		ProjectId: req.ProjectId,
+		IdeaId:    req.IdeaId,
+	})
 	return ret.(*project_idea_api.CancelAppraiseResponse), nil
 }
 
