@@ -78,7 +78,6 @@ type ProjectInfoDbItem struct {
 	RequireMentFsId string `bson:"requireMentFsId"`
 	IdeaFsId        string `bson:"ideaFsId"`
 	BulletinFsId    string `bson:"bulletinFsId"`
-	DataAnnoFsId    string `bson:"dataAnnoFsId"`
 	ApiCollFsId     string `bson:"apiCollFsId"`
 	// CiCdFsId        string        `bson:"ciCdFsId"`
 	PagesFsId          string        `bson:"pagesFsId"`
@@ -114,7 +113,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		RequireMentFsId:    item.RequireMentFsId,
 		IdeaFsId:           item.IdeaFsId,
 		BulletinFsId:       item.BulletinFsId,
-		DataAnnoFsId:       item.DataAnnoFsId,
 		ApiCollFsId:        item.ApiCollFsId,
 		PagesFsId:          item.PagesFsId,
 		BoardFsId:          item.BoardFsId,

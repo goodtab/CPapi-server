@@ -65,8 +65,6 @@ func getRecycleItemTypeStr(recycleItemType uint32) string {
 		return "文件"
 	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {
 		return "接口集合"
-	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DATA_ANNO) {
-		return "数据标注"
 	}
 	return ""
 }

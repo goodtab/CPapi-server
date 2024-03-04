@@ -25,8 +25,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/appstore_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/client_cfg_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/data_anno_project_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/data_anno_task_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/events_api_serv"
@@ -66,8 +64,6 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
@@ -158,8 +154,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_idea_api.RegisterProjectIdeaApiServer(grpcServer, &project_idea_api_serv.ProjectIdeaApiImpl{})
 	project_alarm_api.RegisterProjectAlarmApiServer(grpcServer, &project_alarm_api_serv.ProjectAlarmApiImpl{})
 	project_bulletin_api.RegisterProjectBulletinApiServer(grpcServer, &project_bulletin_api_serv.ProjectBulletinApiImpl{})
-	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
-	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	docker_template_api.RegisterDockerTemplateApiServer(grpcServer, &docker_template_api_serv.DockerTemplateImpl{})
 	api_collection_api.RegisterApiCollectionApiServer(grpcServer, &api_collection_api_serv.ApiCollectionApiImpl{})
 	http_custom_api.RegisterHttpCustomApiServer(grpcServer, &http_custom_api_serv.HttpCustomApiImpl{})

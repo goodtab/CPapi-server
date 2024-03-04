@@ -33,9 +33,6 @@ func DispatchEvent(event *events_api.Event) error {
 		if err != nil {
 			return err
 		}
-		if eventCfg.DataAnnoEvCfg == nil {
-			eventCfg.DataAnnoEvCfg = &events_subscribe_api.DataAnnoEvCfg{}
-		}
 		if eventCfg.AtomgitEvCfg == nil {
 			eventCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
 		}
@@ -108,14 +105,6 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processIdeaEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processDataAnnoEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
