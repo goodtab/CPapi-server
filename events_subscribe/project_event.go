@@ -2,6 +2,7 @@ package events_subscribe
 
 import (
 	"fmt"
+	"strings"
 
 	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
@@ -468,6 +469,7 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			return true, nil
 		}
 	}
+
 	{
 		removeFromRecycleEvent := &events_project.RemoveFromRecycleEvent{}
 		if event.EventData.MessageIs(removeFromRecycleEvent) {
@@ -478,6 +480,27 @@ func processProjectEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool,
 			msg = fmt.Sprintf("%s 在项目 %s 从回收站删除 %s %s", event.UserDisplayName, event.ProjectName, getRecycleItemTypeStr(removeFromRecycleEvent.RecycleItemType), removeFromRecycleEvent.Title)
 			for _, cfgItem := range cfgItemList {
 				if cfgItem.eventCfg.ProjectEvCfg.RemoveFromRecycle {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
+		}
+	}
+
+	{
+		clearFromRecycleEvent := &events_project.ClearFromRecycleEvent{}
+		if event.EventData.MessageIs(clearFromRecycleEvent) {
+			err = event.EventData.UnmarshalTo(clearFromRecycleEvent)
+			if err != nil {
+				return false, err
+			}
+			typeNameList := []string{}
+			for _, itemType := range clearFromRecycleEvent.RecycleItemTypeList {
+				typeNameList = append(typeNameList, getRecycleItemTypeStr(itemType))
+			}
+			msg = fmt.Sprintf("%s 在项目 %s 从回收站清空 类型 %s ", event.UserDisplayName, event.ProjectName, strings.Join(typeNameList, ","))
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.ProjectEvCfg.ClearFromRecycle {
 					sendChatMsg(msg, cfgItem.subItem)
 				}
 			}

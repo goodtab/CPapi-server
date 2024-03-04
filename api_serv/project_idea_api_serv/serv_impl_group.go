@@ -2,15 +2,18 @@ package project_idea_api_serv
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -372,4 +375,154 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveGroup(ctx context.Context, req *project
 		IdeaGroupId: req.IdeaGroupId,
 	})
 	return ret.(*project_idea_api.RemoveGroupResponse), nil
+}
+
+func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_idea_api.ClearGroupRequest) (*project_idea_api.ClearGroupResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_idea_api.ClearGroupResponse{
+			Code:   project_idea_api.ClearGroupResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_idea_api.ClearGroupResponse{
+			Code:   project_idea_api.ClearGroupResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_idea_api.ClearGroupResponse{
+			Code:   project_idea_api.ClearGroupResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_idea_api.ClearGroupResponse{
+			Code:   project_idea_api.ClearGroupResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_idea_api.ClearGroupResponse{
+			Code:   project_idea_api.ClearGroupResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	ideaGroupItem, err := idea_dao.IdeaGroupDao.Get(ctx, req.ProjectId, req.IdeaGroupId)
+	if err != nil { //分组不存在
+		return &project_idea_api.ClearGroupResponse{
+			Code: project_idea_api.ClearGroupResponse_CODE_OK,
+		}, nil
+	}
+
+	ideaItemList, err := idea_dao.IdeaDao.List(ctx, req.ProjectId, &project_idea_api.ListIdeaParam{
+		FilterByGroupOrStoreId: true,
+		GroupOrStoreId:         req.IdeaGroupId,
+	}, project_idea_api.IDEA_SORT_TYPE_IDEA_SORT_UPDATE_TIME, 0, math.MaxInt64)
+	if err != nil {
+		return nil, err
+	}
+	tmpKeywordMap := map[string]bool{}
+	allKeywordList := []string{}
+	for _, ideaItem := range ideaItemList {
+		for _, kw := range ideaItem.BasicInfo.KeywordList {
+			tmpKeywordMap[kw] = true
+		}
+	}
+	for kw := range tmpKeywordMap {
+		allKeywordList = append(allKeywordList, kw)
+	}
+
+	removeKeywordList := []string{}
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		for _, ideaItem := range ideaItemList {
+			err = idea_dao.IdeaDao.Remove(sessCtx, req.ProjectId, ideaItem.IdeaId)
+			if err != nil {
+				return nil, err
+			}
+			err = idea_dao.IdeaRecycleDao.Insert(sessCtx, ideaItem)
+			if err != nil {
+				return nil, err
+			}
+			err = project_dao.RecycleDao.Insert(sessCtx, &project_dao.RecycleItemInfoDbItem{
+				RecycleItemId:   ideaItem.IdeaId,
+				ProjectId:       req.ProjectId,
+				RecycleItemType: uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_IDEA),
+				RemoveUserId:    sessionItem.UserId,
+				RemoveTime:      nowTime,
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+		//调整分组计数
+		count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
+			FilterByGroupOrStoreId: true,
+			GroupOrStoreId:         req.IdeaGroupId,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = idea_dao.IdeaGroupDao.UpdateIdeaCount(sessCtx, req.ProjectId, req.IdeaGroupId, count)
+		if err != nil {
+			return nil, err
+		}
+		//计算移除的keyword
+		existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, allKeywordList)
+		if err != nil {
+			return nil, err
+		}
+		for _, keyword := range allKeywordList {
+			exist := false
+			for _, cmpKeyword := range existKeywordList {
+				if keyword == cmpKeyword {
+					exist = true
+					break
+				}
+			}
+			if !exist {
+				removeKeywordList = append(removeKeywordList, keyword)
+			}
+		}
+		return &project_idea_api.ClearGroupResponse{
+			Code: project_idea_api.ClearGroupResponse_CODE_OK,
+		}, nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+	//记录事件
+	go apiImpl.addClearGroupEvent(sessionItem, projectItem, ideaGroupItem, nowTime)
+	//发送通知
+	if len(removeKeywordList) != 0 {
+		//发送keyword变化通知
+		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
+			ProjectId:         req.ProjectId,
+			AddKeywordList:    []string{},
+			RemoveKeywordList: removeKeywordList,
+		})
+	}
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.ClearGroupNotice{
+		ProjectId:   req.ProjectId,
+		IdeaGroupId: req.IdeaGroupId,
+	})
+	return ret.(*project_idea_api.ClearGroupResponse), nil
 }

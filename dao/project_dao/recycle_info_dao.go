@@ -86,3 +86,15 @@ func (db *_RecycleDao) List(ctx context.Context, projectId string, filterByItemT
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_RecycleDao) ListByType(ctx context.Context, projectId string, itemTypeList []uint32) ([]*RecycleItemInfoDbItem, error) {
+	query := bson.M{"projectId": projectId, "recycleItemType": bson.M{"$in": itemTypeList}}
+
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	retList := []*RecycleItemInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
