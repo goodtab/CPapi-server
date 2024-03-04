@@ -14,6 +14,24 @@ func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, er
 	var msg string
 
 	{
+		clearGroupEvent := &events_idea.ClearGroupEvent{}
+		if event.EventData.MessageIs(clearGroupEvent) {
+			err = event.EventData.UnmarshalTo(clearGroupEvent)
+			if err != nil {
+				return false, err
+			}
+			msg = fmt.Sprintf("%s 在项目 %s 清空知识点分组 %s。", event.UserDisplayName, event.ProjectName,
+				clearGroupEvent.Title)
+			for _, cfgItem := range cfgItemList {
+				if cfgItem.eventCfg.IdeaEvCfg.ClearGroup {
+					sendChatMsg(msg, cfgItem.subItem)
+				}
+			}
+			return true, nil
+		}
+	}
+
+	{
 		createIdeaEvent := &events_idea.CreateIdeaEvent{}
 		if event.EventData.MessageIs(createIdeaEvent) {
 			err = event.EventData.UnmarshalTo(createIdeaEvent)

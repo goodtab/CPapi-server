@@ -303,3 +303,42 @@ func (apiImpl *ProjectIdeaApiImpl) addImportIdeaEvent(
 		return nil, err
 	})
 }
+
+func (apiImpl *ProjectIdeaApiImpl) addClearGroupEvent(
+	sessionItem *dao.SessionDbItem,
+	projectItem *project_dao.ProjectInfoDbItem,
+	ideaGroupItem *idea_dao.IdeaGroupDbItem, nowTime int64) {
+	eventData, err := anypb.New(&events_idea.ClearGroupEvent{
+		IdeaGroupId: ideaGroupItem.IdeaGroupId,
+		Title:       ideaGroupItem.Name,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer dao.EndSession(dbSess)
+	dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err := api_common.AddEvent(sessCtx, &events_api.Event{
+			EventId:         uuid.NewString(),
+			UserId:          sessionItem.UserId,
+			UserDisplayName: sessionItem.DisplayName,
+			ProjectId:       projectItem.ProjectId,
+			ProjectName:     projectItem.BasicInfo.ProjectName,
+			EventType:       events_api.EVENT_TYPE_EVENT_TYPE_IDEA,
+			EventTime:       nowTime,
+			RefType:         events_api.EVENT_REF_TYPE_EVENT_REF_TYPE_PROJECT,
+			RefId:           projectItem.ProjectId,
+			EventData:       eventData,
+		}, false, "", "")
+		if err != nil {
+			fmt.Println(err)
+		}
+		return nil, err
+	})
+}
