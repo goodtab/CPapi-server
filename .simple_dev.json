@@ -1,8 +1,9 @@
 {
   "pkg_version_list": [
     {
-      "package": "go",
-      "version": "1.21.3"
+      "package": "golang",
+      "version": "1.21rc3",
+      "pluginUrl": "https://github.com/asdf-community/asdf-golang.git"
     }
   ],
   "forward_port_list": [],
