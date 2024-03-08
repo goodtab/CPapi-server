@@ -4,13 +4,22 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type PkgDbItem struct {
-	PkgName string `bson:"_id"`
+	Name      string `bson:"_id"`
+	PluginUrl string `bson:"pluginUrl"`
+}
+
+func (item *PkgDbItem) ToPackageInfo() *dev_container_api.PackageInfo {
+	return &dev_container_api.PackageInfo{
+		Name:      item.Name,
+		PluginUrl: item.PluginUrl,
+	}
 }
 
 type _PkgDao struct {
@@ -34,6 +43,11 @@ func (db *_PkgDao) Exist(ctx context.Context, pkgName string) (bool, error) {
 
 func (db *_PkgDao) Remove(ctx context.Context, pkgName string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": pkgName})
+	return err
+}
+
+func (db *_PkgDao) RemoveAll(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{})
 	return err
 }
 
