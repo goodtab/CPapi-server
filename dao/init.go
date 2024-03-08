@@ -11,7 +11,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
 	"atomgit.com/openlinksaas/api-server/dao/code_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
 	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
 	"atomgit.com/openlinksaas/api-server/dao/event_dao"
@@ -124,11 +123,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = bulletin_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
-	err = data_anno_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

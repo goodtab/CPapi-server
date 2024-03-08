@@ -138,11 +138,3 @@ func (db *_UnReadDao) RemoveApiCollTarget(ctx context.Context) error {
 	})
 	return err
 }
-
-func (db *_UnReadDao) RemoveDataAnnoTarget(ctx context.Context) error {
-	// COMMENT_TARGET_DATA_ANNO = 6;     // 数据标注
-	_, err := db.mc.DeleteMany(ctx, bson.M{
-		"targetType": 6,
-	})
-	return err
-}
