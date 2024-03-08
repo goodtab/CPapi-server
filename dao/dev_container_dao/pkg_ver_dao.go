@@ -71,6 +71,11 @@ func (db *_PkgVerDao) Remove(ctx context.Context, pkgName, version string) error
 	return err
 }
 
+func (db *_PkgVerDao) RemoveAll(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{})
+	return err
+}
+
 func (db *_PkgVerDao) Count(ctx context.Context, pkgName string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"pkgName": pkgName})
 	return uint32(count), err
