@@ -62,7 +62,8 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackage(ctx context.Context, req *de
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = dev_container_dao.PkgDao.Insert(sessCtx, &dev_container_dao.PkgDbItem{
-			PkgName: req.PackageName,
+			Name:      req.PackageName,
+			PluginUrl: req.PluginUrl,
 		})
 		if err != nil {
 			return nil, err

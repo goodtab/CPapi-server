@@ -17,14 +17,14 @@ func (apiImpl *DevContainerApiImpl) ListPackage(ctx context.Context, req *dev_co
 		return nil, err
 	}
 
-	pkgNameList := []string{}
+	pkgList := []*dev_container_api.PackageInfo{}
 	for _, pkgItem := range pkgItemList {
-		pkgNameList = append(pkgNameList, pkgItem.PkgName)
+		pkgList = append(pkgList, pkgItem.ToPackageInfo())
 	}
 
 	return &dev_container_api.ListPackageResponse{
-		Code:            dev_container_api.ListPackageResponse_CODE_OK,
-		PackageNameList: pkgNameList,
+		Code:        dev_container_api.ListPackageResponse_CODE_OK,
+		PackageList: pkgList,
 	}, nil
 }
 
