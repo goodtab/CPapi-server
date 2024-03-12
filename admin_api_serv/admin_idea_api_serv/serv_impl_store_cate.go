@@ -6,22 +6,22 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func (apiImpl *ProjectIdeaAdminApiImpl) CreateStoreCate(ctx context.Context, req *project_idea_api.AdminCreateStoreCateRequest) (*project_idea_api.AdminCreateStoreCateResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) CreateStoreCate(ctx context.Context, req *idea_store_api.AdminCreateStoreCateRequest) (*idea_store_api.AdminCreateStoreCateResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminCreateStoreCateResponse{
-			Code:   project_idea_api.AdminCreateStoreCateResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminCreateStoreCateResponse{
+			Code:   idea_store_api.AdminCreateStoreCateResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminCreateStoreCateResponse{
-			Code:   project_idea_api.AdminCreateStoreCateResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminCreateStoreCateResponse{
+			Code:   idea_store_api.AdminCreateStoreCateResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -30,8 +30,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateStoreCate(ctx context.Context, req
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.CreateStoreCate {
-		return &project_idea_api.AdminCreateStoreCateResponse{
-			Code:   project_idea_api.AdminCreateStoreCateResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminCreateStoreCateResponse{
+			Code:   idea_store_api.AdminCreateStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -54,28 +54,28 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateStoreCate(ctx context.Context, req
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminCreateStoreCateResponse{
-			Code:        project_idea_api.AdminCreateStoreCateResponse_CODE_OK,
+		return &idea_store_api.AdminCreateStoreCateResponse{
+			Code:        idea_store_api.AdminCreateStoreCateResponse_CODE_OK,
 			StoreCateId: storeCateId,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminCreateStoreCateResponse), nil
+	return ret.(*idea_store_api.AdminCreateStoreCateResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStoreCate(ctx context.Context, req *project_idea_api.AdminUpdateStoreCateRequest) (*project_idea_api.AdminUpdateStoreCateResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) UpdateStoreCate(ctx context.Context, req *idea_store_api.AdminUpdateStoreCateRequest) (*idea_store_api.AdminUpdateStoreCateResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminUpdateStoreCateResponse{
-			Code:   project_idea_api.AdminUpdateStoreCateResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminUpdateStoreCateResponse{
+			Code:   idea_store_api.AdminUpdateStoreCateResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminUpdateStoreCateResponse{
-			Code:   project_idea_api.AdminUpdateStoreCateResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminUpdateStoreCateResponse{
+			Code:   idea_store_api.AdminUpdateStoreCateResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -84,8 +84,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStoreCate(ctx context.Context, req
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.UpdateStoreCate {
-		return &project_idea_api.AdminUpdateStoreCateResponse{
-			Code:   project_idea_api.AdminUpdateStoreCateResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminUpdateStoreCateResponse{
+			Code:   idea_store_api.AdminUpdateStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -95,8 +95,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStoreCate(ctx context.Context, req
 		return nil, err
 	}
 	if !exist {
-		return &project_idea_api.AdminUpdateStoreCateResponse{
-			Code:   project_idea_api.AdminUpdateStoreCateResponse_CODE_NO_STORE_CATE,
+		return &idea_store_api.AdminUpdateStoreCateResponse{
+			Code:   idea_store_api.AdminUpdateStoreCateResponse_CODE_NO_STORE_CATE,
 			ErrMsg: "知识点仓库分类不存在",
 		}, nil
 	}
@@ -112,27 +112,27 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateStoreCate(ctx context.Context, req
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminUpdateStoreCateResponse{
-			Code: project_idea_api.AdminUpdateStoreCateResponse_CODE_OK,
+		return &idea_store_api.AdminUpdateStoreCateResponse{
+			Code: idea_store_api.AdminUpdateStoreCateResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminUpdateStoreCateResponse), nil
+	return ret.(*idea_store_api.AdminUpdateStoreCateResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) RemoveStoreCate(ctx context.Context, req *project_idea_api.AdminRemoveStoreCateRequest) (*project_idea_api.AdminRemoveStoreCateResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) RemoveStoreCate(ctx context.Context, req *idea_store_api.AdminRemoveStoreCateRequest) (*idea_store_api.AdminRemoveStoreCateResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code:   project_idea_api.AdminRemoveStoreCateResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code:   idea_store_api.AdminRemoveStoreCateResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code:   project_idea_api.AdminRemoveStoreCateResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code:   idea_store_api.AdminRemoveStoreCateResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -141,21 +141,21 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveStoreCate(ctx context.Context, req
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.RemoveStoreCate {
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code:   project_idea_api.AdminRemoveStoreCateResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code:   idea_store_api.AdminRemoveStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 
 	cateItem, err := idea_dao.IdeaStoreCateDao.Get(ctx, req.StoreCateId)
 	if err != nil { //记录不存在
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code: project_idea_api.AdminRemoveStoreCateResponse_CODE_OK,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code: idea_store_api.AdminRemoveStoreCateResponse_CODE_OK,
 		}, nil
 	}
 	if cateItem.StoreCount > 0 {
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code:   project_idea_api.AdminRemoveStoreCateResponse_CODE_HAS_STORE,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code:   idea_store_api.AdminRemoveStoreCateResponse_CODE_HAS_STORE,
 			ErrMsg: "分类中包含知识点仓库",
 		}, nil
 	}
@@ -171,12 +171,12 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveStoreCate(ctx context.Context, req
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminRemoveStoreCateResponse{
-			Code: project_idea_api.AdminRemoveStoreCateResponse_CODE_OK,
+		return &idea_store_api.AdminRemoveStoreCateResponse{
+			Code: idea_store_api.AdminRemoveStoreCateResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminRemoveStoreCateResponse), nil
+	return ret.(*idea_store_api.AdminRemoveStoreCateResponse), nil
 }

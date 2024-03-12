@@ -7,22 +7,22 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *project_idea_api.AdminCreateIdeaRequest) (*project_idea_api.AdminCreateIdeaResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) CreateIdea(ctx context.Context, req *idea_store_api.AdminCreateIdeaRequest) (*idea_store_api.AdminCreateIdeaResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminCreateIdeaResponse{
-			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminCreateIdeaResponse{
+			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminCreateIdeaResponse{
-			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminCreateIdeaResponse{
+			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -31,8 +31,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *pro
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.CreateIdea {
-		return &project_idea_api.AdminCreateIdeaResponse{
-			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminCreateIdeaResponse{
+			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -42,8 +42,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *pro
 		return nil, err
 	}
 	if !exist {
-		return &project_idea_api.AdminCreateIdeaResponse{
-			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_NO_STORE,
+		return &idea_store_api.AdminCreateIdeaResponse{
+			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_NO_STORE,
 			ErrMsg: "知识点仓库不存储",
 		}, nil
 	}
@@ -71,9 +71,9 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
-		count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         req.IdeaStoreId,
+		count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &idea_store_api.ListIdeaParam{
+			FilterByStoreId: true,
+			StoreId:         req.IdeaStoreId,
 		})
 		if err != nil {
 			return nil, err
@@ -82,28 +82,28 @@ func (apiImpl *ProjectIdeaAdminApiImpl) CreateIdea(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminCreateIdeaResponse{
-			Code:   project_idea_api.AdminCreateIdeaResponse_CODE_OK,
+		return &idea_store_api.AdminCreateIdeaResponse{
+			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_OK,
 			IdeaId: ideaId,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminCreateIdeaResponse), nil
+	return ret.(*idea_store_api.AdminCreateIdeaResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) UpdateIdea(ctx context.Context, req *project_idea_api.AdminUpdateIdeaRequest) (*project_idea_api.AdminUpdateIdeaResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) UpdateIdea(ctx context.Context, req *idea_store_api.AdminUpdateIdeaRequest) (*idea_store_api.AdminUpdateIdeaResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminUpdateIdeaResponse{
-			Code:   project_idea_api.AdminUpdateIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminUpdateIdeaResponse{
+			Code:   idea_store_api.AdminUpdateIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminUpdateIdeaResponse{
-			Code:   project_idea_api.AdminUpdateIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminUpdateIdeaResponse{
+			Code:   idea_store_api.AdminUpdateIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -112,8 +112,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateIdea(ctx context.Context, req *pro
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.UpdateIdea {
-		return &project_idea_api.AdminUpdateIdeaResponse{
-			Code:   project_idea_api.AdminUpdateIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminUpdateIdeaResponse{
+			Code:   idea_store_api.AdminUpdateIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -123,8 +123,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateIdea(ctx context.Context, req *pro
 		return nil, err
 	}
 	if !exist {
-		return &project_idea_api.AdminUpdateIdeaResponse{
-			Code:   project_idea_api.AdminUpdateIdeaResponse_CODE_NO_IDEA,
+		return &idea_store_api.AdminUpdateIdeaResponse{
+			Code:   idea_store_api.AdminUpdateIdeaResponse_CODE_NO_IDEA,
 			ErrMsg: "知识点不存在",
 		}, nil
 	}
@@ -144,27 +144,27 @@ func (apiImpl *ProjectIdeaAdminApiImpl) UpdateIdea(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminUpdateIdeaResponse{
-			Code: project_idea_api.AdminUpdateIdeaResponse_CODE_OK,
+		return &idea_store_api.AdminUpdateIdeaResponse{
+			Code: idea_store_api.AdminUpdateIdeaResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminUpdateIdeaResponse), nil
+	return ret.(*idea_store_api.AdminUpdateIdeaResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *project_idea_api.AdminMoveIdeaRequest) (*project_idea_api.AdminMoveIdeaResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) MoveIdea(ctx context.Context, req *idea_store_api.AdminMoveIdeaRequest) (*idea_store_api.AdminMoveIdeaResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -173,16 +173,16 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.MoveIdea {
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 
 	ideaItem, err := idea_dao.StoreIdeaDao.Get(ctx, req.IdeaId)
 	if err != nil {
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_NO_IDEA,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_NO_IDEA,
 			ErrMsg: "知识点不存在",
 		}, nil
 	}
@@ -191,8 +191,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 		return nil, err
 	}
 	if !exist {
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code:   project_idea_api.AdminMoveIdeaResponse_CODE_NO_STORE,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_NO_STORE,
 			ErrMsg: "知识点仓库不存在",
 		}, nil
 	}
@@ -209,9 +209,9 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 			return nil, err
 		}
 		{
-			count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &project_idea_api.ListIdeaParam{
-				FilterByGroupOrStoreId: true,
-				GroupOrStoreId:         ideaItem.IdeaStoreId,
+			count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &idea_store_api.ListIdeaParam{
+				FilterByStoreId: true,
+				StoreId:         ideaItem.IdeaStoreId,
 			})
 			if err != nil {
 				return nil, err
@@ -222,9 +222,9 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 			}
 		}
 		{
-			count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &project_idea_api.ListIdeaParam{
-				FilterByGroupOrStoreId: true,
-				GroupOrStoreId:         req.IdeaStoreId,
+			count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &idea_store_api.ListIdeaParam{
+				FilterByStoreId: true,
+				StoreId:         req.IdeaStoreId,
 			})
 			if err != nil {
 				return nil, err
@@ -234,27 +234,27 @@ func (apiImpl *ProjectIdeaAdminApiImpl) MoveIdea(ctx context.Context, req *proje
 				return nil, err
 			}
 		}
-		return &project_idea_api.AdminMoveIdeaResponse{
-			Code: project_idea_api.AdminMoveIdeaResponse_CODE_OK,
+		return &idea_store_api.AdminMoveIdeaResponse{
+			Code: idea_store_api.AdminMoveIdeaResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminMoveIdeaResponse), nil
+	return ret.(*idea_store_api.AdminMoveIdeaResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) RemoveIdea(ctx context.Context, req *project_idea_api.AdminRemoveIdeaRequest) (*project_idea_api.AdminRemoveIdeaResponse, error) {
+func (apiImpl *IdeaStoreAdminApiImpl) RemoveIdea(ctx context.Context, req *idea_store_api.AdminRemoveIdeaRequest) (*idea_store_api.AdminRemoveIdeaResponse, error) {
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminRemoveIdeaResponse{
-			Code:   project_idea_api.AdminRemoveIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminRemoveIdeaResponse{
+			Code:   idea_store_api.AdminRemoveIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminRemoveIdeaResponse{
-			Code:   project_idea_api.AdminRemoveIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminRemoveIdeaResponse{
+			Code:   idea_store_api.AdminRemoveIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -263,16 +263,16 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveIdea(ctx context.Context, req *pro
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.RemoveIdea {
-		return &project_idea_api.AdminRemoveIdeaResponse{
-			Code:   project_idea_api.AdminRemoveIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminRemoveIdeaResponse{
+			Code:   idea_store_api.AdminRemoveIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 
 	ideaItem, err := idea_dao.StoreIdeaDao.Get(ctx, req.IdeaId)
 	if err != nil { //记录不存在
-		return &project_idea_api.AdminRemoveIdeaResponse{
-			Code: project_idea_api.AdminRemoveIdeaResponse_CODE_OK,
+		return &idea_store_api.AdminRemoveIdeaResponse{
+			Code: idea_store_api.AdminRemoveIdeaResponse_CODE_OK,
 		}, nil
 	}
 
@@ -287,9 +287,9 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveIdea(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
-		count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         ideaItem.IdeaStoreId,
+		count, err := idea_dao.StoreIdeaDao.Count(sessCtx, &idea_store_api.ListIdeaParam{
+			FilterByStoreId: true,
+			StoreId:         ideaItem.IdeaStoreId,
 		})
 		if err != nil {
 			return nil, err
@@ -298,30 +298,30 @@ func (apiImpl *ProjectIdeaAdminApiImpl) RemoveIdea(ctx context.Context, req *pro
 		if err != nil {
 			return nil, err
 		}
-		return &project_idea_api.AdminRemoveIdeaResponse{
-			Code: project_idea_api.AdminRemoveIdeaResponse_CODE_OK,
+		return &idea_store_api.AdminRemoveIdeaResponse{
+			Code: idea_store_api.AdminRemoveIdeaResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_idea_api.AdminRemoveIdeaResponse), nil
+	return ret.(*idea_store_api.AdminRemoveIdeaResponse), nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) ListIdea(ctx context.Context, req *project_idea_api.AdminListIdeaRequest) (*project_idea_api.AdminListIdeaResponse, error) {
-	emptyList := []*project_idea_api.IdeaInStore{}
+func (apiImpl *IdeaStoreAdminApiImpl) ListIdea(ctx context.Context, req *idea_store_api.AdminListIdeaRequest) (*idea_store_api.AdminListIdeaResponse, error) {
+	emptyList := []*idea_store_api.IdeaInStore{}
 
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminListIdeaResponse{
-			Code:     project_idea_api.AdminListIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminListIdeaResponse{
+			Code:     idea_store_api.AdminListIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg:   "会话不存在",
 			IdeaList: emptyList,
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminListIdeaResponse{
-			Code:     project_idea_api.AdminListIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminListIdeaResponse{
+			Code:     idea_store_api.AdminListIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg:   "未授权会话",
 			IdeaList: emptyList,
 		}, nil
@@ -331,8 +331,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) ListIdea(ctx context.Context, req *proje
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.Read {
-		return &project_idea_api.AdminListIdeaResponse{
-			Code:     project_idea_api.AdminListIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminListIdeaResponse{
+			Code:     idea_store_api.AdminListIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
 			IdeaList: emptyList,
 		}, nil
@@ -346,36 +346,36 @@ func (apiImpl *ProjectIdeaAdminApiImpl) ListIdea(ctx context.Context, req *proje
 		return nil, err
 	}
 
-	ideaList := []*project_idea_api.IdeaInStore{}
+	ideaList := []*idea_store_api.IdeaInStore{}
 	for _, ideaItem := range ideaItemList {
 		ideaList = append(ideaList, ideaItem.ToIdeaInStore())
 	}
 
-	return &project_idea_api.AdminListIdeaResponse{
-		Code:       project_idea_api.AdminListIdeaResponse_CODE_OK,
+	return &idea_store_api.AdminListIdeaResponse{
+		Code:       idea_store_api.AdminListIdeaResponse_CODE_OK,
 		TotalCount: count,
 		IdeaList:   ideaList,
 	}, nil
 }
 
-func (apiImpl *ProjectIdeaAdminApiImpl) GetIdea(ctx context.Context, req *project_idea_api.AdminGetIdeaRequest) (*project_idea_api.AdminGetIdeaResponse, error) {
-	emptyIdea := &project_idea_api.IdeaInStore{
-		BasicInfo: &project_idea_api.BasicIdea{
+func (apiImpl *IdeaStoreAdminApiImpl) GetIdea(ctx context.Context, req *idea_store_api.AdminGetIdeaRequest) (*idea_store_api.AdminGetIdeaResponse, error) {
+	emptyIdea := &idea_store_api.IdeaInStore{
+		BasicInfo: &idea_store_api.BasicIdea{
 			KeywordList: []string{},
 		},
 	}
 
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
 	if !ok {
-		return &project_idea_api.AdminGetIdeaResponse{
-			Code:   project_idea_api.AdminGetIdeaResponse_CODE_WRONG_SESSION,
+		return &idea_store_api.AdminGetIdeaResponse{
+			Code:   idea_store_api.AdminGetIdeaResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 			Idea:   emptyIdea,
 		}, nil
 	}
 	if !sess.AuthOk {
-		return &project_idea_api.AdminGetIdeaResponse{
-			Code:   project_idea_api.AdminGetIdeaResponse_CODE_NOT_AUTH,
+		return &idea_store_api.AdminGetIdeaResponse{
+			Code:   idea_store_api.AdminGetIdeaResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 			Idea:   emptyIdea,
 		}, nil
@@ -385,8 +385,8 @@ func (apiImpl *ProjectIdeaAdminApiImpl) GetIdea(ctx context.Context, req *projec
 		return nil, err
 	}
 	if !adminUserCfg.Perm.IdeaStore.Read {
-		return &project_idea_api.AdminGetIdeaResponse{
-			Code:   project_idea_api.AdminGetIdeaResponse_CODE_NO_PERMISSION,
+		return &idea_store_api.AdminGetIdeaResponse{
+			Code:   idea_store_api.AdminGetIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 			Idea:   emptyIdea,
 		}, nil
@@ -394,15 +394,15 @@ func (apiImpl *ProjectIdeaAdminApiImpl) GetIdea(ctx context.Context, req *projec
 
 	ideaItem, err := idea_dao.StoreIdeaDao.Get(ctx, req.IdeaId)
 	if err != nil {
-		return &project_idea_api.AdminGetIdeaResponse{
-			Code:   project_idea_api.AdminGetIdeaResponse_CODE_NO_IDEA,
+		return &idea_store_api.AdminGetIdeaResponse{
+			Code:   idea_store_api.AdminGetIdeaResponse_CODE_NO_IDEA,
 			ErrMsg: "知识点不存在",
 			Idea:   emptyIdea,
 		}, nil
 	}
 
-	return &project_idea_api.AdminGetIdeaResponse{
-		Code: project_idea_api.AdminGetIdeaResponse_CODE_OK,
+	return &idea_store_api.AdminGetIdeaResponse{
+		Code: idea_store_api.AdminGetIdeaResponse_CODE_OK,
 		Idea: ideaItem.ToIdeaInStore(),
 	}, nil
 }

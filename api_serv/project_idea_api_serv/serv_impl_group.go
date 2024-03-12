@@ -421,8 +421,8 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 	}
 
 	ideaItemList, err := idea_dao.IdeaDao.List(ctx, req.ProjectId, &project_idea_api.ListIdeaParam{
-		FilterByGroupOrStoreId: true,
-		GroupOrStoreId:         req.IdeaGroupId,
+		FilterByGroupId: true,
+		GroupId:         req.IdeaGroupId,
 	}, project_idea_api.IDEA_SORT_TYPE_IDEA_SORT_UPDATE_TIME, 0, math.MaxInt64)
 	if err != nil {
 		return nil, err
@@ -470,8 +470,8 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 		}
 		//调整分组计数
 		count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         req.IdeaGroupId,
+			FilterByGroupId: true,
+			GroupId:         req.IdeaGroupId,
 		})
 		if err != nil {
 			return nil, err

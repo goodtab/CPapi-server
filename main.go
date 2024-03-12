@@ -35,6 +35,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/group_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/group_post_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_alarm_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_board_api_serv"
@@ -74,6 +75,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/group_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/group_post_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
@@ -166,6 +168,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	group_member_api.RegisterGroupMemberApiServer(grpcServer, &group_member_api_serv.GroupMemberApiImpl{})
 	group_post_api.RegisterGroupPostApiServer(grpcServer, &group_post_api_serv.GroupPostApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
+	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))
@@ -179,7 +182,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
 		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
 		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))
-		project_idea_api.RegisterProjectIdeaAdminApiServer(grpcServer, admin_idea_api_serv.NewProjectIdeaAdminApiImpl(servCfg.Admin.UserFile))
+		idea_store_api.RegisterIdeaStoreAdminApiServer(grpcServer, admin_idea_api_serv.NewIdeaStoreAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

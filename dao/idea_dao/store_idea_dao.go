@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -20,10 +20,10 @@ type IdeaInStoreDbItem struct {
 	TimeStamp   int64           `bson:"timeStamp"`
 }
 
-func (item *IdeaInStoreDbItem) ToIdeaInStore() *project_idea_api.IdeaInStore {
-	return &project_idea_api.IdeaInStore{
+func (item *IdeaInStoreDbItem) ToIdeaInStore() *idea_store_api.IdeaInStore {
+	return &idea_store_api.IdeaInStore{
 		IdeaId: item.IdeaId,
-		BasicInfo: &project_idea_api.BasicIdea{
+		BasicInfo: &idea_store_api.BasicIdea{
 			Title:       item.BasicInfo.Title,
 			Content:     item.BasicInfo.Content,
 			KeywordList: item.BasicInfo.KeywordList,
@@ -68,13 +68,13 @@ func (db *_StoreIdeaDao) Remove(ctx context.Context, ideaId string) error {
 	return err
 }
 
-func (db *_StoreIdeaDao) Count(ctx context.Context, listParam *project_idea_api.ListIdeaParam) (uint32, error) {
+func (db *_StoreIdeaDao) Count(ctx context.Context, listParam *idea_store_api.ListIdeaParam) (uint32, error) {
 	query := db.genListQuery(listParam)
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_StoreIdeaDao) List(ctx context.Context, listParam *project_idea_api.ListIdeaParam, offset, limit int64) ([]*IdeaInStoreDbItem, error) {
+func (db *_StoreIdeaDao) List(ctx context.Context, listParam *idea_store_api.ListIdeaParam, offset, limit int64) ([]*IdeaInStoreDbItem, error) {
 	query := db.genListQuery(listParam)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {
@@ -85,17 +85,10 @@ func (db *_StoreIdeaDao) List(ctx context.Context, listParam *project_idea_api.L
 	return retList, err
 }
 
-func (db *_StoreIdeaDao) genListQuery(listParam *project_idea_api.ListIdeaParam) bson.M {
+func (db *_StoreIdeaDao) genListQuery(listParam *idea_store_api.ListIdeaParam) bson.M {
 	query := bson.M{}
-	if listParam.FilterByKeyword {
-		if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_AND {
-			query["basicInfo.keywordList"] = bson.M{"$all": listParam.KeywordList}
-		} else if listParam.KeywordSearchType == project_idea_api.KEYWORD_SEARCH_TYPE_KEYWORD_SEARCH_OR {
-			query["basicInfo.keywordList"] = bson.M{"$in": listParam.KeywordList}
-		}
-	}
-	if listParam.FilterByGroupOrStoreId {
-		query["ideaStoreId"] = listParam.GroupOrStoreId
+	if listParam.FilterByStoreId {
+		query["ideaStoreId"] = listParam.StoreId
 	}
 	if listParam.FilterByTitleKeyword {
 		query["basicInfo.title"] = primitive.Regex{
