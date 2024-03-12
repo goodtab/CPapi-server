@@ -93,3 +93,18 @@ func (apiImpl *IdeaStoreApiImpl) ListIdea(ctx context.Context, req *idea_store_a
 		IdeaList:   ideaList,
 	}, nil
 }
+
+func (apiImpl *IdeaStoreApiImpl) ListIdeaById(ctx context.Context, req *idea_store_api.ListIdeaByIdRequest) (*idea_store_api.ListIdeaByIdResponse, error) {
+	ideaItemList, err := idea_dao.StoreIdeaDao.ListById(ctx, req.IdeaIdList)
+	if err != nil {
+		return nil, err
+	}
+	ideaList := []*idea_store_api.IdeaInStore{}
+	for _, ideaItem := range ideaItemList {
+		ideaList = append(ideaList, ideaItem.ToIdeaInStore())
+	}
+	return &idea_store_api.ListIdeaByIdResponse{
+		Code:     idea_store_api.ListIdeaByIdResponse_CODE_OK,
+		IdeaList: ideaList,
+	}, nil
+}
