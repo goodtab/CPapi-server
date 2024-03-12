@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -17,8 +17,8 @@ type IdeaStoreCateDbItem struct {
 	StoreCount  uint32 `bson:"storeCount"`
 }
 
-func (item *IdeaStoreCateDbItem) ToIdeaStoreCate() *project_idea_api.IdeaStoreCate {
-	return &project_idea_api.IdeaStoreCate{
+func (item *IdeaStoreCateDbItem) ToIdeaStoreCate() *idea_store_api.IdeaStoreCate {
+	return &idea_store_api.IdeaStoreCate{
 		StoreCateId: item.StoreCateId,
 		Name:        item.Name,
 		Weight:      item.Weight,

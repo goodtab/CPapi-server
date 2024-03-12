@@ -156,8 +156,8 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		}
 		//更新知识点分组
 		count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         req.IdeaGroupId,
+			FilterByGroupId: true,
+			GroupId:         req.IdeaGroupId,
 		})
 		if err != nil {
 			return nil, err
@@ -569,8 +569,8 @@ func (apiImpl *ProjectIdeaApiImpl) MoveIdea(ctx context.Context, req *project_id
 		//调整原分组数量
 		{
 			count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
-				FilterByGroupOrStoreId: true,
-				GroupOrStoreId:         ideaItem.IdeaGroupId,
+				FilterByGroupId: true,
+				GroupId:         ideaItem.IdeaGroupId,
 			})
 			if err != nil {
 				return nil, err
@@ -583,8 +583,8 @@ func (apiImpl *ProjectIdeaApiImpl) MoveIdea(ctx context.Context, req *project_id
 		//调整新分组数量
 		{
 			count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
-				FilterByGroupOrStoreId: true,
-				GroupOrStoreId:         req.IdeaGroupId,
+				FilterByGroupId: true,
+				GroupId:         req.IdeaGroupId,
 			})
 			if err != nil {
 				return nil, err
@@ -890,8 +890,8 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		}
 		//调整分组计数
 		count, err := idea_dao.IdeaDao.Count(sessCtx, req.ProjectId, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         ideaItem.IdeaGroupId,
+			FilterByGroupId: true,
+			GroupId:         ideaItem.IdeaGroupId,
 		})
 		if err != nil {
 			return nil, err
