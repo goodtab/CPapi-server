@@ -77,7 +77,6 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 		MenuPerm:           &admin_auth_api.MenuPerm{},
 		AppStorePerm:       &admin_auth_api.AppStorePerm{},
 		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
-		GroupPerm:          &admin_auth_api.GroupPerm{},
 	}
 	//检查会话
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)

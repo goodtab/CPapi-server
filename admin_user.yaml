@@ -42,10 +42,6 @@
       createTemplate: true
       removeTemplate: true
       removeComment: true
-    group:
-      read: true
-      updateGroup: true
-      auditRecommend: true
     devContainer:
       read: true
       addPackage: true

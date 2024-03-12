@@ -16,8 +16,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_events_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_group_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_group_post_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
@@ -31,9 +29,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/events_subscribe_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/external_events_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/fs_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/group_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/group_member_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/group_post_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_alarm_api_serv"
@@ -71,9 +66,6 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/external_events_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/group_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/group_member_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/group_post_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
@@ -164,9 +156,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_board_api.RegisterProjectBoardApiServer(grpcServer, &project_board_api_serv.ProjectBoardApiImpl{})
 	project_testcase_api.RegisterProjectTestCaseApiServer(grpcServer, &project_testcase_api_serv.ProjectTestCaseApiImpl{})
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
-	group_api.RegisterGroupApiServer(grpcServer, &group_api_serv.GroupApiImpl{})
-	group_member_api.RegisterGroupMemberApiServer(grpcServer, &group_member_api_serv.GroupMemberApiImpl{})
-	group_post_api.RegisterGroupPostApiServer(grpcServer, &group_post_api_serv.GroupPostApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
 
@@ -179,8 +168,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(servCfg.Admin.UserFile))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(servCfg.Admin.UserFile))
 		docker_template_api.RegisterDockerTemplateAdminApiServer(grpcServer, admin_docker_template_api_serv.NewDockerTemplateAdminImpl(servCfg.Admin.UserFile))
-		group_api.RegisterGroupAdminApiServer(grpcServer, admin_group_api_serv.NewGroupAdminApiImpl(servCfg.Admin.UserFile))
-		group_post_api.RegisterGroupPostAdminApiServer(grpcServer, admin_group_post_api_serv.NewGroupPostAdminApiImpl(servCfg.Admin.UserFile))
 		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))
 		idea_store_api.RegisterIdeaStoreAdminApiServer(grpcServer, admin_idea_api_serv.NewIdeaStoreAdminApiImpl(servCfg.Admin.UserFile))
 	}
