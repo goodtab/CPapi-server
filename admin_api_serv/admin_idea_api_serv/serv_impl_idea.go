@@ -341,7 +341,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) ListIdea(ctx context.Context, req *idea_st
 	if err != nil {
 		return nil, err
 	}
-	ideaItemList, err := idea_dao.StoreIdeaDao.List(ctx, req.ListParam, int64(req.Offset), int64(req.Limit))
+	ideaItemList, err := idea_dao.StoreIdeaDao.List(ctx, req.ListParam, int64(req.Offset), int64(req.Limit), -1)
 	if err != nil {
 		return nil, err
 	}

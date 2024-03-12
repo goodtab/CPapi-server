@@ -63,7 +63,7 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 	ideaInStoreItemList, err := idea_dao.StoreIdeaDao.List(ctx, &idea_store_api.ListIdeaParam{
 		FilterByStoreId: true,
 		StoreId:         req.IdeaStoreId,
-	}, 0, math.MaxInt64)
+	}, 0, math.MaxInt64, 1)
 	if err != nil {
 		return nil, err
 	}
@@ -109,8 +109,8 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 				DisagreeCount: 0,
 				CreateUserId:  sessionItem.UserId,
 				UpdateUserId:  sessionItem.UserId,
-				CreateTime:    nowTime,
-				UpdateTime:    nowTime,
+				CreateTime:    ideaInStoreItem.TimeStamp,
+				UpdateTime:    ideaInStoreItem.TimeStamp,
 				IdeaGroupId:   ideaGroupId,
 				IdeaPerm: idea_dao.IdeaPermDbItem{
 					UpdateForAll:          true,

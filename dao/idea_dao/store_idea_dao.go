@@ -74,9 +74,9 @@ func (db *_StoreIdeaDao) Count(ctx context.Context, listParam *idea_store_api.Li
 	return uint32(count), err
 }
 
-func (db *_StoreIdeaDao) List(ctx context.Context, listParam *idea_store_api.ListIdeaParam, offset, limit int64) ([]*IdeaInStoreDbItem, error) {
+func (db *_StoreIdeaDao) List(ctx context.Context, listParam *idea_store_api.ListIdeaParam, offset, limit int64, order int) ([]*IdeaInStoreDbItem, error) {
 	query := db.genListQuery(listParam)
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": order}))
 	if err != nil {
 		return nil, err
 	}
