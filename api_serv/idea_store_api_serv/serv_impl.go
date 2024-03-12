@@ -59,25 +59,24 @@ func (apiImpl *IdeaStoreApiImpl) ListStore(ctx context.Context, req *idea_store_
 }
 
 func (apiImpl *IdeaStoreApiImpl) ListIdea(ctx context.Context, req *idea_store_api.ListIdeaRequest) (*idea_store_api.ListIdeaResponse, error) {
-	exist, err := idea_dao.IdeaStoreDao.Exist(ctx, req.IdeaStoreId)
+	if req.ListParam.FilterByStoreId {
+		exist, err := idea_dao.IdeaStoreDao.Exist(ctx, req.ListParam.StoreId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &idea_store_api.ListIdeaResponse{
+				Code:     idea_store_api.ListIdeaResponse_CODE_NO_STORE,
+				IdeaList: []*idea_store_api.IdeaInStore{},
+			}, nil
+		}
+	}
+
+	count, err := idea_dao.StoreIdeaDao.Count(ctx, req.ListParam)
 	if err != nil {
 		return nil, err
 	}
-	if !exist {
-		return &idea_store_api.ListIdeaResponse{
-			Code:     idea_store_api.ListIdeaResponse_CODE_NO_STORE,
-			IdeaList: []*idea_store_api.IdeaInStore{},
-		}, nil
-	}
-	listParam := &idea_store_api.ListIdeaParam{
-		FilterByStoreId: true,
-		StoreId:         req.IdeaStoreId,
-	}
-	count, err := idea_dao.StoreIdeaDao.Count(ctx, listParam)
-	if err != nil {
-		return nil, err
-	}
-	ideaItemList, err := idea_dao.StoreIdeaDao.List(ctx, listParam, int64(req.Offset), int64(req.Limit), 1)
+	ideaItemList, err := idea_dao.StoreIdeaDao.List(ctx, req.ListParam, int64(req.Offset), int64(req.Limit), 1)
 	if err != nil {
 		return nil, err
 	}
