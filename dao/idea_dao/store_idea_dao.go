@@ -85,6 +85,31 @@ func (db *_StoreIdeaDao) List(ctx context.Context, listParam *idea_store_api.Lis
 	return retList, err
 }
 
+func (db *_StoreIdeaDao) ListById(ctx context.Context, ideaIdList []string) ([]*IdeaInStoreDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": ideaIdList}})
+	if err != nil {
+		return nil, err
+	}
+	tmpList := []*IdeaInStoreDbItem{}
+	err = cursor.All(ctx, &tmpList)
+	if err != nil {
+		return nil, err
+	}
+	tmpMap := map[string]*IdeaInStoreDbItem{}
+	for _, tmpItem := range tmpList {
+		tmpMap[tmpItem.IdeaId] = tmpItem
+	}
+
+	retList := []*IdeaInStoreDbItem{}
+	for _, ideaId := range ideaIdList {
+		tmpItem, ok := tmpMap[ideaId]
+		if ok {
+			retList = append(retList, tmpItem)
+		}
+	}
+	return retList, nil
+}
+
 func (db *_StoreIdeaDao) genListQuery(listParam *idea_store_api.ListIdeaParam) bson.M {
 	query := bson.M{}
 	if listParam.FilterByStoreId {
