@@ -58,6 +58,21 @@ func (apiImpl *IdeaStoreApiImpl) ListStore(ctx context.Context, req *idea_store_
 	}, nil
 }
 
+func (apiImpl *IdeaStoreApiImpl) GetStore(ctx context.Context, req *idea_store_api.GetStoreRequest) (*idea_store_api.GetStoreResponse, error) {
+	storeItem, err := idea_dao.IdeaStoreDao.Get(ctx, req.IdeaStoreId)
+	if err != nil {
+		return &idea_store_api.GetStoreResponse{
+			Code:   idea_store_api.GetStoreResponse_CODE_NO_STORE,
+			Store:  &idea_store_api.IdeaStore{},
+			ErrMsg: "知识点仓库不存在",
+		}, nil
+	}
+	return &idea_store_api.GetStoreResponse{
+		Code:  idea_store_api.GetStoreResponse_CODE_OK,
+		Store: storeItem.ToIdeaStore(),
+	}, nil
+}
+
 func (apiImpl *IdeaStoreApiImpl) ListIdea(ctx context.Context, req *idea_store_api.ListIdeaRequest) (*idea_store_api.ListIdeaResponse, error) {
 	if req.ListParam.FilterByStoreId {
 		exist, err := idea_dao.IdeaStoreDao.Exist(ctx, req.ListParam.StoreId)

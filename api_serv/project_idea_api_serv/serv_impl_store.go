@@ -2,6 +2,7 @@ package project_idea_api_serv
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"time"
 
@@ -15,6 +16,77 @@ import (
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
+
+func (apiImpl *ProjectIdeaApiImpl) getStoreFromGlobal(servAddr, ideaStoreId string) (*idea_dao.IdeaStoreDbItem, error) {
+	conn, err := utils.ConnGrpc(servAddr)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	client := idea_store_api.NewIdeaStoreApiClient(conn)
+	resp, err := client.GetStore(ctx, &idea_store_api.GetStoreRequest{
+		IdeaStoreId: ideaStoreId,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp.Code != idea_store_api.GetStoreResponse_CODE_OK {
+		return nil, fmt.Errorf(resp.ErrMsg)
+	}
+	return &idea_dao.IdeaStoreDbItem{
+		IdeaStoreId: resp.Store.IdeaStoreId,
+		StoreCateId: resp.Store.StoreCateId,
+		Name:        resp.Store.Name,
+		Weight:      resp.Store.Weight,
+		IdeaCount:   resp.Store.IdeaCount,
+	}, nil
+}
+
+func (apiImpl *ProjectIdeaApiImpl) listIdeaFromGlobal(servAddr, ideaStoreId string) ([]*idea_dao.IdeaInStoreDbItem, error) {
+	conn, err := utils.ConnGrpc(servAddr)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	client := idea_store_api.NewIdeaStoreApiClient(conn)
+	resp, err := client.ListIdea(ctx, &idea_store_api.ListIdeaRequest{
+		ListParam: &idea_store_api.ListIdeaParam{
+			FilterByStoreId: true,
+			StoreId:         ideaStoreId,
+		},
+		Offset: 0,
+		Limit:  math.MaxUint32,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if resp.Code != idea_store_api.ListIdeaResponse_CODE_OK {
+		return nil, fmt.Errorf(resp.ErrMsg)
+	}
+	retList := []*idea_dao.IdeaInStoreDbItem{}
+	nowTime := time.Now().UnixNano() / 1e6
+	for index, idea := range resp.IdeaList {
+		retList = append(retList, &idea_dao.IdeaInStoreDbItem{
+			IdeaId: idea.IdeaId,
+			BasicInfo: idea_dao.BasicIdeaDbItem{
+				Title:       idea.BasicInfo.Title,
+				Content:     idea.BasicInfo.Content,
+				KeywordList: idea.BasicInfo.KeywordList,
+			},
+			IdeaStoreId: idea.IdeaStoreId,
+			TimeStamp:   nowTime + int64(index),
+		})
+	}
+	return retList, nil
+}
 
 func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project_idea_api.ImportStoreRequest) (*project_idea_api.ImportStoreResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -52,20 +124,36 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 		}, nil
 	}
 
-	storeItem, err := idea_dao.IdeaStoreDao.Get(ctx, req.IdeaStoreId)
-	if err != nil {
-		return &project_idea_api.ImportStoreResponse{
-			Code:   project_idea_api.ImportStoreResponse_CODE_NO_STORE,
-			ErrMsg: "知识点仓库不存在",
-		}, nil
-	}
+	var storeItem *idea_dao.IdeaStoreDbItem
+	var ideaInStoreItemList []*idea_dao.IdeaInStoreDbItem
+	if req.GlobalServerAddr == "" {
+		storeItem, err = idea_dao.IdeaStoreDao.Get(ctx, req.IdeaStoreId)
+		if err != nil {
+			return &project_idea_api.ImportStoreResponse{
+				Code:   project_idea_api.ImportStoreResponse_CODE_NO_STORE,
+				ErrMsg: "知识点仓库不存在",
+			}, nil
+		}
 
-	ideaInStoreItemList, err := idea_dao.StoreIdeaDao.List(ctx, &idea_store_api.ListIdeaParam{
-		FilterByStoreId: true,
-		StoreId:         req.IdeaStoreId,
-	}, 0, math.MaxInt64, 1)
-	if err != nil {
-		return nil, err
+		ideaInStoreItemList, err = idea_dao.StoreIdeaDao.List(ctx, &idea_store_api.ListIdeaParam{
+			FilterByStoreId: true,
+			StoreId:         req.IdeaStoreId,
+		}, 0, math.MaxInt64, 1)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		storeItem, err = apiImpl.getStoreFromGlobal(req.GlobalServerAddr, req.IdeaStoreId)
+		if err != nil {
+			return &project_idea_api.ImportStoreResponse{
+				Code:   project_idea_api.ImportStoreResponse_CODE_NO_STORE,
+				ErrMsg: "知识点仓库不存在",
+			}, nil
+		}
+		ideaInStoreItemList, err = apiImpl.listIdeaFromGlobal(req.GlobalServerAddr, req.IdeaStoreId)
+		if err != nil {
+			return nil, err
+		}
 	}
 	tmpKeywordMap := map[string]bool{}
 	for _, ideaInStoreItem := range ideaInStoreItemList {
