@@ -9,58 +9,12 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_idea"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
-
-func (apiImpl *ProjectIdeaApiImpl) ListStoreCate(ctx context.Context, req *project_idea_api.ListStoreCateRequest) (*project_idea_api.ListStoreCateResponse, error) {
-	cateItemList, err := idea_dao.IdeaStoreCateDao.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	cateList := []*project_idea_api.IdeaStoreCate{}
-	for _, cateItem := range cateItemList {
-		cateList = append(cateList, cateItem.ToIdeaStoreCate())
-	}
-
-	return &project_idea_api.ListStoreCateResponse{
-		Code:     project_idea_api.ListStoreCateResponse_CODE_OK,
-		CateList: cateList,
-	}, nil
-}
-
-func (apiImpl *ProjectIdeaApiImpl) ListStore(ctx context.Context, req *project_idea_api.ListStoreRequest) (*project_idea_api.ListStoreResponse, error) {
-	if req.FilterByStoreCateId {
-		exist, err := idea_dao.IdeaStoreCateDao.Exist(ctx, req.StoreCateId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &project_idea_api.ListStoreResponse{
-				Code:      project_idea_api.ListStoreResponse_CODE_NO_STORE_CATE,
-				ErrMsg:    "知识点仓库分类不存在",
-				StoreList: []*project_idea_api.IdeaStore{},
-			}, nil
-		}
-	}
-
-	storeItemList, err := idea_dao.IdeaStoreDao.List(ctx, req.FilterByStoreCateId, req.StoreCateId)
-	if err != nil {
-		return nil, err
-	}
-	storeList := []*project_idea_api.IdeaStore{}
-	for _, storeItem := range storeItemList {
-		storeList = append(storeList, storeItem.ToIdeaStore())
-	}
-
-	return &project_idea_api.ListStoreResponse{
-		Code:      project_idea_api.ListStoreResponse_CODE_OK,
-		StoreList: storeList,
-	}, nil
-}
 
 func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project_idea_api.ImportStoreRequest) (*project_idea_api.ImportStoreResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
@@ -106,10 +60,10 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 		}, nil
 	}
 
-	ideaInStoreItemList, err := idea_dao.StoreIdeaDao.List(ctx, &project_idea_api.ListIdeaParam{
-		FilterByGroupOrStoreId: true,
-		GroupOrStoreId:         req.IdeaStoreId,
-	}, 0, math.MaxInt64)
+	ideaInStoreItemList, err := idea_dao.StoreIdeaDao.List(ctx, &idea_store_api.ListIdeaParam{
+		FilterByStoreId: true,
+		StoreId:         req.IdeaStoreId,
+	}, 0, math.MaxInt64, 1)
 	if err != nil {
 		return nil, err
 	}
@@ -155,8 +109,8 @@ func (apiImpl *ProjectIdeaApiImpl) ImportStore(ctx context.Context, req *project
 				DisagreeCount: 0,
 				CreateUserId:  sessionItem.UserId,
 				UpdateUserId:  sessionItem.UserId,
-				CreateTime:    nowTime,
-				UpdateTime:    nowTime,
+				CreateTime:    ideaInStoreItem.TimeStamp,
+				UpdateTime:    ideaInStoreItem.TimeStamp,
 				IdeaGroupId:   ideaGroupId,
 				IdeaPerm: idea_dao.IdeaPermDbItem{
 					UpdateForAll:          true,

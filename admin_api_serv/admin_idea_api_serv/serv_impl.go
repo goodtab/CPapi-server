@@ -1,12 +1,12 @@
 package admin_idea_api_serv
 
-import "atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+import "atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 
-type ProjectIdeaAdminApiImpl struct {
-	project_idea_api.UnimplementedProjectIdeaAdminApiServer
+type IdeaStoreAdminApiImpl struct {
+	idea_store_api.UnimplementedIdeaStoreAdminApiServer
 	adminCfgPath string
 }
 
-func NewProjectIdeaAdminApiImpl(adminCfgPath string) *ProjectIdeaAdminApiImpl {
-	return &ProjectIdeaAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewIdeaStoreAdminApiImpl(adminCfgPath string) *IdeaStoreAdminApiImpl {
+	return &IdeaStoreAdminApiImpl{adminCfgPath: adminCfgPath}
 }

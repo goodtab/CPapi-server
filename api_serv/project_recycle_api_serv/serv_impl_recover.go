@@ -151,8 +151,8 @@ func (apiImpl *ProjectRecycleApiImpl) recoverIdea(ctx context.Context, projectIt
 
 	//更新分组计数
 	count, err := idea_dao.IdeaDao.Count(ctx, projectItem.ProjectId, &project_idea_api.ListIdeaParam{
-		FilterByGroupOrStoreId: true,
-		GroupOrStoreId:         item.IdeaGroupId,
+		FilterByGroupId: true,
+		GroupId:         item.IdeaGroupId,
 	})
 	if err != nil {
 		return err

@@ -60,12 +60,6 @@ type DockerTemplateConfig struct {
 	RemoveComment  bool `yaml:"removeComment"`
 }
 
-type GroupConfig struct {
-	Read           bool `yaml:"read"`
-	UpdateGroup    bool `yaml:"updateGroup"`
-	AuditRecommend bool `yaml:"auditRecommend"`
-}
-
 type DevContainerConfig struct {
 	Read                 bool `yaml:"read"`
 	AddPackage           bool `yaml:"addPackage"`
@@ -96,7 +90,6 @@ type AdminPermConfig struct {
 	Menu           MenuConfig           `yaml:"menu"`
 	AppStore       AppStoreConfig       `yaml:"appstore"`
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
-	Group          GroupConfig          `yaml:"group"`
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 	IdeaStore      IdeaStoreConfig      `yaml:"ideaStore"`
 }
@@ -150,11 +143,6 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			CreateTemplate: perm.DockerTemplate.CreateTemplate,
 			RemoveTemplate: perm.DockerTemplate.RemoveTemplate,
 			RemoveComment:  perm.DockerTemplate.RemoveComment,
-		},
-		GroupPerm: &admin_auth_api.GroupPerm{
-			Read:           perm.Group.Read,
-			UpdateGroup:    perm.Group.UpdateGroup,
-			AuditRecommend: perm.Group.AuditRecommend,
 		},
 		DevContainerPerm: &admin_auth_api.DevContainerPerm{
 			Read:                 perm.DevContainer.Read,

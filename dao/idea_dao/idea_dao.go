@@ -168,8 +168,8 @@ func (db *_IdeaDao) genListQuery(projectId string, listParam *project_idea_api.L
 			query["basicInfo.keywordList"] = bson.M{"$in": listParam.KeywordList}
 		}
 	}
-	if listParam.FilterByGroupOrStoreId {
-		query["ideaGroupId"] = listParam.GroupOrStoreId
+	if listParam.FilterByGroupId {
+		query["ideaGroupId"] = listParam.GroupId
 	}
 	if listParam.FilterByTitleKeyword {
 		query["basicInfo.title"] = primitive.Regex{

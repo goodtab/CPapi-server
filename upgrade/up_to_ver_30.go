@@ -46,8 +46,8 @@ func (up *UpToVer30) fixIdeaGroup(ctx context.Context, projectItem *project_dao.
 			return nil, err
 		}
 		count, err := idea_dao.IdeaDao.Count(sessCtx, projectItem.ProjectId, &project_idea_api.ListIdeaParam{
-			FilterByGroupOrStoreId: true,
-			GroupOrStoreId:         projectItem.DefaultIdeaGroupId,
+			FilterByGroupId: true,
+			GroupId:         projectItem.DefaultIdeaGroupId,
 		})
 		if err != nil {
 			return nil, err
