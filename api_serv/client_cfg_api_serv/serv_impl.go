@@ -11,14 +11,12 @@ import (
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	enableAdmin bool
-	clientCfg   *config.ClientCfg
+	servCfg *config.ServerConfig
 }
 
-func NewClientCfgApiImpl(enableAdmin bool, clientCfg *config.ClientCfg) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(servCfg *config.ServerConfig) *ClientCfgApiImpl {
 	return &ClientCfgApiImpl{
-		enableAdmin: enableAdmin,
-		clientCfg:   clientCfg,
+		servCfg: servCfg,
 	}
 }
 
@@ -40,10 +38,10 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			Issue:          true,
 			ProjectSetting: true,
 		},
-		CanInvite:   apiImpl.clientCfg.CanInvite,
-		CanRegister: apiImpl.clientCfg.CanRegister,
-		EnableAdmin: apiImpl.enableAdmin,
-		LoginPrompt: apiImpl.clientCfg.LoginPrompt,
-		ServerTime:  time.Now().UnixNano() / 1e6,
+		CanInvite:       apiImpl.servCfg.ClientCfg.CanInvite,
+		CanRegister:     apiImpl.servCfg.ClientCfg.CanRegister,
+		EnableAdmin:     apiImpl.servCfg.Admin.Enable,
+		AtomGitClientId: apiImpl.servCfg.AtomGit.ClientId,
+		ServerTime:      time.Now().UnixNano() / 1e6,
 	}, nil
 }

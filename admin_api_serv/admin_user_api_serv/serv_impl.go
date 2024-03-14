@@ -368,7 +368,7 @@ func (apiImpl *UserAdminApiImpl) Create(ctx context.Context, req *user_api.Admin
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Password, req.TestAccount)
+		err = api_common.CreateUser(sessCtx, userId, req.UserName, req.BasicInfo.DisplayName, req.BasicInfo.LogoUri, req.Password, req.TestAccount, user_api.USER_TYPE_USER_TYPE_INTERNAL)
 		if err != nil {
 			return nil, err
 		}

@@ -27,12 +27,16 @@ const (
 )
 
 type SessionDbItem struct {
-	SessionId   string `json:"sessionId"`
-	UserId      string `json:"userId"`
-	UserName    string `json:"userName"`
-	DisplayName string `json:"displayName"`
-	LogoUri     string `json:"logUri"`
-	TestAccount bool   `json:"testAccount"`
+	SessionId           string `json:"sessionId"`
+	UserId              string `json:"userId"`
+	UserName            string `json:"userName"`
+	DisplayName         string `json:"displayName"`
+	LogoUri             string `json:"logUri"`
+	UserType            uint32 `json:"userType"`
+	TestAccount         bool   `json:"testAccount"`
+	AtomGitAccessToken  string `json:"atomGitAccessToken"`
+	AtomGitRefreshToken string `json:"atomGitRefreshToken"`
+	AtomGitLastRefresh  int64  `json:"atomGitLastRefresh"`
 }
 
 type AdminSessionDbItem struct {

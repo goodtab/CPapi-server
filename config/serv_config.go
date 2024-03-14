@@ -28,6 +28,11 @@ type ExtensionServerCfg struct {
 	RemoteAddr string `yaml:"remoteAddr"`
 }
 
+type AtomGitCfg struct {
+	ClientId     string `yaml:"clientId"`
+	ClientSecret string `yaml:"clientSecret"`
+}
+
 type DataBaseCfg struct {
 	Mongo     MongoCfg           `yaml:"mongo"`
 	Emitter   EmitterCfg         `yaml:"emitter"`
@@ -42,7 +47,6 @@ type ClientCfg struct {
 	ServerAddr  string `yaml:"serverAddr"`
 	CanInvite   bool   `yaml:"canInvite"`
 	CanRegister bool   `yaml:"canRegister"`
-	LoginPrompt string `yaml:"loginPrompt"`
 }
 
 type LoggingCfg struct {
@@ -86,6 +90,7 @@ type ServerConfig struct {
 	TraceAddr    string      `yaml:"traceAddr"`
 	GlobalServer bool        `yaml:"globalServer"`
 	Logging      LoggingCfg  `yaml:"logging"`
+	AtomGit      AtomGitCfg  `yaml:"atomGit"`
 	DataBase     DataBaseCfg `yaml:"dataBase"`
 	ClientCfg    ClientCfg   `yaml:"clientCfg"`
 	Admin        AdminCfg    `yaml:"admin"`
