@@ -299,6 +299,7 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
 		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
+		ExtraToken: accessToken,
 	}, nil
 }
 
@@ -362,6 +363,7 @@ func (apiImpl *UserApiImpl) loginInternal(ctx context.Context, req *user_api.Log
 		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
 		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
+		ExtraToken: "",
 	}, nil
 }
 
@@ -585,10 +587,9 @@ func (apiImpl *UserApiImpl) KeepAlive(ctx context.Context, req *user_api.KeepAli
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	changed := false
+	newExtraToken := ""
 	//atomgit用户token两个小时未刷新
 	if sessionItem.UserType == uint32(user_api.USER_TYPE_USER_TYPE_ATOM_GIT) && (time.Now().Unix()-sessionItem.AtomGitLastRefresh) > 7200 {
-		changed = true
 		accessToken, refreshToken, err := refreshAtomGitAccessToken(apiImpl.atomGitCfg.ClientId, apiImpl.atomGitCfg.ClientSecret, sessionItem.AtomGitRefreshToken)
 		if err != nil {
 			return nil, err
@@ -597,11 +598,13 @@ func (apiImpl *UserApiImpl) KeepAlive(ctx context.Context, req *user_api.KeepAli
 		sessionItem.AtomGitRefreshToken = refreshToken
 		sessionItem.AtomGitLastRefresh = time.Now().Unix()
 		dao.CacheDao.SetSession(ctx, sessionItem) //skip error check
+
+		newExtraToken = accessToken
 	}
 	dao.CacheDao.KeepSessionAlive(ctx, req.SessionId)
 	return &user_api.KeepAliveResponse{
-		Code:    user_api.KeepAliveResponse_CODE_OK,
-		Changed: changed,
+		Code:          user_api.KeepAliveResponse_CODE_OK,
+		NewExtraToken: newExtraToken,
 	}, nil
 }
 
