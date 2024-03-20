@@ -4,9 +4,11 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -94,7 +96,11 @@ func (apiImpl *OrgApiImpl) CreateDepartMent(ctx context.Context, req *org_api.Cr
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.CreateDepartMentNotice{
+		OrgId:        req.OrgId,
+		DepartMentId: departMentId,
+	})
 	return ret.(*org_api.CreateDepartMentResponse), nil
 }
 
@@ -151,7 +157,11 @@ func (apiImpl *OrgApiImpl) UpdateDepartMent(ctx context.Context, req *org_api.Up
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+		OrgId:        req.OrgId,
+		DepartMentId: req.DepartMentId,
+	})
 	return ret.(*org_api.UpdateDepartMentResponse), nil
 }
 
@@ -351,7 +361,11 @@ func (apiImpl *OrgApiImpl) RemoveDepartMent(ctx context.Context, req *org_api.Re
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.RemoveDepartMentNotice{
+		OrgId:        req.OrgId,
+		DepartMentId: req.DepartMentId,
+	})
 	return ret.(*org_api.RemoveDepartMentResponse), nil
 }
 
@@ -462,6 +476,10 @@ func (apiImpl *OrgApiImpl) MoveDepartMent(ctx context.Context, req *org_api.Move
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+		OrgId:        req.OrgId,
+		DepartMentId: req.DepartMentId,
+	})
 	return ret.(*org_api.MoveDepartMentResponse), nil
 }

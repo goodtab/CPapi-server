@@ -4,9 +4,11 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -81,7 +83,11 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToUser(context.Background(), sessionItem.UserId, &notices_org.JoinOrgNotice{
+		OrgId:        orgId,
+		MemberUserId: sessionItem.UserId,
+	})
 	return ret.(*org_api.CreateOrgResponse), nil
 }
 
@@ -130,7 +136,10 @@ func (apiImpl *OrgApiImpl) UpdateOrg(ctx context.Context, req *org_api.UpdateOrg
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateOrgNotice{
+		OrgId: req.OrgId,
+	})
 	return ret.(*org_api.UpdateOrgResponse), nil
 }
 
@@ -253,6 +262,11 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		}, nil
 	}
 
+	memberItemList, err := org_dao.MemberDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -287,7 +301,15 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go func() {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.LeaveOrgNotice{
+				OrgId:        req.OrgId,
+				MemberUserId: memberItem.MemberUserId,
+			})
+		}
+	}()
 	return ret.(*org_api.RemoveOrgResponse), nil
 }
 
@@ -351,6 +373,9 @@ func (apiImpl *OrgApiImpl) ChangeOrgOwner(ctx context.Context, req *org_api.Chan
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateOrgNotice{
+		OrgId: req.OrgId,
+	})
 	return ret.(*org_api.ChangeOrgOwnerResponse), nil
 }

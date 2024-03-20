@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/notice_serv"
 	"google.golang.org/protobuf/proto"
@@ -15,6 +16,21 @@ func SendNoticeToUser(ctx context.Context, userId string, notice proto.Message) 
 
 func SendNoticeToProjectScope(ctx context.Context, projectId string, notice proto.Message) error {
 	memberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, projectId)
+	if err != nil {
+		return err
+	}
+	for _, memberItem := range memberItemList {
+		err = notice_serv.PublishToUser(memberItem.MemberUserId, notice)
+		if err != nil {
+			fmt.Println(err)
+			return err
+		}
+	}
+	return nil
+}
+
+func SendNoticeToOrgScope(ctx context.Context, orgId string, notice proto.Message) error {
+	memberItemList, err := org_dao.MemberDao.ListByOrg(ctx, orgId)
 	if err != nil {
 		return err
 	}

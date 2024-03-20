@@ -4,9 +4,11 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 	"github.com/dchest/uniuri"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -254,7 +256,11 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), inviteItem.OrgId, &notices_org.JoinOrgNotice{
+		OrgId:        inviteItem.OrgId,
+		MemberUserId: sessionItem.UserId,
+	})
 	return ret.(*org_member_api.JoinResponse), nil
 }
 
@@ -285,6 +291,12 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 			Code: org_member_api.LeaveResponse_CODE_OK,
 		}, nil
 	}
+
+	memberItemList, err := org_dao.MemberDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -313,7 +325,15 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go func() {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.LeaveOrgNotice{
+				OrgId:        req.OrgId,
+				MemberUserId: sessionItem.UserId,
+			})
+		}
+	}()
 	return ret.(*org_member_api.LeaveResponse), nil
 }
 
@@ -352,6 +372,11 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		}, nil
 	}
 
+	memberItemList, err := org_dao.MemberDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -380,7 +405,15 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go func() {
+		for _, memberItem := range memberItemList {
+			api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.LeaveOrgNotice{
+				OrgId:        req.OrgId,
+				MemberUserId: req.MemberUserId,
+			})
+		}
+	}()
 	return ret.(*org_member_api.RemoveMemberResponse), nil
 }
 
@@ -469,7 +502,11 @@ func (apiImpl *OrgMemberApiImpl) MoveMember(ctx context.Context, req *org_member
 	if err != nil {
 		return nil, err
 	}
-	//TODO 发送通知
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateMemberNotice{
+		OrgId:        req.OrgId,
+		MemberUserId: req.MemberUserId,
+	})
 	return ret.(*org_member_api.MoveMemberResponse), nil
 }
 
