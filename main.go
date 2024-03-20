@@ -31,6 +31,8 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/fs_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/org_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/org_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_alarm_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_board_api_serv"
@@ -68,6 +70,8 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_alarm_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
@@ -158,6 +162,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
+	org_api.RegisterOrgApiServer(grpcServer, &org_api_serv.OrgApiImpl{})
+	org_member_api.RegisterOrgMemberApiServer(grpcServer, &org_member_api_serv.OrgMemberApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))
