@@ -68,6 +68,11 @@ func (db *_InviteDao) Remove(ctx context.Context, orgId, inviteCode string) erro
 	return err
 }
 
+func (db *_InviteDao) RemoveByOrg(ctx context.Context, orgId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"orgId": orgId})
+	return err
+}
+
 func (db *_InviteDao) Count(ctx context.Context, orgId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId})
 	return uint32(count), err

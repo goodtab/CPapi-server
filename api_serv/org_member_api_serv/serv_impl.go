@@ -2,8 +2,14 @@ package org_member_api_serv
 
 import (
 	"context"
+	"time"
 
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
+	"github.com/dchest/uniuri"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type OrgMemberApiImpl struct {
@@ -11,41 +17,590 @@ type OrgMemberApiImpl struct {
 }
 
 func (apiImpl *OrgMemberApiImpl) GenInvite(ctx context.Context, req *org_member_api.GenInviteRequest) (*org_member_api.GenInviteResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.GenInviteResponse{
+			Code:   org_member_api.GenInviteResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.GenInviteResponse{
+			Code:   org_member_api.GenInviteResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_member_api.GenInviteResponse{
+			Code:   org_member_api.GenInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if req.Ttl < 1 {
+		req.Ttl = 1
+	}
+	if req.Ttl > 24*30 {
+		req.Ttl = 24 * 30
+	}
+
+	inviteCode := "ORG" + uniuri.NewLen(61)
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.InviteDao.Insert(sessCtx, &org_dao.InviteInfoDbItem{
+			InviteCode:   inviteCode,
+			OrgId:        req.OrgId,
+			CreateUserId: sessionItem.UserId,
+			CreateTime:   time.Now().UnixNano() / 1e6,
+			ExpireTime:   time.Now().Add(time.Duration(req.Ttl)*time.Hour).UnixNano() / 1e6,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &org_member_api.GenInviteResponse{
+			Code:       org_member_api.GenInviteResponse_CODE_OK,
+			InviteCode: inviteCode,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*org_member_api.GenInviteResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) ListInvite(ctx context.Context, req *org_member_api.ListInviteRequest) (*org_member_api.ListInviteResponse, error) {
-	//TODO
-	return nil, nil
+	emptyList := []*org_member_api.InviteInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.ListInviteResponse{
+			Code:           org_member_api.ListInviteResponse_CODE_WRONG_SESSION,
+			ErrMsg:         "会话不存在",
+			InviteInfoList: emptyList,
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.ListInviteResponse{
+			Code:           org_member_api.ListInviteResponse_CODE_NO_ORG,
+			ErrMsg:         "组织不存在",
+			InviteInfoList: emptyList,
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_member_api.ListInviteResponse{
+			Code:           org_member_api.ListInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg:         "没有权限",
+			InviteInfoList: emptyList,
+		}, nil
+	}
+
+	//清除过期的邀请
+	err = org_dao.InviteDao.RemoveExpire(ctx, req.OrgId, time.Now().UnixNano()/1e6)
+	if err != nil {
+		return nil, err
+	}
+
+	count, err := org_dao.InviteDao.Count(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	inviteItemList, err := org_dao.InviteDao.List(ctx, req.OrgId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+
+	//补全用户信息
+	userIdList := []string{}
+	for _, inviteItem := range inviteItemList {
+		userIdList = append(userIdList, inviteItem.CreateUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	inviteList := []*org_member_api.InviteInfo{}
+	for _, inviteItem := range inviteItemList {
+		invite := inviteItem.ToInviteInfo()
+		createUser, ok := userItemMap[inviteItem.CreateUserId]
+		if ok {
+			invite.CreateDisplayName = createUser.BasicInfo.DisplayName
+			invite.CreateLogoUri = createUser.BasicInfo.LogoUri
+		}
+		inviteList = append(inviteList, invite)
+	}
+	return &org_member_api.ListInviteResponse{
+		Code:           org_member_api.ListInviteResponse_CODE_OK,
+		TotalCount:     count,
+		InviteInfoList: inviteList,
+	}, nil
 }
 
 func (apiImpl *OrgMemberApiImpl) RemoveInvite(ctx context.Context, req *org_member_api.RemoveInviteRequest) (*org_member_api.RemoveInviteResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.RemoveInviteResponse{
+			Code:   org_member_api.RemoveInviteResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.RemoveInviteResponse{
+			Code:   org_member_api.RemoveInviteResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_member_api.RemoveInviteResponse{
+			Code:   org_member_api.RemoveInviteResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.InviteDao.Remove(sessCtx, req.OrgId, req.InviteCode)
+		if err != nil {
+			return nil, err
+		}
+		return &org_member_api.RemoveInviteResponse{
+			Code: org_member_api.RemoveInviteResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*org_member_api.RemoveInviteResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.JoinRequest) (*org_member_api.JoinResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.JoinResponse{
+			Code:   org_member_api.JoinResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查invite code
+	inviteItem, err := org_dao.InviteDao.Get(ctx, req.InviteCode)
+	if err != nil {
+		return &org_member_api.JoinResponse{
+			Code:   org_member_api.JoinResponse_CODE_WRONG_INVITE_CODE,
+			ErrMsg: "错误的邀请码",
+		}, nil
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	if inviteItem.ExpireTime < nowTime {
+		return &org_member_api.JoinResponse{
+			Code:   org_member_api.JoinResponse_CODE_WRONG_INVITE_CODE,
+			ErrMsg: "错误的邀请码",
+		}, nil
+	}
+	//检查组织是否存在
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, inviteItem.OrgId)
+	if err != nil {
+		return &org_member_api.JoinResponse{
+			Code:   org_member_api.JoinResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.Insert(sessCtx, &org_dao.MemberInfoDbItem{
+			OrgId:              inviteItem.OrgId,
+			MemberUserId:       sessionItem.UserId,
+			ParentDepartMentId: orgItem.NewMemberDepartMentId,
+			CreateTime:         nowTime,
+		})
+		if err != nil {
+			return nil, err
+		}
+		count, err := org_dao.MemberDao.CountByDepartment(sessCtx, inviteItem.OrgId, orgItem.NewMemberDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, inviteItem.OrgId, orgItem.NewMemberDepartMentId, count)
+		if err != nil {
+			return nil, err
+		}
+		return &org_member_api.JoinResponse{
+			Code: org_member_api.JoinResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 发送通知
+	return ret.(*org_member_api.JoinResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.LeaveRequest) (*org_member_api.LeaveResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.LeaveResponse{
+			Code:   org_member_api.LeaveResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.LeaveResponse{
+			Code:   org_member_api.LeaveResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId == sessionItem.UserId {
+		return &org_member_api.LeaveResponse{
+			Code:   org_member_api.LeaveResponse_CODE_NOT_ALLOW,
+			ErrMsg: "管理员不能退出组织",
+		}, nil
+	}
+	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return &org_member_api.LeaveResponse{
+			Code: org_member_api.LeaveResponse_CODE_OK,
+		}, nil
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.Remove(sessCtx, req.OrgId, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		if memberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, memberItem.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, memberItem.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &org_member_api.LeaveResponse{
+			Code: org_member_api.LeaveResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 发送通知
+	return ret.(*org_member_api.LeaveResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_member_api.RemoveMemberRequest) (*org_member_api.RemoveMemberResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.RemoveMemberResponse{
+			Code:   org_member_api.RemoveMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.RemoveMemberResponse{
+			Code:   org_member_api.RemoveMemberResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_member_api.RemoveMemberResponse{
+			Code:   org_member_api.RemoveMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	if orgItem.OwnerUserId == req.MemberUserId { //不能删除管理员
+		return &org_member_api.RemoveMemberResponse{
+			Code:   org_member_api.RemoveMemberResponse_CODE_NOT_ALLOW,
+			ErrMsg: "不能删除管理员",
+		}, nil
+	}
+
+	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_member_api.RemoveMemberResponse{
+			Code: org_member_api.RemoveMemberResponse_CODE_OK,
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.Remove(sessCtx, req.OrgId, req.MemberUserId)
+		if err != nil {
+			return nil, err
+		}
+		if memberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, memberItem.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, memberItem.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &org_member_api.RemoveMemberResponse{
+			Code: org_member_api.RemoveMemberResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 发送通知
+	return ret.(*org_member_api.RemoveMemberResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) MoveMember(ctx context.Context, req *org_member_api.MoveMemberRequest) (*org_member_api.MoveMemberResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.MoveMemberResponse{
+			Code:   org_member_api.MoveMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.MoveMemberResponse{
+			Code:   org_member_api.MoveMemberResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_member_api.MoveMemberResponse{
+			Code:   org_member_api.MoveMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_member_api.MoveMemberResponse{
+			Code: org_member_api.MoveMemberResponse_CODE_OK,
+		}, nil
+	}
+	if memberItem.ParentDepartMentId == req.ParentDepartMentId { //不需要移动
+		return &org_member_api.MoveMemberResponse{
+			Code: org_member_api.MoveMemberResponse_CODE_OK,
+		}, nil
+	}
+
+	if req.ParentDepartMentId != "" {
+		exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &org_member_api.MoveMemberResponse{
+				Code:   org_member_api.MoveMemberResponse_CODE_NO_DEPART_MENT,
+				ErrMsg: "目标部门不存在",
+			}, nil
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.UpdateDepartment(sessCtx, req.OrgId, req.MemberUserId, req.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		if memberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, memberItem.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, memberItem.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if req.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, req.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, req.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		return &org_member_api.MoveMemberResponse{
+			Code: org_member_api.MoveMemberResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//TODO 发送通知
+	return ret.(*org_member_api.MoveMemberResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member_api.ListMemberRequest) (*org_member_api.ListMemberResponse, error) {
-	//TODO
-	return nil, nil
+	emptyList := []*org_member_api.MemberInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.ListMemberResponse{
+			Code:       org_member_api.ListMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			MemberList: emptyList,
+		}, nil
+	}
+	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_member_api.ListMemberResponse{
+			Code:       org_member_api.ListMemberResponse_CODE_NO_ORG,
+			ErrMsg:     "组织不存在",
+			MemberList: emptyList,
+		}, nil
+	}
+
+	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_member_api.ListMemberResponse{
+			Code:       org_member_api.ListMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			MemberList: emptyList,
+		}, nil
+	}
+	memberItemList, err := org_dao.MemberDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	//补全用户信息
+	userIdList := []string{}
+	for _, memberItem := range memberItemList {
+		userIdList = append(userIdList, memberItem.MemberUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//生成结果
+	memberList := []*org_member_api.MemberInfo{}
+	for _, memberItem := range memberItemList {
+		member := memberItem.ToMemberInfo()
+		userItem, ok := userItemMap[memberItem.MemberUserId]
+		if ok {
+			member.DisplayName = userItem.BasicInfo.DisplayName
+			member.LogoUri = userItem.BasicInfo.LogoUri
+		}
+		memberList = append(memberList, member)
+	}
+
+	return &org_member_api.ListMemberResponse{
+		Code:       org_member_api.ListMemberResponse_CODE_OK,
+		MemberList: memberList,
+	}, nil
+}
+
+func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_api.GetMemberRequest) (*org_member_api.GetMemberResponse, error) {
+	emptyInfo := &org_member_api.MemberInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.GetMemberResponse{
+			Code:   org_member_api.GetMemberResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+			Member: emptyInfo,
+		}, nil
+	}
+	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_member_api.GetMemberResponse{
+			Code:   org_member_api.GetMemberResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+			Member: emptyInfo,
+		}, nil
+	}
+
+	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_member_api.GetMemberResponse{
+			Code:   org_member_api.GetMemberResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+			Member: emptyInfo,
+		}, nil
+	}
+
+	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_member_api.GetMemberResponse{
+			Code:   org_member_api.GetMemberResponse_CODE_NO_MEMBER,
+			ErrMsg: "组织成员不存在",
+			Member: emptyInfo,
+		}, nil
+	}
+
+	//补全用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
+
+	//生成结果
+	member := memberItem.ToMemberInfo()
+	if len(userItemList) == 1 {
+		member.DisplayName = userItemList[0].BasicInfo.DisplayName
+		member.LogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+
+	return &org_member_api.GetMemberResponse{
+		Code:   org_member_api.GetMemberResponse_CODE_OK,
+		Member: member,
+	}, nil
 }

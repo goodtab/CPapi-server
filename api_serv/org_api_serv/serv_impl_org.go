@@ -66,7 +66,7 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 		err = org_dao.MemberDao.Insert(sessCtx, &org_dao.MemberInfoDbItem{
 			OrgId:              orgId,
 			MemberUserId:       sessionItem.UserId,
-			ParentDepartMentId: newDepartMentId,
+			ParentDepartMentId: "",
 			CreateTime:         nowTime,
 		})
 		if err != nil {
@@ -267,6 +267,11 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		}
 		//删除部门
 		err = org_dao.DepartMentDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//删除邀请
+		err = org_dao.InviteDao.RemoveByOrg(sessCtx, req.OrgId)
 		if err != nil {
 			return nil, err
 		}

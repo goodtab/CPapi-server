@@ -61,7 +61,8 @@ func (apiImpl *ProjectMemberApiImpl) GenInvite(ctx context.Context, req *project
 		req.Ttl = 24 * 30
 	}
 
-	inviteCode := uniuri.NewLen(64)
+	inviteCode := "PRJ" + uniuri.NewLen(61)
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -209,18 +210,6 @@ func (apiImpl *ProjectMemberApiImpl) RemoveInvite(ctx context.Context, req *proj
 		}, nil
 	}
 
-	//检查邀请是否存在
-	exist, err := project_dao.ProjectInviteDao.Exist(ctx, req.ProjectId, req.InviteCode)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_member_api.RemoveInviteResponse{
-			Code:   project_member_api.RemoveInviteResponse_CODE_NO_INVITE,
-			ErrMsg: "邀请不存在",
-		}, nil
-	}
-
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -286,8 +275,7 @@ func (apiImpl *ProjectMemberApiImpl) Join(ctx context.Context, req *project_memb
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		nowTime := time.Now().UnixNano() / 1e6
-		err := api_common.AddMember(sessCtx, nowTime, projectItem, sessionItem.UserId, "")
+		err = api_common.AddMember(sessCtx, nowTime, projectItem, sessionItem.UserId, "")
 		if err != nil {
 			return nil, err
 		}
