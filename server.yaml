@@ -11,6 +11,9 @@ logging:
 webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
 globalServer: true
+atomGit:
+  clientId: 35302bf5d78f49f3
+  clientSecret: your_secret
 dataBase:
   mongo:
     url: your_mongo_url
@@ -33,7 +36,6 @@ clientCfg:
   serverAddr: "your_server_host:5000"
   canInvite: false
   canRegister: true
-  loginPrompt: "test1至test9为测试账号，密码为123456"
 admin:
   enable: true
   userFile: "admin_user.yaml"

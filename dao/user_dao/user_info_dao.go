@@ -25,6 +25,7 @@ type UserInfoDbItem struct {
 	UpdateTime int64               `bson:"updateTime"`
 	UserFsId   string              `bson:"userFsId"`
 	UserState  uint32              `bson:"userState"`
+	UserType   uint32              `bson:"userType"`
 	// DefaultKbSpaceId string              `bson:"defaultKbSpaceId"`
 	TestAccount bool `bson:"testAccount"`
 }
@@ -41,6 +42,7 @@ func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
 		UpdateTime:  dbItem.UpdateTime,
 		UserFsId:    dbItem.UserFsId,
 		UserState:   user_api.USER_STATE(dbItem.UserState),
+		UserType:    user_api.USER_TYPE(dbItem.UserType),
 		TestAccount: dbItem.TestAccount,
 	}
 }

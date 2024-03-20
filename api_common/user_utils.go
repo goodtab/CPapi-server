@@ -7,11 +7,12 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 )
 
-func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, passwd string, testAccount bool) error {
+func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, passwd string, testAccount bool, userType user_api.USER_TYPE) error {
 	nowTime := time.Now().UnixNano() / 1e6
 	//创建默认文件系统
 	userFsId := uuid.NewString()
@@ -35,15 +36,18 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		CreateTime:  nowTime,
 		UpdateTime:  nowTime,
 		UserFsId:    userFsId,
+		UserType:    uint32(userType),
 		TestAccount: testAccount,
 	})
 	if err != nil {
 		return err
 	}
-	//设置密码
-	err = user_dao.UserPasswdDao.Set(ctx, userId, passwd)
-	if err != nil {
-		return err
+	if userType == user_api.USER_TYPE_USER_TYPE_INTERNAL {
+		//设置密码
+		err = user_dao.UserPasswdDao.Set(ctx, userId, passwd)
+		if err != nil {
+			return err
+		}
 	}
 	//设置secret
 	secret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
