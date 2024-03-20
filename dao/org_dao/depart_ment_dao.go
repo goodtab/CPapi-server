@@ -71,8 +71,18 @@ func (db *_DepartMentDao) Remove(ctx context.Context, orgId, departMentId string
 	return err
 }
 
+func (db *_DepartMentDao) RemoveByOrg(ctx context.Context, orgId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"orgId": orgId})
+	return err
+}
+
 func (db *_DepartMentDao) UpdateName(ctx context.Context, orgId, departMentId, departMentName string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": departMentId, "orgId": orgId}, bson.M{"$set": bson.M{"departMentName": departMentName, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_DepartMentDao) UpdateParent(ctx context.Context, orgId, departMentId, parentDepartMentId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": departMentId, "orgId": orgId}, bson.M{"$set": bson.M{"parentDepartMentId": parentDepartMentId, "updateTime": updateTime}})
 	return err
 }
 

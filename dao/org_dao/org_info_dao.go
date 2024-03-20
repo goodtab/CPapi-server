@@ -73,6 +73,11 @@ func (db *_OrgInfoDao) Update(ctx context.Context, orgId string, dbItem *BasicOr
 	return err
 }
 
+func (db *_OrgInfoDao) UpdateOwner(ctx context.Context, orgId, ownerUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"ownerUserId": ownerUserId, "updateTime": updateTime}})
+	return err
+}
+
 func (db *_OrgInfoDao) ListById(ctx context.Context, orgIdList []string) ([]*OrgInfoDbItem, error) {
 	if len(orgIdList) == 0 {
 		return []*OrgInfoDbItem{}, nil

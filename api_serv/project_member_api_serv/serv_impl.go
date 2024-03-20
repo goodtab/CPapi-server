@@ -408,10 +408,9 @@ func (apiImpl *ProjectMemberApiImpl) RemoveMember(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	if !exist {
+	if !exist { //记录不存在
 		return &project_member_api.RemoveMemberResponse{
-			Code:   project_member_api.RemoveMemberResponse_CODE_NO_MEMBER,
-			ErrMsg: "成员不存在",
+			Code: project_member_api.RemoveMemberResponse_CODE_OK,
 		}, nil
 	}
 

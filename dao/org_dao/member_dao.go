@@ -77,6 +77,11 @@ func (db *_MemberDao) Remove(ctx context.Context, orgId, memberUserId string) er
 	return err
 }
 
+func (db *_MemberDao) RemoveByOrg(ctx context.Context, orgId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"orgId": orgId})
+	return err
+}
+
 func (db *_MemberDao) CountByDepartment(ctx context.Context, orgId, parentDepartMentId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId})
 	return uint32(count), err
@@ -96,4 +101,17 @@ func (db *_MemberDao) ListByOrg(ctx context.Context, orgId string) ([]*MemberInf
 	retList := []*MemberInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_MemberDao) DistinctByUser(ctx context.Context, memberUserId string) ([]string, error) {
+	tmpItemList, err := db.mc.Distinct(ctx, "orgId", bson.M{"memberUserId": memberUserId})
+	if err != nil {
+		return nil, err
+	}
+
+	retList := []string{}
+	for _, tmpItem := range tmpItemList {
+		retList = append(retList, tmpItem.(string))
+	}
+	return retList, nil
 }
