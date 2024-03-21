@@ -45,6 +45,8 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			UpdateTime:            nowTime,
 			OwnerUserId:           sessionItem.UserId,
 			NewMemberDepartMentId: newDepartMentId,
+			DepartMentCount:       1,
+			MemberCount:           1,
 		})
 		if err != nil {
 			return nil, err

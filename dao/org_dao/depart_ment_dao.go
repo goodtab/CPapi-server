@@ -101,6 +101,11 @@ func (db *_DepartMentDao) CountSubDepartMent(ctx context.Context, orgId, parentD
 	return uint32(count), err
 }
 
+func (db *_DepartMentDao) CountByOrg(ctx context.Context, orgId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId})
+	return uint32(count), err
+}
+
 func (db *_DepartMentDao) ListByOrg(ctx context.Context, orgId string) ([]*DepartMentInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId}, options.Find().SetSort(bson.M{"createTime": 1}))
 	if err != nil {

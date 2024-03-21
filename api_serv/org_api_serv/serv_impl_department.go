@@ -88,6 +88,15 @@ func (apiImpl *OrgApiImpl) CreateDepartMent(ctx context.Context, req *org_api.Cr
 				return nil, err
 			}
 		}
+		//更新组织计数
+		count, err := org_dao.DepartMentDao.CountByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.OrgInfoDao.UpdateDepartMentCount(sessCtx, req.OrgId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &org_api.CreateDepartMentResponse{
 			Code:         org_api.CreateDepartMentResponse_CODE_OK,
 			DepartMentId: departMentId,
@@ -353,6 +362,15 @@ func (apiImpl *OrgApiImpl) RemoveDepartMent(ctx context.Context, req *org_api.Re
 			if err != nil {
 				return nil, err
 			}
+		}
+		//更新组织计数
+		count, err := org_dao.DepartMentDao.CountByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.OrgInfoDao.UpdateDepartMentCount(sessCtx, req.OrgId, count)
+		if err != nil {
+			return nil, err
 		}
 		return &org_api.RemoveDepartMentResponse{
 			Code: org_api.RemoveDepartMentResponse_CODE_OK,

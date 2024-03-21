@@ -249,6 +249,15 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 		if err != nil {
 			return nil, err
 		}
+		//更新组织计数
+		count, err = org_dao.MemberDao.CountByOrg(sessCtx, inviteItem.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, inviteItem.OrgId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &org_member_api.JoinResponse{
 			Code: org_member_api.JoinResponse_CODE_OK,
 		}, nil
@@ -317,6 +326,15 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 			if err != nil {
 				return nil, err
 			}
+		}
+		//更新组织计数
+		count, err := org_dao.MemberDao.CountByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, req.OrgId, count)
+		if err != nil {
+			return nil, err
 		}
 		return &org_member_api.LeaveResponse{
 			Code: org_member_api.LeaveResponse_CODE_OK,
@@ -397,6 +415,15 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 			if err != nil {
 				return nil, err
 			}
+		}
+		//更新组织计数
+		count, err := org_dao.MemberDao.CountByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, req.OrgId, count)
+		if err != nil {
+			return nil, err
 		}
 		return &org_member_api.RemoveMemberResponse{
 			Code: org_member_api.RemoveMemberResponse_CODE_OK,

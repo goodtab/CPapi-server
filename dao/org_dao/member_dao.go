@@ -87,6 +87,11 @@ func (db *_MemberDao) CountByDepartment(ctx context.Context, orgId, parentDepart
 	return uint32(count), err
 }
 
+func (db *_MemberDao) CountByOrg(ctx context.Context, orgId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId})
+	return uint32(count), err
+}
+
 func (db *_MemberDao) UpdateDepartment(ctx context.Context, orgId, memberUserId, parentDepartMentId string) error {
 	memberId := db.genMemberId(orgId, memberUserId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "orgId": orgId}, bson.M{"$set": bson.M{"parentDepartMentId": parentDepartMentId}})

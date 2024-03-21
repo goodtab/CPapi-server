@@ -22,6 +22,9 @@ type OrgInfoDbItem struct {
 	UpdateTime            int64              `bson:"updateTime"`
 	OwnerUserId           string             `bson:"ownerUserId"`
 	NewMemberDepartMentId string             `bson:"newMemberDepartMentId"`
+
+	DepartMentCount uint32 `bson:"departMentCount"`
+	MemberCount     uint32 `bson:"memberCount"`
 }
 
 func (item *OrgInfoDbItem) ToOrgInfo() *org_api.OrgInfo {
@@ -35,6 +38,8 @@ func (item *OrgInfoDbItem) ToOrgInfo() *org_api.OrgInfo {
 		UpdateTime:            item.UpdateTime,
 		OwnerUserId:           item.OwnerUserId,
 		NewMemberDepartMentId: item.NewMemberDepartMentId,
+		DepartMentCount:       item.DepartMentCount,
+		MemberCount:           item.MemberCount,
 	}
 }
 
@@ -70,6 +75,16 @@ func (db *_OrgInfoDao) Remove(ctx context.Context, orgId string) error {
 
 func (db *_OrgInfoDao) Update(ctx context.Context, orgId string, dbItem *BasicOrgInfoDbItem, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"basicInfo": dbItem, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateDepartMentCount(ctx context.Context, orgId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"departMentCount": count}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateMemberCount(ctx context.Context, orgId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"memberCount": count}})
 	return err
 }
 
