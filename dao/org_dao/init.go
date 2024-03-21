@@ -6,6 +6,7 @@ var OrgInfoDao *_OrgInfoDao
 var DepartMentDao *_DepartMentDao
 var InviteDao *_InviteDao
 var MemberDao *_MemberDao
+var OkrDao *_OkrDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	OrgInfoDao, err = newOrgInfoDao(mgoDb)
@@ -21,6 +22,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	MemberDao, err = newMemberDao(mgoDb)
+	if err != nil {
+		return
+	}
+	OkrDao, err = newOkrDao(mgoDb)
 	if err != nil {
 		return
 	}
