@@ -259,7 +259,8 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 			return nil, err
 		}
 		return &org_member_api.JoinResponse{
-			Code: org_member_api.JoinResponse_CODE_OK,
+			Code:  org_member_api.JoinResponse_CODE_OK,
+			OrgId: inviteItem.OrgId,
 		}, nil
 	})
 	if err != nil {
