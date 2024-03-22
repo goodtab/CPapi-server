@@ -576,6 +576,17 @@ func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member
 	if err != nil {
 		return nil, err
 	}
+
+	departMentItemList, err := org_dao.DepartMentDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
+	departMentItemMap := map[string]*org_dao.DepartMentInfoDbItem{}
+	for _, departMentItem := range departMentItemList {
+		departMentItemMap[departMentItem.DepartMentId] = departMentItem
+	}
+
 	//补全用户信息
 	userIdList := []string{}
 	for _, memberItem := range memberItemList {
@@ -598,6 +609,7 @@ func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member
 			member.DisplayName = userItem.BasicInfo.DisplayName
 			member.LogoUri = userItem.BasicInfo.LogoUri
 		}
+		member.DepartMentIdPath = apiImpl.calcDepartMentPath(departMentItemMap, memberItem.ParentDepartMentId)
 		memberList = append(memberList, member)
 	}
 
@@ -608,7 +620,9 @@ func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member
 }
 
 func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_api.GetMemberRequest) (*org_member_api.GetMemberResponse, error) {
-	emptyInfo := &org_member_api.MemberInfo{}
+	emptyInfo := &org_member_api.MemberInfo{
+		DepartMentIdPath: []string{},
+	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -651,6 +665,16 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 		}, nil
 	}
 
+	departMentItemList, err := org_dao.DepartMentDao.ListByOrg(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
+	departMentItemMap := map[string]*org_dao.DepartMentInfoDbItem{}
+	for _, departMentItem := range departMentItemList {
+		departMentItemMap[departMentItem.DepartMentId] = departMentItem
+	}
+
 	//补全用户信息
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{req.MemberUserId})
 	if err != nil {
@@ -663,9 +687,31 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 		member.DisplayName = userItemList[0].BasicInfo.DisplayName
 		member.LogoUri = userItemList[0].BasicInfo.LogoUri
 	}
+	member.DepartMentIdPath = apiImpl.calcDepartMentPath(departMentItemMap, memberItem.ParentDepartMentId)
 
 	return &org_member_api.GetMemberResponse{
 		Code:   org_member_api.GetMemberResponse_CODE_OK,
 		Member: member,
 	}, nil
+}
+
+func (apiImpl *OrgMemberApiImpl) calcDepartMentPath(departMentItemMap map[string]*org_dao.DepartMentInfoDbItem, parentDepartMentId string) []string {
+	tmpList := []string{}
+	tmpDepartMentId := parentDepartMentId
+	for i := 0; i < 99; i++ { //放在死循环
+		tmpList = append(tmpList, tmpDepartMentId)
+		if tmpDepartMentId == "" {
+			break
+		}
+		tmpItem := departMentItemMap[tmpDepartMentId]
+		if tmpItem == nil {
+			break
+		}
+		tmpDepartMentId = tmpItem.ParentDepartMentId
+	}
+	retList := []string{}
+	for i := len(tmpList) - 1; i >= 0; i-- {
+		retList = append(retList, tmpList[i])
+	}
+	return retList
 }

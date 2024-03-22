@@ -421,7 +421,7 @@ func (apiImpl *OrgApiImpl) MoveDepartMent(ctx context.Context, req *org_api.Move
 	}
 	if req.ParentDepartMentId != "" {
 		tmpDepartMentItem := departMentItemMap[req.ParentDepartMentId]
-		for {
+		for i := 0; i < 99; i++ { //放在死循环
 			if tmpDepartMentItem == nil {
 				return &org_api.MoveDepartMentResponse{
 					Code:   org_api.MoveDepartMentResponse_CODE_NO_DEPART_MENT,
