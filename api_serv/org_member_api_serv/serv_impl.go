@@ -271,6 +271,10 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 		OrgId:        inviteItem.OrgId,
 		MemberUserId: sessionItem.UserId,
 	})
+	go api_common.SendNoticeToOrgScope(context.Background(), inviteItem.OrgId, &notices_org.UpdateDepartMentNotice{
+		OrgId:        inviteItem.OrgId,
+		DepartMentId: orgItem.NewMemberDepartMentId,
+	})
 	return ret.(*org_member_api.JoinResponse), nil
 }
 
@@ -295,7 +299,7 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 			ErrMsg: "管理员不能退出组织",
 		}, nil
 	}
-	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	curMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
 	if err != nil {
 		return &org_member_api.LeaveResponse{
 			Code: org_member_api.LeaveResponse_CODE_OK,
@@ -318,12 +322,12 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 		if err != nil {
 			return nil, err
 		}
-		if memberItem.ParentDepartMentId != "" {
-			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, memberItem.ParentDepartMentId)
+		if curMemberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId)
 			if err != nil {
 				return nil, err
 			}
-			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, memberItem.ParentDepartMentId, count)
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId, count)
 			if err != nil {
 				return nil, err
 			}
@@ -351,8 +355,15 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 				OrgId:        req.OrgId,
 				MemberUserId: sessionItem.UserId,
 			})
+			if curMemberItem.ParentDepartMentId != "" {
+				api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.UpdateDepartMentNotice{
+					OrgId:        req.OrgId,
+					DepartMentId: curMemberItem.ParentDepartMentId,
+				})
+			}
 		}
 	}()
+
 	return ret.(*org_member_api.LeaveResponse), nil
 }
 
@@ -384,7 +395,7 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		}, nil
 	}
 
-	memberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	curMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
 	if err != nil {
 		return &org_member_api.RemoveMemberResponse{
 			Code: org_member_api.RemoveMemberResponse_CODE_OK,
@@ -407,12 +418,12 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		if err != nil {
 			return nil, err
 		}
-		if memberItem.ParentDepartMentId != "" {
-			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, memberItem.ParentDepartMentId)
+		if curMemberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId)
 			if err != nil {
 				return nil, err
 			}
-			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, memberItem.ParentDepartMentId, count)
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId, count)
 			if err != nil {
 				return nil, err
 			}
@@ -440,6 +451,12 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 				OrgId:        req.OrgId,
 				MemberUserId: req.MemberUserId,
 			})
+			if curMemberItem.ParentDepartMentId != "" {
+				api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.UpdateDepartMentNotice{
+					OrgId:        req.OrgId,
+					DepartMentId: curMemberItem.ParentDepartMentId,
+				})
+			}
 		}
 	}()
 	return ret.(*org_member_api.RemoveMemberResponse), nil
@@ -535,6 +552,18 @@ func (apiImpl *OrgMemberApiImpl) MoveMember(ctx context.Context, req *org_member
 		OrgId:        req.OrgId,
 		MemberUserId: req.MemberUserId,
 	})
+	if memberItem.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: memberItem.ParentDepartMentId,
+		})
+	}
+	if req.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: req.ParentDepartMentId,
+		})
+	}
 	return ret.(*org_member_api.MoveMemberResponse), nil
 }
 

@@ -110,6 +110,12 @@ func (apiImpl *OrgApiImpl) CreateDepartMent(ctx context.Context, req *org_api.Cr
 		OrgId:        req.OrgId,
 		DepartMentId: departMentId,
 	})
+	if req.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: req.ParentDepartMentId,
+		})
+	}
 	return ret.(*org_api.CreateDepartMentResponse), nil
 }
 
@@ -384,6 +390,12 @@ func (apiImpl *OrgApiImpl) RemoveDepartMent(ctx context.Context, req *org_api.Re
 		OrgId:        req.OrgId,
 		DepartMentId: req.DepartMentId,
 	})
+	if departMentItem.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: departMentItem.ParentDepartMentId,
+		})
+	}
 	return ret.(*org_api.RemoveDepartMentResponse), nil
 }
 
@@ -499,5 +511,17 @@ func (apiImpl *OrgApiImpl) MoveDepartMent(ctx context.Context, req *org_api.Move
 		OrgId:        req.OrgId,
 		DepartMentId: req.DepartMentId,
 	})
+	if curDepartMentItem.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: curDepartMentItem.ParentDepartMentId,
+		})
+	}
+	if req.ParentDepartMentId != "" {
+		go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateDepartMentNotice{
+			OrgId:        req.OrgId,
+			DepartMentId: req.ParentDepartMentId,
+		})
+	}
 	return ret.(*org_api.MoveDepartMentResponse), nil
 }

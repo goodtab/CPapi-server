@@ -99,7 +99,7 @@ func (db *_MemberDao) UpdateDepartment(ctx context.Context, orgId, memberUserId,
 }
 
 func (db *_MemberDao) ListByOrg(ctx context.Context, orgId string) ([]*MemberInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId}, options.Find().SetSort(bson.M{"createTime": 1}))
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId}, options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
