@@ -1,0 +1,107 @@
+package org_dao
+
+import (
+	"context"
+
+	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
+
+type BasicOrgInfoDbItem struct {
+	OrgName string `bson:"orgName"`
+	OrgDesc string `bson:"orgDesc"`
+}
+
+type OrgInfoDbItem struct {
+	OrgId                 string             `bson:"_id"`
+	BasicInfo             BasicOrgInfoDbItem `bson:"basicInfo"`
+	CreateTime            int64              `bson:"createTime"`
+	UpdateTime            int64              `bson:"updateTime"`
+	OwnerUserId           string             `bson:"ownerUserId"`
+	NewMemberDepartMentId string             `bson:"newMemberDepartMentId"`
+
+	DepartMentCount uint32 `bson:"departMentCount"`
+	MemberCount     uint32 `bson:"memberCount"`
+}
+
+func (item *OrgInfoDbItem) ToOrgInfo() *org_api.OrgInfo {
+	return &org_api.OrgInfo{
+		OrgId: item.OrgId,
+		BasicInfo: &org_api.BasicOrgInfo{
+			OrgName: item.BasicInfo.OrgName,
+			OrgDesc: item.BasicInfo.OrgDesc,
+		},
+		CreateTime:            item.CreateTime,
+		UpdateTime:            item.UpdateTime,
+		OwnerUserId:           item.OwnerUserId,
+		NewMemberDepartMentId: item.NewMemberDepartMentId,
+		DepartMentCount:       item.DepartMentCount,
+		MemberCount:           item.MemberCount,
+	}
+}
+
+type _OrgInfoDao struct {
+	mc *mongo.Collection
+}
+
+func newOrgInfoDao(db *mongo.Database) (*_OrgInfoDao, error) {
+	mc := db.Collection(db_ns.DB_NS_ORG + "info")
+	return &_OrgInfoDao{mc: mc}, nil
+}
+
+func (db *_OrgInfoDao) Insert(ctx context.Context, dbItem *OrgInfoDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_OrgInfoDao) Exist(ctx context.Context, orgId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": orgId})
+	return count > 0, err
+}
+
+func (db *_OrgInfoDao) Get(ctx context.Context, orgId string) (*OrgInfoDbItem, error) {
+	retItem := &OrgInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": orgId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_OrgInfoDao) Remove(ctx context.Context, orgId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": orgId})
+	return err
+}
+
+func (db *_OrgInfoDao) Update(ctx context.Context, orgId string, dbItem *BasicOrgInfoDbItem, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"basicInfo": dbItem, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateDepartMentCount(ctx context.Context, orgId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"departMentCount": count}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateMemberCount(ctx context.Context, orgId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"memberCount": count}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateOwner(ctx context.Context, orgId, ownerUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"ownerUserId": ownerUserId, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_OrgInfoDao) ListById(ctx context.Context, orgIdList []string) ([]*OrgInfoDbItem, error) {
+	if len(orgIdList) == 0 {
+		return []*OrgInfoDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": orgIdList}}, options.Find().SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*OrgInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
