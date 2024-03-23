@@ -297,7 +297,7 @@ func (apiImpl *OrgOkrApiImpl) Get(ctx context.Context, req *org_okr_api.GetReque
 		return nil, err
 	}
 
-	okrItem, err := org_dao.OkrDao.Get(ctx, req.OkrId, req.MemberUserId, req.OkrId)
+	okrItem, err := org_dao.OkrDao.Get(ctx, req.OrgId, req.MemberUserId, req.OkrId)
 	if err != nil {
 		return nil, err
 	}
