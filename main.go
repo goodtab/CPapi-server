@@ -53,6 +53,7 @@ import (
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/user_notice_api_serv"
 	"atomgit.com/openlinksaas/api-server/bg_runner"
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
@@ -93,6 +94,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_notice_api"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
 	grpc_recovery "github.com/grpc-ecosystem/go-grpc-middleware/recovery"
@@ -136,6 +138,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	)
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg.DataBase.Mail.RemoteAddr, servCfg.DataBase.Sms.RemoteAddr, &servCfg.AtomGit, regLogger))
+	user_notice_api.RegisterUserNoticeApiServer(grpcServer, &user_notice_api_serv.UserNoticeApiImpl{})
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	fs_api.RegisterFsApiServer(grpcServer, fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
