@@ -228,6 +228,7 @@ func (apiImpl *OrgOkrApiImpl) List(ctx context.Context, req *org_okr_api.ListReq
 			okr.MemberDisplayName = userItemList[0].BasicInfo.DisplayName
 			okr.MemberLogoUri = userItemList[0].BasicInfo.LogoUri
 		}
+		okrList = append(okrList, okr)
 	}
 
 	return &org_okr_api.ListResponse{
