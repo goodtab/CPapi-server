@@ -195,10 +195,9 @@ func (apiImpl *ProjectMemberApiImpl) RemoveRole(ctx context.Context, req *projec
 		}, nil
 	}
 	roleItem, err := project_dao.MemberRoleDao.Get(ctx, req.ProjectId, req.RoleId)
-	if err != nil {
+	if err != nil { //记录不存在
 		return &project_member_api.RemoveRoleResponse{
-			Code:   project_member_api.RemoveRoleResponse_CODE_NO_ROLE,
-			ErrMsg: "角色不存在",
+			Code: project_member_api.RemoveRoleResponse_CODE_OK,
 		}, nil
 	}
 
