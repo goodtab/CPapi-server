@@ -125,6 +125,7 @@ func (apiImpl *ProjectMemberApiImpl) AddFromOrg(ctx context.Context, req *projec
 			NoticeFromId: noticeFromId,
 			TimeStamp:    nowTime,
 			HasRead:      false,
+			SendUserId:   sessionItem.UserId,
 			AddToProjectFromOrgData: &user_dao.AddToProjectFromOrgDataDbItem{
 				ProjectId: req.ProjectId,
 				OrgId:     req.OrgId,
@@ -199,6 +200,11 @@ func (apiImpl *ProjectMemberApiImpl) AckJoin(ctx context.Context, req *project_m
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = api_common.AddMember(sessCtx, nowTime, projectItem, sessionItem.UserId, "")
+		if err != nil {
+			return nil, err
+		}
+		noticeFromId := user_dao.GetIdForAddToProjectFromOrgData(req.ProjectId)
+		err = user_dao.UserNoticeDao.Remove(sessCtx, sessionItem.UserId, noticeFromId)
 		if err != nil {
 			return nil, err
 		}

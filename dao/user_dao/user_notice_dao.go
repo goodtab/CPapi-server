@@ -26,6 +26,7 @@ type UserNoticeInfoDbItem struct {
 	NoticeFromId            string                         `bson:"noticeFromId"`
 	TimeStamp               int64                          `bson:"timeStamp"`
 	HasRead                 bool                           `bson:"hasRead"`
+	SendUserId              string                         `bson:"sendUserId"`
 	AddToProjectFromOrgData *AddToProjectFromOrgDataDbItem `bson:"addToProjectFromOrgData"`
 }
 
@@ -34,6 +35,7 @@ func (item *UserNoticeInfoDbItem) ToUserNoticeInfo() *user_notice_api.UserNotice
 		NoticeFromId: item.NoticeFromId,
 		TimeStamp:    item.TimeStamp,
 		HasRead:      item.HasRead,
+		SendUserId:   item.SendUserId,
 	}
 	if item.AddToProjectFromOrgData != nil {
 		info.NoticeData = &user_notice_api.UserNoticeInfo_AddToProjectFromOrgData{

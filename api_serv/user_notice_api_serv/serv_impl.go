@@ -69,6 +69,10 @@ func (apiImpl *UserNoticeApiImpl) ListNotice(ctx context.Context, req *user_noti
 	if err != nil {
 		return nil, err
 	}
+	err = apiImpl.addSendUserName(ctx, noticeList)
+	if err != nil {
+		return nil, err
+	}
 	return &user_notice_api.ListNoticeResponse{
 		Code:           user_notice_api.ListNoticeResponse_CODE_OK,
 		TotalCount:     count,
@@ -126,6 +130,32 @@ func (apiImpl *UserNoticeApiImpl) addProjectName(ctx context.Context, noticeList
 	return nil
 }
 
+func (apiImpl *UserNoticeApiImpl) addSendUserName(ctx context.Context, noticeList []*user_notice_api.UserNoticeInfo) error {
+	userIdList := []string{}
+	for _, notice := range noticeList {
+		if notice.SendUserId != "" {
+			userIdList = append(userIdList, notice.SendUserId)
+		}
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	for _, notice := range noticeList {
+		userItem, ok := userItemMap[notice.SendUserId]
+		if ok {
+			notice.SendUserDisplayName = userItem.BasicInfo.DisplayName
+			notice.SendUserLogoUri = userItem.BasicInfo.LogoUri
+		}
+	}
+
+	return nil
+}
+
 func (apiImpl *UserNoticeApiImpl) GetNotice(ctx context.Context, req *user_notice_api.GetNoticeRequest) (*user_notice_api.GetNoticeResponse, error) {
 	emptyInfo := &user_notice_api.UserNoticeInfo{
 		NoticeData: &user_notice_api.UserNoticeInfo_AddToProjectFromOrgData{
@@ -155,6 +185,10 @@ func (apiImpl *UserNoticeApiImpl) GetNotice(ctx context.Context, req *user_notic
 		return nil, err
 	}
 	err = apiImpl.addProjectName(ctx, noticeList)
+	if err != nil {
+		return nil, err
+	}
+	err = apiImpl.addSendUserName(ctx, noticeList)
 	if err != nil {
 		return nil, err
 	}
