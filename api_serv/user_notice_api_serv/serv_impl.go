@@ -152,7 +152,6 @@ func (apiImpl *UserNoticeApiImpl) addSendUserName(ctx context.Context, noticeLis
 			notice.SendUserLogoUri = userItem.BasicInfo.LogoUri
 		}
 	}
-
 	return nil
 }
 
