@@ -6,31 +6,58 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 )
 
-func (apiImpl *OrgMemberApiImpl) GetProjectStatus(ctx context.Context, req *org_member_api.GetProjectStatusRequest) (*org_member_api.GetProjectStatusResponse, error) {
-	emptyList := []string{}
+func (apiImpl *OrgMemberApiImpl) ListForProject(ctx context.Context, req *org_member_api.ListForProjectRequest) (*org_member_api.ListForProjectResponse, error) {
+	emptyList := []*org_member_api.ProjectMemberInfo{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &org_member_api.GetProjectStatusResponse{
-			Code:                 org_member_api.GetProjectStatusResponse_CODE_WRONG_SESSION,
-			ErrMsg:               "会话不存在",
-			CurProjectIdList:     emptyList,
-			CanJoinProjectIdList: emptyList,
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			MemberList: emptyList,
 		}, nil
 	}
+	//检测权限
+	projectItem, _, userRoleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_NO_PROJECT,
+			ErrMsg:     "项目不存在",
+			MemberList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			MemberList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	if !(sessionItem.UserId == projectItem.OwnerUserId || userRoleItem.BasicInfo.Admin) {
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			MemberList: emptyList,
+		}, nil
+	}
+
+	//检查组织是否存在
 	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
 	if err != nil {
 		return nil, err
 	}
 	if !exist {
-		return &org_member_api.GetProjectStatusResponse{
-			Code:                 org_member_api.GetProjectStatusResponse_CODE_NO_ORG,
-			ErrMsg:               "组织不存在",
-			CurProjectIdList:     emptyList,
-			CanJoinProjectIdList: emptyList,
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_NO_ORG,
+			ErrMsg:     "组织不存在",
+			MemberList: emptyList,
 		}, nil
 	}
 	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
@@ -38,92 +65,74 @@ func (apiImpl *OrgMemberApiImpl) GetProjectStatus(ctx context.Context, req *org_
 		return nil, err
 	}
 	if !exist {
-		return &org_member_api.GetProjectStatusResponse{
-			Code:                 org_member_api.GetProjectStatusResponse_CODE_NO_PERMISSION,
-			ErrMsg:               "没有权限",
-			CurProjectIdList:     emptyList,
-			CanJoinProjectIdList: emptyList,
-		}, nil
-	}
-	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, req.MemberUserId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &org_member_api.GetProjectStatusResponse{
-			Code:                 org_member_api.GetProjectStatusResponse_CODE_NO_MEMBER,
-			ErrMsg:               "团队成员不存在",
-			CurProjectIdList:     emptyList,
-			CanJoinProjectIdList: emptyList,
+		return &org_member_api.ListForProjectResponse{
+			Code:       org_member_api.ListForProjectResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			MemberList: emptyList,
 		}, nil
 	}
 
-	//列出我的项目
-	myProjectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
+	//获取项目成员
+	prjMemberItemList, err := project_dao.MemberInfoDao.ListMember(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
-	myProjectIdMap := map[string]bool{}
-	for _, prjId := range myProjectIdList {
-		myProjectIdMap[prjId] = true
+	prjMemberMap := map[string]bool{}
+	for _, prjMemberItem := range prjMemberItemList {
+		prjMemberMap[prjMemberItem.MemberUserId] = true
 	}
-	//列出目标用户项目
-	userProjectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, req.MemberUserId)
+	//获取待加入成员
+	joinAckItemList, err := project_dao.AckJoinDao.ListByProject(ctx, req.ProjectId)
 	if err != nil {
 		return nil, err
 	}
-	//计算相同的项目
-	curProjectIdList := []string{}
-	newProjectIdList := []string{}
-	for _, prjId := range userProjectIdList {
-		if myProjectIdMap[prjId] {
-			curProjectIdList = append(curProjectIdList, prjId)
-		} else {
-			newProjectIdList = append(newProjectIdList, prjId)
-		}
+	ackMemberMap := map[string]bool{}
+	for _, joinAckItem := range joinAckItemList {
+		ackMemberMap[joinAckItem.MemberUserId] = true
 	}
-	//检查当前用户在newProjectIdList中的角色
-	roleItemList, err := project_dao.MemberRoleDao.ListByProjectIdList(ctx, newProjectIdList)
+	//列出组织成员
+	orgMemberItemList, err := org_dao.MemberDao.ListByOrg(ctx, req.OrgId)
 	if err != nil {
 		return nil, err
-	}
-	adminRoleMap := map[string]bool{}
-	for _, roleItem := range roleItemList {
-		if roleItem.BasicInfo.Admin {
-			adminRoleMap[roleItem.RoleId] = true
-		}
-	}
-	memberItemList, err := project_dao.MemberInfoDao.ListMemberByProjectAndUser(ctx, newProjectIdList, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	projectItemList, err := project_dao.ProjectInfoDao.ListById(ctx, newProjectIdList, true, false)
-	if err != nil {
-		return nil, err
-	}
-	projectItemMap := map[string]*project_dao.ProjectInfoDbItem{}
-	for _, projectItem := range projectItemList {
-		projectItemMap[projectItem.ProjectId] = projectItem
 	}
 
-	canJoinProjectIdList := []string{}
-	for _, memberItem := range memberItemList {
-		projectItem, ok := projectItemMap[memberItem.ProjectId]
-		if !ok {
-			continue
-		}
-		if projectItem.OwnerUserId == sessionItem.UserId {
-			canJoinProjectIdList = append(canJoinProjectIdList, memberItem.ProjectId)
-			continue
-		}
-		if adminRoleMap[memberItem.ProjectId] {
-			canJoinProjectIdList = append(canJoinProjectIdList, memberItem.ProjectId)
-		}
+	//补充用户信息
+	userIdList := []string{}
+	for _, orgMemberItem := range orgMemberItemList {
+		userIdList = append(userIdList, orgMemberItem.MemberUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
 	}
 
-	return &org_member_api.GetProjectStatusResponse{
-		Code:                 org_member_api.GetProjectStatusResponse_CODE_OK,
-		CurProjectIdList:     curProjectIdList,
-		CanJoinProjectIdList: canJoinProjectIdList,
+	//生成结果
+	memberList := []*org_member_api.ProjectMemberInfo{}
+	for _, orgMemberItem := range orgMemberItemList {
+		member := &org_member_api.ProjectMemberInfo{
+			MemberUserId:       orgMemberItem.MemberUserId,
+			ProjectMemberState: org_member_api.PROJECT_MEMBER_STATE_MEMBER_UNJOIN,
+		}
+		if ackMemberMap[orgMemberItem.MemberUserId] {
+			member.ProjectMemberState = org_member_api.PROJECT_MEMBER_STATE_MEMBER_TO_ACK_JOIN
+		}
+		if prjMemberMap[orgMemberItem.MemberUserId] {
+			member.ProjectMemberState = org_member_api.PROJECT_MEMBER_STATE_MEMBER_IN_PROJECT
+		}
+		userItem, ok := userItemMap[orgMemberItem.MemberUserId]
+		if ok {
+			member.DisplayName = userItem.BasicInfo.DisplayName
+			member.LogoUri = userItem.BasicInfo.LogoUri
+		}
+		memberList = append(memberList, member)
+	}
+
+	return &org_member_api.ListForProjectResponse{
+		Code:       org_member_api.ListForProjectResponse_CODE_OK,
+		MemberList: memberList,
 	}, nil
 }

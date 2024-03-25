@@ -79,6 +79,11 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 			return err
 		}
 	}
+	//删除join ack
+	err = project_dao.AckJoinDao.Remove(ctx, projectItem.ProjectId, memberUserId)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 

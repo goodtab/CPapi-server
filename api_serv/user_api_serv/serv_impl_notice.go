@@ -7,7 +7,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_user"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -22,14 +22,14 @@ func watchUser() {
 }
 
 func sendOfflineNotice(userId string) {
-	notice := notices_project.UserOfflineNotice{
+	notice := notices_user.UserOfflineNotice{
 		UserId: userId,
 	}
 	sendNotice(userId, &notice)
 }
 
 func sendOnlineNotice(userId string) {
-	notice := notices_project.UserOnlineNotice{
+	notice := notices_user.UserOnlineNotice{
 		UserId: userId,
 	}
 	sendNotice(userId, &notice)
