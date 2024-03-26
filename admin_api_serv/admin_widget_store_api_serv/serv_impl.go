@@ -91,6 +91,7 @@ func (apiImpl *WidgetStoreAdminApiImpl) AddWidget(ctx context.Context, req *widg
 			FileList:      req.FileList,
 			FileId:        req.FileId,
 			IconFileId:    req.IconFileId,
+			Weight:        req.Weight,
 			CreateTime:    nowTime,
 			UpdateTime:    nowTime,
 		})
@@ -311,6 +312,63 @@ func (apiImpl *WidgetStoreAdminApiImpl) UpdateFile(ctx context.Context, req *wid
 		return nil, err
 	}
 	return ret.(*widget_store_api.AdminUpdateFileResponse), nil
+}
+
+func (apiImpl *WidgetStoreAdminApiImpl) UpdateWeight(ctx context.Context, req *widget_store_api.AdminUpdateWeightRequest) (*widget_store_api.AdminUpdateWeightResponse, error) {
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &widget_store_api.AdminUpdateWeightResponse{
+			Code:   widget_store_api.AdminUpdateWeightResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	if !sess.AuthOk {
+		return &widget_store_api.AdminUpdateWeightResponse{
+			Code:   widget_store_api.AdminUpdateWeightResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.Perm.WidgetStore.UpdateWidget {
+		return &widget_store_api.AdminUpdateWeightResponse{
+			Code:   widget_store_api.AdminUpdateWeightResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	exist, err := widget_dao.WidgetDao.Exist(ctx, req.WidgetId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &widget_store_api.AdminUpdateWeightResponse{
+			Code:   widget_store_api.AdminUpdateWeightResponse_CODE_NO_WIDGET,
+			ErrMsg: "插件不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = widget_dao.WidgetDao.UpdateWeight(sessCtx, req.WidgetId, req.Weight)
+		if err != nil {
+			return nil, err
+		}
+		return &widget_store_api.AdminUpdateWeightResponse{
+			Code: widget_store_api.AdminUpdateWeightResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*widget_store_api.AdminUpdateWeightResponse), nil
 }
 
 func (apiImpl *WidgetStoreAdminApiImpl) RemoveWidget(ctx context.Context, req *widget_store_api.AdminRemoveWidgetRequest) (*widget_store_api.AdminRemoveWidgetResponse, error) {

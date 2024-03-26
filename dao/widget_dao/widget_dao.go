@@ -17,6 +17,7 @@ type WidgetInfoDbItem struct {
 	FileList      []string `bson:"fileList"`
 	FileId        string   `bson:"fileId"`
 	IconFileId    string   `bson:"iconFileId"`
+	Weight        uint32   `bson:"weight"`
 	CreateTime    int64    `bson:"createTime"`
 	UpdateTime    int64    `bson:"updateTime"`
 }
@@ -29,6 +30,7 @@ func (item *WidgetInfoDbItem) ToWidgetInfo() *widget_store_api.WidgetInfo {
 		FileList:      item.FileList,
 		FileId:        item.FileId,
 		IconFileId:    item.IconFileId,
+		Weight:        item.Weight,
 		CreateTime:    item.CreateTime,
 		UpdateTime:    item.UpdateTime,
 	}
@@ -97,6 +99,14 @@ func (db *_WidgetDao) UpdateFile(ctx context.Context, widgetId, fileId string) e
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": widgetId},
 		bson.M{"$set": bson.M{
 			"fileId": fileId,
+		}})
+	return err
+}
+
+func (db *_WidgetDao) UpdateWeight(ctx context.Context, widgetId string, weight uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": widgetId},
+		bson.M{"$set": bson.M{
+			"weight": weight,
 		}})
 	return err
 }
