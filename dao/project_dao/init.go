@@ -11,6 +11,7 @@ var ProjectInviteDao *_ProjectInviteDao
 var LocalPermDao *_LocalPermDao
 var TagInfoDao *_TagInfoDao
 var RecycleDao *_RecycleDao
+var AckJoinDao *_AckJoinDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ProjectInfoDao, err = newProjectInfoDao(mgoDb)
@@ -46,6 +47,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	RecycleDao, err = newRecycleDao(mgoDb)
+	if err != nil {
+		return
+	}
+	AckJoinDao, err = newAckJoinDao(mgoDb)
 	if err != nil {
 		return
 	}
