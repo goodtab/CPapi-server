@@ -4,7 +4,7 @@ go 1.21.3
 
 require (
 	atomgit.com/openlinksaas/extension-proto-gen-go.git v0.0.0-20231221084730-2e7268020442
-	atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240325091115-07ca8f1b6a2a
+	atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240326075500-cddbafadb679
 	atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7
 	github.com/dchest/uniuri v0.0.0-20200228104902-7aecb25e1fe5
 	github.com/emitter-io/go v1.0.0

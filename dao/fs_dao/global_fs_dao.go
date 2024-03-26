@@ -9,6 +9,7 @@ import (
 )
 
 const _GLOBAL_FS_APP_STORE = "appStore"
+const _GLOBAL_FS_WIDGET_STORE = "widgetStore"
 const _GLOBAL_FS_DOCKER_TEMPLATE = "dockerTemplate"
 
 type GlobalFsDbItem struct {
@@ -42,6 +43,28 @@ func (db *_GlobalFsDao) ExistAppStoreFs(ctx context.Context) (bool, error) {
 func (db *_GlobalFsDao) GetAppStoreFs(ctx context.Context) (string, error) {
 	dbItem := &GlobalFsDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_APP_STORE}).Decode(dbItem)
+	if err != nil {
+		return "", err
+	}
+	return dbItem.FsId, nil
+}
+
+func (db *_GlobalFsDao) InsertWidgetStoreFs(ctx context.Context, fsId string) error {
+	_, err := db.mc.InsertOne(ctx, &GlobalFsDbItem{
+		Key:  _GLOBAL_FS_WIDGET_STORE,
+		FsId: fsId,
+	})
+	return err
+}
+
+func (db *_GlobalFsDao) ExistWidgetStoreFs(ctx context.Context) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": _GLOBAL_FS_WIDGET_STORE})
+	return count > 0, err
+}
+
+func (db *_GlobalFsDao) GetWidgetStoreFs(ctx context.Context) (string, error) {
+	dbItem := &GlobalFsDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_WIDGET_STORE}).Decode(dbItem)
 	if err != nil {
 		return "", err
 	}
