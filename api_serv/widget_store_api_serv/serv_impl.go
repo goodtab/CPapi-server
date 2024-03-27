@@ -25,3 +25,21 @@ func (apiImpl *WidgetStoreApiImpl) ListWidget(ctx context.Context, req *widget_s
 		WidgetList: widgetList,
 	}, nil
 }
+
+func (apiImpl *WidgetStoreApiImpl) GetWidget(ctx context.Context, req *widget_store_api.GetWidgetRequest) (*widget_store_api.GetWidgetResponse, error) {
+	widgetItem, err := widget_dao.WidgetDao.Get(ctx, req.WidgetId)
+	if err != nil {
+		return &widget_store_api.GetWidgetResponse{
+			Code:   widget_store_api.GetWidgetResponse_CODE_NO_WIDGET,
+			ErrMsg: "插件不存在",
+			Widget: &widget_store_api.WidgetInfo{
+				ExtensionList: []string{},
+				FileList:      []string{},
+			},
+		}, nil
+	}
+	return &widget_store_api.GetWidgetResponse{
+		Code:   widget_store_api.GetWidgetResponse_CODE_OK,
+		Widget: widgetItem.ToWidgetInfo(),
+	}, nil
+}
