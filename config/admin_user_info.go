@@ -83,6 +83,13 @@ type IdeaStoreConfig struct {
 	RemoveIdea      bool `yaml:"removeIdea"`
 }
 
+type WidgetStoreConfig struct {
+	Read         bool `yaml:"read"`
+	AddWidget    bool `yaml:"addWidget"`
+	UpdateWidget bool `yaml:"updateWidget"`
+	RemoveWidget bool `yaml:"removeWidget"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -92,6 +99,7 @@ type AdminPermConfig struct {
 	DockerTemplate DockerTemplateConfig `yaml:"dockerTemplate"`
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 	IdeaStore      IdeaStoreConfig      `yaml:"ideaStore"`
+	WidgetStore    WidgetStoreConfig    `yaml:"widgetStore"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -164,6 +172,12 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			UpdateIdea:      perm.IdeaStore.UpdateIdea,
 			MoveIdea:        perm.IdeaStore.MoveIdea,
 			RemoveIdea:      perm.IdeaStore.RemoveIdea,
+		},
+		WidgetStorePerm: &admin_auth_api.WidgetStorePerm{
+			Read:         perm.WidgetStore.Read,
+			AddWidget:    perm.WidgetStore.AddWidget,
+			UpdateWidget: perm.WidgetStore.UpdateWidget,
+			RemoveWidget: perm.WidgetStore.RemoveWidget,
 		},
 	}
 }

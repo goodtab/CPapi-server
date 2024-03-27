@@ -24,7 +24,7 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 	if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT) {
 		return fpc.checkProjectRead(ctx, userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
-		return fpc.checkUserRead(ctx, userId, fsItem.OwnerId, fileItem)
+		return fpc.checkUserRead(userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
 		return true, nil
 	}
@@ -65,7 +65,7 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 	return false, nil
 }
 
-func (fpc *_FsPermCheck) checkUserRead(ctx context.Context, userId, ownerUserId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
+func (fpc *_FsPermCheck) checkUserRead(userId, ownerUserId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
 	if userId == ownerUserId {
 		return true, nil
 	}
@@ -100,7 +100,7 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 			return userId == fsItem.OwnerId, nil
 		}
-		return fpc.checkAllowUserSetOwner(ctx, userId, fsItem.OwnerId, ownerType, ownerId)
+		return fpc.checkAllowUserSetOwner(userId, fsItem.OwnerId, ownerType, ownerId)
 	}
 	return false, nil
 }
@@ -141,7 +141,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	return false, nil
 }
 
-func (fpc *_FsPermCheck) checkAllowUserSetOwner(ctx context.Context, userId, ownerUserId string, ownerType fs_api.FILE_OWNER_TYPE, ownerId string) (bool, error) {
+func (fpc *_FsPermCheck) checkAllowUserSetOwner(userId, ownerUserId string, ownerType fs_api.FILE_OWNER_TYPE, ownerId string) (bool, error) {
 	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 		return userId == ownerUserId, nil
 	}
