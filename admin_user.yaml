@@ -61,3 +61,8 @@
       updateIdea: true
       moveIdea: true
       removeIdea: true
+    widgetStore:
+      read: true
+      addWidget: true
+      updateWidget: true
+      removeWidget: true

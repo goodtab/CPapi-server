@@ -27,6 +27,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas/api-server/dao/widget_dao"
 	"github.com/redis/go-redis/v9"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -177,6 +178,10 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 
+	err = widget_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }
 
