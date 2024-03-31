@@ -17,6 +17,11 @@ type BasicUserInfoDbItem struct {
 	LogoUri     string `bson:"logoUri"`
 }
 
+type FeatureInfoDbItem struct {
+	EnableProject bool `bson:"enableProject"`
+	EnableOrg     bool `bson:"enableOrg"`
+}
+
 type UserInfoDbItem struct {
 	UserId     string              `bson:"_id"`
 	UserName   string              `bson:"userName"`
@@ -27,7 +32,8 @@ type UserInfoDbItem struct {
 	UserState  uint32              `bson:"userState"`
 	UserType   uint32              `bson:"userType"`
 	// DefaultKbSpaceId string              `bson:"defaultKbSpaceId"`
-	TestAccount bool `bson:"testAccount"`
+	TestAccount bool              `bson:"testAccount"`
+	FeatureInfo FeatureInfoDbItem `bson:"featureInfo"`
 }
 
 func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
@@ -44,6 +50,10 @@ func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
 		UserState:   user_api.USER_STATE(dbItem.UserState),
 		UserType:    user_api.USER_TYPE(dbItem.UserType),
 		TestAccount: dbItem.TestAccount,
+		Feature: &user_api.FeatureInfo{
+			EnableProject: dbItem.FeatureInfo.EnableProject,
+			EnableOrg:     dbItem.FeatureInfo.EnableOrg,
+		},
 	}
 }
 
@@ -94,6 +104,7 @@ func (db *_UserInfoDao) GetByName(ctx context.Context, userName string) (*UserIn
 	err := db.mc.FindOne(ctx, bson.M{"userName": userName}).Decode(retItem)
 	return retItem, err
 }
+
 func (db *_UserInfoDao) ListByName(ctx context.Context, userNameList []string) ([]*UserInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"userName": bson.M{"$in": userNameList}})
 	if err != nil {
@@ -106,6 +117,11 @@ func (db *_UserInfoDao) ListByName(ctx context.Context, userNameList []string) (
 
 func (db *_UserInfoDao) UpdateBasicInfo(ctx context.Context, userId string, basicDbItem *BasicUserInfoDbItem) error {
 	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"basicInfo": basicDbItem}})
+	return err
+}
+
+func (db *_UserInfoDao) UpdateFeatureInfo(ctx context.Context, userId string, featureDbitem *FeatureInfoDbItem) error {
+	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"featureInfo": featureDbitem}})
 	return err
 }
 
@@ -214,10 +230,5 @@ func (db *_UserInfoDao) UpdateUserState(ctx context.Context, userId string, user
 
 func (db *_UserInfoDao) UpdateUserTestAccount(ctx context.Context, userId string, testAccount bool) error {
 	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"testAccount": testAccount}})
-	return err
-}
-
-func (db *_UserInfoDao) UpdateDefaultKbSpaceId(ctx context.Context, userId, kbSpaceId string) error {
-	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"defaultKbSpaceId": kbSpaceId}})
 	return err
 }
