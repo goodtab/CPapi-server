@@ -2,6 +2,7 @@ package admin_sw_strore_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/dao"
@@ -45,6 +46,7 @@ func (apiImpl *SwStoreAdminApiImpl) AddCate(ctx context.Context, req *sw_store_a
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
 	cateId := uuid.NewString()
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -58,6 +60,8 @@ func (apiImpl *SwStoreAdminApiImpl) AddCate(ctx context.Context, req *sw_store_a
 			CateName:      req.CateName,
 			Weight:        req.Weight,
 			SoftWareCount: 0,
+			CreateTime:    nowTime,
+			UpdateTime:    nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -109,6 +113,7 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateCate(ctx context.Context, req *sw_stor
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -116,7 +121,7 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateCate(ctx context.Context, req *sw_stor
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = sw_dao.CateDao.Update(sessCtx, req.CateId, req.CateName, req.Weight)
+		err = sw_dao.CateDao.Update(sessCtx, req.CateId, req.CateName, req.Weight, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -225,6 +230,7 @@ func (apiImpl *SwStoreAdminApiImpl) AddSoftWare(ctx context.Context, req *sw_sto
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
 	swId := uuid.NewString()
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -247,6 +253,8 @@ func (apiImpl *SwStoreAdminApiImpl) AddSoftWare(ctx context.Context, req *sw_sto
 			OsList:      osList,
 			DownloadUrl: req.DownloadUrl,
 			IconFileId:  req.IconFileId,
+			CreateTime:  nowTime,
+			UpdateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -313,6 +321,7 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateSoftWare(ctx context.Context, req *sw_
 		}, nil
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -334,6 +343,8 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateSoftWare(ctx context.Context, req *sw_
 			OsList:      osList,
 			DownloadUrl: req.DownloadUrl,
 			IconFileId:  req.IconFileId,
+			CreateTime:  softwareItem.CreateTime,
+			UpdateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err

@@ -20,6 +20,8 @@ type SoftWareInfoDbItem struct {
 	OsList      []uint32 `bson:"osList"`
 	DownloadUrl string   `bson:"downloadUrl"`
 	IconFileId  string   `bson:"iconFileId"`
+	CreateTime  int64    `bson:"createTime"`
+	UpdateTime  int64    `bson:"updateTime"`
 }
 
 func (item *SoftWareInfoDbItem) ToSoftWareInfo() *sw_store_api.SoftWareInfo {
@@ -37,6 +39,8 @@ func (item *SoftWareInfoDbItem) ToSoftWareInfo() *sw_store_api.SoftWareInfo {
 		OsList:      osList,
 		DownloadUrl: item.DownloadUrl,
 		IconFileId:  item.IconFileId,
+		CreateTime:  item.CreateTime,
+		UpdateTime:  item.UpdateTime,
 	}
 }
 
@@ -47,7 +51,7 @@ type _SoftwareDao struct {
 func newSoftwareDao(db *mongo.Database) (*_SoftwareDao, error) {
 	mc := db.Collection(db_ns.DB_NS_SW_STORE + "software")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"osList", 1}, {"weight", 1}},
+		Keys: bson.D{{"weight", 1}, {"updateTime", 1}},
 	})
 	if err != nil {
 		return nil, err
@@ -83,7 +87,6 @@ func (db *_SoftwareDao) Remove(ctx context.Context, swId string) error {
 
 func (db *_SoftwareDao) genListQuery(listParam *sw_store_api.ListSoftWareParam) bson.M {
 	query := bson.M{}
-
 	if listParam.FilterbyOsType {
 		query["osList"] = uint32(listParam.OsType)
 	}
@@ -109,7 +112,7 @@ func (db *_SoftwareDao) CountByCate(ctx context.Context, cateId string) (uint32,
 
 func (db *_SoftwareDao) List(ctx context.Context, listParam *sw_store_api.ListSoftWareParam, offset, limit int64) ([]*SoftWareInfoDbItem, error) {
 	query := db.genListQuery(listParam)
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"weight": -1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"weight", -1}, {"updateTime", -1}}))
 	if err != nil {
 		return nil, err
 	}

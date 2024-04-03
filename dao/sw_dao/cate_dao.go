@@ -15,6 +15,8 @@ type SoftWareCateInfoDbItem struct {
 	CateName      string `bson:"cateName"`
 	Weight        uint32 `bson:"weight"`
 	SoftWareCount uint32 `bson:"softWareCount"`
+	CreateTime    int64  `bson:"createTime"`
+	UpdateTime    int64  `bson:"updateTime"`
 }
 
 func (item *SoftWareCateInfoDbItem) ToSoftWareCateInfo() *sw_store_api.SoftWareCateInfo {
@@ -23,6 +25,8 @@ func (item *SoftWareCateInfoDbItem) ToSoftWareCateInfo() *sw_store_api.SoftWareC
 		CateName:      item.CateName,
 		Weight:        item.Weight,
 		SoftWareCount: item.SoftWareCount,
+		CreateTime:    item.CreateTime,
+		UpdateTime:    item.UpdateTime,
 	}
 }
 
@@ -57,7 +61,7 @@ func (db *_CateDao) Remove(ctx context.Context, cateId string) error {
 }
 
 func (db *_CateDao) List(ctx context.Context) ([]*SoftWareCateInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"weight": -1}))
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{"weight", -1}, {"updateTime", -1}}))
 	if err != nil {
 		return nil, err
 	}
@@ -66,9 +70,9 @@ func (db *_CateDao) List(ctx context.Context) ([]*SoftWareCateInfoDbItem, error)
 	return retList, err
 }
 
-func (db *_CateDao) Update(ctx context.Context, cateId, cateName string, weight uint32) error {
+func (db *_CateDao) Update(ctx context.Context, cateId, cateName string, weight uint32, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
-		bson.M{"$set": bson.M{"cateName": cateName, "weight": weight}})
+		bson.M{"$set": bson.M{"cateName": cateName, "weight": weight, "updateTime": updateTime}})
 	return err
 }
 
