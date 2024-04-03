@@ -76,6 +76,11 @@ func (db *_SoftwareDao) Get(ctx context.Context, swId string) (*SoftWareInfoDbIt
 	return retItem, err
 }
 
+func (db *_SoftwareDao) Remove(ctx context.Context, swId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": swId})
+	return err
+}
+
 func (db *_SoftwareDao) genListQuery(listParam *sw_store_api.ListSoftWareParam) bson.M {
 	query := bson.M{"osList": uint32(listParam.OsType)}
 	if listParam.FilterByCateId {
