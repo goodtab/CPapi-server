@@ -82,7 +82,11 @@ func (db *_SoftwareDao) Remove(ctx context.Context, swId string) error {
 }
 
 func (db *_SoftwareDao) genListQuery(listParam *sw_store_api.ListSoftWareParam) bson.M {
-	query := bson.M{"osList": uint32(listParam.OsType)}
+	query := bson.M{}
+
+	if listParam.FilterbyOsType {
+		query["osList"] = uint32(listParam.OsType)
+	}
 	if listParam.FilterByCateId {
 		query["cateId"] = listParam.CateId
 	}
