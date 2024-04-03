@@ -109,7 +109,7 @@ func (db *_SoftwareDao) CountByCate(ctx context.Context, cateId string) (uint32,
 
 func (db *_SoftwareDao) List(ctx context.Context, listParam *sw_store_api.ListSoftWareParam, offset, limit int64) ([]*SoftWareInfoDbItem, error) {
 	query := db.genListQuery(listParam)
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLet(limit).SetSort(bson.M{"weight": -1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"weight": -1}))
 	if err != nil {
 		return nil, err
 	}
