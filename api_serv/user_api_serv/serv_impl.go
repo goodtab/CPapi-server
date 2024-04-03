@@ -426,6 +426,39 @@ func (apiImpl *UserApiImpl) Update(ctx context.Context, req *user_api.UpdateRequ
 	return ret.(*user_api.UpdateResponse), nil
 }
 
+func (apiImpl *UserApiImpl) UpdateFeature(ctx context.Context, req *user_api.UpdateFeatureRequest) (*user_api.UpdateFeatureResponse, error) {
+	sessItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_api.UpdateFeatureResponse{
+			Code:   user_api.UpdateFeatureResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = user_dao.UserInfoDao.UpdateFeatureInfo(sessCtx, sessItem.UserId, &user_dao.FeatureInfoDbItem{
+			EnableProject: req.Feature.EnableProject,
+			EnableOrg:     req.Feature.EnableOrg,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &user_api.UpdateFeatureResponse{
+			Code: user_api.UpdateFeatureResponse_CODE_OK,
+		}, nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*user_api.UpdateFeatureResponse), nil
+}
+
 func (apiImpl *UserApiImpl) ChangePasswd(ctx context.Context, req *user_api.ChangePasswdRequest) (*user_api.ChangePasswdResponse, error) {
 	sessItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
