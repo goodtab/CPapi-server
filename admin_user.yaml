@@ -66,3 +66,11 @@
       addWidget: true
       updateWidget: true
       removeWidget: true
+    swStore:
+      read: true          
+      addCate: true       
+      updateCate: true    
+      removeCate: true    
+      addSoftWare: true   
+      updateSoftWare: true
+      removeSoftWare: true

@@ -23,6 +23,7 @@ const (
 	DB_NS_PROJECT_REQUIRE_MENT = "prjReqMent_"
 	DB_NS_APP_STORE            = "appstore_"
 	DB_NS_WIDGET_STORE         = "widget_"
+	DB_NS_SW_STORE             = "sw_"
 	DB_NS_PROJECT_CODE         = "prjcode_"
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
