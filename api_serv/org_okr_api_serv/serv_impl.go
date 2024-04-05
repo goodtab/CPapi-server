@@ -7,6 +7,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_okr_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -193,7 +194,7 @@ func (apiImpl *OrgOkrApiImpl) List(ctx context.Context, req *org_okr_api.ListReq
 	}
 	//检查部门层级关系
 	if !(orgItem.OwnerUserId == sessionItem.UserId || req.MemberUserId == sessionItem.UserId || curMemberItem.ParentDepartMentId == "") {
-		include, err := apiImpl.includeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
+		include, err := utils.CheckIncludeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
 		if err != nil {
 			return nil, err
 		}
@@ -279,7 +280,7 @@ func (apiImpl *OrgOkrApiImpl) Get(ctx context.Context, req *org_okr_api.GetReque
 
 	//检查部门层级关系
 	if !(orgItem.OwnerUserId == sessionItem.UserId || req.MemberUserId == sessionItem.UserId || curMemberItem.ParentDepartMentId == "") {
-		include, err := apiImpl.includeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
+		include, err := utils.CheckIncludeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
 		if err != nil {
 			return nil, err
 		}
@@ -311,31 +312,6 @@ func (apiImpl *OrgOkrApiImpl) Get(ctx context.Context, req *org_okr_api.GetReque
 		Code: org_okr_api.GetResponse_CODE_OK,
 		Okr:  okr,
 	}, nil
-}
-
-func (apiImpl *OrgOkrApiImpl) includeDepartMent(ctx context.Context, orgId, departMentId, parentDepartMentId string) (bool, error) {
-	if departMentId == parentDepartMentId {
-		return true, nil
-	}
-	departMentItemList, err := org_dao.DepartMentDao.ListByOrg(ctx, orgId)
-	if err != nil {
-		return false, err
-	}
-	departMentItemMap := map[string]*org_dao.DepartMentInfoDbItem{}
-	for _, departMentItem := range departMentItemList {
-		departMentItemMap[departMentItem.DepartMentId] = departMentItem
-	}
-	tmpItem := departMentItemMap[departMentId]
-	for {
-		if tmpItem == nil {
-			break
-		}
-		if tmpItem.ParentDepartMentId == parentDepartMentId {
-			return true, nil
-		}
-		tmpItem = departMentItemMap[tmpItem.ParentDepartMentId]
-	}
-	return false, nil
 }
 
 func (apiImpl *OrgOkrApiImpl) Remove(ctx context.Context, req *org_okr_api.RemoveRequest) (*org_okr_api.RemoveResponse, error) {

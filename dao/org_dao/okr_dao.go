@@ -82,6 +82,11 @@ func (db *_OkrDao) Remove(ctx context.Context, orgId, memberUserId, okrId string
 	return err
 }
 
+func (db *_OkrDao) RemoveByOrg(ctx context.Context, orgId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"orgId": orgId})
+	return err
+}
+
 func (db *_OkrDao) Count(ctx context.Context, orgId, memberUserId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "memberUserId": memberUserId})
 	return uint32(count), err
