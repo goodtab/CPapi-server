@@ -90,6 +90,16 @@ type WidgetStoreConfig struct {
 	RemoveWidget bool `yaml:"removeWidget"`
 }
 
+type SwStoreConfig struct {
+	Read           bool `yaml:"read"`
+	AddCate        bool `yaml:"addCate"`
+	UpdateCate     bool `yaml:"updateCate"`
+	RemoveCate     bool `yaml:"removeCate"`
+	AddSoftWare    bool `yaml:"addSoftWare"`
+	UpdateSoftWare bool `yaml:"updateSoftWare"`
+	RemoveSoftWare bool `yaml:"removeSoftWare"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -100,6 +110,7 @@ type AdminPermConfig struct {
 	DevContainer   DevContainerConfig   `yaml:"devContainer"`
 	IdeaStore      IdeaStoreConfig      `yaml:"ideaStore"`
 	WidgetStore    WidgetStoreConfig    `yaml:"widgetStore"`
+	SwStore        SwStoreConfig        `yaml:"swStore"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -178,6 +189,15 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			AddWidget:    perm.WidgetStore.AddWidget,
 			UpdateWidget: perm.WidgetStore.UpdateWidget,
 			RemoveWidget: perm.WidgetStore.RemoveWidget,
+		},
+		SwStorePerm: &admin_auth_api.SwStorePerm{
+			Read:           perm.SwStore.Read,
+			AddCate:        perm.SwStore.AddCate,
+			UpdateCate:     perm.SwStore.UpdateCate,
+			RemoveCate:     perm.SwStore.RemoveCate,
+			AddSoftWare:    perm.SwStore.AddSoftWare,
+			UpdateSoftWare: perm.SwStore.UpdateSoftWare,
+			RemoveSoftWare: perm.SwStore.RemoveSoftWare,
 		},
 	}
 }

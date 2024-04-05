@@ -19,6 +19,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
+	admin_sw_strore_api_serv "atomgit.com/openlinksaas/api-server/admin_api_serv/admin_sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_widget_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
@@ -53,6 +54,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_notice_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/widget_store_api_serv"
@@ -95,6 +97,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_notice_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/widget_store_api"
@@ -174,6 +177,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	org_member_api.RegisterOrgMemberApiServer(grpcServer, &org_member_api_serv.OrgMemberApiImpl{})
 	org_okr_api.RegisterOrgOkrApiServer(grpcServer, &org_okr_api_serv.OrgOkrApiImpl{})
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
+	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))
@@ -187,6 +191,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		dev_container_api.RegisterDevContainerAdminApiServer(grpcServer, admin_dev_container_api_serv.NewDevContainerAdminApiImpl(servCfg.Admin.UserFile))
 		idea_store_api.RegisterIdeaStoreAdminApiServer(grpcServer, admin_idea_api_serv.NewIdeaStoreAdminApiImpl(servCfg.Admin.UserFile))
 		widget_store_api.RegisterWidgetStoreAdminApiServer(grpcServer, admin_widget_store_api_serv.NewWidgetStoreAdminApiImpl(servCfg.Admin.UserFile))
+		sw_store_api.RegisterSwStoreAdminApiServer(grpcServer, admin_sw_strore_api_serv.NewSwStoreAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

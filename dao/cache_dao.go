@@ -105,7 +105,7 @@ func (db *_CacheDao) SetSession(ctx context.Context, dbItem *SessionDbItem) erro
 		return err
 	}
 	db.rdb.SetEx(ctx, CACHE_PREFIX_USER+dbItem.UserId, "{}", 3*time.Minute).Err() //skip error
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SESS+dbItem.SessionId, data, 3*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SESS+dbItem.SessionId, data, 15*time.Minute).Err()
 }
 
 func (db *_CacheDao) GetSession(ctx context.Context, sessionId string) (*SessionDbItem, bool) {
@@ -129,7 +129,7 @@ func (db *_CacheDao) KeepSessionAlive(ctx context.Context, sessionId string) {
 	sessionItem, ok := db.GetSession(ctx, sessionId)
 	if ok {
 		db.rdb.SetEx(ctx, CACHE_PREFIX_USER+sessionItem.UserId, "{}", 3*time.Minute).Err() //skip error
-		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 3*time.Minute).Result()
+		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 15*time.Minute).Result()
 	}
 }
 
