@@ -7,6 +7,8 @@ var DepartMentDao *_DepartMentDao
 var InviteDao *_InviteDao
 var MemberDao *_MemberDao
 var OkrDao *_OkrDao
+var DayReportDao *_DayReportDao
+var WeekReportDao *_WeekReportDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	OrgInfoDao, err = newOrgInfoDao(mgoDb)
@@ -26,6 +28,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	OkrDao, err = newOkrDao(mgoDb)
+	if err != nil {
+		return
+	}
+	DayReportDao, err = newDayReportDao(mgoDb)
+	if err != nil {
+		return
+	}
+	WeekReportDao, err = newWeekReportDao(mgoDb)
 	if err != nil {
 		return
 	}
