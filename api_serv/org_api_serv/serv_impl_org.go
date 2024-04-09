@@ -291,6 +291,21 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		if err != nil {
 			return nil, err
 		}
+		//删除OKR
+		err = org_dao.OkrDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//删除日报
+		err = org_dao.DayReportDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//删除周报
+		err = org_dao.WeekReportDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
 		//删除组织
 		err = org_dao.OrgInfoDao.Remove(sessCtx, req.OrgId)
 		if err != nil {
