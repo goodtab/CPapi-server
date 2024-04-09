@@ -1,4 +1,4 @@
-package skill_center_dao
+package skill_learn_dao
 
 import (
 	"context"

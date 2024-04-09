@@ -57,6 +57,7 @@ import (
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/skill_center_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/skill_learn_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_notice_api_serv"
@@ -102,6 +103,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_center_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/skill_learn_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_notice_api"
@@ -185,6 +187,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	skill_center_api.RegisterSkillCenterApiServer(grpcServer, &skill_center_api_serv.SkillCenterApiImpl{})
+	skill_learn_api.RegisterSkillLearnApiServer(grpcServer, &skill_learn_api_serv.SkillLearnApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))

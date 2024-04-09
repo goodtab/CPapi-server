@@ -1,11 +1,11 @@
-package skill_center_dao
+package skill_learn_dao
 
 import (
 	"context"
 	"fmt"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/skill_center_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/skill_learn_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -21,8 +21,8 @@ type LearnRecordInfoDbItem struct {
 	UpdateTime           int64  `bson:"updateTime"`
 }
 
-func (item *LearnRecordInfoDbItem) ToLearnRecordInfo() *skill_center_api.LearnRecordInfo {
-	return &skill_center_api.LearnRecordInfo{
+func (item *LearnRecordInfoDbItem) ToLearnRecordInfo() *skill_learn_api.LearnRecordInfo {
+	return &skill_learn_api.LearnRecordInfo{
 		UserId:               item.UserId,
 		PointId:              item.PointId,
 		LearnMaterialContent: item.LearnMaterialContent,

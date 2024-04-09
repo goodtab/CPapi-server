@@ -1,4 +1,4 @@
-package skill_center_dao
+package skill_learn_dao
 
 import (
 	"context"
@@ -14,6 +14,7 @@ type PointLearnIndexDbItem struct {
 	IndexId   string `bson:"_id"` //自动生成
 	UserId    string `bson:"userId"`
 	PointId   string `bson:"pointId"`
+	SortValue uint32 `bson:"sortValue"`
 	TimeStamp int64  `bson:"timeStamp"`
 }
 
@@ -24,7 +25,7 @@ type _PointLearnIndexDao struct {
 func newPointLearnIndexDao(db *mongo.Database) (*_PointLearnIndexDao, error) {
 	mc := db.Collection(db_ns.DB_NS_SKILL_CENTER + "point_learn_index")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"pointId", 1}, {"timeStamp", 1}},
+		Keys: bson.D{{"pointId", 1}, {"sortValue", 1}, {"timeStamp", 1}},
 	})
 	if err != nil {
 		return nil, err
