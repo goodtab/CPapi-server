@@ -38,4 +38,5 @@ const (
 	DB_NS_COMMENT = "comment_"
 	// DB_NS_GROUP         = "group_"
 	DB_NS_DEV_CONTAINER = "devc_"
+	DB_NS_SKILL_CENTER  = "skillcenter_"
 )
