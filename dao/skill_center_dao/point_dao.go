@@ -72,7 +72,7 @@ func (db *_PointDao) Remove(ctx context.Context, cateId, pointId string) error {
 	return err
 }
 
-func (db *_PointDao) Count(ctx context.Context, cateId, filterByParentFolderId bool, parentFolderId string) (uint32, error) {
+func (db *_PointDao) Count(ctx context.Context, cateId string, filterByParentFolderId bool, parentFolderId string) (uint32, error) {
 	query := bson.M{"cateId": cateId}
 	if filterByParentFolderId {
 		query["parentFolderId"] = parentFolderId
@@ -89,7 +89,7 @@ func (db *_PointDao) CountByCateId(ctx context.Context, cateIdList []string) (ui
 	return uint32(count), err
 }
 
-func (db *_PointDao) List(ctx context.Context, cateId, filterByParentFolderId bool, parentFolderId string) ([]*SkillPointInfoDbItem, error) {
+func (db *_PointDao) List(ctx context.Context, cateId string, filterByParentFolderId bool, parentFolderId string) ([]*SkillPointInfoDbItem, error) {
 	query := bson.M{"cateId": cateId}
 	if filterByParentFolderId {
 		query["parentFolderId"] = parentFolderId
@@ -106,6 +106,12 @@ func (db *_PointDao) List(ctx context.Context, cateId, filterByParentFolderId bo
 func (db *_PointDao) Update(ctx context.Context, cateId, pointId, pointName string, weight uint32, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"cateId": cateId, "_id": pointId},
 		bson.M{"$set": bson.M{"pointName": pointName, "weight": weight, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_PointDao) UpdateParentFolder(ctx context.Context, cateId, pointId, parentFolderId string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"cateId": cateId, "_id": pointId},
+		bson.M{"$set": bson.M{"parentFolderId": parentFolderId}})
 	return err
 }
 

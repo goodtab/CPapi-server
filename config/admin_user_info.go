@@ -100,6 +100,21 @@ type SwStoreConfig struct {
 	RemoveSoftWare bool `yaml:"removeSoftWare"`
 }
 
+type SkillCenterConfig struct {
+	Read         bool `yaml:"read"`
+	CreateCate   bool `yaml:"createCate"`
+	UpdateCate   bool `yaml:"updateCate"`
+	RemoveCate   bool `yaml:"removeCate"`
+	CreateFolder bool `yaml:"createFolder"`
+	UpdateFolder bool `yaml:"updateFolder"`
+	RemoveFolder bool `yaml:"removeFolder"`
+	MoveFolder   bool `yaml:"moveFolder"`
+	CreatePoint  bool `yaml:"createPoint"`
+	UpdatePoint  bool `yaml:"updatePoint"`
+	RemovePoint  bool `yaml:"removePoint"`
+	MovePoint    bool `yaml:"movePoint"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -111,6 +126,7 @@ type AdminPermConfig struct {
 	IdeaStore      IdeaStoreConfig      `yaml:"ideaStore"`
 	WidgetStore    WidgetStoreConfig    `yaml:"widgetStore"`
 	SwStore        SwStoreConfig        `yaml:"swStore"`
+	SkillCenter    SkillCenterConfig    `yaml:"skillCenter"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -198,6 +214,20 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			AddSoftWare:    perm.SwStore.AddSoftWare,
 			UpdateSoftWare: perm.SwStore.UpdateSoftWare,
 			RemoveSoftWare: perm.SwStore.RemoveSoftWare,
+		},
+		SkillCenterPerm: &admin_auth_api.SkillCenterPerm{
+			Read:         perm.SkillCenter.Read,
+			CreateCate:   perm.SkillCenter.CreateCate,
+			UpdateCate:   perm.SkillCenter.UpdateCate,
+			RemoveCate:   perm.SkillCenter.RemoveCate,
+			CreateFolder: perm.SkillCenter.CreateFolder,
+			UpdateFolder: perm.SkillCenter.UpdateFolder,
+			RemoveFolder: perm.SkillCenter.RemoveFolder,
+			MoveFolder:   perm.SkillCenter.MoveFolder,
+			CreatePoint:  perm.SkillCenter.CreatePoint,
+			UpdatePoint:  perm.SkillCenter.UpdatePoint,
+			RemovePoint:  perm.SkillCenter.RemovePoint,
+			MovePoint:    perm.SkillCenter.MovePoint,
 		},
 	}
 }

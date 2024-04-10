@@ -13,6 +13,7 @@ import (
 type UserLearnIndexDbItem struct {
 	IndexId   string `bson:"_id"` //自动生成
 	UserId    string `bson:"userId"`
+	CateId    string `bson:"cateId"`
 	PointId   string `bson:"pointId"`
 	TimeStamp int64  `bson:"timeStamp"`
 }
@@ -29,6 +30,9 @@ func newUserLearnIndexDao(db *mongo.Database) (*_UserLearnIndexDao, error) {
 		},
 		{
 			Keys: bson.D{{"pointId", 1}},
+		},
+		{
+			Keys: bson.D{{"userId", 1}, {"cateId", 1}},
 		},
 	})
 	if err != nil {
@@ -79,8 +83,8 @@ func (db *_UserLearnIndexDao) List(ctx context.Context, userId string, offset, l
 	return retList, err
 }
 
-func (db *_UserLearnIndexDao) DistinctPointId(ctx context.Context, userId string) ([]string, error) {
-	tmpItemList, err := db.mc.Distinct(ctx, "pointId", bson.M{"userId": userId})
+func (db *_UserLearnIndexDao) DistinctPointId(ctx context.Context, userId, cateId string) ([]string, error) {
+	tmpItemList, err := db.mc.Distinct(ctx, "pointId", bson.M{"userId": userId, "cateId": cateId})
 	if err != nil {
 		return nil, err
 	}
