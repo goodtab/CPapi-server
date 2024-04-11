@@ -6,8 +6,6 @@ var CateDao *_CateDao
 var FolderDao *_FolderDao
 var PointDao *_PointDao
 
-//TODO
-
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
 	if err != nil {
@@ -21,6 +19,5 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
 	return
 }

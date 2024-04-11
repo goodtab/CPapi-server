@@ -23,7 +23,7 @@ type _PointLearnIndexDao struct {
 }
 
 func newPointLearnIndexDao(db *mongo.Database) (*_PointLearnIndexDao, error) {
-	mc := db.Collection(db_ns.DB_NS_SKILL_CENTER + "point_learn_index")
+	mc := db.Collection(db_ns.DB_NS_SKILL_LEARN + "point_index")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
 		Keys: bson.D{{"pointId", 1}, {"sortValue", 1}, {"timeStamp", 1}},
 	})
@@ -66,7 +66,7 @@ func (db *_PointLearnIndexDao) Count(ctx context.Context, pointId string) (uint3
 }
 
 func (db *_PointLearnIndexDao) List(ctx context.Context, pointId string, offset, limit int64) ([]*PointLearnIndexDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"pointId": pointId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
+	cursor, err := db.mc.Find(ctx, bson.M{"pointId": pointId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"sortValue", -1}, {"timeStamp", -1}}))
 	if err != nil {
 		return nil, err
 	}

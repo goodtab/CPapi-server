@@ -23,7 +23,7 @@ type _UserLearnIndexDao struct {
 }
 
 func newUserLearnIndexDao(db *mongo.Database) (*_UserLearnIndexDao, error) {
-	mc := db.Collection(db_ns.DB_NS_SKILL_CENTER + "user_learn_index")
+	mc := db.Collection(db_ns.DB_NS_SKILL_LEARN + "user_index")
 	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
 		{
 			Keys: bson.D{{"userId", 1}, {"timeStamp", 1}},

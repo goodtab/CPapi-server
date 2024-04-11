@@ -5,8 +5,8 @@ import "go.mongodb.org/mongo-driver/mongo"
 var PointLearnIndexDao *_PointLearnIndexDao
 var UserLearnIndexDao *_UserLearnIndexDao
 var LearnRecordDao *_LearnRecordDao
-
-//TODO
+var VotedDao *_VotedDao
+var UserLearnStateDao *_UserLearnStateDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	PointLearnIndexDao, err = newPointLearnIndexDao(mgoDb)
@@ -21,6 +21,9 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
+	UserLearnStateDao, err = newUserLearnStateDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }

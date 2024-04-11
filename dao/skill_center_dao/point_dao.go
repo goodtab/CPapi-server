@@ -103,6 +103,16 @@ func (db *_PointDao) List(ctx context.Context, cateId string, filterByParentFold
 	return retList, err
 }
 
+func (db *_PointDao) ListById(ctx context.Context, pointIdList []string) ([]*SkillPointInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": pointIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*SkillPointInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_PointDao) Update(ctx context.Context, cateId, pointId, pointName string, weight uint32, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"cateId": cateId, "_id": pointId},
 		bson.M{"$set": bson.M{"pointName": pointName, "weight": weight, "updateTime": updateTime}})

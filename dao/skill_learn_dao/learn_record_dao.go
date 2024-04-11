@@ -17,6 +17,7 @@ type LearnRecordInfoDbItem struct {
 	LearnMaterialContent string `bson:"materialContent"`
 	MyLearnedContent     string `bson:"learnedContent"`
 	LearnHour            uint32 `bson:"learnHour"`
+	VoteCount            uint32 `bson:"voteCount"`
 	CreateTime           int64  `bson:"createTime"`
 	UpdateTime           int64  `bson:"updateTime"`
 }
@@ -28,6 +29,7 @@ func (item *LearnRecordInfoDbItem) ToLearnRecordInfo() *skill_learn_api.LearnRec
 		LearnMaterialContent: item.LearnMaterialContent,
 		MyLearnedContent:     item.MyLearnedContent,
 		LearnHour:            item.LearnHour,
+		VoteCount:            item.VoteCount,
 		CreateTime:           item.CreateTime,
 		UpdateTime:           item.UpdateTime,
 	}
@@ -38,7 +40,7 @@ type _LearnRecordDao struct {
 }
 
 func newLearnRecordDao(db *mongo.Database) (*_LearnRecordDao, error) {
-	mc := db.Collection(db_ns.DB_NS_SKILL_CENTER + "learn_record")
+	mc := db.Collection(db_ns.DB_NS_SKILL_LEARN + "record")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
 		Keys: bson.D{{"pointId", 1}},
 	})
@@ -56,6 +58,12 @@ func (db *_LearnRecordDao) Insert(ctx context.Context, dbItem *LearnRecordInfoDb
 
 func (db *_LearnRecordDao) GenRecordId(pointId, userId string) string {
 	return fmt.Sprintf("%s:%s", pointId, userId)
+}
+
+func (db *_LearnRecordDao) Exist(ctx context.Context, pointId, userId string) (bool, error) {
+	recordId := db.GenRecordId(pointId, userId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": recordId})
+	return count > 0, err
 }
 
 func (db *_LearnRecordDao) ListById(ctx context.Context, recordIdList []string) ([]*LearnRecordInfoDbItem, error) {
@@ -91,5 +99,23 @@ func (db *_LearnRecordDao) Remove(ctx context.Context, pointId, userId string) e
 
 func (db *_LearnRecordDao) RemoveByPoint(ctx context.Context, pointId string) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"pointId": pointId})
+	return err
+}
+
+func (db *_LearnRecordDao) Update(ctx context.Context, pointId, userId, materialContent, learnedContent string, learnHour uint32, updateTime int64) error {
+	recordId := db.GenRecordId(pointId, userId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": recordId},
+		bson.M{"$set": bson.M{
+			"materialContent": materialContent,
+			"learnedContent":  learnedContent,
+			"learnHour":       learnHour,
+			"updateTime":      updateTime,
+		}})
+	return err
+}
+
+func (db *_LearnRecordDao) UpdateVoteCount(ctx context.Context, pointId, userId string, count uint32) error {
+	recordId := db.GenRecordId(pointId, userId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": recordId}, bson.M{"$set": bson.M{"voteCount": count}})
 	return err
 }
