@@ -59,7 +59,7 @@ func (apiImpl *SkillCenterAdminApiImpl) calcFullPointName(folderItemMap map[stri
 	}
 	tmpFolderId := folderId
 	for i := 0; i < 99; i++ { //防止死循环
-		if folderId == "" {
+		if tmpFolderId == "" {
 			break
 		}
 		folderItem, ok := folderItemMap[tmpFolderId]
