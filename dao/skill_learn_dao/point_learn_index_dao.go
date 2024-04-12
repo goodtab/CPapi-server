@@ -74,3 +74,9 @@ func (db *_PointLearnIndexDao) List(ctx context.Context, pointId string, offset,
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_PointLearnIndexDao) UpdateSortValue(ctx context.Context, pointId, userId string, sortValue uint32) error {
+	indexId := db.genIndexId(pointId, userId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": indexId}, bson.M{"$set": bson.M{"sortValue": sortValue}})
+	return err
+}

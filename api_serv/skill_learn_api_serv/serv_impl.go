@@ -47,7 +47,19 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 		}, nil
 	}
 
+	//检查上次学习时间点
 	nowTime := time.Now().UnixNano() / 1e6
+	userStateItem, err := skill_learn_dao.UserLearnStateDao.Get(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if (nowTime - userStateItem.LastLearnTime) < (2 * 3600 * 1000) {
+		return &skill_learn_api.AddLearnRecordResponse{
+			Code:   skill_learn_api.AddLearnRecordResponse_CODE_NO_POINT,
+			ErrMsg: "必须间隔两小时以上",
+		}, nil
+	}
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -60,7 +72,9 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 			UserId:               sessionItem.UserId,
 			PointId:              req.PointId,
 			LearnMaterialContent: req.LearnMaterialContent,
+			LearnMaterialLen:     req.LearnMaterialLen,
 			MyLearnedContent:     req.MyLearnedContent,
+			MyLearnedLen:         req.MyLearnedLen,
 			LearnHour:            req.LearnHour,
 			VoteCount:            0,
 			CreateTime:           nowTime,
@@ -95,6 +109,9 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 			PointId:   req.PointId,
 			TimeStamp: nowTime,
 		})
+		if err != nil {
+			return nil, err
+		}
 		//更新用户学习状态
 		count, err = skill_learn_dao.UserLearnIndexDao.Count(sessCtx, sessionItem.UserId)
 		if err != nil {
@@ -154,7 +171,8 @@ func (apiImpl *SkillLearnApiImpl) UpdateLearnRecord(ctx context.Context, req *sk
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//更新学习记录
-		err = skill_learn_dao.LearnRecordDao.Update(sessCtx, req.PointId, sessionItem.UserId, req.LearnMaterialContent, req.MyLearnedContent, req.LearnHour, nowTime)
+		err = skill_learn_dao.LearnRecordDao.Update(sessCtx, req.PointId, sessionItem.UserId, req.LearnMaterialContent, req.LearnMaterialLen,
+			req.MyLearnedContent, req.MyLearnedLen, req.LearnHour, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -499,6 +517,11 @@ func (apiImpl *SkillLearnApiImpl) Vote(ctx context.Context, req *skill_learn_api
 		if err != nil {
 			return nil, err
 		}
+		//更新排序值
+		err = skill_learn_dao.PointLearnIndexDao.UpdateSortValue(sessCtx, req.PointId, req.LearnUserId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &skill_learn_api.VoteResponse{
 			Code: skill_learn_api.VoteResponse_CODE_OK,
 		}, nil
@@ -557,6 +580,11 @@ func (apiImpl *SkillLearnApiImpl) CancelVote(ctx context.Context, req *skill_lea
 			return nil, err
 		}
 		err = skill_learn_dao.LearnRecordDao.UpdateVoteCount(sessCtx, req.PointId, req.LearnUserId, count)
+		if err != nil {
+			return nil, err
+		}
+		//更新排序值
+		err = skill_learn_dao.PointLearnIndexDao.UpdateSortValue(sessCtx, req.PointId, req.LearnUserId, count)
 		if err != nil {
 			return nil, err
 		}
