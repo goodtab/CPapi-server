@@ -142,6 +142,69 @@ func (apiImpl *SkillCenterApiImpl) GetSkillFolder(ctx context.Context, req *skil
 	}, nil
 }
 
+func (apiImpl *SkillCenterApiImpl) GetFolderPath(ctx context.Context, req *skill_center_api.GetFolderPathRequest) (*skill_center_api.GetFolderPathResponse, error) {
+	emptyList := []*skill_center_api.FolderPathInfo{}
+
+	_, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	_, ok2 := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+	if !ok && !ok2 {
+		return &skill_center_api.GetFolderPathResponse{
+			Code:     skill_center_api.GetFolderPathResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			PathList: emptyList,
+		}, nil
+	}
+
+	exist, err := skill_center_dao.CateDao.Exist(ctx, req.CateId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &skill_center_api.GetFolderPathResponse{
+			Code:     skill_center_api.GetFolderPathResponse_CODE_NO_CATE,
+			ErrMsg:   "技能类别不存在",
+			PathList: emptyList,
+		}, nil
+	}
+
+	folderItemList, err := skill_center_dao.FolderDao.List(ctx, req.CateId, false, "")
+	if err != nil {
+		return nil, err
+	}
+	folderItemMap := map[string]*skill_center_dao.SkillFolderInfoDbItem{}
+	for _, folderItem := range folderItemList {
+		folderItemMap[folderItem.FolderId] = folderItem
+	}
+
+	tmpList := []*skill_center_api.FolderPathInfo{}
+
+	tmpFolderId := req.FolderId
+	for i := 0; i < 99; i++ {
+		if tmpFolderId == "" {
+			break
+		}
+		folderItem, ok := folderItemMap[tmpFolderId]
+		if !ok {
+			break
+		}
+		tmpList = append(tmpList, &skill_center_api.FolderPathInfo{
+			FolderId:   folderItem.FolderId,
+			FolderName: folderItem.FolderName,
+		})
+		tmpFolderId = folderItem.ParentFolderId
+	}
+
+	retList := []*skill_center_api.FolderPathInfo{}
+	for i := len(tmpList) - 1; i >= 0; i-- {
+		retList = append(retList, tmpList[i])
+	}
+
+	return &skill_center_api.GetFolderPathResponse{
+		Code:     skill_center_api.GetFolderPathResponse_CODE_OK,
+		PathList: retList,
+	}, nil
+}
+
 func (apiImpl *SkillCenterApiImpl) ListSkillPoint(ctx context.Context, req *skill_center_api.ListSkillPointRequest) (*skill_center_api.ListSkillPointResponse, error) {
 	emptyList := []*skill_center_api.SkillPointInfo{}
 
