@@ -442,8 +442,9 @@ func (apiImpl *UserApiImpl) UpdateFeature(ctx context.Context, req *user_api.Upd
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = user_dao.UserInfoDao.UpdateFeatureInfo(sessCtx, sessItem.UserId, &user_dao.FeatureInfoDbItem{
-			EnableProject: req.Feature.EnableProject,
-			EnableOrg:     req.Feature.EnableOrg,
+			EnableProject:     req.Feature.EnableProject,
+			EnableOrg:         req.Feature.EnableOrg,
+			EnableSkillCenter: req.Feature.EnableSkillCenter,
 		})
 		if err != nil {
 			return nil, err
