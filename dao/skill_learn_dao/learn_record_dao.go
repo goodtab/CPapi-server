@@ -83,7 +83,7 @@ func (db *_LearnRecordDao) ListById(ctx context.Context, recordIdList []string) 
 		return nil, err
 	}
 	tmpItemList := []*LearnRecordInfoDbItem{}
-	err = cursor.All(ctx, tmpItemList)
+	err = cursor.All(ctx, &tmpItemList)
 	if err != nil {
 		return nil, err
 	}
