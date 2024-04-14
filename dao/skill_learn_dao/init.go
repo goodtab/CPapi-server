@@ -21,6 +21,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
+	VotedDao, err = newVotedDao(mgoDb)
+	if err != nil {
+		return
+	}
 	UserLearnStateDao, err = newUserLearnStateDao(mgoDb)
 	if err != nil {
 		return
