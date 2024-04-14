@@ -70,6 +70,13 @@ func (db *_LearnRecordDao) Exist(ctx context.Context, pointId, userId string) (b
 	return count > 0, err
 }
 
+func (db *_LearnRecordDao) Get(ctx context.Context, pointId, userId string) (*LearnRecordInfoDbItem, error) {
+	retItem := &LearnRecordInfoDbItem{}
+	recordId := db.GenRecordId(pointId, userId)
+	err := db.mc.FindOne(ctx, bson.M{"_id": recordId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_LearnRecordDao) ListById(ctx context.Context, recordIdList []string) ([]*LearnRecordInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": recordIdList}})
 	if err != nil {

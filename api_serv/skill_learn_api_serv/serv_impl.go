@@ -454,6 +454,48 @@ func (apiImpl *SkillLearnApiImpl) ListMyLearnRecord(ctx context.Context, req *sk
 	}, nil
 }
 
+func (apiImpl *SkillLearnApiImpl) GetMyLearnRecord(ctx context.Context, req *skill_learn_api.GetMyLearnRecordRequest) (*skill_learn_api.GetMyLearnRecordResponse, error) {
+	emptyInfo := &skill_learn_api.LearnRecordInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &skill_learn_api.GetMyLearnRecordResponse{
+			Code:       skill_learn_api.GetMyLearnRecordResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			RecordInfo: emptyInfo,
+		}, nil
+	}
+	//检查知识点是否存在
+	pointItem, err := skill_center_dao.PointDao.Get(ctx, req.CateId, req.PointId)
+	if err != nil {
+		return &skill_learn_api.GetMyLearnRecordResponse{
+			Code:       skill_learn_api.GetMyLearnRecordResponse_CODE_NO_POINT,
+			ErrMsg:     "技能点不存在",
+			RecordInfo: emptyInfo,
+		}, nil
+	}
+
+	recordItem, err := skill_learn_dao.LearnRecordDao.Get(ctx, req.PointId, sessionItem.UserId)
+	if err != nil {
+		return &skill_learn_api.GetMyLearnRecordResponse{
+			Code:       skill_learn_api.GetMyLearnRecordResponse_CODE_NO_RECORD,
+			ErrMsg:     "学习记录不存在",
+			RecordInfo: emptyInfo,
+		}, nil
+	}
+
+	record := recordItem.ToLearnRecordInfo()
+	record.UserDisplayName = sessionItem.DisplayName
+	record.UserLogoUri = sessionItem.LogoUri
+	record.PointName = pointItem.PointName
+	record.FullPointName = pointItem.FullPointName
+
+	return &skill_learn_api.GetMyLearnRecordResponse{
+		Code:       skill_learn_api.GetMyLearnRecordResponse_CODE_OK,
+		RecordInfo: record,
+	}, nil
+}
+
 func (apiImpl *SkillLearnApiImpl) Vote(ctx context.Context, req *skill_learn_api.VoteRequest) (*skill_learn_api.VoteResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
