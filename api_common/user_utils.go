@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas/api-server/dao/skill_learn_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
@@ -39,8 +40,9 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		UserType:    uint32(userType),
 		TestAccount: testAccount,
 		FeatureInfo: user_dao.FeatureInfoDbItem{
-			EnableProject: false,
-			EnableOrg:     false,
+			EnableProject:     false,
+			EnableOrg:         false,
+			EnableSkillCenter: false,
 		},
 	})
 	if err != nil {
@@ -58,6 +60,15 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 	err = user_dao.UserSecretDao.Insert(ctx, &user_dao.UserSecretDbItem{
 		UserId: userId,
 		Secret: secret,
+	})
+	if err != nil {
+		return err
+	}
+	// 设置学习状态
+	err = skill_learn_dao.UserLearnStateDao.Insert(ctx, &skill_learn_dao.UserLearnStateDbItem{
+		UserId:          userId,
+		LearnPointCount: 0,
+		LastLearnTime:   0,
 	})
 	if err != nil {
 		return err

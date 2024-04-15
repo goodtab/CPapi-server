@@ -74,3 +74,16 @@
       addSoftWare: true   
       updateSoftWare: true
       removeSoftWare: true
+    skillCenter:
+      read: true        
+      createCate: true  
+      updateCate: true  
+      removeCate: true  
+      createFolder: true
+      updateFolder: true
+      removeFolder: true
+      moveFolder: true  
+      createPoint: true 
+      updatePoint: true 
+      removePoint: true 
+      movePoint: true   
