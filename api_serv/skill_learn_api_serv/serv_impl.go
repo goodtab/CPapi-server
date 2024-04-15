@@ -309,6 +309,11 @@ func (apiImpl *SkillLearnApiImpl) ListLearnRecord(ctx context.Context, req *skil
 		}, nil
 	}
 
+	cateItem, err := skill_center_dao.CateDao.Get(ctx, req.CateId)
+	if err != nil {
+		return nil, err
+	}
+
 	count, err := skill_learn_dao.PointLearnIndexDao.Count(ctx, req.PointId)
 	if err != nil {
 		return nil, err
@@ -359,6 +364,8 @@ func (apiImpl *SkillLearnApiImpl) ListLearnRecord(ctx context.Context, req *skil
 		}
 		record.PointName = pointItem.PointName
 		record.FullPointName = pointItem.FullPointName
+		record.CateId = req.CateId
+		record.CateName = cateItem.CateName
 		record.MyVote = learnUserIdMap[recordItem.UserId]
 		recordList = append(recordList, record)
 	}
@@ -415,9 +422,11 @@ func (apiImpl *SkillLearnApiImpl) ListMyLearnRecord(ctx context.Context, req *sk
 
 	recordIdList := []string{}
 	pointIdList := []string{}
+	cateIdList := []string{}
 	for _, indexItem := range indexItemList {
 		recordIdList = append(recordIdList, skill_learn_dao.LearnRecordDao.GenRecordId(indexItem.PointId, indexItem.UserId))
 		pointIdList = append(pointIdList, indexItem.PointId)
+		cateIdList = append(cateIdList, indexItem.CateId)
 	}
 
 	recordItemList, err := skill_learn_dao.LearnRecordDao.ListById(ctx, recordIdList)
@@ -435,6 +444,16 @@ func (apiImpl *SkillLearnApiImpl) ListMyLearnRecord(ctx context.Context, req *sk
 		pointItemMap[pointItem.PointId] = pointItem
 	}
 
+	//获取分类信息
+	cateItemList, err := skill_center_dao.CateDao.ListById(ctx, cateIdList)
+	if err != nil {
+		return nil, err
+	}
+	cateNameMap := map[string]string{}
+	for _, cateItem := range cateItemList {
+		cateNameMap[cateItem.CateId] = cateItem.CateName
+	}
+
 	//生成结果
 	recordList := []*skill_learn_api.LearnRecordInfo{}
 	for _, recordItem := range recordItemList {
@@ -445,6 +464,8 @@ func (apiImpl *SkillLearnApiImpl) ListMyLearnRecord(ctx context.Context, req *sk
 		if ok {
 			record.PointName = pointItem.PointName
 			record.FullPointName = pointItem.FullPointName
+			record.CateId = pointItem.CateId
+			record.CateName = cateNameMap[pointItem.CateId]
 		}
 		recordList = append(recordList, record)
 	}
@@ -476,6 +497,11 @@ func (apiImpl *SkillLearnApiImpl) GetMyLearnRecord(ctx context.Context, req *ski
 		}, nil
 	}
 
+	cateItem, err := skill_center_dao.CateDao.Get(ctx, req.CateId)
+	if err != nil {
+		return nil, err
+	}
+
 	recordItem, err := skill_learn_dao.LearnRecordDao.Get(ctx, req.PointId, sessionItem.UserId)
 	if err != nil {
 		return &skill_learn_api.GetMyLearnRecordResponse{
@@ -489,6 +515,8 @@ func (apiImpl *SkillLearnApiImpl) GetMyLearnRecord(ctx context.Context, req *ski
 	record.UserDisplayName = sessionItem.DisplayName
 	record.UserLogoUri = sessionItem.LogoUri
 	record.PointName = pointItem.PointName
+	record.CateId = req.CateId
+	record.CateName = cateItem.CateName
 	record.FullPointName = pointItem.FullPointName
 
 	return &skill_learn_api.GetMyLearnRecordResponse{

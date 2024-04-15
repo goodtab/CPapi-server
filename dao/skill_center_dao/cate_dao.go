@@ -78,6 +78,16 @@ func (db *_CateDao) List(ctx context.Context, filterByPublish, publish bool) ([]
 	return retList, err
 }
 
+func (db *_CateDao) ListById(ctx context.Context, cateIdList []string) ([]*SkillCateInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": cateIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*SkillCateInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_CateDao) Update(ctx context.Context, cateId, cateName string, weight uint32, publish bool, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
 		bson.M{"$set": bson.M{"cateName": cateName, "weight": weight, "publish": publish, "updateTime": updateTime}})
