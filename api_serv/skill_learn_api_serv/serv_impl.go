@@ -446,6 +446,7 @@ func (apiImpl *SkillLearnApiImpl) ListMyLearnRecord(ctx context.Context, req *sk
 			record.PointName = pointItem.PointName
 			record.FullPointName = pointItem.FullPointName
 		}
+		recordList = append(recordList, record)
 	}
 	return &skill_learn_api.ListMyLearnRecordResponse{
 		Code:       skill_learn_api.ListMyLearnRecordResponse_CODE_OK,
