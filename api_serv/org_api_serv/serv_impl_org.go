@@ -47,6 +47,11 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			NewMemberDepartMentId: newDepartMentId,
 			DepartMentCount:       1,
 			MemberCount:           1,
+			Setting: org_dao.SettingDbItem{
+				EnableDayReport: req.Setting.EnableDayReport,
+				EnbleWeekReport: req.Setting.EnbleWeekReport,
+				EnableOkr:       req.Setting.EnableOkr,
+			},
 		})
 		if err != nil {
 			return nil, err
@@ -143,6 +148,55 @@ func (apiImpl *OrgApiImpl) UpdateOrg(ctx context.Context, req *org_api.UpdateOrg
 		OrgId: req.OrgId,
 	})
 	return ret.(*org_api.UpdateOrgResponse), nil
+}
+
+func (apiImpl *OrgApiImpl) UpdateOrgSetting(ctx context.Context, req *org_api.UpdateOrgSettingRequest) (*org_api.UpdateOrgSettingResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_api.UpdateOrgSettingResponse{
+			Code:   org_api.UpdateOrgSettingResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_api.UpdateOrgSettingResponse{
+			Code:   org_api.UpdateOrgSettingResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId {
+		return &org_api.UpdateOrgSettingResponse{
+			Code:   org_api.UpdateOrgSettingResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.OrgInfoDao.UpdateSetting(sessCtx, req.OrgId, &org_dao.SettingDbItem{
+			EnableDayReport: req.Setting.EnableDayReport,
+			EnbleWeekReport: req.Setting.EnbleWeekReport,
+			EnableOkr:       req.Setting.EnableOkr,
+		}, nowTime)
+		if err != nil {
+			return nil, err
+		}
+		return &org_api.UpdateOrgSettingResponse{
+			Code: org_api.UpdateOrgSettingResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*org_api.UpdateOrgSettingResponse), nil
 }
 
 func (apiImpl *OrgApiImpl) ListOrg(ctx context.Context, req *org_api.ListOrgRequest) (*org_api.ListOrgResponse, error) {
