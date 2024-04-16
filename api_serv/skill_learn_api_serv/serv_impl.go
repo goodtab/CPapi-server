@@ -5,9 +5,11 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/skill_center_dao"
 	"atomgit.com/openlinksaas/api-server/dao/skill_learn_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_learn_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -47,18 +49,7 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 		}, nil
 	}
 
-	//检查上次学习时间点
 	nowTime := time.Now().UnixNano() / 1e6
-	userStateItem, err := skill_learn_dao.UserLearnStateDao.Get(ctx, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if (nowTime - userStateItem.LastLearnTime) < (2 * 3600 * 1000) {
-		return &skill_learn_api.AddLearnRecordResponse{
-			Code:   skill_learn_api.AddLearnRecordResponse_CODE_NO_POINT,
-			ErrMsg: "必须间隔两小时以上",
-		}, nil
-	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -373,6 +364,128 @@ func (apiImpl *SkillLearnApiImpl) ListLearnRecord(ctx context.Context, req *skil
 	return &skill_learn_api.ListLearnRecordResponse{
 		Code:       skill_learn_api.ListLearnRecordResponse_CODE_OK,
 		TotalCount: count,
+		RecordList: recordList,
+	}, nil
+}
+
+func (apiImpl *SkillLearnApiImpl) ListLearnRecordInOrg(ctx context.Context, req *skill_learn_api.ListLearnRecordInOrgRequest) (*skill_learn_api.ListLearnRecordInOrgResponse, error) {
+	emptyList := []*skill_learn_api.LearnRecordInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &skill_learn_api.ListLearnRecordInOrgResponse{
+			Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			RecordList: emptyList,
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &skill_learn_api.ListLearnRecordInOrgResponse{
+			Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_NO_ORG,
+			ErrMsg:     "组织不存在",
+			RecordList: emptyList,
+		}, nil
+	}
+	curMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return &skill_learn_api.ListLearnRecordInOrgResponse{
+			Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			RecordList: emptyList,
+		}, nil
+	}
+	targetMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &skill_learn_api.ListLearnRecordInOrgResponse{
+			Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			RecordList: emptyList,
+		}, nil
+	}
+	//检查部门层级关系
+	if !(orgItem.OwnerUserId == sessionItem.UserId || req.MemberUserId == sessionItem.UserId || curMemberItem.ParentDepartMentId == "") {
+		include, err := utils.CheckIncludeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		if !include {
+			return &skill_learn_api.ListLearnRecordInOrgResponse{
+				Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_NO_PERMISSION,
+				ErrMsg:     "没有权限",
+				RecordList: emptyList,
+			}, nil
+		}
+	}
+
+	userStateItem, err := skill_learn_dao.UserLearnStateDao.Get(ctx, req.MemberUserId)
+	if err != nil {
+		return nil, err
+	}
+	indexItemList, err := skill_learn_dao.UserLearnIndexDao.List(ctx, req.MemberUserId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+
+	recordIdList := []string{}
+	pointIdList := []string{}
+	cateIdList := []string{}
+	for _, indexItem := range indexItemList {
+		recordIdList = append(recordIdList, skill_learn_dao.LearnRecordDao.GenRecordId(indexItem.PointId, indexItem.UserId))
+		pointIdList = append(pointIdList, indexItem.PointId)
+		cateIdList = append(cateIdList, indexItem.CateId)
+	}
+
+	recordItemList, err := skill_learn_dao.LearnRecordDao.ListById(ctx, recordIdList)
+	if err != nil {
+		return nil, err
+	}
+
+	//获取知识点信息
+	pointItemList, err := skill_center_dao.PointDao.ListById(ctx, pointIdList)
+	if err != nil {
+		return nil, err
+	}
+	pointItemMap := map[string]*skill_center_dao.SkillPointInfoDbItem{}
+	for _, pointItem := range pointItemList {
+		pointItemMap[pointItem.PointId] = pointItem
+	}
+
+	//获取分类信息
+	cateItemList, err := skill_center_dao.CateDao.ListById(ctx, cateIdList)
+	if err != nil {
+		return nil, err
+	}
+	cateNameMap := map[string]string{}
+	for _, cateItem := range cateItemList {
+		cateNameMap[cateItem.CateId] = cateItem.CateName
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
+	//生成结果
+	recordList := []*skill_learn_api.LearnRecordInfo{}
+	for _, recordItem := range recordItemList {
+		record := recordItem.ToLearnRecordInfo()
+		if len(userItemList) > 0 {
+			record.UserDisplayName = userItemList[0].BasicInfo.DisplayName
+			record.UserLogoUri = userItemList[0].BasicInfo.LogoUri
+		}
+		pointItem, ok := pointItemMap[recordItem.PointId]
+		if ok {
+			record.PointName = pointItem.PointName
+			record.FullPointName = pointItem.FullPointName
+			record.CateId = pointItem.CateId
+			record.CateName = cateNameMap[pointItem.CateId]
+		}
+		//XXX 没有计算是否点赞
+		recordList = append(recordList, record)
+	}
+	return &skill_learn_api.ListLearnRecordInOrgResponse{
+		Code:       skill_learn_api.ListLearnRecordInOrgResponse_CODE_OK,
+		TotalCount: userStateItem.LearnPointCount,
 		RecordList: recordList,
 	}, nil
 }

@@ -15,6 +15,12 @@ type BasicOrgInfoDbItem struct {
 	OrgDesc string `bson:"orgDesc"`
 }
 
+type SettingDbItem struct {
+	EnableDayReport bool `bson:"enableDayReport"`
+	EnbleWeekReport bool `bson:"enbleWeekReport"`
+	EnableOkr       bool `bson:"enableOkr"`
+}
+
 type OrgInfoDbItem struct {
 	OrgId                 string             `bson:"_id"`
 	BasicInfo             BasicOrgInfoDbItem `bson:"basicInfo"`
@@ -22,6 +28,7 @@ type OrgInfoDbItem struct {
 	UpdateTime            int64              `bson:"updateTime"`
 	OwnerUserId           string             `bson:"ownerUserId"`
 	NewMemberDepartMentId string             `bson:"newMemberDepartMentId"`
+	Setting               SettingDbItem      `bson:"setting"`
 
 	DepartMentCount uint32 `bson:"departMentCount"`
 	MemberCount     uint32 `bson:"memberCount"`
@@ -40,6 +47,11 @@ func (item *OrgInfoDbItem) ToOrgInfo() *org_api.OrgInfo {
 		NewMemberDepartMentId: item.NewMemberDepartMentId,
 		DepartMentCount:       item.DepartMentCount,
 		MemberCount:           item.MemberCount,
+		Setting: &org_api.Setting{
+			EnableDayReport: item.Setting.EnableDayReport,
+			EnbleWeekReport: item.Setting.EnbleWeekReport,
+			EnableOkr:       item.Setting.EnableOkr,
+		},
 	}
 }
 
@@ -75,6 +87,11 @@ func (db *_OrgInfoDao) Remove(ctx context.Context, orgId string) error {
 
 func (db *_OrgInfoDao) Update(ctx context.Context, orgId string, dbItem *BasicOrgInfoDbItem, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"basicInfo": dbItem, "updateTime": updateTime}})
+	return err
+}
+
+func (db *_OrgInfoDao) UpdateSetting(ctx context.Context, orgId string, dbItem *SettingDbItem, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": orgId}, bson.M{"$set": bson.M{"setting": dbItem, "updateTime": updateTime}})
 	return err
 }
 
