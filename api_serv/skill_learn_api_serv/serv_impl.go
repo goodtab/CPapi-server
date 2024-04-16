@@ -49,18 +49,7 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 		}, nil
 	}
 
-	//检查上次学习时间点
 	nowTime := time.Now().UnixNano() / 1e6
-	userStateItem, err := skill_learn_dao.UserLearnStateDao.Get(ctx, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if (nowTime - userStateItem.LastLearnTime) < (2 * 3600 * 1000) {
-		return &skill_learn_api.AddLearnRecordResponse{
-			Code:   skill_learn_api.AddLearnRecordResponse_CODE_NO_POINT,
-			ErrMsg: "必须间隔两小时以上",
-		}, nil
-	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
