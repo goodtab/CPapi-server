@@ -11,31 +11,25 @@ import (
 )
 
 type LearnRecordInfoDbItem struct {
-	RecordId             string `bson:"_id"` //自动生成
-	UserId               string `bson:"userId"`
-	PointId              string `bson:"pointId"`
-	LearnMaterialContent string `bson:"materialContent"`
-	LearnMaterialLen     uint32 `bson:"materialLen"`
-	MyLearnedContent     string `bson:"learnedContent"`
-	MyLearnedLen         uint32 `bson:"learnedLen"`
-	LearnHour            uint32 `bson:"learnHour"`
-	VoteCount            uint32 `bson:"voteCount"`
-	CreateTime           int64  `bson:"createTime"`
-	UpdateTime           int64  `bson:"updateTime"`
+	RecordId         string `bson:"_id"` //自动生成
+	UserId           string `bson:"userId"`
+	PointId          string `bson:"pointId"`
+	MyLearnedContent string `bson:"learnedContent"`
+	MyLearnedLen     uint32 `bson:"learnedLen"`
+	LearnHour        uint32 `bson:"learnHour"`
+	CreateTime       int64  `bson:"createTime"`
+	UpdateTime       int64  `bson:"updateTime"`
 }
 
 func (item *LearnRecordInfoDbItem) ToLearnRecordInfo() *skill_learn_api.LearnRecordInfo {
 	return &skill_learn_api.LearnRecordInfo{
-		UserId:               item.UserId,
-		PointId:              item.PointId,
-		LearnMaterialContent: item.LearnMaterialContent,
-		LearnMaterialLen:     item.LearnMaterialLen,
-		MyLearnedContent:     item.MyLearnedContent,
-		MyLearnedLen:         item.MyLearnedLen,
-		LearnHour:            item.LearnHour,
-		VoteCount:            item.VoteCount,
-		CreateTime:           item.CreateTime,
-		UpdateTime:           item.UpdateTime,
+		UserId:           item.UserId,
+		PointId:          item.PointId,
+		MyLearnedContent: item.MyLearnedContent,
+		MyLearnedLen:     item.MyLearnedLen,
+		LearnHour:        item.LearnHour,
+		CreateTime:       item.CreateTime,
+		UpdateTime:       item.UpdateTime,
 	}
 }
 
@@ -113,22 +107,14 @@ func (db *_LearnRecordDao) RemoveByPoint(ctx context.Context, pointId string) er
 	return err
 }
 
-func (db *_LearnRecordDao) Update(ctx context.Context, pointId, userId, materialContent string, materialLen uint32, learnedContent string, learnedLen, learnHour uint32, updateTime int64) error {
+func (db *_LearnRecordDao) Update(ctx context.Context, pointId, userId string, learnedContent string, learnedLen, learnHour uint32, updateTime int64) error {
 	recordId := db.GenRecordId(pointId, userId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": recordId},
 		bson.M{"$set": bson.M{
-			"materialContent": materialContent,
-			"materialLen":     materialLen,
-			"learnedContent":  learnedContent,
-			"learnedLen":      learnedLen,
-			"learnHour":       learnHour,
-			"updateTime":      updateTime,
+			"learnedContent": learnedContent,
+			"learnedLen":     learnedLen,
+			"learnHour":      learnHour,
+			"updateTime":     updateTime,
 		}})
-	return err
-}
-
-func (db *_LearnRecordDao) UpdateVoteCount(ctx context.Context, pointId, userId string, count uint32) error {
-	recordId := db.GenRecordId(pointId, userId)
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": recordId}, bson.M{"$set": bson.M{"voteCount": count}})
 	return err
 }
