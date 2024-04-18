@@ -11,28 +11,26 @@ import (
 )
 
 type SkillPointInfoDbItem struct {
-	PointId         string `bson:"_id"`
-	PointName       string `bson:"pointName"`
-	ParentFolderId  string `bson:"parentFolderId"`
-	CateId          string `bson:"cateId"`
-	Weight          uint32 `bson:"weight"`
-	FullPointName   string `bson:"fullPointName"`
-	TotalLearnCount uint32 `bson:"totalLearnCount"`
-	CreateTime      int64  `bson:"createTime"`
-	UpdateTime      int64  `bson:"updateTime"`
+	PointId        string `bson:"_id"`
+	PointName      string `bson:"pointName"`
+	ParentFolderId string `bson:"parentFolderId"`
+	CateId         string `bson:"cateId"`
+	Weight         uint32 `bson:"weight"`
+	FullPointName  string `bson:"fullPointName"`
+	CreateTime     int64  `bson:"createTime"`
+	UpdateTime     int64  `bson:"updateTime"`
 }
 
 func (item *SkillPointInfoDbItem) ToSkillPointInfo() *skill_center_api.SkillPointInfo {
 	return &skill_center_api.SkillPointInfo{
-		PointId:         item.PointId,
-		PointName:       item.PointName,
-		ParentFolderId:  item.ParentFolderId,
-		CateId:          item.CateId,
-		Weight:          item.Weight,
-		FullPointName:   item.FullPointName,
-		TotalLearnCount: item.TotalLearnCount,
-		CreateTime:      item.CreateTime,
-		UpdateTime:      item.UpdateTime,
+		PointId:        item.PointId,
+		PointName:      item.PointName,
+		ParentFolderId: item.ParentFolderId,
+		CateId:         item.CateId,
+		Weight:         item.Weight,
+		FullPointName:  item.FullPointName,
+		CreateTime:     item.CreateTime,
+		UpdateTime:     item.UpdateTime,
 	}
 }
 
@@ -128,11 +126,5 @@ func (db *_PointDao) UpdateParentFolder(ctx context.Context, cateId, pointId, pa
 func (db *_PointDao) UpdateFullPointName(ctx context.Context, cateId, pointId, fullPointName string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"cateId": cateId, "_id": pointId},
 		bson.M{"$set": bson.M{"fullPointName": fullPointName}})
-	return err
-}
-
-func (db *_PointDao) UpdateTotalLearnCount(ctx context.Context, cateId, pointId string, count uint32) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"cateId": cateId, "_id": pointId},
-		bson.M{"$set": bson.M{"totalLearnCount": count}})
 	return err
 }

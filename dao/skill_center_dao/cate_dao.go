@@ -11,26 +11,28 @@ import (
 )
 
 type SkillCateInfoDbItem struct {
-	CateId      string `bson:"_id"`
-	CateName    string `bson:"cateName"`
-	Weight      uint32 `bson:"weight"`
-	Publish     bool   `bson:"publish"`
-	FolderCount uint32 `bson:"folderCount"`
-	PointCount  uint32 `bson:"pointCount"`
-	CreateTime  int64  `bson:"createTime"`
-	UpdateTime  int64  `bson:"updateTime"`
+	CateId        string `bson:"_id"`
+	CateName      string `bson:"cateName"`
+	Weight        uint32 `bson:"weight"`
+	Publish       bool   `bson:"publish"`
+	FolderCount   uint32 `bson:"folderCount"`
+	PointCount    uint32 `bson:"pointCount"`
+	ResourceCount uint32 `bson:"resourceCount"`
+	CreateTime    int64  `bson:"createTime"`
+	UpdateTime    int64  `bson:"updateTime"`
 }
 
 func (item *SkillCateInfoDbItem) ToSkillCateInfo() *skill_center_api.SkillCateInfo {
 	return &skill_center_api.SkillCateInfo{
-		CateId:      item.CateId,
-		CateName:    item.CateName,
-		Weight:      item.Weight,
-		Publish:     item.Publish,
-		FolderCount: item.FolderCount,
-		PointCount:  item.PointCount,
-		CreateTime:  item.CreateTime,
-		UpdateTime:  item.UpdateTime,
+		CateId:        item.CateId,
+		CateName:      item.CateName,
+		Weight:        item.Weight,
+		Publish:       item.Publish,
+		FolderCount:   item.FolderCount,
+		PointCount:    item.PointCount,
+		ResourceCount: item.ResourceCount,
+		CreateTime:    item.CreateTime,
+		UpdateTime:    item.UpdateTime,
 	}
 }
 
@@ -103,5 +105,11 @@ func (db *_CateDao) UpdateFolderCount(ctx context.Context, cateId string, count 
 func (db *_CateDao) UpdatePointCount(ctx context.Context, cateId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
 		bson.M{"$set": bson.M{"pointCount": count}})
+	return err
+}
+
+func (db *_CateDao) UpdateResourceCount(ctx context.Context, cateId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
+		bson.M{"$set": bson.M{"resourceCount": count}})
 	return err
 }

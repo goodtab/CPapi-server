@@ -101,18 +101,21 @@ type SwStoreConfig struct {
 }
 
 type SkillCenterConfig struct {
-	Read         bool `yaml:"read"`
-	CreateCate   bool `yaml:"createCate"`
-	UpdateCate   bool `yaml:"updateCate"`
-	RemoveCate   bool `yaml:"removeCate"`
-	CreateFolder bool `yaml:"createFolder"`
-	UpdateFolder bool `yaml:"updateFolder"`
-	RemoveFolder bool `yaml:"removeFolder"`
-	MoveFolder   bool `yaml:"moveFolder"`
-	CreatePoint  bool `yaml:"createPoint"`
-	UpdatePoint  bool `yaml:"updatePoint"`
-	RemovePoint  bool `yaml:"removePoint"`
-	MovePoint    bool `yaml:"movePoint"`
+	Read           bool `yaml:"read"`
+	CreateCate     bool `yaml:"createCate"`
+	UpdateCate     bool `yaml:"updateCate"`
+	RemoveCate     bool `yaml:"removeCate"`
+	CreateFolder   bool `yaml:"createFolder"`
+	UpdateFolder   bool `yaml:"updateFolder"`
+	RemoveFolder   bool `yaml:"removeFolder"`
+	MoveFolder     bool `yaml:"moveFolder"`
+	CreatePoint    bool `yaml:"createPoint"`
+	UpdatePoint    bool `yaml:"updatePoint"`
+	RemovePoint    bool `yaml:"removePoint"`
+	MovePoint      bool `yaml:"movePoint"`
+	AddResource    bool `yaml:"addResource"`
+	UpdateResource bool `yaml:"updateResource"`
+	RemoveResource bool `yaml:"removeResource"`
 }
 
 type AdminPermConfig struct {
@@ -216,18 +219,21 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			RemoveSoftWare: perm.SwStore.RemoveSoftWare,
 		},
 		SkillCenterPerm: &admin_auth_api.SkillCenterPerm{
-			Read:         perm.SkillCenter.Read,
-			CreateCate:   perm.SkillCenter.CreateCate,
-			UpdateCate:   perm.SkillCenter.UpdateCate,
-			RemoveCate:   perm.SkillCenter.RemoveCate,
-			CreateFolder: perm.SkillCenter.CreateFolder,
-			UpdateFolder: perm.SkillCenter.UpdateFolder,
-			RemoveFolder: perm.SkillCenter.RemoveFolder,
-			MoveFolder:   perm.SkillCenter.MoveFolder,
-			CreatePoint:  perm.SkillCenter.CreatePoint,
-			UpdatePoint:  perm.SkillCenter.UpdatePoint,
-			RemovePoint:  perm.SkillCenter.RemovePoint,
-			MovePoint:    perm.SkillCenter.MovePoint,
+			Read:           perm.SkillCenter.Read,
+			CreateCate:     perm.SkillCenter.CreateCate,
+			UpdateCate:     perm.SkillCenter.UpdateCate,
+			RemoveCate:     perm.SkillCenter.RemoveCate,
+			CreateFolder:   perm.SkillCenter.CreateFolder,
+			UpdateFolder:   perm.SkillCenter.UpdateFolder,
+			RemoveFolder:   perm.SkillCenter.RemoveFolder,
+			MoveFolder:     perm.SkillCenter.MoveFolder,
+			CreatePoint:    perm.SkillCenter.CreatePoint,
+			UpdatePoint:    perm.SkillCenter.UpdatePoint,
+			RemovePoint:    perm.SkillCenter.RemovePoint,
+			MovePoint:      perm.SkillCenter.MovePoint,
+			AddResource:    perm.SkillCenter.AddResource,
+			UpdateResource: perm.SkillCenter.UpdateResource,
+			RemoveResource: perm.SkillCenter.RemoveResource,
 		},
 	}
 }

@@ -20,6 +20,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_center_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_resource_api_serv"
 	admin_sw_strore_api_serv "atomgit.com/openlinksaas/api-server/admin_api_serv/admin_sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_widget_store_api_serv"
@@ -58,6 +59,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/skill_center_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/skill_learn_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/skill_resource_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_notice_api_serv"
@@ -104,6 +106,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_center_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_learn_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/skill_resource_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_notice_api"
@@ -188,6 +191,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	skill_center_api.RegisterSkillCenterApiServer(grpcServer, &skill_center_api_serv.SkillCenterApiImpl{})
 	skill_learn_api.RegisterSkillLearnApiServer(grpcServer, &skill_learn_api_serv.SkillLearnApiImpl{})
+	skill_resource_api.RegisterSkillResourceApiServer(grpcServer, &skill_resource_api_serv.SkillResourceApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))
@@ -203,6 +207,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		widget_store_api.RegisterWidgetStoreAdminApiServer(grpcServer, admin_widget_store_api_serv.NewWidgetStoreAdminApiImpl(servCfg.Admin.UserFile))
 		sw_store_api.RegisterSwStoreAdminApiServer(grpcServer, admin_sw_strore_api_serv.NewSwStoreAdminApiImpl(servCfg.Admin.UserFile))
 		skill_center_api.RegisterSkillCenterAdminApiServer(grpcServer, admin_skill_center_api_serv.NewSkillCenterAdminApiImpl(servCfg.Admin.UserFile))
+		skill_resource_api.RegisterSkillResourceAdminApiServer(grpcServer, admin_skill_resource_api_serv.NewSkillResourceAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

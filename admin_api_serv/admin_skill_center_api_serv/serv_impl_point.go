@@ -71,15 +71,14 @@ func (apiImpl *SkillCenterAdminApiImpl) CreateSkillPoint(ctx context.Context, re
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = skill_center_dao.PointDao.Insert(sessCtx, &skill_center_dao.SkillPointInfoDbItem{
-			PointId:         pointId,
-			PointName:       req.PointName,
-			ParentFolderId:  req.ParentFolderId,
-			CateId:          req.CateId,
-			Weight:          req.Weight,
-			FullPointName:   "",
-			TotalLearnCount: 0,
-			CreateTime:      nowTime,
-			UpdateTime:      nowTime,
+			PointId:        pointId,
+			PointName:      req.PointName,
+			ParentFolderId: req.ParentFolderId,
+			CateId:         req.CateId,
+			Weight:         req.Weight,
+			FullPointName:  "",
+			CreateTime:     nowTime,
+			UpdateTime:     nowTime,
 		})
 		if err != nil {
 			return nil, err
