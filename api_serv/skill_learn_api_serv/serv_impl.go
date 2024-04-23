@@ -60,39 +60,18 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//写入学习记录
 		err = skill_learn_dao.LearnRecordDao.Insert(sessCtx, &skill_learn_dao.LearnRecordInfoDbItem{
-			UserId:               sessionItem.UserId,
-			PointId:              req.PointId,
-			LearnMaterialContent: req.LearnMaterialContent,
-			LearnMaterialLen:     req.LearnMaterialLen,
-			MyLearnedContent:     req.MyLearnedContent,
-			MyLearnedLen:         req.MyLearnedLen,
-			LearnHour:            req.LearnHour,
-			VoteCount:            0,
-			CreateTime:           nowTime,
-			UpdateTime:           nowTime,
+			UserId:           sessionItem.UserId,
+			PointId:          req.PointId,
+			MyLearnedContent: req.MyLearnedContent,
+			MyLearnedLen:     req.MyLearnedLen,
+			LearnHour:        req.LearnHour,
+			CreateTime:       nowTime,
+			UpdateTime:       nowTime,
 		})
 		if err != nil {
 			return nil, err
 		}
-		//更新知识点学习索引
-		err = skill_learn_dao.PointLearnIndexDao.Insert(sessCtx, &skill_learn_dao.PointLearnIndexDbItem{
-			UserId:    sessionItem.UserId,
-			PointId:   req.PointId,
-			SortValue: 0,
-			TimeStamp: nowTime,
-		})
-		if err != nil {
-			return nil, err
-		}
-		//设置知识点学习记录数量
-		count, err := skill_learn_dao.PointLearnIndexDao.Count(sessCtx, req.PointId)
-		if err != nil {
-			return nil, err
-		}
-		err = skill_center_dao.PointDao.UpdateTotalLearnCount(sessCtx, req.CateId, req.PointId, count)
-		if err != nil {
-			return nil, err
-		}
+
 		//更新用户学习索引
 		err = skill_learn_dao.UserLearnIndexDao.Insert(sessCtx, &skill_learn_dao.UserLearnIndexDbItem{
 			UserId:    sessionItem.UserId,
@@ -104,7 +83,7 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 			return nil, err
 		}
 		//更新用户学习状态
-		count, err = skill_learn_dao.UserLearnIndexDao.Count(sessCtx, sessionItem.UserId)
+		count, err := skill_learn_dao.UserLearnIndexDao.Count(sessCtx, sessionItem.UserId)
 		if err != nil {
 			return nil, err
 		}
@@ -162,17 +141,8 @@ func (apiImpl *SkillLearnApiImpl) UpdateLearnRecord(ctx context.Context, req *sk
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		//更新学习记录
-		err = skill_learn_dao.LearnRecordDao.Update(sessCtx, req.PointId, sessionItem.UserId, req.LearnMaterialContent, req.LearnMaterialLen,
+		err = skill_learn_dao.LearnRecordDao.Update(sessCtx, req.PointId, sessionItem.UserId,
 			req.MyLearnedContent, req.MyLearnedLen, req.LearnHour, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		//清空投票记录
-		err = skill_learn_dao.VotedDao.RemoveByLearnUser(sessCtx, req.PointId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-		err = skill_learn_dao.LearnRecordDao.UpdateVoteCount(sessCtx, req.PointId, sessionItem.UserId, 0)
 		if err != nil {
 			return nil, err
 		}
@@ -228,11 +198,6 @@ func (apiImpl *SkillLearnApiImpl) RemoveLearnRecord(ctx context.Context, req *sk
 		if err != nil {
 			return nil, err
 		}
-		//从技能点索引删除
-		err = skill_learn_dao.PointLearnIndexDao.Remove(sessCtx, req.PointId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
 		//从用户索引删除
 		err = skill_learn_dao.UserLearnIndexDao.Remove(sessCtx, sessionItem.UserId, req.PointId)
 		if err != nil {
@@ -255,20 +220,7 @@ func (apiImpl *SkillLearnApiImpl) RemoveLearnRecord(ctx context.Context, req *sk
 		if err != nil {
 			return nil, err
 		}
-		//清除投票记录
-		err = skill_learn_dao.VotedDao.RemoveByLearnUser(sessCtx, req.PointId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-		//更新技能点学习记录数量
-		count, err = skill_learn_dao.PointLearnIndexDao.Count(sessCtx, req.PointId)
-		if err != nil {
-			return nil, err
-		}
-		err = skill_center_dao.PointDao.UpdateTotalLearnCount(sessCtx, req.CateId, req.PointId, count)
-		if err != nil {
-			return nil, err
-		}
+
 		return &skill_learn_api.RemoveLearnRecordResponse{
 			Code: skill_learn_api.RemoveLearnRecordResponse_CODE_OK,
 		}, nil
@@ -277,95 +229,6 @@ func (apiImpl *SkillLearnApiImpl) RemoveLearnRecord(ctx context.Context, req *sk
 		return nil, err
 	}
 	return ret.(*skill_learn_api.RemoveLearnRecordResponse), nil
-}
-
-func (apiImpl *SkillLearnApiImpl) ListLearnRecord(ctx context.Context, req *skill_learn_api.ListLearnRecordRequest) (*skill_learn_api.ListLearnRecordResponse, error) {
-	emptyList := []*skill_learn_api.LearnRecordInfo{}
-
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &skill_learn_api.ListLearnRecordResponse{
-			Code:       skill_learn_api.ListLearnRecordResponse_CODE_WRONG_SESSION,
-			ErrMsg:     "会话不存在",
-			RecordList: emptyList,
-		}, nil
-	}
-	//检查技能点是否存在
-	pointItem, err := skill_center_dao.PointDao.Get(ctx, req.CateId, req.PointId)
-	if err != nil {
-		return &skill_learn_api.ListLearnRecordResponse{
-			Code:       skill_learn_api.ListLearnRecordResponse_CODE_NO_POINT,
-			ErrMsg:     "技能点不存在",
-			RecordList: emptyList,
-		}, nil
-	}
-
-	cateItem, err := skill_center_dao.CateDao.Get(ctx, req.CateId)
-	if err != nil {
-		return nil, err
-	}
-
-	count, err := skill_learn_dao.PointLearnIndexDao.Count(ctx, req.PointId)
-	if err != nil {
-		return nil, err
-	}
-
-	indexItemList, err := skill_learn_dao.PointLearnIndexDao.List(ctx, req.PointId, int64(req.Offset), int64(req.Limit))
-	if err != nil {
-		return nil, err
-	}
-	recordIdList := []string{}
-	userIdList := []string{}
-	for _, indexItem := range indexItemList {
-		userIdList = append(userIdList, indexItem.UserId)
-		recordIdList = append(recordIdList, skill_learn_dao.LearnRecordDao.GenRecordId(req.PointId, indexItem.UserId))
-	}
-	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
-	if err != nil {
-		return nil, err
-	}
-	userItemMap := map[string]*user_dao.UserInfoDbItem{}
-	for _, userItem := range userItemList {
-		userItemMap[userItem.UserId] = userItem
-	}
-
-	//获取我的投票
-	learnUserIdList, err := skill_learn_dao.VotedDao.DistinctByVoteUser(ctx, req.PointId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	learnUserIdMap := map[string]bool{}
-	for _, learnUserId := range learnUserIdList {
-		learnUserIdMap[learnUserId] = true
-	}
-
-	recordItemList, err := skill_learn_dao.LearnRecordDao.ListById(ctx, recordIdList)
-	if err != nil {
-		return nil, err
-	}
-
-	//生成结果
-	recordList := []*skill_learn_api.LearnRecordInfo{}
-	for _, recordItem := range recordItemList {
-		record := recordItem.ToLearnRecordInfo()
-		userItem, ok := userItemMap[recordItem.UserId]
-		if ok {
-			record.UserDisplayName = userItem.BasicInfo.DisplayName
-			record.UserLogoUri = userItem.BasicInfo.LogoUri
-		}
-		record.PointName = pointItem.PointName
-		record.FullPointName = pointItem.FullPointName
-		record.CateId = req.CateId
-		record.CateName = cateItem.CateName
-		record.MyVote = learnUserIdMap[recordItem.UserId]
-		recordList = append(recordList, record)
-	}
-
-	return &skill_learn_api.ListLearnRecordResponse{
-		Code:       skill_learn_api.ListLearnRecordResponse_CODE_OK,
-		TotalCount: count,
-		RecordList: recordList,
-	}, nil
 }
 
 func (apiImpl *SkillLearnApiImpl) ListLearnRecordInOrg(ctx context.Context, req *skill_learn_api.ListLearnRecordInOrgRequest) (*skill_learn_api.ListLearnRecordInOrgResponse, error) {
@@ -636,148 +499,4 @@ func (apiImpl *SkillLearnApiImpl) GetMyLearnRecord(ctx context.Context, req *ski
 		Code:       skill_learn_api.GetMyLearnRecordResponse_CODE_OK,
 		RecordInfo: record,
 	}, nil
-}
-
-func (apiImpl *SkillLearnApiImpl) Vote(ctx context.Context, req *skill_learn_api.VoteRequest) (*skill_learn_api.VoteResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &skill_learn_api.VoteResponse{
-			Code:   skill_learn_api.VoteResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查知识点是否存在
-	exist, err := skill_center_dao.PointDao.Exist(ctx, req.CateId, req.PointId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &skill_learn_api.VoteResponse{
-			Code:   skill_learn_api.VoteResponse_CODE_NO_POINT,
-			ErrMsg: "技能点不存在",
-		}, nil
-	}
-	//检查是否已经关注
-	exist, err = skill_learn_dao.VotedDao.Exist(ctx, req.PointId, req.LearnUserId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if exist {
-		return &skill_learn_api.VoteResponse{
-			Code: skill_learn_api.VoteResponse_CODE_OK,
-		}, nil
-	}
-	if req.LearnUserId == sessionItem.UserId { //不能给自己投票
-		return &skill_learn_api.VoteResponse{
-			Code:   skill_learn_api.VoteResponse_CODE_FORBID,
-			ErrMsg: "不能给自己投票",
-		}, nil
-	}
-
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//增加投票记录
-		err = skill_learn_dao.VotedDao.Insert(sessCtx, &skill_learn_dao.VoteDbItem{
-			PointId:     req.PointId,
-			LearnUserId: req.LearnUserId,
-			VoteUserId:  sessionItem.UserId,
-			TimeStamp:   nowTime,
-		})
-		if err != nil {
-			return nil, err
-		}
-		//更新学习记录的投票数
-		count, err := skill_learn_dao.VotedDao.CountByLearnUser(sessCtx, req.PointId, req.LearnUserId)
-		if err != nil {
-			return nil, err
-		}
-		err = skill_learn_dao.LearnRecordDao.UpdateVoteCount(sessCtx, req.PointId, req.LearnUserId, count)
-		if err != nil {
-			return nil, err
-		}
-		//更新排序值
-		err = skill_learn_dao.PointLearnIndexDao.UpdateSortValue(sessCtx, req.PointId, req.LearnUserId, count)
-		if err != nil {
-			return nil, err
-		}
-		return &skill_learn_api.VoteResponse{
-			Code: skill_learn_api.VoteResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*skill_learn_api.VoteResponse), nil
-}
-
-func (apiImpl *SkillLearnApiImpl) CancelVote(ctx context.Context, req *skill_learn_api.CancelVoteRequest) (*skill_learn_api.CancelVoteResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &skill_learn_api.CancelVoteResponse{
-			Code:   skill_learn_api.CancelVoteResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	//检查知识点是否存在
-	exist, err := skill_center_dao.PointDao.Exist(ctx, req.CateId, req.PointId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &skill_learn_api.CancelVoteResponse{
-			Code:   skill_learn_api.CancelVoteResponse_CODE_NO_POINT,
-			ErrMsg: "技能点不存在",
-		}, nil
-	}
-	//检查是否已经关注
-	exist, err = skill_learn_dao.VotedDao.Exist(ctx, req.PointId, req.LearnUserId, sessionItem.UserId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &skill_learn_api.CancelVoteResponse{
-			Code: skill_learn_api.CancelVoteResponse_CODE_OK,
-		}, nil
-	}
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		//删除投票记录
-		err = skill_learn_dao.VotedDao.Remove(sessCtx, req.PointId, req.LearnUserId, sessionItem.UserId)
-		if err != nil {
-			return nil, err
-		}
-		//更新学习记录的投票数
-		count, err := skill_learn_dao.VotedDao.CountByLearnUser(sessCtx, req.PointId, req.LearnUserId)
-		if err != nil {
-			return nil, err
-		}
-		err = skill_learn_dao.LearnRecordDao.UpdateVoteCount(sessCtx, req.PointId, req.LearnUserId, count)
-		if err != nil {
-			return nil, err
-		}
-		//更新排序值
-		err = skill_learn_dao.PointLearnIndexDao.UpdateSortValue(sessCtx, req.PointId, req.LearnUserId, count)
-		if err != nil {
-			return nil, err
-		}
-		return &skill_learn_api.CancelVoteResponse{
-			Code: skill_learn_api.CancelVoteResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*skill_learn_api.CancelVoteResponse), nil
 }

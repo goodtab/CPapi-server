@@ -67,23 +67,26 @@
       updateWidget: true
       removeWidget: true
     swStore:
-      read: true          
-      addCate: true       
-      updateCate: true    
-      removeCate: true    
-      addSoftWare: true   
+      read: true
+      addCate: true
+      updateCate: true
+      removeCate: true
+      addSoftWare: true
       updateSoftWare: true
       removeSoftWare: true
     skillCenter:
-      read: true        
-      createCate: true  
-      updateCate: true  
-      removeCate: true  
+      read: true
+      createCate: true
+      updateCate: true
+      removeCate: true
       createFolder: true
       updateFolder: true
       removeFolder: true
-      moveFolder: true  
-      createPoint: true 
-      updatePoint: true 
-      removePoint: true 
-      movePoint: true   
+      moveFolder: true
+      createPoint: true
+      updatePoint: true
+      removePoint: true
+      movePoint: true
+      addResource: true
+      updateResource: true
+      removeResource: true

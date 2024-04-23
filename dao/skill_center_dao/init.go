@@ -5,6 +5,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 var CateDao *_CateDao
 var FolderDao *_FolderDao
 var PointDao *_PointDao
+var ResourceDao *_ResourceDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
@@ -16,6 +17,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	PointDao, err = newPointDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ResourceDao, err = newResourceDao(mgoDb)
 	if err != nil {
 		return
 	}

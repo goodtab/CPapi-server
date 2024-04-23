@@ -47,14 +47,15 @@ func (apiImpl *SkillCenterAdminApiImpl) CreateSkillCate(ctx context.Context, req
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err := skill_center_dao.CateDao.Insert(sessCtx, &skill_center_dao.SkillCateInfoDbItem{
-			CateId:      cateId,
-			CateName:    req.CateName,
-			Weight:      req.Weight,
-			Publish:     false,
-			FolderCount: 0,
-			PointCount:  0,
-			CreateTime:  nowTime,
-			UpdateTime:  nowTime,
+			CateId:        cateId,
+			CateName:      req.CateName,
+			Weight:        req.Weight,
+			Publish:       false,
+			FolderCount:   0,
+			PointCount:    0,
+			ResourceCount: 0,
+			CreateTime:    nowTime,
+			UpdateTime:    nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -159,10 +160,10 @@ func (apiImpl *SkillCenterAdminApiImpl) RemoveSkillCate(ctx context.Context, req
 			Code: skill_center_api.AdminRemoveSkillCateResponse_CODE_OK,
 		}, nil
 	}
-	if cateItem.FolderCount > 0 || cateItem.PointCount > 0 {
+	if cateItem.FolderCount > 0 || cateItem.PointCount > 0 || cateItem.ResourceCount > 0 {
 		return &skill_center_api.AdminRemoveSkillCateResponse{
 			Code:   skill_center_api.AdminRemoveSkillCateResponse_CODE_HAS_SUB_ITEM,
-			ErrMsg: "包含目录或技能点",
+			ErrMsg: "包含目录,技能点或学习资源",
 		}, nil
 	}
 
