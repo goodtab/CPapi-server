@@ -36,6 +36,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/org_forum_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_okr_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_report_api_serv"
@@ -83,6 +84,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_forum_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_okr_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_report_api"
@@ -183,10 +185,11 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
-	org_api.RegisterOrgApiServer(grpcServer, &org_api_serv.OrgApiImpl{})
+	org_api.RegisterOrgApiServer(grpcServer, org_api_serv.NewOrgApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	org_member_api.RegisterOrgMemberApiServer(grpcServer, &org_member_api_serv.OrgMemberApiImpl{})
 	org_okr_api.RegisterOrgOkrApiServer(grpcServer, &org_okr_api_serv.OrgOkrApiImpl{})
 	org_report_api.RegisterOrgReportApiServer(grpcServer, &org_report_api_serv.OrgReportApiImpl{})
+	org_forum_api.RegisterOrgForumApiServer(grpcServer, org_forum_api_serv.NewOrgForumApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	skill_center_api.RegisterSkillCenterApiServer(grpcServer, &skill_center_api_serv.SkillCenterApiImpl{})
@@ -339,7 +342,7 @@ func main() {
 		<-sigChan
 		exitChan <- errors.New("catch signal")
 	}()
-	bg_runner.StartBgRunner(4, taskLogger, exitChan)
+	bg_runner.StartBgRunner(4, taskLogger)
 	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
 	go runGrpcServer(servCfg, grpcLogger, regLogger, searchLogger, exitChan)
 	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)

@@ -62,6 +62,11 @@ func (db *_FsInfoDao) Exist(ctx context.Context, fsId string) (bool, error) {
 	return count > 0, err
 }
 
+func (db *_FsInfoDao) Remove(ctx context.Context, fsId string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": fsId})
+	return err
+}
+
 func (db *_FsInfoDao) ListById(ctx context.Context, fsIdList []string) ([]*FsInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": fsIdList}})
 	if err != nil {
