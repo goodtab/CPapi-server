@@ -172,7 +172,7 @@ func (apiImpl *OrgForumApiImpl) UpdateThread(ctx context.Context, req *org_forum
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = org_dao.ForumThreadDao.Update(sessCtx, req.OrgId, req.ForumId, req.ThreadId, req.ThreadId, nowTime)
+		err = org_dao.ForumThreadDao.Update(sessCtx, req.OrgId, req.ForumId, req.ThreadId, req.Title, nowTime)
 		if err != nil {
 			return nil, err
 		}
