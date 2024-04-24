@@ -105,6 +105,16 @@ func (db *_ThreadContentDao) List(ctx context.Context, orgId, forumId, threadId 
 	return retList, err
 }
 
+func (db *_ThreadContentDao) ListById(ctx context.Context, orgId string, contentIdList []string) ([]*ThreadContentInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "_id": bson.M{"$in": contentIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ThreadContentInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_ThreadContentDao) Update(ctx context.Context, orgId, forumId, threadId, contentId, content string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "forumId": forumId, "threadId": threadId, "_id": contentId},
 		bson.M{"$set": bson.M{

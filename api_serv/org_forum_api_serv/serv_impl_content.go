@@ -270,6 +270,71 @@ func (apiImpl *OrgForumApiImpl) ListContent(ctx context.Context, req *org_forum_
 	}, nil
 }
 
+func (apiImpl *OrgForumApiImpl) ListContentById(ctx context.Context, req *org_forum_api.ListContentByIdRequest) (*org_forum_api.ListContentByIdResponse, error) {
+	emptyList := []*org_forum_api.ThreadContentInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_forum_api.ListContentByIdResponse{
+			Code:        org_forum_api.ListContentByIdResponse_CODE_WRONG_SESSION,
+			ErrMsg:      "会话不存在",
+			ContentList: emptyList,
+		}, nil
+	}
+	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_forum_api.ListContentByIdResponse{
+			Code:        org_forum_api.ListContentByIdResponse_CODE_NO_ORG,
+			ErrMsg:      "组织不存在",
+			ContentList: emptyList,
+		}, nil
+	}
+	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_forum_api.ListContentByIdResponse{
+			Code:        org_forum_api.ListContentByIdResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			ContentList: emptyList,
+		}, nil
+	}
+
+	contentItemList, err := org_dao.ThreadContentDao.ListById(ctx, req.OrgId, req.ContentIdList)
+	//获取用户信息
+	userIdList := []string{}
+	for _, contentItem := range contentItemList {
+		userIdList = append(userIdList, contentItem.UserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+	//生产结果
+	contentList := []*org_forum_api.ThreadContentInfo{}
+	for _, contentItem := range contentItemList {
+		content := contentItem.ToThreadContentInfo()
+		userItem, ok := userItemMap[contentItem.UserId]
+		if ok {
+			content.UserDisplayName = userItem.BasicInfo.DisplayName
+			content.UserLogoUri = userItem.BasicInfo.LogoUri
+		}
+		contentList = append(contentList, content)
+	}
+	return &org_forum_api.ListContentByIdResponse{
+		Code:        org_forum_api.ListContentByIdResponse_CODE_OK,
+		ContentList: contentList,
+	}, nil
+}
+
 func (apiImpl *OrgForumApiImpl) GetContent(ctx context.Context, req *org_forum_api.GetContentRequest) (*org_forum_api.GetContentResponse, error) {
 	emptyInfo := &org_forum_api.ThreadContentInfo{}
 
