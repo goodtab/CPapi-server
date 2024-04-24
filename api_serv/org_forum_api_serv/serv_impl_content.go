@@ -84,6 +84,15 @@ func (apiImpl *OrgForumApiImpl) CreateContent(ctx context.Context, req *org_foru
 		if err != nil {
 			return nil, err
 		}
+		//更新会话计数
+		count, err := org_dao.ThreadContentDao.Count(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.ForumThreadDao.UpdateContentCount(sessCtx, req.OrgId, req.ForumId, req.ThreadId, count)
+		if err != nil {
+			return nil, err
+		}
 		return &org_forum_api.CreateContentResponse{
 			Code:      org_forum_api.CreateContentResponse_CODE_OK,
 			ContentId: contentId,
@@ -221,11 +230,8 @@ func (apiImpl *OrgForumApiImpl) ListContent(ctx context.Context, req *org_forum_
 			ContentList: emptyList,
 		}, nil
 	}
-	exist, err = org_dao.ForumThreadDao.Exist(ctx, req.OrgId, req.ForumId, req.ThreadId)
+	threadItem, err := org_dao.ForumThreadDao.Get(ctx, req.OrgId, req.ForumId, req.ThreadId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &org_forum_api.ListContentResponse{
 			Code:        org_forum_api.ListContentResponse_CODE_NO_THREAD,
 			ErrMsg:      "讨论会话不存在",
@@ -233,12 +239,10 @@ func (apiImpl *OrgForumApiImpl) ListContent(ctx context.Context, req *org_forum_
 		}, nil
 	}
 
-	count, err := org_dao.ThreadContentDao.Count(ctx, req.OrgId, req.ForumId, req.ThreadId)
+	contentItemList, err := org_dao.ThreadContentDao.List(ctx, req.OrgId, req.ForumId, req.ThreadId, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
-
-	contentItemList, err := org_dao.ThreadContentDao.List(ctx, req.OrgId, req.ForumId, req.ThreadId, int64(req.Offset), int64(req.Limit))
 	//获取用户信息
 	userIdList := []string{}
 	for _, contentItem := range contentItemList {
@@ -265,7 +269,7 @@ func (apiImpl *OrgForumApiImpl) ListContent(ctx context.Context, req *org_forum_
 	}
 	return &org_forum_api.ListContentResponse{
 		Code:        org_forum_api.ListContentResponse_CODE_OK,
-		TotalCount:  count,
+		TotalCount:  threadItem.ContentCount,
 		ContentList: contentList,
 	}, nil
 }
@@ -477,6 +481,15 @@ func (apiImpl *OrgForumApiImpl) RemoveContent(ctx context.Context, req *org_foru
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = org_dao.ThreadContentDao.Remove(sessCtx, req.OrgId, req.ForumId, req.ThreadId, req.ContentId)
+		if err != nil {
+			return nil, err
+		}
+		//更新会话计数
+		count, err := org_dao.ThreadContentDao.Count(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.ForumThreadDao.UpdateContentCount(sessCtx, req.OrgId, req.ForumId, req.ThreadId, count)
 		if err != nil {
 			return nil, err
 		}

@@ -20,6 +20,7 @@ type ForumThreadInfoDbItem struct {
 	UserId         string `bson:"userId"`
 	CreateTime     int64  `bson:"createTime"`
 	UpdateTime     int64  `bson:"updateTime"`
+	ContentCount   uint32 `bson:"contentCount"`
 }
 
 func (item *ForumThreadInfoDbItem) ToForumThreadInfo() *org_forum_api.ForumThreadInfo {
@@ -32,6 +33,7 @@ func (item *ForumThreadInfoDbItem) ToForumThreadInfo() *org_forum_api.ForumThrea
 		UserId:         item.UserId,
 		CreateTime:     item.CreateTime,
 		UpdateTime:     item.UpdateTime,
+		ContentCount:   item.ContentCount,
 	}
 }
 
@@ -110,6 +112,14 @@ func (db *_ForumThreadDao) UpdateWeight(ctx context.Context, orgId, forumId, thr
 	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "forumId": forumId, "_id": threadId},
 		bson.M{"$set": bson.M{
 			"weight": weight,
+		}})
+	return err
+}
+
+func (db *_ForumThreadDao) UpdateContentCount(ctx context.Context, orgId, forumId, threadId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "forumId": forumId, "_id": threadId},
+		bson.M{"$set": bson.M{
+			"contentCount": count,
 		}})
 	return err
 }

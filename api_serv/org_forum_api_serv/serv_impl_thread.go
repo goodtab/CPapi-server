@@ -85,6 +85,7 @@ func (apiImpl *OrgForumApiImpl) CreateThread(ctx context.Context, req *org_forum
 			UserId:         sessionItem.UserId,
 			CreateTime:     nowTime,
 			UpdateTime:     nowTime,
+			ContentCount:   1,
 		})
 		if err != nil {
 			return nil, err
