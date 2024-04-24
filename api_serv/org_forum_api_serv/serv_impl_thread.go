@@ -99,8 +99,9 @@ func (apiImpl *OrgForumApiImpl) CreateThread(ctx context.Context, req *org_forum
 			return nil, err
 		}
 		return &org_forum_api.CreateThreadResponse{
-			Code:     org_forum_api.CreateThreadResponse_CODE_OK,
-			ThreadId: threadId,
+			Code:      org_forum_api.CreateThreadResponse_CODE_OK,
+			ThreadId:  threadId,
+			ContentId: contentId,
 		}, nil
 	})
 	if err != nil {
