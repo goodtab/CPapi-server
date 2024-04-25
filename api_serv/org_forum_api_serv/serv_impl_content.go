@@ -7,6 +7,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_forum_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -85,7 +86,7 @@ func (apiImpl *OrgForumApiImpl) CreateContent(ctx context.Context, req *org_foru
 			return nil, err
 		}
 		//更新会话计数
-		count, err := org_dao.ThreadContentDao.Count(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
+		count, err := org_dao.ThreadContentDao.CountByThread(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
 		if err != nil {
 			return nil, err
 		}
@@ -239,7 +240,7 @@ func (apiImpl *OrgForumApiImpl) ListContent(ctx context.Context, req *org_forum_
 		}, nil
 	}
 
-	contentItemList, err := org_dao.ThreadContentDao.List(ctx, req.OrgId, req.ForumId, req.ThreadId, int64(req.Offset), int64(req.Limit))
+	contentItemList, err := org_dao.ThreadContentDao.ListByThread(ctx, req.OrgId, req.ForumId, req.ThreadId, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -309,6 +310,9 @@ func (apiImpl *OrgForumApiImpl) ListContentById(ctx context.Context, req *org_fo
 	}
 
 	contentItemList, err := org_dao.ThreadContentDao.ListById(ctx, req.OrgId, req.ContentIdList)
+	if err != nil {
+		return nil, err
+	}
 	//获取用户信息
 	userIdList := []string{}
 	for _, contentItem := range contentItemList {
@@ -485,7 +489,7 @@ func (apiImpl *OrgForumApiImpl) RemoveContent(ctx context.Context, req *org_foru
 			return nil, err
 		}
 		//更新会话计数
-		count, err := org_dao.ThreadContentDao.Count(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
+		count, err := org_dao.ThreadContentDao.CountByThread(sessCtx, req.OrgId, req.ForumId, req.ThreadId)
 		if err != nil {
 			return nil, err
 		}
@@ -501,4 +505,118 @@ func (apiImpl *OrgForumApiImpl) RemoveContent(ctx context.Context, req *org_foru
 		return nil, err
 	}
 	return ret.(*org_forum_api.RemoveContentResponse), nil
+}
+
+func (apiImpl *OrgForumApiImpl) ListUserContent(ctx context.Context, req *org_forum_api.ListUserContentRequest) (*org_forum_api.ListUserContentResponse, error) {
+	emptyList := []*org_forum_api.UserContentInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_forum_api.ListUserContentResponse{
+			Code:        org_forum_api.ListUserContentResponse_CODE_WRONG_SESSION,
+			ErrMsg:      "会话不存在",
+			ContentList: emptyList,
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_forum_api.ListUserContentResponse{
+			Code:        org_forum_api.ListUserContentResponse_CODE_NO_ORG,
+			ErrMsg:      "组织不存在",
+			ContentList: emptyList,
+		}, nil
+	}
+	curMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return &org_forum_api.ListUserContentResponse{
+			Code:        org_forum_api.ListUserContentResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			ContentList: emptyList,
+		}, nil
+	}
+	targetMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_forum_api.ListUserContentResponse{
+			Code:        org_forum_api.ListUserContentResponse_CODE_NO_PERMISSION,
+			ErrMsg:      "没有权限",
+			ContentList: emptyList,
+		}, nil
+	}
+	//检查部门层级关系
+	if !(orgItem.OwnerUserId == sessionItem.UserId || req.MemberUserId == sessionItem.UserId || curMemberItem.ParentDepartMentId == "") {
+		include, err := utils.CheckIncludeDepartMent(ctx, req.OrgId, targetMemberItem.ParentDepartMentId, curMemberItem.ParentDepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		if !include {
+			return &org_forum_api.ListUserContentResponse{
+				Code:        org_forum_api.ListUserContentResponse_CODE_NO_PERMISSION,
+				ErrMsg:      "没有权限",
+				ContentList: emptyList,
+			}, nil
+		}
+	}
+
+	count, err := org_dao.ThreadContentDao.CountByUser(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return nil, err
+	}
+	contentItemList, err := org_dao.ThreadContentDao.ListByUser(ctx, req.OrgId, req.MemberUserId, int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+	forumIdList := []string{}
+	threadIdList := []string{}
+	for _, contentItem := range contentItemList {
+		forumIdList = append(forumIdList, contentItem.ForumId)
+		threadIdList = append(threadIdList, contentItem.ThreadId)
+	}
+	//获取论坛信息
+	forumItemList, err := org_dao.ForumDao.ListById(ctx, req.OrgId, forumIdList)
+	if err != nil {
+		return nil, err
+	}
+	forumItemMap := map[string]*org_dao.OrgForumInfoDbItem{}
+	for _, forumItem := range forumItemList {
+		forumItemMap[forumItem.ForumId] = forumItem
+	}
+	//获取会话信息
+	threadItemList, err := org_dao.ForumThreadDao.ListById(ctx, req.OrgId, threadIdList)
+	if err != nil {
+		return nil, err
+	}
+	threadItemMap := map[string]*org_dao.ForumThreadInfoDbItem{}
+	for _, threadItem := range threadItemList {
+		threadItemMap[threadItem.ThreadId] = threadItem
+	}
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
+	//生成结果
+	contentList := []*org_forum_api.UserContentInfo{}
+	for _, contentItem := range contentItemList {
+		content := contentItem.ToUserContentInfo()
+		forumItem, ok := forumItemMap[contentItem.ForumId]
+		if ok {
+			content.ForumName = forumItem.ForumName
+		}
+		threadItem, ok := threadItemMap[contentItem.ThreadId]
+		if ok {
+			content.ThreadTitle = threadItem.Title
+			content.ThreadContentId = threadItem.FirstContentId
+		}
+		if len(userItemList) > 0 {
+			content.UserDisplayName = userItemList[0].BasicInfo.DisplayName
+			content.UserLogoUri = userItemList[0].BasicInfo.LogoUri
+		}
+		contentList = append(contentList, content)
+	}
+
+	return &org_forum_api.ListUserContentResponse{
+		Code:        org_forum_api.ListUserContentResponse_CODE_OK,
+		TotalCount:  count,
+		ContentList: contentList,
+	}, nil
 }

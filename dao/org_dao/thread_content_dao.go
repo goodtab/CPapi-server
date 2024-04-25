@@ -32,14 +32,31 @@ func (item *ThreadContentInfoDbItem) ToThreadContentInfo() *org_forum_api.Thread
 	}
 }
 
+func (item *ThreadContentInfoDbItem) ToUserContentInfo() *org_forum_api.UserContentInfo {
+	return &org_forum_api.UserContentInfo{
+		ContentId:  item.ContentId,
+		ForumId:    item.ForumId,
+		ThreadId:   item.ThreadId,
+		Content:    item.Content,
+		UserId:     item.UserId,
+		CreateTime: item.CreateTime,
+		UpdateTime: item.UpdateTime,
+	}
+}
+
 type _ThreadContentDao struct {
 	mc *mongo.Collection
 }
 
 func newThreadContentDao(db *mongo.Database) (*_ThreadContentDao, error) {
 	mc := db.Collection(db_ns.DB_NS_ORG + "thread_content")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"orgId", 1}, {"forumId", 1}, {"threadId", 1}, {"createTime", 1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"orgId", 1}, {"forumId", 1}, {"threadId", 1}, {"createTime", 1}},
+		},
+		{
+			Keys: bson.D{{"orgId", 1}, {"userId", 1}, {"createTime", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -89,13 +106,29 @@ func (db *_ThreadContentDao) RemoveByOrg(ctx context.Context, orgId string) erro
 	return err
 }
 
-func (db *_ThreadContentDao) Count(ctx context.Context, orgId, forumId, threadId string) (uint32, error) {
+func (db *_ThreadContentDao) CountByThread(ctx context.Context, orgId, forumId, threadId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "forumId": forumId, "threadId": threadId})
 	return uint32(count), err
 }
 
-func (db *_ThreadContentDao) List(ctx context.Context, orgId, forumId, threadId string, offset, limit int64) ([]*ThreadContentInfoDbItem, error) {
+func (db *_ThreadContentDao) ListByThread(ctx context.Context, orgId, forumId, threadId string, offset, limit int64) ([]*ThreadContentInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "forumId": forumId, "threadId": threadId},
+		options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"createTime", 1}}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ThreadContentInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ThreadContentDao) CountByUser(ctx context.Context, orgId, userId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "userId": userId})
+	return uint32(count), err
+}
+
+func (db *_ThreadContentDao) ListByUser(ctx context.Context, orgId, userId string, offset, limit int64) ([]*ThreadContentInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "userId": userId},
 		options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"createTime", -1}}))
 	if err != nil {
 		return nil, err

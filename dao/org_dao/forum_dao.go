@@ -82,6 +82,16 @@ func (db *_ForumDao) List(ctx context.Context, orgId string) ([]*OrgForumInfoDbI
 	return retList, err
 }
 
+func (db *_ForumDao) ListById(ctx context.Context, orgId string, forumIdList []string) ([]*OrgForumInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "_id": bson.M{"$in": forumIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*OrgForumInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_ForumDao) Update(ctx context.Context, orgId, forumId, forumName string, weight uint32, timeStamp int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "_id": forumId},
 		bson.M{"$set": bson.M{
