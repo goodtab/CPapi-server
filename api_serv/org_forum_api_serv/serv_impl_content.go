@@ -143,8 +143,11 @@ func (apiImpl *OrgForumApiImpl) UpdateContent(ctx context.Context, req *org_foru
 			ErrMsg: "讨论组不存在",
 		}, nil
 	}
-	threadItem, err := org_dao.ForumThreadDao.Get(ctx, req.OrgId, req.ForumId, req.ThreadId)
+	exist, err = org_dao.ForumThreadDao.Exist(ctx, req.OrgId, req.ForumId, req.ThreadId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &org_forum_api.UpdateContentResponse{
 			Code:   org_forum_api.UpdateContentResponse_CODE_NO_THREAD,
 			ErrMsg: "讨论会话不存在",
@@ -157,7 +160,7 @@ func (apiImpl *OrgForumApiImpl) UpdateContent(ctx context.Context, req *org_foru
 			ErrMsg: "讨论内容不存在",
 		}, nil
 	}
-	if threadItem.FirstContentId == req.ContentId || contentItem.UserId != sessionItem.UserId {
+	if contentItem.UserId != sessionItem.UserId {
 		return &org_forum_api.UpdateContentResponse{
 			Code:   org_forum_api.UpdateContentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -454,11 +457,8 @@ func (apiImpl *OrgForumApiImpl) RemoveContent(ctx context.Context, req *org_foru
 			ErrMsg: "讨论组不存在",
 		}, nil
 	}
-	exist, err = org_dao.ForumThreadDao.Exist(ctx, req.OrgId, req.ForumId, req.ThreadId)
+	threadItem, err := org_dao.ForumThreadDao.Get(ctx, req.OrgId, req.ForumId, req.ThreadId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &org_forum_api.RemoveContentResponse{
 			Code:   org_forum_api.RemoveContentResponse_CODE_NO_THREAD,
 			ErrMsg: "讨论会话不存在",
@@ -471,6 +471,13 @@ func (apiImpl *OrgForumApiImpl) RemoveContent(ctx context.Context, req *org_foru
 		}, nil
 	}
 	if !(orgItem.OwnerUserId == sessionItem.UserId || contentItem.UserId == sessionItem.UserId) {
+		return &org_forum_api.RemoveContentResponse{
+			Code:   org_forum_api.RemoveContentResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if req.ContentId == threadItem.FirstContentId {
 		return &org_forum_api.RemoveContentResponse{
 			Code:   org_forum_api.RemoveContentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
