@@ -100,6 +100,9 @@ func (db *_ForumThreadDao) List(ctx context.Context, orgId, forumId string, offs
 }
 
 func (db *_ForumThreadDao) ListById(ctx context.Context, orgId string, threadIdList []string) ([]*ForumThreadInfoDbItem, error) {
+	if len(threadIdList) == 0 {
+		return []*ForumThreadInfoDbItem{}, nil
+	}
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "_id": bson.M{"$in": threadIdList}})
 	if err != nil {
 		return nil, err

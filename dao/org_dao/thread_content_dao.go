@@ -139,6 +139,9 @@ func (db *_ThreadContentDao) ListByUser(ctx context.Context, orgId, userId strin
 }
 
 func (db *_ThreadContentDao) ListById(ctx context.Context, orgId string, contentIdList []string) ([]*ThreadContentInfoDbItem, error) {
+	if len(contentIdList) == 0 {
+		return []*ThreadContentInfoDbItem{}, nil
+	}
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "_id": bson.M{"$in": contentIdList}})
 	if err != nil {
 		return nil, err

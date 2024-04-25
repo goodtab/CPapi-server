@@ -83,6 +83,9 @@ func (db *_ForumDao) List(ctx context.Context, orgId string) ([]*OrgForumInfoDbI
 }
 
 func (db *_ForumDao) ListById(ctx context.Context, orgId string, forumIdList []string) ([]*OrgForumInfoDbItem, error) {
+	if len(forumIdList) == 0 {
+		return []*OrgForumInfoDbItem{}, nil
+	}
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "_id": bson.M{"$in": forumIdList}})
 	if err != nil {
 		return nil, err
