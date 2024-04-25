@@ -50,6 +50,11 @@ func (db *_BgTaskDao) Insert(ctx context.Context, bgTaskId string, nowTime, visi
 	return err
 }
 
+func (db *_BgTaskDao) Exist(ctx context.Context, bgTaskId string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": bgTaskId})
+	return count > 0, err
+}
+
 func (db *_BgTaskDao) GetNextTask(ctx context.Context) (*BgTaskDbItem, error) {
 	nowTime := time.Now().UnixNano() / 1e6
 	retItem := &BgTaskDbItem{}

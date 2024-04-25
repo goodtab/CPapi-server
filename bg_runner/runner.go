@@ -18,15 +18,15 @@ type _TaskChanItem struct {
 	bgTask   bg_runner_core.BackGroundTask
 }
 
-func StartBgRunner(poolSize int, logger *zap.Logger, exitChan chan<- error) {
+func StartBgRunner(poolSize int, logger *zap.Logger) {
 	taskChan := make(chan *_TaskChanItem, 10)
-	go runProducer(taskChan, exitChan)
+	go runProducer(taskChan)
 	for i := 0; i < poolSize; i++ {
-		go runExector(taskChan, logger, exitChan)
+		go runExector(taskChan, logger)
 	}
 }
 
-func runProducer(taskChan chan<- *_TaskChanItem, exitChan chan<- error) {
+func runProducer(taskChan chan<- *_TaskChanItem) {
 	for {
 		bgTaskItem, err := dao.BgTaskDao.GetNextTask(context.Background())
 		if err != nil {
@@ -64,7 +64,7 @@ func convertBgTask(taskType string, taskData []byte) (bg_runner_core.BackGroundT
 	return task, true
 }
 
-func runExector(taskChan <-chan *_TaskChanItem, logger *zap.Logger, exitChan chan<- error) {
+func runExector(taskChan <-chan *_TaskChanItem, logger *zap.Logger) {
 	for {
 		taskChanItem := <-taskChan
 		err := taskChanItem.bgTask.Execute(logger)
