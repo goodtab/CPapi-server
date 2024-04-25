@@ -2,9 +2,11 @@ package org_api_serv
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
@@ -323,6 +325,13 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		return nil, err
 	}
 
+	forumItemList, err := org_dao.ForumDao.List(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -359,6 +368,38 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		err = org_dao.WeekReportDao.RemoveByOrg(sessCtx, req.OrgId)
 		if err != nil {
 			return nil, err
+		}
+		//删除论坛
+		err = org_dao.ForumDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.ForumThreadDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_dao.ThreadContentDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//清除文件
+		for _, forumItem := range forumItemList {
+			bgTaskId := fmt.Sprintf("OrgForumFsClean:%s", forumItem.ForumId)
+			exist, err := dao.BgTaskDao.Exist(sessCtx, bgTaskId)
+			if err != nil {
+				return nil, err
+			}
+			if !exist {
+				err = dao.BgTaskDao.Insert(context.Background(), bgTaskId, nowTime, nowTime+(3600*1000), &tasks.OrgForumFsClean{
+					OrgId:        req.OrgId,
+					ForumId:      forumItem.ForumId,
+					FsId:         forumItem.FsId,
+					FsRemoteAddr: apiImpl.fsRemoteAddr,
+				})
+				if err != nil {
+					return nil, err
+				}
+			}
 		}
 		//删除组织
 		err = org_dao.OrgInfoDao.Remove(sessCtx, req.OrgId)

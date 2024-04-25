@@ -7,6 +7,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
@@ -27,6 +28,8 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 		return fpc.checkUserRead(userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
 		return true, nil
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
+		return org_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -81,6 +84,8 @@ func (fpc *_FsPermCheck) CheckAllowWrite(ctx context.Context, userId string, fsI
 		return project_dao.MemberInfoDao.Exist(ctx, fsItem.OwnerId, userId)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return userId == fsItem.OwnerId, nil
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
+		return org_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
 	return false, nil
 }
@@ -100,7 +105,18 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 			return userId == fsItem.OwnerId, nil
 		}
-		return fpc.checkAllowUserSetOwner(userId, fsItem.OwnerId, ownerType, ownerId)
+		return fpc.checkAllowUserSetOwner(userId, fsItem.OwnerId, ownerType)
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
+		if fileItem.OwnerType != int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_NONE) {
+			return false, nil
+		}
+		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ORG_FORUM_CONTENT {
+			contentItem, err := org_dao.ThreadContentDao.SimpleGet(ctx, fsItem.OwnerId, ownerId)
+			if err != nil {
+				return false, err
+			}
+			return contentItem.UserId == userId, nil
+		}
 	}
 	return false, nil
 }
@@ -141,7 +157,7 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	return false, nil
 }
 
-func (fpc *_FsPermCheck) checkAllowUserSetOwner(userId, ownerUserId string, ownerType fs_api.FILE_OWNER_TYPE, ownerId string) (bool, error) {
+func (fpc *_FsPermCheck) checkAllowUserSetOwner(userId, ownerUserId string, ownerType fs_api.FILE_OWNER_TYPE) (bool, error) {
 	if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO {
 		return userId == ownerUserId, nil
 	}

@@ -9,6 +9,9 @@ var MemberDao *_MemberDao
 var OkrDao *_OkrDao
 var DayReportDao *_DayReportDao
 var WeekReportDao *_WeekReportDao
+var ForumDao *_ForumDao
+var ForumThreadDao *_ForumThreadDao
+var ThreadContentDao *_ThreadContentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	OrgInfoDao, err = newOrgInfoDao(mgoDb)
@@ -36,6 +39,18 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	WeekReportDao, err = newWeekReportDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ForumDao, err = newForumDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ForumThreadDao, err = newForumThreadDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ThreadContentDao, err = newThreadContentDao(mgoDb)
 	if err != nil {
 		return
 	}

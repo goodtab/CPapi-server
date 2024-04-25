@@ -6,4 +6,9 @@ import (
 
 type OrgApiImpl struct {
 	org_api.UnimplementedOrgApiServer
+	fsRemoteAddr string
+}
+
+func NewOrgApiImpl(fsRemoteAddr string) *OrgApiImpl {
+	return &OrgApiImpl{fsRemoteAddr: fsRemoteAddr}
 }
