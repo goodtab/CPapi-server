@@ -191,6 +191,55 @@ func (apiImpl *OrgForumApiImpl) ListForum(ctx context.Context, req *org_forum_ap
 	}, nil
 }
 
+func (apiImpl *OrgForumApiImpl) GetForum(ctx context.Context, req *org_forum_api.GetForumRequest) (*org_forum_api.GetForumResponse, error) {
+	emptyInfo := &org_forum_api.OrgForumInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_forum_api.GetForumResponse{
+			Code:      org_forum_api.GetForumResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			ForumInfo: emptyInfo,
+		}, nil
+	}
+	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_forum_api.GetForumResponse{
+			Code:      org_forum_api.GetForumResponse_CODE_NO_ORG,
+			ErrMsg:    "组织不存在",
+			ForumInfo: emptyInfo,
+		}, nil
+	}
+	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	if !exist {
+		return &org_forum_api.GetForumResponse{
+			Code:      org_forum_api.GetForumResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			ForumInfo: emptyInfo,
+		}, nil
+	}
+
+	forumItem, err := org_dao.ForumDao.Get(ctx, req.OrgId, req.ForumId)
+	if err != nil {
+		return &org_forum_api.GetForumResponse{
+			Code:      org_forum_api.GetForumResponse_CODE_NO_FORUM,
+			ErrMsg:    "讨论组不存在",
+			ForumInfo: emptyInfo,
+		}, nil
+	}
+
+	return &org_forum_api.GetForumResponse{
+		Code:      org_forum_api.GetForumResponse_CODE_OK,
+		ForumInfo: forumItem.ToOrgForumInfo(),
+	}, nil
+}
+
 func (apiImpl *OrgForumApiImpl) RemoveForum(ctx context.Context, req *org_forum_api.RemoveForumRequest) (*org_forum_api.RemoveForumResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
