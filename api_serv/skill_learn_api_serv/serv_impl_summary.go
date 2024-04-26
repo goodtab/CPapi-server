@@ -3,6 +3,7 @@ package skill_learn_api_serv
 import (
 	"context"
 	"math"
+	"sort"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
@@ -212,6 +213,18 @@ func (apiImpl *SkillLearnApiImpl) getLearnSummaryInfo(ctx context.Context, userI
 		}
 		itemList = append(itemList, newItem)
 	}
+	//排序
+	sort.SliceStable(itemList, func(i, j int) bool {
+		iv := 0.0
+		jv := 0.0
+		if itemList[i].TotalPointCount > 0 {
+			iv = float64(itemList[i].LearnPointCount) / float64(itemList[i].TotalPointCount)
+		}
+		if itemList[j].TotalPointCount > 0 {
+			jv = float64(itemList[j].LearnPointCount) / float64(itemList[j].TotalPointCount)
+		}
+		return jv < iv //倒序
+	})
 	return &skill_learn_api.LearnSummaryInfo{
 		UserId:          userId,
 		UserDisplayName: userItem.BasicInfo.DisplayName,
