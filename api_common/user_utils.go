@@ -73,5 +73,14 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 	if err != nil {
 		return err
 	}
+	// 设置学习总结
+	err = skill_learn_dao.LearnSummaryDao.Insert(ctx, &skill_learn_dao.LearnSummaryInfoDbItem{
+		UserId:   userId,
+		Dirty:    false,
+		ItemList: []skill_learn_dao.LearnSummaryItemDbItem{},
+	})
+	if err != nil {
+		return err
+	}
 	return nil
 }

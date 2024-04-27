@@ -91,6 +91,10 @@ func (apiImpl *SkillLearnApiImpl) AddLearnRecord(ctx context.Context, req *skill
 		if err != nil {
 			return nil, err
 		}
+		err = skill_learn_dao.LearnSummaryDao.SetDirty(sessCtx, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
 		return &skill_learn_api.AddLearnRecordResponse{
 			Code: skill_learn_api.AddLearnRecordResponse_CODE_OK,
 		}, nil
@@ -217,6 +221,11 @@ func (apiImpl *SkillLearnApiImpl) RemoveLearnRecord(ctx context.Context, req *sk
 			lastLearnTime = indexItemList[0].TimeStamp
 		}
 		err = skill_learn_dao.UserLearnStateDao.Update(sessCtx, sessionItem.UserId, count, lastLearnTime)
+		if err != nil {
+			return nil, err
+		}
+
+		err = skill_learn_dao.LearnSummaryDao.SetDirty(sessCtx, sessionItem.UserId)
 		if err != nil {
 			return nil, err
 		}
