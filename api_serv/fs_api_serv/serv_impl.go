@@ -570,6 +570,7 @@ func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.L
 		projectItem.IdeaFsId,
 		projectItem.BulletinFsId,
 		projectItem.ApiCollFsId,
+		projectItem.DataAnnoFsId,
 		projectItem.PagesFsId,
 		projectItem.BoardFsId,
 		projectItem.FileFsId,

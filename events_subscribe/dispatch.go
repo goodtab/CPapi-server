@@ -147,5 +147,13 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 
+	ok, err = processDataAnnoEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
 	return nil
 }

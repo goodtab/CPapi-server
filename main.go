@@ -30,6 +30,8 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/appstore_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/client_cfg_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/data_anno_project_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/data_anno_task_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/events_api_serv"
@@ -78,6 +80,8 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_project_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/data_anno_task_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
@@ -198,6 +202,9 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 	skill_center_api.RegisterSkillCenterApiServer(grpcServer, &skill_center_api_serv.SkillCenterApiImpl{})
 	skill_learn_api.RegisterSkillLearnApiServer(grpcServer, &skill_learn_api_serv.SkillLearnApiImpl{})
 	skill_resource_api.RegisterSkillResourceApiServer(grpcServer, &skill_resource_api_serv.SkillResourceApiImpl{})
+
+	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
+	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(servCfg.Admin.UserFile, servCfg.GlobalServer))

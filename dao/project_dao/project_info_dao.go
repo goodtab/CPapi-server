@@ -82,6 +82,7 @@ type ProjectInfoDbItem struct {
 	IdeaFsId        string `bson:"ideaFsId"`
 	BulletinFsId    string `bson:"bulletinFsId"`
 	ApiCollFsId     string `bson:"apiCollFsId"`
+	DataAnnoFsId    string `bson:"dataAnnoFsId"`
 	// CiCdFsId        string        `bson:"ciCdFsId"`
 	PagesFsId          string        `bson:"pagesFsId"`
 	BoardFsId          string        `bson:"boardFsId"`
