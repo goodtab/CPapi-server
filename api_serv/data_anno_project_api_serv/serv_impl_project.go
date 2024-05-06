@@ -58,9 +58,8 @@ func (apiImpl *DataAnnoProjectApiImpl) Create(ctx context.Context, req *data_ann
 			AnnoProjectId: annProjectId,
 			ProjectId:     req.ProjectId,
 			BaseInfo: data_anno_dao.BaseAnnoProjectInfoDbItem{
-				Desc:       req.BaseInfo.Desc,
-				Config:     req.BaseInfo.Config,
-				PredictUrl: req.BaseInfo.PredictUrl,
+				Desc:   req.BaseInfo.Desc,
+				Config: req.BaseInfo.Config,
 			},
 			ResourceCount: 0,
 			AllTaskCount:  0,
@@ -146,9 +145,8 @@ func (apiImpl *DataAnnoProjectApiImpl) Update(ctx context.Context, req *data_ann
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = data_anno_dao.AnnoProjectDao.Update(sessCtx, req.ProjectId, req.AnnoProjectId,
 			&data_anno_dao.BaseAnnoProjectInfoDbItem{
-				Desc:       req.BaseInfo.Desc,
-				Config:     req.BaseInfo.Config,
-				PredictUrl: req.BaseInfo.PredictUrl,
+				Desc:   req.BaseInfo.Desc,
+				Config: req.BaseInfo.Config,
 			}, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
