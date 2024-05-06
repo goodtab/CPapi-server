@@ -12,11 +12,11 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"github.com/google/uuid"
 )
 
-func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64, mainContent project_api.MAIN_CONTENT_TYPE) error {
+func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64,
+	enableEntryDoc, enableEntryPages, enableEntryBoard, enableEntryFile, enableEntryApiColl, enableEntryDataAnno bool) error {
 	//init counter
 	err := project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_ISSUE_ID)
 	if err != nil {
@@ -264,7 +264,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DefaultChatGroupId: defaultChatGroupId,
 		DefaultIdeaGroupId: defaultIdeaGroupId,
 		Setting: project_dao.SettingDbItem{
-			MainContent:             uint32(mainContent),
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 
@@ -272,6 +271,13 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			SwarmProxyAddr: "",
 			TraceProxyAddr: "",
 			NetProxyAddr:   "",
+
+			EnableEntryDoc:      enableEntryDoc,
+			EnableEntryPages:    enableEntryPages,
+			EnableEntryBoard:    enableEntryBoard,
+			EnableEntryFile:     enableEntryFile,
+			EnableEntryApiColl:  enableEntryApiColl,
+			EnableEntryDataAnno: enableEntryDataAnno,
 		},
 		TipList: []string{},
 	}

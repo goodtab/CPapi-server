@@ -32,7 +32,7 @@ type SettingDbItem struct {
 	// DisableApiCollection bool `bson:"disableApiCollection"`
 	// DisableCodeComment   bool `bson:"disableCodeComment"`
 	// DisableCiCd bool `bson:"disableCiCd"`
-	MainContent uint32 `bson:"mainContent"`
+	// MainContent uint32 `bson:"mainContent"`
 
 	// DisableChat     bool `bson:"disableChat"`
 	// DisableKb       bool `bson:"disableKb"`
@@ -59,6 +59,14 @@ type SettingDbItem struct {
 	SwarmProxyAddr string `bson:"wwarmProxyAddr"`
 	TraceProxyAddr string `bson:"traceProxyAddr"`
 	NetProxyAddr   string `bson:"netProxyAddr"`
+
+	// 内容板块功能
+	EnableEntryDoc      bool `bson:"enableEntryDoc"`
+	EnableEntryPages    bool `bson:"enableEntryPages"`
+	EnableEntryBoard    bool `bson:"enableEntryBoard"`
+	EnableEntryFile     bool `bson:"enableEntryFile"`
+	EnableEntryApiColl  bool `bson:"enableEntryApiColl"`
+	EnableEntryDataAnno bool `bson:"enableEntryDataAnno"`
 }
 
 type ProjectInfoDbItem struct {
@@ -127,7 +135,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
-			MainContent:             project_api.MAIN_CONTENT_TYPE(item.Setting.MainContent),
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 
@@ -135,6 +142,13 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 			SwarmProxyAddr: item.Setting.SwarmProxyAddr,
 			TraceProxyAddr: item.Setting.TraceProxyAddr,
 			NetProxyAddr:   item.Setting.NetProxyAddr,
+
+			EnableEntryDoc:      item.Setting.EnableEntryDoc,
+			EnableEntryPages:    item.Setting.EnableEntryPages,
+			EnableEntryBoard:    item.Setting.EnableEntryBoard,
+			EnableEntryFile:     item.Setting.EnableEntryFile,
+			EnableEntryApiColl:  item.Setting.EnableEntryApiColl,
+			EnableEntryDataAnno: item.Setting.EnableEntryDataAnno,
 		},
 		TipList: tipList,
 	}
