@@ -118,6 +118,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IdeaFsId:           item.IdeaFsId,
 		BulletinFsId:       item.BulletinFsId,
 		ApiCollFsId:        item.ApiCollFsId,
+		DataAnnoFsId:       item.DataAnnoFsId,
 		PagesFsId:          item.PagesFsId,
 		BoardFsId:          item.BoardFsId,
 		FileFsId:           item.FileFsId,
