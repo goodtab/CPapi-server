@@ -221,7 +221,7 @@ func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime, project_api.MAIN_CONTENT_TYPE_MAIN_CONTENT_CONTENT_LIST)
+		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime)
 		if err != nil {
 			return nil, err
 		}
