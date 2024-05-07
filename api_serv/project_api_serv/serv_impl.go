@@ -42,8 +42,7 @@ func (apiImpl *ProjectApiImpl) Create(ctx context.Context, req *project_api.Crea
 	}
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, sessionItem.UserId, nowTime,
-			req.EnableEntryDoc, req.EnableEntryPages, req.EnableEntryBoard, req.EnableEntryFile, req.EnableEntryApiColl, req.EnableEntryDataAnno)
+		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, sessionItem.UserId, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -178,13 +177,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 			SwarmProxyAddr: req.Setting.SwarmProxyAddr,
 			TraceProxyAddr: req.Setting.TraceProxyAddr,
 			NetProxyAddr:   req.Setting.NetProxyAddr,
-
-			EnableEntryDoc:      req.Setting.EnableEntryDoc,
-			EnableEntryPages:    req.Setting.EnableEntryPages,
-			EnableEntryBoard:    req.Setting.EnableEntryBoard,
-			EnableEntryFile:     req.Setting.EnableEntryFile,
-			EnableEntryApiColl:  req.Setting.EnableEntryApiColl,
-			EnableEntryDataAnno: req.Setting.EnableEntryDataAnno,
 		})
 		if err != nil {
 			return nil, err

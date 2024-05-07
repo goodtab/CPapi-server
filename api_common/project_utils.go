@@ -15,8 +15,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64,
-	enableEntryDoc, enableEntryPages, enableEntryBoard, enableEntryFile, enableEntryApiColl, enableEntryDataAnno bool) error {
+func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64) error {
 	//init counter
 	err := project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_ISSUE_ID)
 	if err != nil {
@@ -271,13 +270,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 			SwarmProxyAddr: "",
 			TraceProxyAddr: "",
 			NetProxyAddr:   "",
-
-			EnableEntryDoc:      enableEntryDoc,
-			EnableEntryPages:    enableEntryPages,
-			EnableEntryBoard:    enableEntryBoard,
-			EnableEntryFile:     enableEntryFile,
-			EnableEntryApiColl:  enableEntryApiColl,
-			EnableEntryDataAnno: enableEntryDataAnno,
 		},
 		TipList: []string{},
 	}
