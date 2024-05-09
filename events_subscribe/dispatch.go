@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package events_subscribe
 
 import (
@@ -137,6 +140,14 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err = processTestCaseEvent(event, cfgItemList)
+	if err != nil {
+		return err
+	}
+	if ok {
+		return nil
+	}
+
+	ok, err = processDataAnnoEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}

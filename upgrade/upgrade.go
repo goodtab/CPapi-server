@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package upgrade
 
 import (
@@ -8,7 +11,7 @@ import (
 )
 
 const (
-	SCHEAM_VERSION = uint32(35)
+	SCHEAM_VERSION = uint32(36)
 )
 
 func UpgradeDb() error {
@@ -242,6 +245,12 @@ func execUpgrade(ctx context.Context, version uint32) error {
 		}
 	} else if version == 34 {
 		uper := &UpToVer35{}
+		err := uper.Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else if version == 35 {
+		uper := &UpToVer36{}
 		err := uper.Exec(ctx)
 		if err != nil {
 			return err

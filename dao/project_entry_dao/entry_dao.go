@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package project_entry_dao
 
 import (
@@ -43,23 +46,28 @@ type ExtraApiCollInfoDbItem struct {
 	DefaultAddr string `bson:"defaultAddr"`
 }
 
+type ExtraDataAnnoInfoDbItem struct {
+	AnnoType uint32 `bson:"annoType"`
+}
+
 type EntryInfoDbItem struct {
-	EntryId          string                  `bson:"_id"`
-	ProjectId        string                  `bson:"projectId"`
-	ParentFolderId   string                  `bson:"parentFolderId"`
-	EntryType        uint32                  `bson:"entryType"`
-	EntryTitle       string                  `bson:"entryTitle"`
-	MarkSys          bool                    `bson:"markSys"`
-	TagIdList        []string                `bson:"tagIdList"`
-	EntryPerm        EntryPermDbItem         `bson:"entryPerm"`
-	ExtraSpritInfo   *ExtraSpritInfoDbItem   `bson:"extraSpritInfo"`
-	ExtraPagesInfo   *ExtraPagesInfoDbItem   `bson:"extraPagesInfo"`
-	ExtraFileInfo    *ExtraFileInfoDbItem    `bson:"extraFileInfo"`
-	ExtraApiCollInfo *ExtraApiCollInfoDbItem `bson:"extraApiCollInfo"`
-	CreateUserId     string                  `bson:"createUserId"`
-	CreateTime       int64                   `bson:"createTime"`
-	UpdateUserId     string                  `bson:"updateUserId"`
-	UpdateTime       int64                   `bson:"updateTime"`
+	EntryId           string                   `bson:"_id"`
+	ProjectId         string                   `bson:"projectId"`
+	ParentFolderId    string                   `bson:"parentFolderId"`
+	EntryType         uint32                   `bson:"entryType"`
+	EntryTitle        string                   `bson:"entryTitle"`
+	MarkSys           bool                     `bson:"markSys"`
+	TagIdList         []string                 `bson:"tagIdList"`
+	EntryPerm         EntryPermDbItem          `bson:"entryPerm"`
+	ExtraSpritInfo    *ExtraSpritInfoDbItem    `bson:"extraSpritInfo"`
+	ExtraPagesInfo    *ExtraPagesInfoDbItem    `bson:"extraPagesInfo"`
+	ExtraFileInfo     *ExtraFileInfoDbItem     `bson:"extraFileInfo"`
+	ExtraApiCollInfo  *ExtraApiCollInfoDbItem  `bson:"extraApiCollInfo"`
+	ExtraDataAnnoInfo *ExtraDataAnnoInfoDbItem `bson:"extraDataAnnoInfo"`
+	CreateUserId      string                   `bson:"createUserId"`
+	CreateTime        int64                    `bson:"createTime"`
+	UpdateUserId      string                   `bson:"updateUserId"`
+	UpdateTime        int64                    `bson:"updateTime"`
 }
 
 func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) *project_entry_api.EntryInfo {
@@ -113,6 +121,12 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 			ExtraApiCollInfo: &project_entry_api.ExtraApiCollInfo{
 				ApiCollType: project_entry_api.API_COLL_TYPE(item.ExtraApiCollInfo.ApiCollType),
 				DefaultAddr: item.ExtraApiCollInfo.DefaultAddr,
+			},
+		}
+	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraDataAnnoInfo{
+			ExtraDataAnnoInfo: &project_entry_api.ExtraDataAnnoInfo{
+				AnnoType: project_entry_api.ANNO_PROJECT_TYPE(item.ExtraDataAnnoInfo.AnnoType),
 			},
 		}
 	}

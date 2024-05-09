@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package api_common
 
 import (
@@ -9,11 +12,10 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"github.com/google/uuid"
 )
 
-func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64, mainContent project_api.MAIN_CONTENT_TYPE) error {
+func AddProject(ctx context.Context, projectId, projectName, projectDesc, createUserId string, nowTime int64) error {
 	//init counter
 	err := project_dao.ProjectCounterDao.Insert(ctx, projectId, project_dao.COUNTER_KEY_ISSUE_ID)
 	if err != nil {
@@ -118,6 +120,17 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	apiCollFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      apiCollFsId,
+		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
+		OwnerId:   projectId,
+		Status:    fs_dao.FsStatusDbItem{},
+	})
+	if err != nil {
+		return err
+	}
+
+	dataAnnoFsId := uuid.NewString()
+	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+		FsId:      dataAnnoFsId,
 		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
 		OwnerId:   projectId,
 		Status:    fs_dao.FsStatusDbItem{},
@@ -241,6 +254,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		IdeaFsId:           ideaFsId,
 		BulletinFsId:       bulletinFsId,
 		ApiCollFsId:        apiCollFsId,
+		DataAnnoFsId:       dataAnnoFsId,
 		PagesFsId:          pagesFsId,
 		BoardFsId:          boardFsId,
 		FileFsId:           fileFsId,
@@ -249,7 +263,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		DefaultChatGroupId: defaultChatGroupId,
 		DefaultIdeaGroupId: defaultIdeaGroupId,
 		Setting: project_dao.SettingDbItem{
-			MainContent:             uint32(mainContent),
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
 

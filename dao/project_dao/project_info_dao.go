@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package project_dao
 
 import (
@@ -29,7 +32,7 @@ type SettingDbItem struct {
 	// DisableApiCollection bool `bson:"disableApiCollection"`
 	// DisableCodeComment   bool `bson:"disableCodeComment"`
 	// DisableCiCd bool `bson:"disableCiCd"`
-	MainContent uint32 `bson:"mainContent"`
+	// MainContent uint32 `bson:"mainContent"`
 
 	// DisableChat     bool `bson:"disableChat"`
 	// DisableKb       bool `bson:"disableKb"`
@@ -79,6 +82,7 @@ type ProjectInfoDbItem struct {
 	IdeaFsId        string `bson:"ideaFsId"`
 	BulletinFsId    string `bson:"bulletinFsId"`
 	ApiCollFsId     string `bson:"apiCollFsId"`
+	DataAnnoFsId    string `bson:"dataAnnoFsId"`
 	// CiCdFsId        string        `bson:"ciCdFsId"`
 	PagesFsId          string        `bson:"pagesFsId"`
 	BoardFsId          string        `bson:"boardFsId"`
@@ -114,6 +118,7 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		IdeaFsId:           item.IdeaFsId,
 		BulletinFsId:       item.BulletinFsId,
 		ApiCollFsId:        item.ApiCollFsId,
+		DataAnnoFsId:       item.DataAnnoFsId,
 		PagesFsId:          item.PagesFsId,
 		BoardFsId:          item.BoardFsId,
 		FileFsId:           item.FileFsId,
@@ -123,7 +128,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
-			MainContent:             project_api.MAIN_CONTENT_TYPE(item.Setting.MainContent),
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
 

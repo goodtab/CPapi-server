@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package fs_api_serv
 
 import (
@@ -567,6 +570,7 @@ func (apiImpl *FsApiImpl) ListProjectFsStatus(ctx context.Context, req *fs_api.L
 		projectItem.IdeaFsId,
 		projectItem.BulletinFsId,
 		projectItem.ApiCollFsId,
+		projectItem.DataAnnoFsId,
 		projectItem.PagesFsId,
 		projectItem.BoardFsId,
 		projectItem.FileFsId,

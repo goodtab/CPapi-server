@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package project_entry_api_serv
 
 import (
@@ -8,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
@@ -138,6 +142,17 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				}, nil
 			}
 		}
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO {
+		exist, err = data_anno_dao.AnnoProjectDao.Exist(ctx, req.ProjectId, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
+				ErrMsg: "对应内容不存在",
+			}, nil
+		}
 	} else {
 		return &project_entry_api.CreateResponse{
 			Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
@@ -239,6 +254,11 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			entryItem.ExtraApiCollInfo = &project_entry_dao.ExtraApiCollInfoDbItem{
 				ApiCollType: uint32(extraInfo.ExtraApiCollInfo.ApiCollType),
 				DefaultAddr: extraInfo.ExtraApiCollInfo.DefaultAddr,
+			}
+		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO {
+			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraDataAnnoInfo)
+			entryItem.ExtraDataAnnoInfo = &project_entry_dao.ExtraDataAnnoInfoDbItem{
+				AnnoType: uint32(extraInfo.ExtraDataAnnoInfo.AnnoType),
 			}
 		}
 		err = project_entry_dao.EntryDao.Insert(sessCtx, entryItem)
@@ -703,6 +723,8 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DATA_ANNO
 	}
 
 	nowTime := time.Now().UnixNano() / 1e6
@@ -1156,6 +1178,11 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 				ErrMsg: "无法变更API类型",
 			}, nil
 		}
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
+		return &project_entry_api.UpdateExtraInfoResponse{
+			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_NO_PERMISSION,
+			ErrMsg: "无法变更标注类型",
+		}, nil
 	} else {
 		return &project_entry_api.UpdateExtraInfoResponse{
 			Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,

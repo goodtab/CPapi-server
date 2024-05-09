@@ -1,3 +1,6 @@
+//SPDX-FileCopyrightText:2022-2024 深圳市同心圆网络有限公司
+//SPDX-License-Identifier: GPL-3.0-only
+
 package project_recycle_api_serv
 
 import (
@@ -8,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
 	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
@@ -139,6 +143,11 @@ func (apiImpl *ProjectRecycleApiImpl) Remove(ctx context.Context, req *project_r
 			}
 		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {
 			err = apiImpl.removeApiColl(sessCtx, projectItem, recycleItem.RecycleItemId)
+			if err != nil {
+				return nil, err
+			}
+		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DATA_ANNO) {
+			err = apiImpl.removeDataAnno(sessCtx, projectItem, recycleItem.RecycleItemId)
 			if err != nil {
 				return nil, err
 			}
@@ -377,6 +386,44 @@ func (apiImpl *ProjectRecycleApiImpl) removeApiColl(ctx context.Context, project
 		if err != nil {
 			return err
 		}
+	}
+	//移除评论
+	err = comment_dao.CommentDao.RemoveByTarget(ctx, projectItem.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), recycleItemId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (apiImpl *ProjectRecycleApiImpl) removeDataAnno(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem, recycleItemId string) error {
+	err := project_entry_dao.EntryRecycleDao.Remove(ctx, recycleItemId, projectItem.ProjectId)
+	if err != nil {
+		return err
+	}
+	//删除标注成员
+	err = data_anno_dao.AnnoMemberDao.RemoveByAnnoProject(ctx, recycleItemId)
+	if err != nil {
+		return err
+	}
+	//删除标注资源
+	err = data_anno_dao.ResourceDao.RemoveByAnnoProject(ctx, recycleItemId)
+	if err != nil {
+		return err
+	}
+	//删除任务
+	err = data_anno_dao.AnnoTaskDao.RemoveByAnnoProject(ctx, recycleItemId)
+	if err != nil {
+		return err
+	}
+	//删除结果
+	err = data_anno_dao.AnnoResultDao.RemoveByAnnoProject(ctx, recycleItemId)
+	if err != nil {
+		return err
+	}
+	//删除标注项目
+	err = data_anno_dao.AnnoProjectDao.Remove(ctx, projectItem.ProjectId, recycleItemId)
+	if err != nil {
+		return err
 	}
 	//移除评论
 	err = comment_dao.CommentDao.RemoveByTarget(ctx, projectItem.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), recycleItemId)
