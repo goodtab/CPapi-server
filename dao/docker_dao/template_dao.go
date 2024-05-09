@@ -15,11 +15,11 @@ import (
 )
 
 type TemplateInfoDbItem struct {
-	TemplateId string `bson:"_id"`
-	AppId      string `bson:"appId"`
-	Version    string `bson:"version"`
-	FileId     string `bson:"fileId"`
-	TimeStamp  int64  `bson:"timeStamp"`
+	TemplateId string `bson:"_id" json:"_id"`
+	AppId      string `bson:"appId" json:"appId"`
+	Version    string `bson:"version" json:"version"`
+	FileId     string `bson:"fileId" json:"fileId"`
+	TimeStamp  int64  `bson:"timeStamp" json:"timeStamp"`
 }
 
 func (item *TemplateInfoDbItem) ToTemplateInfo() *docker_template_api.TemplateInfo {
@@ -74,6 +74,16 @@ func (db *_TemplateDao) Count(ctx context.Context, appId string) (uint32, error)
 
 func (db *_TemplateDao) List(ctx context.Context, appId string) ([]*TemplateInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"appId": appId}, options.Find().SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*TemplateInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_TemplateDao) ListAll(ctx context.Context) ([]*TemplateInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {
 		return nil, err
 	}

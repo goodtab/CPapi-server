@@ -16,19 +16,19 @@ import (
 )
 
 type AppInfoDbItem struct {
-	AppId         string `bson:"_id"`
-	Name          string `bson:"name"`
-	Desc          string `bson:"desc"`
-	IconFileId    string `bson:"iconFileId"`
-	CateId        string `bson:"cateId"`
-	OfficialUrl   string `bson:"officialUrl"`
-	DocUrl        string `bson:"docUrl"`
-	TemplateCount uint32 `bson:"templateCount"`
-	CreateTime    int64  `bson:"createTime"`
-	UpdateTime    int64  `bson:"updateTime"`
+	AppId         string `bson:"_id" json:"_id"`
+	Name          string `bson:"name" json:"name"`
+	Desc          string `bson:"desc" json:"desc"`
+	IconFileId    string `bson:"iconFileId" json:"iconFileId"`
+	CateId        string `bson:"cateId" json:"cateId"`
+	OfficialUrl   string `bson:"officialUrl" json:"officialUrl"`
+	DocUrl        string `bson:"docUrl" json:"docUrl"`
+	TemplateCount uint32 `bson:"templateCount" json:"templateCount"`
+	CreateTime    int64  `bson:"createTime" json:"createTime"`
+	UpdateTime    int64  `bson:"updateTime" json:"updateTime"`
 	//后续功能预留
-	BadCount  uint32 `bson:"badCount"`
-	GoodCount uint32 `bson:"goodCount"`
+	BadCount  uint32 `bson:"badCount" json:"badCount"`
+	GoodCount uint32 `bson:"goodCount" json:"goodCount"`
 }
 
 func (item *AppInfoDbItem) ToAppInfo() *docker_template_api.AppInfo {
@@ -98,6 +98,16 @@ func (db *_AppDao) List(ctx context.Context, filterByCateId bool, cateId string,
 		}
 	}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AppDao) ListAll(ctx context.Context) ([]*AppInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
 		return nil, err
 	}

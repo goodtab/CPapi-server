@@ -17,59 +17,59 @@ import (
 )
 
 type BaseAppInfoDbItem struct {
-	AppName    string `bson:"appName"`
-	AppDesc    string `bson:"appDesc"`
-	IconFileId string `bson:"iconFileId"`
-	SrcUrl     string `bson:"srcUrl"`
+	AppName    string `bson:"appName" json:"appName"`
+	AppDesc    string `bson:"appDesc" json:"appDesc"`
+	IconFileId string `bson:"iconFileId" json:"iconFileId"`
+	SrcUrl     string `bson:"srcUrl" json:"srcUrl"`
 }
 
 type AppNetPermDbItem struct {
-	CrossDomainHttp bool `bson:"crossDomainHttp"`
-	ProxyRedis      bool `bson:"proxyRedis"`
-	ProxyMysql      bool `bson:"proxyMysql"`
-	ProxyPostGres   bool `bson:"proxyPostGres"`
-	ProxyMongo      bool `bson:"proxyMongo"`
-	ProxySsh        bool `bson:"proxySsh"`
-	NetUtil         bool `bson:"netUtil"`
-	ProxyGrpc       bool `bson:"proxyGrpc"`
+	CrossDomainHttp bool `bson:"crossDomainHttp" json:"crossDomainHttp"`
+	ProxyRedis      bool `bson:"proxyRedis" json:"proxyRedis"`
+	ProxyMysql      bool `bson:"proxyMysql" json:"proxyMysql"`
+	ProxyPostGres   bool `bson:"proxyPostGres" json:"proxyPostGres"`
+	ProxyMongo      bool `bson:"proxyMongo" json:"proxyMongo"`
+	ProxySsh        bool `bson:"proxySsh" json:"proxySsh"`
+	NetUtil         bool `bson:"netUtil" json:"netUtil"`
+	ProxyGrpc       bool `bson:"proxyGrpc" json:"proxyGrpc"`
 }
 
 type AppFsPermDbItem struct {
-	ReadFile  bool `bson:"readFile"`
-	WriteFile bool `bson:"writeFile"`
+	ReadFile  bool `bson:"readFile" json:"readFile"`
+	WriteFile bool `bson:"writeFile" json:"writeFile"`
 }
 
 type AppExtraPermDbItem struct {
-	CrossOriginIsolated bool `bson:"crossOriginIsolated"`
-	OpenBrowser         bool `bson:"openBrowser"`
+	CrossOriginIsolated bool `bson:"crossOriginIsolated" json:"crossOriginIsolated"`
+	OpenBrowser         bool `bson:"openBrowser" json:"openBrowser"`
 }
 
 type AppPermDbItem struct {
-	NetPerm AppNetPermDbItem `bson:"netPerm"`
+	NetPerm AppNetPermDbItem `bson:"netPerm" json:"netPerm"`
 	// MemberPerm AppMemberPermDbItem `bson:"memberPerm"`
 	// IssuePerm  AppIssuePermDbItem  `bson:"issuePerm"`
 	// EventPerm  AppEventPermDbItem  `bson:"eventPerm"`
-	FsPerm    AppFsPermDbItem    `bson:"fsPerm"`
-	ExtraPerm AppExtraPermDbItem `bson:"extraPerm"`
+	FsPerm    AppFsPermDbItem    `bson:"fsPerm" json:"fsPerm"`
+	ExtraPerm AppExtraPermDbItem `bson:"extraPerm" json:"extraPerm"`
 }
 
 type AppInfoDbItem struct {
-	AppId          string            `bson:"_id"`
-	BaseInfo       BaseAppInfoDbItem `bson:"baseInfo"`
-	MajorCateId    string            `bson:"majorCateId"`
-	MinorCateId    string            `bson:"minorCateId"`
-	SubMinorCateId string            `bson:"subMinorCateId"`
-	AppPerm        AppPermDbItem     `bson:"appPerm"`
-	FileId         string            `bson:"fileId"`
-	OsWindows      bool              `bson:"osWindows"`
-	OsMac          bool              `bson:"osMac"`
-	OsLinux        bool              `bson:"osLinux"`
-	UserApp        bool              `bson:"userApp"`
-	CreateTime     int64             `bson:"createTime"`
-	UpdateTime     int64             `bson:"updateTime"`
-	InstallCount   uint32            `bson:"installCount"`
-	AgreeCount     uint32            `bson:"agreeCount"`
-	CommentCount   uint32            `bson:"commentCount"`
+	AppId          string            `bson:"_id" json:"_id"`
+	BaseInfo       BaseAppInfoDbItem `bson:"baseInfo" json:"baseInfo"`
+	MajorCateId    string            `bson:"majorCateId" json:"majorCateId"`
+	MinorCateId    string            `bson:"minorCateId" json:"minorCateId"`
+	SubMinorCateId string            `bson:"subMinorCateId" json:"subMinorCateId"`
+	AppPerm        AppPermDbItem     `bson:"appPerm" json:"appPerm"`
+	FileId         string            `bson:"fileId" json:"fileId"`
+	OsWindows      bool              `bson:"osWindows" json:"osWindows"`
+	OsMac          bool              `bson:"osMac" json:"osMac"`
+	OsLinux        bool              `bson:"osLinux" json:"osLinux"`
+	UserApp        bool              `bson:"userApp" json:"userApp"`
+	CreateTime     int64             `bson:"createTime" json:"createTime"`
+	UpdateTime     int64             `bson:"updateTime" json:"updateTime"`
+	InstallCount   uint32            `bson:"installCount" json:"installCount"`
+	AgreeCount     uint32            `bson:"agreeCount" json:"agreeCount"`
+	CommentCount   uint32            `bson:"commentCount" json:"commentCount"`
 }
 
 func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
@@ -187,6 +187,16 @@ func (db *_AppDao) List(ctx context.Context, listParam *appstore_api.ListAppPara
 	}
 	query := db.genQueryFromListParam(listParam)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(sortBy))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AppDao) ListAll(ctx context.Context) ([]*AppInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{})
 	if err != nil {
 		return nil, err
 	}

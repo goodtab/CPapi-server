@@ -17,10 +17,10 @@ import (
 )
 
 type IdeaInStoreDbItem struct {
-	IdeaId      string          `bson:"_id"`
-	BasicInfo   BasicIdeaDbItem `bson:"basicInfo"`
-	IdeaStoreId string          `bson:"ideaStoreId"`
-	TimeStamp   int64           `bson:"timeStamp"`
+	IdeaId      string          `bson:"_id" json:"_id"`
+	BasicInfo   BasicIdeaDbItem `bson:"basicInfo" json:"basicInfo"`
+	IdeaStoreId string          `bson:"ideaStoreId" json:"ideaStoreId"`
+	TimeStamp   int64           `bson:"timeStamp" json:"timeStamp"`
 }
 
 func (item *IdeaInStoreDbItem) ToIdeaInStore() *idea_store_api.IdeaInStore {
@@ -80,6 +80,16 @@ func (db *_StoreIdeaDao) Count(ctx context.Context, listParam *idea_store_api.Li
 func (db *_StoreIdeaDao) List(ctx context.Context, listParam *idea_store_api.ListIdeaParam, offset, limit int64, order int) ([]*IdeaInStoreDbItem, error) {
 	query := db.genListQuery(listParam)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": order}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*IdeaInStoreDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_StoreIdeaDao) ListByStore(ctx context.Context, ideaStoreId string) ([]*IdeaInStoreDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"ideaStoreId": ideaStoreId}, options.Find().SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {
 		return nil, err
 	}

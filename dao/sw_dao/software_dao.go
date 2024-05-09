@@ -14,17 +14,17 @@ import (
 )
 
 type SoftWareInfoDbItem struct {
-	SwId        string   `bson:"_id"`
-	SwName      string   `bson:"swName"`
-	SwDesc      string   `bson:"swDesc"`
-	CateId      string   `bson:"cateId"`
-	Weight      uint32   `bson:"weight"`
-	Recommend   bool     `bson:"recommend"`
-	OsList      []uint32 `bson:"osList"`
-	DownloadUrl string   `bson:"downloadUrl"`
-	IconFileId  string   `bson:"iconFileId"`
-	CreateTime  int64    `bson:"createTime"`
-	UpdateTime  int64    `bson:"updateTime"`
+	SwId        string   `bson:"_id" json:"_id"`
+	SwName      string   `bson:"swName" json:"swName"`
+	SwDesc      string   `bson:"swDesc" json:"swDesc"`
+	CateId      string   `bson:"cateId" json:"cateId"`
+	Weight      uint32   `bson:"weight" json:"weight"`
+	Recommend   bool     `bson:"recommend" json:"recommend"`
+	OsList      []uint32 `bson:"osList" json:"osList"`
+	DownloadUrl string   `bson:"downloadUrl" json:"downloadUrl"`
+	IconFileId  string   `bson:"iconFileId" json:"iconFileId"`
+	CreateTime  int64    `bson:"createTime" json:"createTime"`
+	UpdateTime  int64    `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *SoftWareInfoDbItem) ToSoftWareInfo() *sw_store_api.SoftWareInfo {
@@ -116,6 +116,16 @@ func (db *_SoftwareDao) CountByCate(ctx context.Context, cateId string) (uint32,
 func (db *_SoftwareDao) List(ctx context.Context, listParam *sw_store_api.ListSoftWareParam, offset, limit int64) ([]*SoftWareInfoDbItem, error) {
 	query := db.genListQuery(listParam)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"weight", -1}, {"updateTime", -1}}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*SoftWareInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_SoftwareDao) ListAll(ctx context.Context) ([]*SoftWareInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{"weight", -1}, {"updateTime", -1}}))
 	if err != nil {
 		return nil, err
 	}

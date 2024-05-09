@@ -14,9 +14,9 @@ import (
 )
 
 type CateInfoDbItem struct {
-	CateId   string `bson:"_id"`
-	CateName string `bson:"cateName"`
-	AppCount uint32 `bson:"appCount"`
+	CateId   string `bson:"_id" json:"_id"`
+	CateName string `bson:"cateName" json:"cateName"`
+	AppCount uint32 `bson:"appCount" json:"appCount"`
 }
 
 func (item *CateInfoDbItem) ToCateInfo() *docker_template_api.CateInfo {

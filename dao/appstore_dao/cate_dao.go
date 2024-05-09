@@ -19,11 +19,11 @@ const (
 )
 
 type CateDbItem struct {
-	CateId       string `bson:"_id"`
-	CateName     string `bson:"cateName"`
-	ParentCateId string `bson:"parentCateId"`
-	Level        uint32 `bson:"level"`
-	ChildCount   uint32 `bson:"childCount"`
+	CateId       string `bson:"_id" json:"_id"`
+	CateName     string `bson:"cateName" json:"cateName"`
+	ParentCateId string `bson:"parentCateId" json:"parentCateId"`
+	Level        uint32 `bson:"level" json:"level"`
+	ChildCount   uint32 `bson:"childCount" json:"childCount"`
 }
 
 type _CateDao struct {
@@ -53,6 +53,16 @@ func (db *_CateDao) Count(ctx context.Context, parentCateId string, level uint32
 
 func (db *_CateDao) List(ctx context.Context, parentCateId string, level uint32) ([]*CateDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"parentCateId": parentCateId, "level": level}, options.Find().SetSort(bson.M{"_id": 1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CateDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_CateDao) ListAll(ctx context.Context) ([]*CateDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{})
 	if err != nil {
 		return nil, err
 	}
