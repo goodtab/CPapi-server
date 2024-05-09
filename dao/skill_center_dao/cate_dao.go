@@ -14,15 +14,15 @@ import (
 )
 
 type SkillCateInfoDbItem struct {
-	CateId        string `bson:"_id"`
-	CateName      string `bson:"cateName"`
-	Weight        uint32 `bson:"weight"`
-	Publish       bool   `bson:"publish"`
-	FolderCount   uint32 `bson:"folderCount"`
-	PointCount    uint32 `bson:"pointCount"`
-	ResourceCount uint32 `bson:"resourceCount"`
-	CreateTime    int64  `bson:"createTime"`
-	UpdateTime    int64  `bson:"updateTime"`
+	CateId        string `bson:"_id" json:"_id"`
+	CateName      string `bson:"cateName" json:"cateName"`
+	Weight        uint32 `bson:"weight" json:"weight"`
+	Publish       bool   `bson:"publish" json:"publish"`
+	FolderCount   uint32 `bson:"folderCount" json:"folderCount"`
+	PointCount    uint32 `bson:"pointCount" json:"pointCount"`
+	ResourceCount uint32 `bson:"resourceCount" json:"resourceCount"`
+	CreateTime    int64  `bson:"createTime" json:"createTime"`
+	UpdateTime    int64  `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *SkillCateInfoDbItem) ToSkillCateInfo() *skill_center_api.SkillCateInfo {

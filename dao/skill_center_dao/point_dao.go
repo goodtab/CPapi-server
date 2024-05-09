@@ -14,14 +14,14 @@ import (
 )
 
 type SkillPointInfoDbItem struct {
-	PointId        string `bson:"_id"`
-	PointName      string `bson:"pointName"`
-	ParentFolderId string `bson:"parentFolderId"`
-	CateId         string `bson:"cateId"`
-	Weight         uint32 `bson:"weight"`
-	FullPointName  string `bson:"fullPointName"`
-	CreateTime     int64  `bson:"createTime"`
-	UpdateTime     int64  `bson:"updateTime"`
+	PointId        string `bson:"_id" json:"_id"`
+	PointName      string `bson:"pointName" json:"pointName"`
+	ParentFolderId string `bson:"parentFolderId" json:"parentFolderId"`
+	CateId         string `bson:"cateId" json:"cateId"`
+	Weight         uint32 `bson:"weight" json:"weight"`
+	FullPointName  string `bson:"fullPointName" json:"fullPointName"`
+	CreateTime     int64  `bson:"createTime" json:"createTime"`
+	UpdateTime     int64  `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *SkillPointInfoDbItem) ToSkillPointInfo() *skill_center_api.SkillPointInfo {
