@@ -21,7 +21,7 @@
       read: true
       add: true
       remove: true
-      setWeight: true
+      update: true
     appstore:
       read: true
       addCate: true
