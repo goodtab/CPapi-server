@@ -14,19 +14,23 @@ import (
 )
 
 type ExtraMenuDbItem struct {
-	MenuId    string `bson:"_id"`
-	Name      string `bson:"name"`
-	Url       string `bson:"url"`
-	TimeStamp int64  `bson:"timeStamp"`
-	Weight    int32  `bson:"weight"`
+	MenuId        string `bson:"_id"`
+	Name          string `bson:"name"`
+	Url           string `bson:"url"`
+	TimeStamp     int64  `bson:"timeStamp"`
+	Weight        int32  `bson:"weight"`
+	MainMenu      bool   `bson:"mainMenu"`
+	OpenInBrowser bool   `bson:"openInBrowser"`
 }
 
 func (item *ExtraMenuDbItem) ToExtraMenuItem() *client_cfg_api.ExtraMenuItem {
 	return &client_cfg_api.ExtraMenuItem{
-		Name:   item.Name,
-		Url:    item.Url,
-		MenuId: item.MenuId,
-		Weight: item.Weight,
+		Name:          item.Name,
+		Url:           item.Url,
+		MenuId:        item.MenuId,
+		Weight:        item.Weight,
+		MainMenu:      item.MainMenu,
+		OpenInBrowser: item.OpenInBrowser,
 	}
 }
 
@@ -49,8 +53,8 @@ func (db *_ExtraMenuDao) Exist(ctx context.Context, menuId string) (bool, error)
 	return count > 0, err
 }
 
-func (db *_ExtraMenuDao) UpdateWeight(ctx context.Context, menuId string, weight int32) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": menuId}, bson.M{"$set": bson.M{"weight": weight}})
+func (db *_ExtraMenuDao) Update(ctx context.Context, dbItem *ExtraMenuDbItem) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.MenuId}, bson.M{"$set": dbItem})
 	return err
 }
 
