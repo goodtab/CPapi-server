@@ -119,6 +119,9 @@ type SkillCenterConfig struct {
 	AddResource    bool `yaml:"addResource"`
 	UpdateResource bool `yaml:"updateResource"`
 	RemoveResource bool `yaml:"removeResource"`
+	AddQuestion    bool `yaml:"addQuestion"`
+	UpdateQuestion bool `yaml:"updateQuestion"`
+	RemoveQuestion bool `yaml:"removeQuestion"`
 }
 
 type AdminPermConfig struct {
@@ -237,6 +240,9 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			AddResource:    perm.SkillCenter.AddResource,
 			UpdateResource: perm.SkillCenter.UpdateResource,
 			RemoveResource: perm.SkillCenter.RemoveResource,
+			AddQuestion:    perm.SkillCenter.AddQuestion,
+			UpdateQuestion: perm.SkillCenter.UpdateQuestion,
+			RemoveQuestion: perm.SkillCenter.RemoveQuestion,
 		},
 	}
 }
