@@ -16,9 +16,9 @@ import (
 )
 
 type BasicIdeaDbItem struct {
-	Title       string   `bson:"title"`
-	Content     string   `bson:"content"`
-	KeywordList []string `bson:"keywordList"`
+	Title       string   `bson:"title" json:"title"`
+	Content     string   `bson:"content" json:"content"`
+	KeywordList []string `bson:"keywordList" json:"keywordList"`
 }
 
 type IdeaPermDbItem struct {

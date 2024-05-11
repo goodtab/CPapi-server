@@ -14,14 +14,14 @@ import (
 )
 
 type ResourceInfoDbItem struct {
-	ResourceId   string `bson:"_id"`
-	CateId       string `bson:"cateId"`
-	ResourceType uint32 `bson:"resourceType"`
-	Title        string `bson:"title"`
-	LinkUrl      string `bson:"linkUrl"`
-	Weight       uint32 `bson:"weight"`
-	CreateTime   int64  `bson:"createTime"`
-	UpdateTime   int64  `bson:"updateTime"`
+	ResourceId   string `bson:"_id" json:"_id"`
+	CateId       string `bson:"cateId" json:"cateId"`
+	ResourceType uint32 `bson:"resourceType" json:"resourceType"`
+	Title        string `bson:"title" json:"title"`
+	LinkUrl      string `bson:"linkUrl" json:"linkUrl"`
+	Weight       uint32 `bson:"weight" json:"weight"`
+	CreateTime   int64  `bson:"createTime" json:"createTime"`
+	UpdateTime   int64  `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *ResourceInfoDbItem) ToResourceInfo() *skill_resource_api.ResourceInfo {

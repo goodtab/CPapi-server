@@ -15,11 +15,11 @@ import (
 )
 
 type AppImageDbItem struct {
-	AppImageId  string `bson:"_id"`
-	AppId       string `bson:"appId"`
-	ThumbFileId string `bson:"thumbFileId"`
-	RawFileId   string `bson:"rawFileId"`
-	Weight      uint32 `bson:"weight"`
+	AppImageId  string `bson:"_id"  json:"_id"`
+	AppId       string `bson:"appId"  json:"appId"`
+	ThumbFileId string `bson:"thumbFileId"  json:"thumbFileId"`
+	RawFileId   string `bson:"rawFileId"  json:"rawFileId"`
+	Weight      uint32 `bson:"weight"  json:"weight"`
 }
 
 func (item *AppImageDbItem) ToAppImage() *docker_template_api.AppImage {
@@ -77,6 +77,16 @@ func (db *_AppImageDao) ListByApp(ctx context.Context, appIdList []string) ([]*A
 		return []*AppImageDbItem{}, nil
 	}
 	cursor, err := db.mc.Find(ctx, bson.M{"appId": bson.M{"$in": appIdList}}, options.Find().SetSort(bson.M{"weight": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppImageDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AppImageDao) ListAll(ctx context.Context) ([]*AppImageDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{"weight", -1}, {"_id", 1}}))
 	if err != nil {
 		return nil, err
 	}

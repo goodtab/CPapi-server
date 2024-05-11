@@ -14,12 +14,12 @@ import (
 )
 
 type SoftWareCateInfoDbItem struct {
-	CateId        string `bson:"_id"`
-	CateName      string `bson:"cateName"`
-	Weight        uint32 `bson:"weight"`
-	SoftWareCount uint32 `bson:"softWareCount"`
-	CreateTime    int64  `bson:"createTime"`
-	UpdateTime    int64  `bson:"updateTime"`
+	CateId        string `bson:"_id" json:"_id"`
+	CateName      string `bson:"cateName" json:"cateName"`
+	Weight        uint32 `bson:"weight" json:"weight"`
+	SoftWareCount uint32 `bson:"softWareCount" json:"softWareCount"`
+	CreateTime    int64  `bson:"createTime" json:"createTime"`
+	UpdateTime    int64  `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *SoftWareCateInfoDbItem) ToSoftWareCateInfo() *sw_store_api.SoftWareCateInfo {

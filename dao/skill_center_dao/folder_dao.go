@@ -14,15 +14,15 @@ import (
 )
 
 type SkillFolderInfoDbItem struct {
-	FolderId       string `bson:"_id"`
-	FolderName     string `bson:"folderName"`
-	ParentFolderId string `bson:"parentFolderId"`
-	CateId         string `bson:"cateId"`
-	Weight         uint32 `bson:"weight"`
-	SubFolderCount uint32 `bson:"subFolderCount"`
-	SubPointCount  uint32 `bson:"subPointCount"`
-	CreateTime     int64  `bson:"createTime"`
-	UpdateTime     int64  `bson:"updateTime"`
+	FolderId       string `bson:"_id" json:"_id"`
+	FolderName     string `bson:"folderName" json:"folderName"`
+	ParentFolderId string `bson:"parentFolderId" json:"parentFolderId"`
+	CateId         string `bson:"cateId" json:"cateId"`
+	Weight         uint32 `bson:"weight" json:"weight"`
+	SubFolderCount uint32 `bson:"subFolderCount" json:"subFolderCount"`
+	SubPointCount  uint32 `bson:"subPointCount" json:"subPointCount"`
+	CreateTime     int64  `bson:"createTime" json:"createTime"`
+	UpdateTime     int64  `bson:"updateTime" json:"updateTime"`
 }
 
 func (item *SkillFolderInfoDbItem) ToSkillFolderInfo() *skill_center_api.SkillFolderInfo {

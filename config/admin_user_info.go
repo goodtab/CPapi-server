@@ -33,10 +33,10 @@ type ProjectMemberConfig struct {
 }
 
 type MenuConfig struct {
-	Read      bool `yaml:"read"`
-	Add       bool `yaml:"add"`
-	Remove    bool `yaml:"remove"`
-	SetWeight bool `yaml:"setWeight"`
+	Read   bool `yaml:"read"`
+	Add    bool `yaml:"add"`
+	Remove bool `yaml:"remove"`
+	Update bool `yaml:"update"`
 }
 
 type AppStoreConfig struct {
@@ -158,10 +158,10 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			Remove: perm.ProjectMember.Remove,
 		},
 		MenuPerm: &admin_auth_api.MenuPerm{
-			Read:      perm.Menu.Read,
-			Add:       perm.Menu.Add,
-			Remove:    perm.Menu.Remove,
-			SetWeight: perm.Menu.SetWeight,
+			Read:   perm.Menu.Read,
+			Add:    perm.Menu.Add,
+			Remove: perm.Menu.Remove,
+			Update: perm.Menu.Update,
 		},
 		AppStorePerm: &admin_auth_api.AppStorePerm{
 			Read:          perm.AppStore.Read,

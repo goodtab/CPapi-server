@@ -14,10 +14,10 @@ import (
 )
 
 type IdeaStoreCateDbItem struct {
-	StoreCateId string `bson:"_id"`
-	Name        string `bson:"name"`
-	Weight      uint32 `bson:"weight"`
-	StoreCount  uint32 `bson:"storeCount"`
+	StoreCateId string `bson:"_id" json:"_id"`
+	Name        string `bson:"name" json:"name"`
+	Weight      uint32 `bson:"weight" json:"weight"`
+	StoreCount  uint32 `bson:"storeCount" json:"storeCount"`
 }
 
 func (item *IdeaStoreCateDbItem) ToIdeaStoreCate() *idea_store_api.IdeaStoreCate {
