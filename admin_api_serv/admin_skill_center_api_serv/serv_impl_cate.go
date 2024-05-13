@@ -163,7 +163,7 @@ func (apiImpl *SkillCenterAdminApiImpl) RemoveSkillCate(ctx context.Context, req
 			Code: skill_center_api.AdminRemoveSkillCateResponse_CODE_OK,
 		}, nil
 	}
-	if cateItem.FolderCount > 0 || cateItem.PointCount > 0 || cateItem.ResourceCount > 0 {
+	if cateItem.FolderCount > 0 || cateItem.PointCount > 0 || cateItem.ResourceCount > 0 || cateItem.QuestionCount > 0 {
 		return &skill_center_api.AdminRemoveSkillCateResponse{
 			Code:   skill_center_api.AdminRemoveSkillCateResponse_CODE_HAS_SUB_ITEM,
 			ErrMsg: "包含目录,技能点或学习资源",

@@ -9,6 +9,7 @@ var CateDao *_CateDao
 var FolderDao *_FolderDao
 var PointDao *_PointDao
 var ResourceDao *_ResourceDao
+var QuestionDao *_QuestionDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	CateDao, err = newCateDao(mgoDb)
@@ -24,6 +25,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ResourceDao, err = newResourceDao(mgoDb)
+	if err != nil {
+		return
+	}
+	QuestionDao, err = newQuestionDao(mgoDb)
 	if err != nil {
 		return
 	}
