@@ -21,6 +21,7 @@ type SkillCateInfoDbItem struct {
 	FolderCount   uint32 `bson:"folderCount" json:"folderCount"`
 	PointCount    uint32 `bson:"pointCount" json:"pointCount"`
 	ResourceCount uint32 `bson:"resourceCount" json:"resourceCount"`
+	QuestionCount uint32 `bson:"questionCount" json:"questionCount"`
 	CreateTime    int64  `bson:"createTime" json:"createTime"`
 	UpdateTime    int64  `bson:"updateTime" json:"updateTime"`
 }
@@ -34,6 +35,7 @@ func (item *SkillCateInfoDbItem) ToSkillCateInfo() *skill_center_api.SkillCateIn
 		FolderCount:   item.FolderCount,
 		PointCount:    item.PointCount,
 		ResourceCount: item.ResourceCount,
+		QuestionCount: item.QuestionCount,
 		CreateTime:    item.CreateTime,
 		UpdateTime:    item.UpdateTime,
 	}
@@ -114,5 +116,11 @@ func (db *_CateDao) UpdatePointCount(ctx context.Context, cateId string, count u
 func (db *_CateDao) UpdateResourceCount(ctx context.Context, cateId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
 		bson.M{"$set": bson.M{"resourceCount": count}})
+	return err
+}
+
+func (db *_CateDao) UpdateQuestionCount(ctx context.Context, cateId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": cateId},
+		bson.M{"$set": bson.M{"questionCount": count}})
 	return err
 }

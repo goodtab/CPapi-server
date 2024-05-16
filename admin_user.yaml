@@ -90,3 +90,6 @@
       addResource: true
       updateResource: true
       removeResource: true
+      addQuestion: true
+      updateQuestion: true
+      removeQuestion: true
