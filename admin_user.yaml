@@ -10,13 +10,10 @@
       accessEvent: true
     project:
       read: true
-      create: true
       update: true
       accessEvent: true
     projectMember:
       read: true
-      add: true
-      remove: true
     menu:
       read: true
       add: true
