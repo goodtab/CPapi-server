@@ -5,117 +5,79 @@ package dao
 
 import (
 	"context"
-	"sync"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas/proto-gen-go.git/keyword_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type _KeywordDbItem struct {
-	Value string `bson:"_id"`
+type KeywordDbItem struct {
+	Keyword   string `bson:"_id"`
+	TimeStamp int64  `bson:"timeStamp"`
 }
 
-type _KeywordItem struct {
-	head        rune
-	keywordList [][]rune
+func (item *KeywordDbItem) ToKeywordInfo() *keyword_api.KeywordInfo {
+	return &keyword_api.KeywordInfo{
+		Keyword:   item.Keyword,
+		TimeStamp: item.TimeStamp,
+	}
 }
 
 type _KeywordDao struct {
-	keywordMap      map[rune]*_KeywordItem
-	mc              *mongo.Collection
-	lock            sync.RWMutex
-	notAllowCharMap map[rune]bool
+	mc *mongo.Collection
 }
 
 func newKeywordDao(db *mongo.Database) (*_KeywordDao, error) {
 	mc := db.Collection(db_ns.DB_NS_GLOBAL + "keyword")
-	notAllowCharMap := map[rune]bool{}
-	for _, c := range "1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ,.<>?/'\";:`~!@#$%^&*()-_=+[]{}\\|" {
-		notAllowCharMap[c] = true
-	}
-	ret := &_KeywordDao{mc: mc, notAllowCharMap: notAllowCharMap}
-	err := ret.loadData(context.Background())
+	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.D{{"timeStamp", 1}},
+	})
 	if err != nil {
 		return nil, err
 	}
-	return ret, nil
+	return &_KeywordDao{mc: mc}, nil
 }
 
-func (db *_KeywordDao) loadData(ctx context.Context) error {
-	cursor, err := db.mc.Find(ctx, bson.M{})
+func (db *_KeywordDao) Insert(ctx context.Context, dbItem *KeywordDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_KeywordDao) Exist(ctx context.Context, keyword string) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": keyword})
+	return count > 0, err
+}
+
+func (db *_KeywordDao) Remove(ctx context.Context, keyword string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": keyword})
+	return err
+}
+
+func (db *_KeywordDao) Count(ctx context.Context) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{})
+	return uint32(count), err
+}
+
+func (db *_KeywordDao) List(ctx context.Context, offset, limit int64) ([]*KeywordDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"timeStamp", -1}, {"_id", -1}}))
 	if err != nil {
-		return err
+		return nil, err
 	}
-	itemList := []*_KeywordDbItem{}
-	err = cursor.All(ctx, &itemList)
+	retList := []*KeywordDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_KeywordDao) DistinctKeyword(ctx context.Context) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "_id", bson.M{})
 	if err != nil {
-		return err
+		return nil, err
 	}
-	tmpMap := map[rune]*_KeywordItem{}
-	for _, item := range itemList {
-		if len(item.Value) == 0 {
-			continue
-		}
-		if db.hasNotAllowChar(item.Value) {
-			continue
-		}
-		head := []rune(item.Value)[0]
-		cacheItem, ok := tmpMap[head]
-		if !ok {
-			cacheItem = &_KeywordItem{
-				head:        head,
-				keywordList: [][]rune{},
-			}
-		}
-		cacheItem.keywordList = append(cacheItem.keywordList, []rune(item.Value))
-		tmpMap[head] = cacheItem
-	}
-	db.lock.Lock()
-	defer db.lock.Unlock()
-	db.keywordMap = tmpMap
-	return nil
-}
-
-func (db *_KeywordDao) hasNotAllowChar(kw string) bool {
-	for _, c := range kw {
-		ok := db.notAllowCharMap[c]
-		if ok {
-			return true
-		}
-	}
-	return false
-}
-
-func (db *_KeywordDao) CheckKeyWrod(ctx context.Context, content string) []string {
-	db.lock.RLock()
-	defer db.lock.RUnlock()
-
 	retList := []string{}
-
-	contentData := []rune(content)
-	contentLen := len(contentData)
-	for index, c := range contentData {
-		cacheItem, ok := db.keywordMap[c]
-		if !ok {
-			continue
-		}
-		for _, cmpValue := range cacheItem.keywordList {
-			cmpValueLen := len(cmpValue)
-			if index+cmpValueLen > contentLen {
-				continue
-			}
-			match := true
-			for i, cmpCahr := range cmpValue {
-				if contentData[index+i] != cmpCahr {
-					match = false
-					break
-				}
-			}
-			if match {
-				retList = append(retList, string(cmpValue))
-			}
-		}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
 	}
-	return retList
+	return retList, nil
 }

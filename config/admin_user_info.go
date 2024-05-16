@@ -130,6 +130,12 @@ type OrgMemberConfig struct {
 	Read bool `yaml:"read"`
 }
 
+type KeywordConfig struct {
+	Read   bool `yaml:"read"`
+	Add    bool `yaml:"add"`
+	Remove bool `yaml:"remove"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -144,6 +150,7 @@ type AdminPermConfig struct {
 	SkillCenter    SkillCenterConfig    `yaml:"skillCenter"`
 	Org            OrgConfig            `yaml:"org"`
 	OrgMember      OrgMemberConfig      `yaml:"orgMember"`
+	Keyword        KeywordConfig        `yaml:"keyword"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -255,6 +262,11 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 		},
 		OrgMemberPerm: &admin_auth_api.OrgMemberPerm{
 			Read: perm.OrgMember.Read,
+		},
+		KeywordPerm: &admin_auth_api.KeywordPerm{
+			Read:   perm.Keyword.Read,
+			Add:    perm.Keyword.Add,
+			Remove: perm.Keyword.Remove,
 		},
 	}
 }
