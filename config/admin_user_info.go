@@ -121,6 +121,15 @@ type SkillCenterConfig struct {
 	RemoveQuestion bool `yaml:"removeQuestion"`
 }
 
+type OrgConfig struct {
+	Read   bool `yaml:"read"`
+	Update bool `yaml:"update"`
+}
+
+type OrgMemberConfig struct {
+	Read bool `yaml:"read"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -133,6 +142,8 @@ type AdminPermConfig struct {
 	WidgetStore    WidgetStoreConfig    `yaml:"widgetStore"`
 	SwStore        SwStoreConfig        `yaml:"swStore"`
 	SkillCenter    SkillCenterConfig    `yaml:"skillCenter"`
+	Org            OrgConfig            `yaml:"org"`
+	OrgMember      OrgMemberConfig      `yaml:"orgMember"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -237,6 +248,13 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			AddQuestion:    perm.SkillCenter.AddQuestion,
 			UpdateQuestion: perm.SkillCenter.UpdateQuestion,
 			RemoveQuestion: perm.SkillCenter.RemoveQuestion,
+		},
+		OrgPerm: &admin_auth_api.OrgPerm{
+			Read:   perm.Org.Read,
+			Update: perm.Org.Update,
+		},
+		OrgMemberPerm: &admin_auth_api.OrgMemberPerm{
+			Read: perm.OrgMember.Read,
 		},
 	}
 }

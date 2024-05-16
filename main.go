@@ -20,6 +20,8 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_events_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_org_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_org_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_center_api_serv"
@@ -226,6 +228,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 		skill_center_api.RegisterSkillCenterAdminApiServer(grpcServer, admin_skill_center_api_serv.NewSkillCenterAdminApiImpl(servCfg.Admin.UserFile))
 		skill_resource_api.RegisterSkillResourceAdminApiServer(grpcServer, admin_skill_resource_api_serv.NewSkillResourceAdminApiImpl(servCfg.Admin.UserFile))
 		skill_test_api.RegisterSkillTestAdminApiServer(grpcServer, admin_skill_test_api_serv.NewSkillTestAdminApiImpl(servCfg.Admin.UserFile))
+		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(servCfg.Admin.UserFile))
+		org_member_api.RegisterOrgMemberAdminApiServer(grpcServer, admin_org_member_api_serv.NewOrgMemberAdminApiImpl(servCfg.Admin.UserFile))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

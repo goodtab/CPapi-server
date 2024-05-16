@@ -90,3 +90,8 @@
       addQuestion: true
       updateQuestion: true
       removeQuestion: true
+    org:
+      read: true
+      update: true
+    orgMember:
+      read: true
