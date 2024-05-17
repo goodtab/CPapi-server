@@ -21,15 +21,12 @@ type UserPermConfig struct {
 
 type ProjectPermConfig struct {
 	Read        bool `yaml:"read"`
-	Create      bool `yaml:"create"`
 	Update      bool `yaml:"update"`
 	AccessEvent bool `yaml:"accessEvent"`
 }
 
 type ProjectMemberConfig struct {
-	Read   bool `yaml:"read"`
-	Add    bool `yaml:"add"`
-	Remove bool `yaml:"remove"`
+	Read bool `yaml:"read"`
 }
 
 type MenuConfig struct {
@@ -124,6 +121,21 @@ type SkillCenterConfig struct {
 	RemoveQuestion bool `yaml:"removeQuestion"`
 }
 
+type OrgConfig struct {
+	Read   bool `yaml:"read"`
+	Update bool `yaml:"update"`
+}
+
+type OrgMemberConfig struct {
+	Read bool `yaml:"read"`
+}
+
+type KeywordConfig struct {
+	Read   bool `yaml:"read"`
+	Add    bool `yaml:"add"`
+	Remove bool `yaml:"remove"`
+}
+
 type AdminPermConfig struct {
 	User           UserPermConfig       `yaml:"user"`
 	Project        ProjectPermConfig    `yaml:"project"`
@@ -136,6 +148,9 @@ type AdminPermConfig struct {
 	WidgetStore    WidgetStoreConfig    `yaml:"widgetStore"`
 	SwStore        SwStoreConfig        `yaml:"swStore"`
 	SkillCenter    SkillCenterConfig    `yaml:"skillCenter"`
+	Org            OrgConfig            `yaml:"org"`
+	OrgMember      OrgMemberConfig      `yaml:"orgMember"`
+	Keyword        KeywordConfig        `yaml:"keyword"`
 }
 
 func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.AdminPermInfo {
@@ -151,14 +166,11 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 		},
 		ProjectPerm: &admin_auth_api.ProjectPerm{
 			Read:        perm.Project.Read,
-			Create:      perm.Project.Create,
 			Update:      perm.Project.Update,
 			AccessEvent: perm.Project.AccessEvent,
 		},
 		ProjectMemberPerm: &admin_auth_api.ProjectMemberPerm{
-			Read:   perm.ProjectMember.Read,
-			Add:    perm.ProjectMember.Add,
-			Remove: perm.ProjectMember.Remove,
+			Read: perm.ProjectMember.Read,
 		},
 		MenuPerm: &admin_auth_api.MenuPerm{
 			Read:   perm.Menu.Read,
@@ -243,6 +255,18 @@ func (perm *AdminPermConfig) ToAdminPermInfo(globalServer bool) *admin_auth_api.
 			AddQuestion:    perm.SkillCenter.AddQuestion,
 			UpdateQuestion: perm.SkillCenter.UpdateQuestion,
 			RemoveQuestion: perm.SkillCenter.RemoveQuestion,
+		},
+		OrgPerm: &admin_auth_api.OrgPerm{
+			Read:   perm.Org.Read,
+			Update: perm.Org.Update,
+		},
+		OrgMemberPerm: &admin_auth_api.OrgMemberPerm{
+			Read: perm.OrgMember.Read,
+		},
+		KeywordPerm: &admin_auth_api.KeywordPerm{
+			Read:   perm.Keyword.Read,
+			Add:    perm.Keyword.Add,
+			Remove: perm.Keyword.Remove,
 		},
 	}
 }

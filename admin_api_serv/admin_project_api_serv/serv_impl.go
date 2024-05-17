@@ -14,7 +14,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
-	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -171,69 +170,6 @@ func (apiImpl *ProjectAdminApiImpl) Get(ctx context.Context, req *project_api.Ad
 		Code:        project_api.AdminGetResponse_CODE_OK,
 		ProjectInfo: info,
 	}, nil
-}
-
-func (apiImpl *ProjectAdminApiImpl) Create(ctx context.Context, req *project_api.AdminCreateRequest) (*project_api.AdminCreateResponse, error) {
-	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
-	if !ok {
-		return &project_api.AdminCreateResponse{
-			Code:   project_api.AdminCreateResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	if !sess.AuthOk {
-		return &project_api.AdminCreateResponse{
-			Code:   project_api.AdminCreateResponse_CODE_NOT_AUTH,
-			ErrMsg: "未授权会话",
-		}, nil
-	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
-	if err != nil {
-		return nil, err
-	}
-	if !adminUserCfg.Perm.Project.Create {
-		return &project_api.AdminCreateResponse{
-			Code:   project_api.AdminCreateResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-
-	userItem, err := user_dao.UserInfoDao.Get(ctx, req.OwnerUserId)
-	if err != nil {
-		return &project_api.AdminCreateResponse{
-			Code:   project_api.AdminCreateResponse_CODE_NO_OWNER_USER,
-			ErrMsg: "对应用户不存在",
-		}, nil
-	}
-	if userItem.UserState != uint32(user_api.USER_STATE_USER_STATE_NORMAL) {
-		return &project_api.AdminCreateResponse{
-			Code:   project_api.AdminCreateResponse_CODE_NO_OWNER_USER,
-			ErrMsg: "对应用户不是可用状态",
-		}, nil
-	}
-
-	projectId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = api_common.AddProject(sessCtx, projectId, req.BasicInfo.ProjectName, req.BasicInfo.ProjectDesc, req.OwnerUserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_api.AdminCreateResponse{
-			Code:      project_api.AdminCreateResponse_CODE_OK,
-			ProjectId: projectId,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return ret.(*project_api.AdminCreateResponse), nil
 }
 
 func (apiImpl *ProjectAdminApiImpl) Update(ctx context.Context, req *project_api.AdminUpdateRequest) (*project_api.AdminUpdateResponse, error) {

@@ -13,7 +13,8 @@ import (
 )
 
 const (
-	VERSION_KEY_SCHEMA = "schema"
+	VERSION_KEY_SCHEMA  = "schema"
+	VERSION_KEY_KEYWORD = "keyword"
 )
 
 type VersionDbItem struct {

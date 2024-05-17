@@ -10,13 +10,10 @@
       accessEvent: true
     project:
       read: true
-      create: true
       update: true
       accessEvent: true
     projectMember:
       read: true
-      add: true
-      remove: true
     menu:
       read: true
       add: true
@@ -93,3 +90,12 @@
       addQuestion: true
       updateQuestion: true
       removeQuestion: true
+    org:
+      read: true
+      update: true
+    orgMember:
+      read: true
+    keyword:
+      read: true
+      add: true
+      remove: true
