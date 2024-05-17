@@ -5,10 +5,12 @@ package dao
 
 import (
 	"context"
+	"regexp"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas/proto-gen-go.git/keyword_api"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -55,13 +57,27 @@ func (db *_KeywordDao) Remove(ctx context.Context, keyword string) error {
 	return err
 }
 
-func (db *_KeywordDao) Count(ctx context.Context) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{})
+func (db *_KeywordDao) Count(ctx context.Context, filterBySearchStr bool, searchStr string) (uint32, error) {
+	query := bson.M{}
+	if filterBySearchStr {
+		query["_id"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(searchStr),
+			Options: "i",
+		}
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_KeywordDao) List(ctx context.Context, offset, limit int64) ([]*KeywordDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"timeStamp", -1}, {"_id", -1}}))
+func (db *_KeywordDao) List(ctx context.Context, filterBySearchStr bool, searchStr string, offset, limit int64) ([]*KeywordDbItem, error) {
+	query := bson.M{}
+	if filterBySearchStr {
+		query["_id"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(searchStr),
+			Options: "i",
+		}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.D{{"timeStamp", -1}, {"_id", -1}}))
 	if err != nil {
 		return nil, err
 	}

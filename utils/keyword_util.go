@@ -16,19 +16,8 @@ type _KeywordItem struct {
 }
 
 var keywordMap map[rune]*_KeywordItem = map[rune]*_KeywordItem{}
-var notAllowCharMap map[rune]bool = map[rune]bool{}
 var keywordLock sync.RWMutex
 var keywordVersion = uint32(0)
-
-func hasNotAllowChar(kw string) bool {
-	for _, c := range kw {
-		ok := notAllowCharMap[c]
-		if ok {
-			return true
-		}
-	}
-	return false
-}
 
 func loadKeyword(ctx context.Context) error {
 	keywordLock.Lock()
@@ -48,9 +37,6 @@ func loadKeyword(ctx context.Context) error {
 	tmpMap := map[rune]*_KeywordItem{}
 	for _, keyword := range keywordist {
 		if len(keyword) == 0 {
-			continue
-		}
-		if hasNotAllowChar(keyword) {
 			continue
 		}
 		head := []rune(keyword)[0]
@@ -109,10 +95,4 @@ func CheckKeyWrod(ctx context.Context, content string) ([]string, error) {
 		retList = append(retList, value)
 	}
 	return retList, nil
-}
-
-func init() {
-	for _, c := range "1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ,.<>?/'\";:`~!@#$%^&*()-_=+[]{}\\|" {
-		notAllowCharMap[c] = true
-	}
 }

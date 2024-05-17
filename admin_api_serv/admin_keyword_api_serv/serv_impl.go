@@ -127,11 +127,11 @@ func (apiImpl *KeywordAdminApiImpl) List(ctx context.Context, req *keyword_api.A
 		}, nil
 	}
 
-	count, err := dao.KeywordDao.Count(ctx)
+	count, err := dao.KeywordDao.Count(ctx, req.FilterBySearchStr, req.SearchStr)
 	if err != nil {
 		return nil, err
 	}
-	keywordItemList, err := dao.KeywordDao.List(ctx, int64(req.Offset), int64(req.Limit))
+	keywordItemList, err := dao.KeywordDao.List(ctx, req.FilterBySearchStr, req.SearchStr, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
