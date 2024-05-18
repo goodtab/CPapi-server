@@ -5,10 +5,12 @@ package org_dao
 
 import (
 	"context"
+	"regexp"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -64,6 +66,12 @@ type _OrgInfoDao struct {
 
 func newOrgInfoDao(db *mongo.Database) (*_OrgInfoDao, error) {
 	mc := db.Collection(db_ns.DB_NS_ORG + "info")
+	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
+		Keys: bson.D{{"updateTime", 1}},
+	})
+	if err != nil {
+		return nil, err
+	}
 	return &_OrgInfoDao{mc: mc}, nil
 }
 
@@ -118,6 +126,47 @@ func (db *_OrgInfoDao) ListById(ctx context.Context, orgIdList []string) ([]*Org
 		return []*OrgInfoDbItem{}, nil
 	}
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": orgIdList}}, options.Find().SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*OrgInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_OrgInfoDao) Count(ctx context.Context, filterByKeyword bool, keyword string, filterByOrg bool, orgIdList []string) (uint32, error) {
+	query := bson.M{}
+	if filterByKeyword {
+		query["basicInfo.orgName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
+	if filterByOrg {
+		query["_id"] = bson.M{"$in": orgIdList}
+		if len(orgIdList) == 0 {
+			return 0, nil
+		}
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_OrgInfoDao) List(ctx context.Context, filterByKeyword bool, keyword string, filterByOrg bool, orgIdList []string, offset, limit int64) ([]*OrgInfoDbItem, error) {
+	query := bson.M{}
+	if filterByKeyword {
+		query["basicInfo.orgName"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(keyword),
+			Options: "i",
+		}
+	}
+	if filterByOrg {
+		query["_id"] = bson.M{"$in": orgIdList}
+		if len(orgIdList) == 0 {
+			return []*OrgInfoDbItem{}, nil
+		}
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {
 		return nil, err
 	}

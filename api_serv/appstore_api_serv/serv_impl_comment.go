@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -55,7 +56,10 @@ func (apiImpl *AppstoreApiImpl) AddComment(ctx context.Context, req *appstore_ap
 		}
 	}
 
-	keywordList := dao.KeywordDao.CheckKeyWrod(ctx, req.Comment)
+	keywordList, err := utils.CheckKeyWrod(ctx, req.Comment)
+	if err != nil {
+		return nil, err
+	}
 	for _, keyword := range keywordList {
 		req.Comment = strings.ReplaceAll(req.Comment, keyword, "**")
 	}
