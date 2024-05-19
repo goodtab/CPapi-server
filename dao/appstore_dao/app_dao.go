@@ -69,7 +69,6 @@ type AppInfoDbItem struct {
 	UpdateTime     int64             `bson:"updateTime" json:"updateTime"`
 	InstallCount   uint32            `bson:"installCount" json:"installCount"`
 	AgreeCount     uint32            `bson:"agreeCount" json:"agreeCount"`
-	CommentCount   uint32            `bson:"commentCount" json:"commentCount"`
 }
 
 func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
@@ -119,7 +118,6 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 		UpdateTime:   item.UpdateTime,
 		InstallCount: item.InstallCount,
 		AgreeCount:   item.AgreeCount,
-		CommentCount: item.CommentCount,
 	}
 }
 
@@ -279,7 +277,6 @@ func (db *_AppDao) InitAllCount(ctx context.Context) error {
 	_, err := db.mc.UpdateMany(ctx, bson.M{"installCount": bson.M{"$exists": false}}, bson.M{"$set": bson.M{
 		"installCount": 0,
 		"agreeCount":   0,
-		"commentCount": 0,
 	}})
 	return err
 }
@@ -296,10 +293,5 @@ func (db *_AppDao) IncAgreeCount(ctx context.Context, appId string) error {
 
 func (db *_AppDao) DecAgreeCount(ctx context.Context, appId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": appId, "agreeCount": bson.M{"$gt": 0}}, bson.M{"$inc": bson.M{"agreeCount": -1}})
-	return err
-}
-
-func (db *_AppDao) UpdateCommentCount(ctx context.Context, appId string, count uint32) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": appId}, bson.M{"$set": bson.M{"commentCount": count}})
 	return err
 }
