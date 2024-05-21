@@ -5,11 +5,13 @@ package idea_dao
 
 import (
 	"context"
+	"regexp"
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -124,6 +126,12 @@ func (db *_StoreIdeaDao) genListQuery(listParam *idea_store_api.ListIdeaParam) b
 	query := bson.M{}
 	if listParam.FilterByStoreId {
 		query["ideaStoreId"] = listParam.StoreId
+	}
+	if listParam.FilterByTitleKeyword {
+		query["basicInfo.title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(listParam.TitleKeyword),
+			Options: "i",
+		}
 	}
 	return query
 }
