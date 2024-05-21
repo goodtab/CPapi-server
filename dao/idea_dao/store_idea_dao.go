@@ -27,9 +27,8 @@ func (item *IdeaInStoreDbItem) ToIdeaInStore() *idea_store_api.IdeaInStore {
 	return &idea_store_api.IdeaInStore{
 		IdeaId: item.IdeaId,
 		BasicInfo: &idea_store_api.BasicIdea{
-			Title:       item.BasicInfo.Title,
-			Content:     item.BasicInfo.Content,
-			KeywordList: item.BasicInfo.KeywordList,
+			Title:   item.BasicInfo.Title,
+			Content: item.BasicInfo.Content,
 		},
 		IdeaStoreId: item.IdeaStoreId,
 	}

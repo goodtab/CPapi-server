@@ -66,7 +66,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) CreateIdea(ctx context.Context, req *idea_
 			BasicInfo: idea_dao.BasicIdeaDbItem{
 				Title:       req.BasicInfo.Title,
 				Content:     req.BasicInfo.Content,
-				KeywordList: req.BasicInfo.KeywordList,
+				KeywordList: []string{},
 			},
 			IdeaStoreId: req.IdeaStoreId,
 			TimeStamp:   nowTime,
@@ -142,7 +142,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) UpdateIdea(ctx context.Context, req *idea_
 		err = idea_dao.StoreIdeaDao.UpdateBasicInfo(sessCtx, req.IdeaId, &idea_dao.BasicIdeaDbItem{
 			Title:       req.BasicInfo.Title,
 			Content:     req.BasicInfo.Content,
-			KeywordList: req.BasicInfo.KeywordList,
+			KeywordList: []string{},
 		})
 		if err != nil {
 			return nil, err
@@ -363,9 +363,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) ListIdea(ctx context.Context, req *idea_st
 
 func (apiImpl *IdeaStoreAdminApiImpl) GetIdea(ctx context.Context, req *idea_store_api.AdminGetIdeaRequest) (*idea_store_api.AdminGetIdeaResponse, error) {
 	emptyIdea := &idea_store_api.IdeaInStore{
-		BasicInfo: &idea_store_api.BasicIdea{
-			KeywordList: []string{},
-		},
+		BasicInfo: &idea_store_api.BasicIdea{},
 	}
 
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
