@@ -143,8 +143,7 @@ func (apiImpl *ShortNoteApiImpl) Remove(ctx context.Context, req *short_note_api
 	}
 	if !exist {
 		return &short_note_api.RemoveResponse{
-			Code:   short_note_api.RemoveResponse_CODE_NO_SHORT_NOTE,
-			ErrMsg: "便签不存在",
+			Code: short_note_api.RemoveResponse_CODE_OK,
 		}, nil
 	}
 
