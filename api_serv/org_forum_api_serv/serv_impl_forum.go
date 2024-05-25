@@ -19,6 +19,14 @@ import (
 )
 
 func (apiImpl *OrgForumApiImpl) CreateForum(ctx context.Context, req *org_forum_api.CreateForumRequest) (*org_forum_api.CreateForumResponse, error) {
+	if req.OrgForumPerm == nil {
+		req.OrgForumPerm = &org_forum_api.OrgForumPerm{
+			AllowCreateThreadForAll: true,
+			CreateThreadUserIdList:  []string{},
+			AllowReplyThreadForAll:  true,
+			ReplyThreadUserIdList:   []string{},
+		}
+	}
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &org_forum_api.CreateForumResponse{
@@ -73,7 +81,13 @@ func (apiImpl *OrgForumApiImpl) CreateForum(ctx context.Context, req *org_forum_
 			Weight:      req.Weight,
 			FsId:        fsId,
 			ThreadCount: 0,
-			TimeStamp:   nowTime,
+			OrgForumPerm: org_dao.OrgForumPermDbItem{
+				AllowCreateThreadForAll: req.OrgForumPerm.AllowCreateThreadForAll,
+				CreateThreadUserIdList:  req.OrgForumPerm.CreateThreadUserIdList,
+				AllowReplyThreadForAll:  req.OrgForumPerm.AllowReplyThreadForAll,
+				ReplyThreadUserIdList:   req.OrgForumPerm.ReplyThreadUserIdList,
+			},
+			TimeStamp: nowTime,
 		})
 		if err != nil {
 			return nil, err
@@ -90,6 +104,15 @@ func (apiImpl *OrgForumApiImpl) CreateForum(ctx context.Context, req *org_forum_
 }
 
 func (apiImpl *OrgForumApiImpl) UpdateForum(ctx context.Context, req *org_forum_api.UpdateForumRequest) (*org_forum_api.UpdateForumResponse, error) {
+	if req.OrgForumPerm == nil {
+		req.OrgForumPerm = &org_forum_api.OrgForumPerm{
+			AllowCreateThreadForAll: true,
+			CreateThreadUserIdList:  []string{},
+			AllowReplyThreadForAll:  true,
+			ReplyThreadUserIdList:   []string{},
+		}
+	}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &org_forum_api.UpdateForumResponse{
@@ -132,7 +155,13 @@ func (apiImpl *OrgForumApiImpl) UpdateForum(ctx context.Context, req *org_forum_
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = org_dao.ForumDao.Update(sessCtx, req.OrgId, req.ForumId, req.ForumName, req.Weight, nowTime)
+		err = org_dao.ForumDao.Update(sessCtx, req.OrgId, req.ForumId, req.ForumName, req.Weight,
+			&org_dao.OrgForumPermDbItem{
+				AllowCreateThreadForAll: req.OrgForumPerm.AllowCreateThreadForAll,
+				CreateThreadUserIdList:  req.OrgForumPerm.CreateThreadUserIdList,
+				AllowReplyThreadForAll:  req.OrgForumPerm.AllowReplyThreadForAll,
+				ReplyThreadUserIdList:   req.OrgForumPerm.ReplyThreadUserIdList,
+			}, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -186,7 +215,8 @@ func (apiImpl *OrgForumApiImpl) ListForum(ctx context.Context, req *org_forum_ap
 	}
 	forumList := []*org_forum_api.OrgForumInfo{}
 	for _, forumItem := range forumItemList {
-		forumList = append(forumList, forumItem.ToOrgForumInfo())
+		forum := forumItem.ToOrgForumInfo(sessionItem.UserId)
+		forumList = append(forumList, forum)
 	}
 	return &org_forum_api.ListForumResponse{
 		Code:      org_forum_api.ListForumResponse_CODE_OK,
@@ -195,7 +225,13 @@ func (apiImpl *OrgForumApiImpl) ListForum(ctx context.Context, req *org_forum_ap
 }
 
 func (apiImpl *OrgForumApiImpl) GetForum(ctx context.Context, req *org_forum_api.GetForumRequest) (*org_forum_api.GetForumResponse, error) {
-	emptyInfo := &org_forum_api.OrgForumInfo{}
+	emptyInfo := &org_forum_api.OrgForumInfo{
+		OrgForumPerm: &org_forum_api.OrgForumPerm{
+			CreateThreadUserIdList: []string{},
+			ReplyThreadUserIdList:  []string{},
+		},
+		UserPerm: &org_forum_api.UserPerm{},
+	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -239,7 +275,7 @@ func (apiImpl *OrgForumApiImpl) GetForum(ctx context.Context, req *org_forum_api
 
 	return &org_forum_api.GetForumResponse{
 		Code:      org_forum_api.GetForumResponse_CODE_OK,
-		ForumInfo: forumItem.ToOrgForumInfo(),
+		ForumInfo: forumItem.ToOrgForumInfo(sessionItem.UserId),
 	}, nil
 }
 
