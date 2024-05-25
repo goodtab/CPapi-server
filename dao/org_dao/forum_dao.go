@@ -13,17 +13,51 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type OrgForumInfoDbItem struct {
-	ForumId     string `bson:"_id"`
-	ForumName   string `bson:"forumName"`
-	OrgId       string `bson:"orgId"`
-	Weight      uint32 `bson:"weight"`
-	FsId        string `bson:"fsId"`
-	ThreadCount uint32 `bson:"threadCount"`
-	TimeStamp   int64  `bson:"timeStamp"`
+type OrgForumPermDbItem struct {
+	AllowCreateThreadForAll bool     `bson:"allowCreateThreadForAll"`
+	CreateThreadUserIdList  []string `bson:"createThreadUserIdList"`
+	AllowReplyThreadForAll  bool     `bson:"allowReplyThreadForAll"`
+	ReplyThreadUserIdList   []string `bson:"replyThreadUserIdList"`
 }
 
-func (item *OrgForumInfoDbItem) ToOrgForumInfo() *org_forum_api.OrgForumInfo {
+type OrgForumInfoDbItem struct {
+	ForumId      string             `bson:"_id"`
+	ForumName    string             `bson:"forumName"`
+	OrgId        string             `bson:"orgId"`
+	Weight       uint32             `bson:"weight"`
+	FsId         string             `bson:"fsId"`
+	ThreadCount  uint32             `bson:"threadCount"`
+	TimeStamp    int64              `bson:"timeStamp"`
+	OrgForumPerm OrgForumPermDbItem `bson:"orgForumPerm"`
+}
+
+func (item *OrgForumInfoDbItem) ToOrgForumInfo(memberUserId string) *org_forum_api.OrgForumInfo {
+	createThread := false
+	replyThread := false
+	if item.OrgForumPerm.AllowCreateThreadForAll {
+		createThread = true
+	}
+	if !createThread {
+		for _, userId := range item.OrgForumPerm.CreateThreadUserIdList {
+			if userId == memberUserId {
+				createThread = true
+				break
+			}
+		}
+	}
+
+	if item.OrgForumPerm.AllowReplyThreadForAll {
+		replyThread = true
+	}
+	if !replyThread {
+		for _, userId := range item.OrgForumPerm.ReplyThreadUserIdList {
+			if userId == memberUserId {
+				replyThread = true
+				break
+			}
+		}
+	}
+
 	return &org_forum_api.OrgForumInfo{
 		ForumId:     item.ForumId,
 		ForumName:   item.ForumName,
@@ -31,6 +65,16 @@ func (item *OrgForumInfoDbItem) ToOrgForumInfo() *org_forum_api.OrgForumInfo {
 		Weight:      item.Weight,
 		FsId:        item.FsId,
 		ThreadCount: item.ThreadCount,
+		OrgForumPerm: &org_forum_api.OrgForumPerm{
+			AllowCreateThreadForAll: item.OrgForumPerm.AllowCreateThreadForAll,
+			CreateThreadUserIdList:  item.OrgForumPerm.CreateThreadUserIdList,
+			AllowReplyThreadForAll:  item.OrgForumPerm.AllowReplyThreadForAll,
+			ReplyThreadUserIdList:   item.OrgForumPerm.ReplyThreadUserIdList,
+		},
+		UserPerm: &org_forum_api.UserPerm{
+			CreateThread: createThread,
+			ReplyThread:  replyThread,
+		},
 	}
 }
 
@@ -98,12 +142,13 @@ func (db *_ForumDao) ListById(ctx context.Context, orgId string, forumIdList []s
 	return retList, err
 }
 
-func (db *_ForumDao) Update(ctx context.Context, orgId, forumId, forumName string, weight uint32, timeStamp int64) error {
+func (db *_ForumDao) Update(ctx context.Context, orgId, forumId, forumName string, weight uint32, orgPerm *OrgForumPermDbItem, timeStamp int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "_id": forumId},
 		bson.M{"$set": bson.M{
-			"forumName": forumName,
-			"weight":    weight,
-			"timeStamp": timeStamp,
+			"forumName":    forumName,
+			"weight":       weight,
+			"orgForumPerm": orgPerm,
+			"timeStamp":    timeStamp,
 		}})
 	return err
 }
@@ -112,6 +157,20 @@ func (db *_ForumDao) UpdateThreadCount(ctx context.Context, orgId, forumId strin
 	_, err := db.mc.UpdateOne(ctx, bson.M{"orgId": orgId, "_id": forumId},
 		bson.M{"$set": bson.M{
 			"threadCount": count,
+		}})
+	return err
+}
+
+// 升级脚本中使用
+func (db *_ForumDao) FixForumPerm(ctx context.Context) error {
+	_, err := db.mc.UpdateMany(ctx, bson.M{},
+		bson.M{"$set": bson.M{
+			"orgForumPerm": &OrgForumPermDbItem{
+				AllowCreateThreadForAll: true,
+				CreateThreadUserIdList:  []string{},
+				AllowReplyThreadForAll:  true,
+				ReplyThreadUserIdList:   []string{},
+			},
 		}})
 	return err
 }
