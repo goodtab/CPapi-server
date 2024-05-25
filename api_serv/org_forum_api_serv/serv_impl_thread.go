@@ -43,14 +43,18 @@ func (apiImpl *OrgForumApiImpl) CreateThread(ctx context.Context, req *org_forum
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	exist, err = org_dao.ForumDao.Exist(ctx, req.OrgId, req.ForumId)
+	forumItem, err := org_dao.ForumDao.Get(ctx, req.OrgId, req.ForumId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &org_forum_api.CreateThreadResponse{
 			Code:   org_forum_api.CreateThreadResponse_CODE_NO_FORUM,
 			ErrMsg: "讨论组不存在",
+		}, nil
+	}
+	forum := forumItem.ToOrgForumInfo(sessionItem.UserId)
+	if !forum.UserPerm.CreateThread {
+		return &org_forum_api.CreateThreadResponse{
+			Code:   org_forum_api.CreateThreadResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
 		}, nil
 	}
 
