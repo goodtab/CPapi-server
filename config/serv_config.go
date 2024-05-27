@@ -51,10 +51,11 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	BrokerAddr  string `yaml:"brokerAddr"`
-	ServerAddr  string `yaml:"serverAddr"`
-	CanInvite   bool   `yaml:"canInvite"`
-	CanRegister bool   `yaml:"canRegister"`
+	BrokerAddr   string `yaml:"brokerAddr"`
+	ServerAddr   string `yaml:"serverAddr"`
+	CanInvite    bool   `yaml:"canInvite"`
+	CanRegister  bool   `yaml:"canRegister"`
+	DisableLogin bool   `yaml:"disableLogin"`
 }
 
 type LoggingCfg struct {
