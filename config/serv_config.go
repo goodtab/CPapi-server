@@ -36,6 +36,11 @@ type AtomGitCfg struct {
 	ClientSecret string `yaml:"clientSecret"`
 }
 
+type GiteeCfg struct {
+	ClientId     string `yaml:"clientId"`
+	ClientSecret string `yaml:"clientSecret"`
+}
+
 type DataBaseCfg struct {
 	Mongo     MongoCfg           `yaml:"mongo"`
 	Emitter   EmitterCfg         `yaml:"emitter"`
@@ -94,6 +99,7 @@ type ServerConfig struct {
 	GlobalServer bool        `yaml:"globalServer"`
 	Logging      LoggingCfg  `yaml:"logging"`
 	AtomGit      AtomGitCfg  `yaml:"atomGit"`
+	Gitee        GiteeCfg    `yaml:"gitee"`
 	DataBase     DataBaseCfg `yaml:"dataBase"`
 	ClientCfg    ClientCfg   `yaml:"clientCfg"`
 	Admin        AdminCfg    `yaml:"admin"`
