@@ -12,7 +12,10 @@ webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
 globalServer: true
 atomGit:
-  clientId: 35302bf5d78f49f3
+  clientId: your_client_id
+  clientSecret: your_secret
+gitee:
+  clientId: your_client_id
   clientSecret: your_secret
 dataBase:
   mongo:
@@ -36,6 +39,7 @@ clientCfg:
   serverAddr: "your_server_host:5000"
   canInvite: false
   canRegister: true
+  disableLogin: false
 admin:
   enable: true
   userFile: "admin_user.yaml"

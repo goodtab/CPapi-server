@@ -5,10 +5,24 @@ package user_api_serv
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
+	"time"
+
+	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas/api-server/notice_serv"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
+	"github.com/dchest/uniuri"
+	"github.com/google/uuid"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.uber.org/zap"
 )
 
 func getAtomGitAccessToken(clientId, clientSecret, code string) (string, string, error) {
@@ -146,4 +160,92 @@ func getAtomGitUserName(accessToken string) (string, string, string, error) {
 		return "", "", "", fmt.Errorf("wrong response")
 	}
 	return "atomgit:" + login.(string), name.(string), avatarUrl.(string), nil
+}
+
+func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.LoginRequest) (*user_api.LoginResponse, error) {
+	//获取accessToken
+	accessToken, refreshToken, err := getAtomGitAccessToken(apiImpl.servCfg.AtomGit.ClientId, apiImpl.servCfg.AtomGit.ClientSecret, req.Passwd)
+	if err != nil {
+		return nil, err
+	}
+	//获取用户信息
+	userName, displayName, logoUri, err := getAtomGitUserName(accessToken)
+	if err != nil {
+		return nil, err
+	}
+	//检查用户是否存在
+	userInfoItem, err := user_dao.UserInfoDao.GetByName(ctx, userName)
+	if err != nil { //用户不存在
+		dbSess, err := dao.StartSession()
+		if err != nil {
+			return nil, err
+		}
+		defer dao.EndSession(dbSess)
+
+		userId, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+			userId := uuid.NewString()
+			err = api_common.CreateUser(sessCtx, userId, userName, displayName, logoUri, "", false, user_api.USER_TYPE_USER_TYPE_ATOM_GIT)
+			if err != nil {
+				return "", err
+			}
+			return userId, nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		userInfoItem, err = user_dao.UserInfoDao.Get(ctx, userId.(string))
+		if err != nil {
+			return &user_api.LoginResponse{
+				Code:   user_api.LoginResponse_CODE_WRONG_USERNAME,
+				ErrMsg: "用户不存在",
+			}, nil
+		}
+		apiImpl.logger.Info("create user success in atomgit login", zap.String("userName", userName))
+	} else {
+		if userInfoItem.BasicInfo.DisplayName != displayName || userInfoItem.BasicInfo.LogoUri != logoUri {
+			err = user_dao.UserInfoDao.UpdateBasicInfo(ctx, userInfoItem.UserId, &user_dao.BasicUserInfoDbItem{
+				DisplayName: displayName,
+				LogoUri:     logoUri,
+			})
+			return nil, err
+		}
+	}
+	userInfoItem.BasicInfo.DisplayName = displayName
+	userInfoItem.BasicInfo.LogoUri = logoUri
+	//创建会话
+	noticeKey, ok := notice_serv.GetUserKey(userInfoItem.UserId)
+	if !ok {
+		return nil, errors.New("get sub key failed")
+	}
+	secretItem, err := user_dao.UserSecretDao.Get(ctx, userInfoItem.UserId)
+	if err != nil {
+		secretItem = &user_dao.UserSecretDbItem{}
+	}
+	//创建会话
+	sessionId := uniuri.NewLen(32) + strings.ReplaceAll(uuid.NewString(), "-", "")
+
+	dao.CacheDao.SetSession(ctx, &dao.SessionDbItem{
+		SessionId:         sessionId,
+		UserId:            userInfoItem.UserId,
+		UserName:          userInfoItem.UserName,
+		DisplayName:       userInfoItem.BasicInfo.DisplayName,
+		LogoUri:           userInfoItem.BasicInfo.LogoUri,
+		UserType:          uint32(user_api.USER_TYPE_USER_TYPE_ATOM_GIT),
+		TestAccount:       userInfoItem.TestAccount,
+		ExtraAccessToken:  accessToken,
+		ExtraRefreshToken: refreshToken,
+		ExtraLastRefresh:  time.Now().Unix(),
+	})
+
+	go sendOnlineNotice(userInfoItem.UserId)
+
+	return &user_api.LoginResponse{
+		Code:       user_api.LoginResponse_CODE_OK,
+		SessionId:  sessionId,
+		UserInfo:   userInfoItem.ToUserInfo(),
+		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
+		NoticeKey:  noticeKey,
+		UserSecret: secretItem.Secret,
+		ExtraToken: accessToken,
+	}, nil
 }
