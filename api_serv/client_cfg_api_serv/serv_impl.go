@@ -46,6 +46,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		EnableAdmin:     apiImpl.servCfg.Admin.Enable,
 		AtomGitClientId: apiImpl.servCfg.AtomGit.ClientId,
 		GiteeClientId:   apiImpl.servCfg.Gitee.ClientId,
+		JihulabClientId: apiImpl.servCfg.Jihulab.ClientId,
 		ServerTime:      time.Now().UnixNano() / 1e6,
 		DisableLogin:    apiImpl.servCfg.ClientCfg.DisableLogin,
 	}, nil

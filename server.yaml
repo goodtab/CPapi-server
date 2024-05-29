@@ -17,6 +17,9 @@ atomGit:
 gitee:
   clientId: your_client_id
   clientSecret: your_secret
+jihulab:
+  clientId: your_client_id
+  clientSecret: your_secret
 dataBase:
   mongo:
     url: your_mongo_url
