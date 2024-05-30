@@ -191,7 +191,7 @@ func (apiImpl *UserApiImpl) loginGitee(ctx context.Context, req *user_api.LoginR
 
 		userId, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 			userId := uuid.NewString()
-			err = api_common.CreateUser(sessCtx, userId, userName, displayName, logoUri, "", false, user_api.USER_TYPE_USER_TYPE_ATOM_GIT)
+			err = api_common.CreateUser(sessCtx, userId, userName, displayName, logoUri, "", false, user_api.USER_TYPE_USER_TYPE_GITEE)
 			if err != nil {
 				return "", err
 			}
@@ -207,7 +207,7 @@ func (apiImpl *UserApiImpl) loginGitee(ctx context.Context, req *user_api.LoginR
 				ErrMsg: "用户不存在",
 			}, nil
 		}
-		apiImpl.logger.Info("create user success in atomgit login", zap.String("userName", userName))
+		apiImpl.logger.Info("create user success in gitee login", zap.String("userName", userName))
 	} else {
 		if userInfoItem.BasicInfo.DisplayName != displayName || userInfoItem.BasicInfo.LogoUri != logoUri {
 			err = user_dao.UserInfoDao.UpdateBasicInfo(ctx, userInfoItem.UserId, &user_dao.BasicUserInfoDbItem{
@@ -237,7 +237,7 @@ func (apiImpl *UserApiImpl) loginGitee(ctx context.Context, req *user_api.LoginR
 		UserName:          userInfoItem.UserName,
 		DisplayName:       userInfoItem.BasicInfo.DisplayName,
 		LogoUri:           userInfoItem.BasicInfo.LogoUri,
-		UserType:          uint32(user_api.USER_TYPE_USER_TYPE_ATOM_GIT),
+		UserType:          uint32(user_api.USER_TYPE_USER_TYPE_GITEE),
 		TestAccount:       userInfoItem.TestAccount,
 		ExtraAccessToken:  accessToken,
 		ExtraRefreshToken: refreshToken,
