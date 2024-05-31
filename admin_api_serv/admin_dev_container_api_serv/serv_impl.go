@@ -37,7 +37,7 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackage(ctx context.Context, req *de
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +96,7 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackage(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +161,7 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackageVersion(ctx context.Context, 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -230,7 +230,7 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackageVersion(ctx context.Contex
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

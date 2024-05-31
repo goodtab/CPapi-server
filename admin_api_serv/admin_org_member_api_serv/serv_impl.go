@@ -41,7 +41,7 @@ func (apiImpl *OrgMemberAdminApiImpl) List(ctx context.Context, req *org_member_
 			MemberInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

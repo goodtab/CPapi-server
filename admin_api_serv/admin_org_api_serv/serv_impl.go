@@ -45,7 +45,7 @@ func (apiImpl *OrgAdminApiImpl) List(ctx context.Context, req *org_api.AdminList
 			OrgList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +127,7 @@ func (apiImpl *OrgAdminApiImpl) Get(ctx context.Context, req *org_api.AdminGetRe
 			OrgInfo: emptyInfo,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +179,7 @@ func (apiImpl *OrgAdminApiImpl) Update(ctx context.Context, req *org_api.AdminUp
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

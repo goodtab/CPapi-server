@@ -29,7 +29,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) CreateIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +110,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) UpdateIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -171,7 +171,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) MoveIdea(ctx context.Context, req *idea_st
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -261,7 +261,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) RemoveIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -329,7 +329,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) ListIdea(ctx context.Context, req *idea_st
 			IdeaList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -381,7 +381,7 @@ func (apiImpl *IdeaStoreAdminApiImpl) GetIdea(ctx context.Context, req *idea_sto
 			Idea:   emptyIdea,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

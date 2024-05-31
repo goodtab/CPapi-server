@@ -44,7 +44,7 @@ func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminLi
 			UserInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +96,7 @@ func (apiImpl *UserAdminApiImpl) ListById(ctx context.Context, req *user_api.Adm
 			UserInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +137,7 @@ func (apiImpl *UserAdminApiImpl) Exist(ctx context.Context, req *user_api.AdminE
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +178,7 @@ func (apiImpl *UserAdminApiImpl) Get(ctx context.Context, req *user_api.AdminGet
 			UserInfo: emptyInfo,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +219,7 @@ func (apiImpl *UserAdminApiImpl) SetState(ctx context.Context, req *user_api.Adm
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -276,7 +276,7 @@ func (apiImpl *UserAdminApiImpl) SetTestAccount(ctx context.Context, req *user_a
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -333,7 +333,7 @@ func (apiImpl *UserAdminApiImpl) Create(ctx context.Context, req *user_api.Admin
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -401,7 +401,7 @@ func (apiImpl *UserAdminApiImpl) ResetPassword(ctx context.Context, req *user_ap
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

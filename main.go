@@ -15,6 +15,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_appstore_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_auth_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_auth_user_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_client_cfg_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_docker_template_api_serv"
@@ -216,6 +217,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, regLogger, searchLo
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
+		admin_auth_api.RegisterAdminAuthAdminApiServer(grpcServer, admin_auth_user_api_serv.NewAdminAuthAdminApiImpl(&servCfg.Admin))
 		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(&servCfg.Admin))
 		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(&servCfg.Admin))
 		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(&servCfg.Admin))

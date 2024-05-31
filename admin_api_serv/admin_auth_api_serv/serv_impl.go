@@ -26,7 +26,7 @@ func NewAdminAuthApiImpl(adminCfg *config.AdminCfg, globalServer bool) *AdminAut
 
 func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_api.PreAuthRequest) (*admin_auth_api.PreAuthResponse, error) {
 	//加载admin user配置
-	_, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, req.UserName)
+	_, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, req.UserName)
 	if err != nil {
 		return &admin_auth_api.PreAuthResponse{
 			Code: admin_auth_api.PreAuthResponse_CODE_NO_USER,
@@ -81,7 +81,7 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 		}, nil
 	}
 	//加载admin user配置
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}

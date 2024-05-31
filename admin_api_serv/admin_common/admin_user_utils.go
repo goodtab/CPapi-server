@@ -4,17 +4,18 @@
 package admin_common
 
 import (
-	"fmt"
+	"context"
 
 	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/admin_auth_api"
 )
 
-func GetAdminUserConfig(adminCfg *config.AdminCfg, adminUserName string) (*admin_auth_api.AdminUserInfo, error) {
+func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUserName string) (*admin_auth_api.AdminUserInfo, error) {
 	if adminUserName == adminCfg.SuperUser {
 		return &admin_auth_api.AdminUserInfo{
 			UserName: adminCfg.SuperUser,
-			Userdesc: "",
+			UserDesc: "",
 			PubKey:   adminCfg.SuperPubKey,
 			PermInfo: &admin_auth_api.AdminPermInfo{
 				UserPerm: &admin_auth_api.UserPerm{
@@ -133,8 +134,9 @@ func GetAdminUserConfig(adminCfg *config.AdminCfg, adminUserName string) (*admin
 			},
 		}, nil
 	}
-	//TODO
-
-	return nil, fmt.Errorf("no admin user found")
-
+	userItem, err := dao.AdminUserDao.Get(ctx, adminUserName)
+	if err != nil {
+		return nil, err
+	}
+	return userItem.ToAdminUserInfo()
 }

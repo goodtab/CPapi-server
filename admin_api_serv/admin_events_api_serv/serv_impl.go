@@ -44,7 +44,7 @@ func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *event
 			EventList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
