@@ -29,11 +29,11 @@ func (apiImpl *SkillTestAdminApiImpl) AddQuestion(ctx context.Context, req *skil
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.AddQuestion {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.AddQuestion {
 		return &skill_test_api.AdminAddQuestionResponse{
 			Code:   skill_test_api.AdminAddQuestionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -106,11 +106,11 @@ func (apiImpl *SkillTestAdminApiImpl) UpdateQuestion(ctx context.Context, req *s
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.UpdateQuestion {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.UpdateQuestion {
 		return &skill_test_api.AdminUpdateQuestionResponse{
 			Code:   skill_test_api.AdminUpdateQuestionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -164,11 +164,11 @@ func (apiImpl *SkillTestAdminApiImpl) RemoveQuestion(ctx context.Context, req *s
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.RemoveQuestion {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.RemoveQuestion {
 		return &skill_test_api.AdminRemoveQuestionResponse{
 			Code:   skill_test_api.AdminRemoveQuestionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/skill_center_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_resource_api"
@@ -17,11 +18,11 @@ import (
 
 type SkillResourceAdminApiImpl struct {
 	skill_resource_api.UnimplementedSkillResourceAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewSkillResourceAdminApiImpl(adminCfgPath string) *SkillResourceAdminApiImpl {
-	return &SkillResourceAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewSkillResourceAdminApiImpl(adminCfg *config.AdminCfg) *SkillResourceAdminApiImpl {
+	return &SkillResourceAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *SkillResourceAdminApiImpl) Add(ctx context.Context, req *skill_resource_api.AdminAddRequest) (*skill_resource_api.AdminAddResponse, error) {
@@ -38,11 +39,11 @@ func (apiImpl *SkillResourceAdminApiImpl) Add(ctx context.Context, req *skill_re
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.AddResource {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.AddResource {
 		return &skill_resource_api.AdminAddResponse{
 			Code:   skill_resource_api.AdminAddResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -116,11 +117,11 @@ func (apiImpl *SkillResourceAdminApiImpl) Update(ctx context.Context, req *skill
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.UpdateResource {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.UpdateResource {
 		return &skill_resource_api.AdminUpdateResponse{
 			Code:   skill_resource_api.AdminUpdateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -174,11 +175,11 @@ func (apiImpl *SkillResourceAdminApiImpl) Remove(ctx context.Context, req *skill
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.RemoveResource {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.RemoveResource {
 		return &skill_resource_api.AdminRemoveResponse{
 			Code:   skill_resource_api.AdminRemoveResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

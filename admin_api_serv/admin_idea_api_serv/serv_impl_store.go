@@ -28,11 +28,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) CreateStore(ctx context.Context, req *idea
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.CreateStore {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.CreateStore {
 		return &idea_store_api.AdminCreateStoreResponse{
 			Code:   idea_store_api.AdminCreateStoreResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -102,11 +102,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) UpdateStore(ctx context.Context, req *idea
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.UpdateStore {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.UpdateStore {
 		return &idea_store_api.AdminUpdateStoreResponse{
 			Code:   idea_store_api.AdminUpdateStoreResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -159,11 +159,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) MoveStore(ctx context.Context, req *idea_s
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.MoveStore {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.MoveStore {
 		return &idea_store_api.AdminMoveStoreResponse{
 			Code:   idea_store_api.AdminMoveStoreResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -249,11 +249,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) RemoveStore(ctx context.Context, req *idea
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.RemoveStore {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.RemoveStore {
 		return &idea_store_api.AdminRemoveStoreResponse{
 			Code:   idea_store_api.AdminRemoveStoreResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

@@ -30,11 +30,11 @@ func (apiImpl *DockerTemplateAdminImpl) CreateApp(ctx context.Context, req *dock
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.CreateApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.CreateApp {
 		return &docker_template_api.AdminCreateAppResponse{
 			Code:   docker_template_api.AdminCreateAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -129,11 +129,11 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateApp(ctx context.Context, req *dock
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.UpdateApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.UpdateApp {
 		return &docker_template_api.AdminUpdateAppResponse{
 			Code:   docker_template_api.AdminUpdateAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -233,11 +233,11 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveApp(ctx context.Context, req *dock
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.RemoveApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.RemoveApp {
 		return &docker_template_api.AdminRemoveAppResponse{
 			Code:   docker_template_api.AdminRemoveAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

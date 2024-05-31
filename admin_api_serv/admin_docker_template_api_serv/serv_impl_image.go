@@ -28,11 +28,11 @@ func (apiImpl *DockerTemplateAdminImpl) AddImage(ctx context.Context, req *docke
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.UpdateApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.UpdateApp {
 		return &docker_template_api.AdminAddImageResponse{
 			Code:   docker_template_api.AdminAddImageResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -116,11 +116,11 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveImage(ctx context.Context, req *do
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.UpdateApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.UpdateApp {
 		return &docker_template_api.AdminRemoveImageResponse{
 			Code:   docker_template_api.AdminRemoveImageResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -184,11 +184,11 @@ func (apiImpl *DockerTemplateAdminImpl) SetImageWeight(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.UpdateApp {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.UpdateApp {
 		return &docker_template_api.AdminSetImageWeightResponse{
 			Code:   docker_template_api.AdminSetImageWeightResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

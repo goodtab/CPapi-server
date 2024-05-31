@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
@@ -15,11 +16,11 @@ import (
 
 type ProjectMemberAdminApiImpl struct {
 	project_member_api.UnimplementedProjectMemberAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewProjectMemberAdminApiImpl(adminCfgPath string) *ProjectMemberAdminApiImpl {
-	return &ProjectMemberAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewProjectMemberAdminApiImpl(adminCfg *config.AdminCfg) *ProjectMemberAdminApiImpl {
+	return &ProjectMemberAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *ProjectMemberAdminApiImpl) ListRole(ctx context.Context, req *project_member_api.AdminListRoleRequest) (*project_member_api.AdminListRoleResponse, error) {
@@ -40,11 +41,11 @@ func (apiImpl *ProjectMemberAdminApiImpl) ListRole(ctx context.Context, req *pro
 			RoleInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.ProjectMember.Read {
+	if !adminUserCfg.PermInfo.ProjectMemberPerm.Read {
 		return &project_member_api.AdminListRoleResponse{
 			Code:         project_member_api.AdminListRoleResponse_CODE_NO_PERMISSION,
 			ErrMsg:       "没有权限",
@@ -98,11 +99,11 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 			MemberInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.ProjectMember.Read {
+	if !adminUserCfg.PermInfo.ProjectMemberPerm.Read {
 		return &project_member_api.AdminListResponse{
 			Code:           project_member_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:         "没有权限",

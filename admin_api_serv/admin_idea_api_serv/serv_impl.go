@@ -3,13 +3,16 @@
 
 package admin_idea_api_serv
 
-import "atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
+import (
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
+)
 
 type IdeaStoreAdminApiImpl struct {
 	idea_store_api.UnimplementedIdeaStoreAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewIdeaStoreAdminApiImpl(adminCfgPath string) *IdeaStoreAdminApiImpl {
-	return &IdeaStoreAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewIdeaStoreAdminApiImpl(adminCfg *config.AdminCfg) *IdeaStoreAdminApiImpl {
+	return &IdeaStoreAdminApiImpl{adminCfg: adminCfg}
 }

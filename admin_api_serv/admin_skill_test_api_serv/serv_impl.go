@@ -3,13 +3,16 @@
 
 package admin_skill_test_api_serv
 
-import "atomgit.com/openlinksaas/proto-gen-go.git/skill_test_api"
+import (
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/proto-gen-go.git/skill_test_api"
+)
 
 type SkillTestAdminApiImpl struct {
 	skill_test_api.UnimplementedSkillTestAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewSkillTestAdminApiImpl(adminCfgPath string) *SkillTestAdminApiImpl {
-	return &SkillTestAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewSkillTestAdminApiImpl(adminCfg *config.AdminCfg) *SkillTestAdminApiImpl {
+	return &SkillTestAdminApiImpl{adminCfg: adminCfg}
 }

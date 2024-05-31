@@ -45,4 +45,5 @@ clientCfg:
   disableLogin: false
 admin:
   enable: true
-  userFile: "admin_user.yaml"
+  superUser: "admin"
+  superPubKey: ""

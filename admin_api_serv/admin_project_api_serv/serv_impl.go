@@ -9,6 +9,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
@@ -19,11 +20,11 @@ import (
 
 type ProjectAdminApiImpl struct {
 	project_api.UnimplementedProjectAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewProjectAdminApiImpl(adminCfgPath string) *ProjectAdminApiImpl {
-	return &ProjectAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewProjectAdminApiImpl(adminCfg *config.AdminCfg) *ProjectAdminApiImpl {
+	return &ProjectAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.AdminListRequest) (*project_api.AdminListResponse, error) {
@@ -44,11 +45,11 @@ func (apiImpl *ProjectAdminApiImpl) List(ctx context.Context, req *project_api.A
 			ProjectInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Project.Read {
+	if !adminUserCfg.PermInfo.ProjectPerm.Read {
 		return &project_api.AdminListResponse{
 			Code:            project_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:          "没有权限",
@@ -135,11 +136,11 @@ func (apiImpl *ProjectAdminApiImpl) Get(ctx context.Context, req *project_api.Ad
 			ProjectInfo: emptyInfo,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Project.Read {
+	if !adminUserCfg.PermInfo.ProjectPerm.Read {
 		return &project_api.AdminGetResponse{
 			Code:        project_api.AdminGetResponse_CODE_NO_PERMISSION,
 			ErrMsg:      "没有权限",
@@ -186,11 +187,11 @@ func (apiImpl *ProjectAdminApiImpl) Update(ctx context.Context, req *project_api
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Project.Update {
+	if !adminUserCfg.PermInfo.ProjectPerm.Update {
 		return &project_api.AdminUpdateResponse{
 			Code:   project_api.AdminUpdateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

@@ -28,11 +28,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) CreateStoreCate(ctx context.Context, req *
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.CreateStoreCate {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.CreateStoreCate {
 		return &idea_store_api.AdminCreateStoreCateResponse{
 			Code:   idea_store_api.AdminCreateStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -82,11 +82,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) UpdateStoreCate(ctx context.Context, req *
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.UpdateStoreCate {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.UpdateStoreCate {
 		return &idea_store_api.AdminUpdateStoreCateResponse{
 			Code:   idea_store_api.AdminUpdateStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -139,11 +139,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) RemoveStoreCate(ctx context.Context, req *
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.RemoveStoreCate {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.RemoveStoreCate {
 		return &idea_store_api.AdminRemoveStoreCateResponse{
 			Code:   idea_store_api.AdminRemoveStoreCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

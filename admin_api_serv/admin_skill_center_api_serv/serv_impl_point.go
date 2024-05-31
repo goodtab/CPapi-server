@@ -29,11 +29,11 @@ func (apiImpl *SkillCenterAdminApiImpl) CreateSkillPoint(ctx context.Context, re
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.CreatePoint {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.CreatePoint {
 		return &skill_center_api.AdminCreateSkillPointResponse{
 			Code:   skill_center_api.AdminCreateSkillPointResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -137,11 +137,11 @@ func (apiImpl *SkillCenterAdminApiImpl) UpdateSkillPoint(ctx context.Context, re
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.UpdatePoint {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.UpdatePoint {
 		return &skill_center_api.AdminUpdateSkillPointResponse{
 			Code:   skill_center_api.AdminUpdateSkillPointResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -211,11 +211,11 @@ func (apiImpl *SkillCenterAdminApiImpl) RemoveSkillPoint(ctx context.Context, re
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.RemovePoint {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.RemovePoint {
 		return &skill_center_api.AdminRemoveSkillPointResponse{
 			Code:   skill_center_api.AdminRemoveSkillPointResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -295,11 +295,11 @@ func (apiImpl *SkillCenterAdminApiImpl) MoveSkillPoint(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.MovePoint {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.MovePoint {
 		return &skill_center_api.AdminMoveSkillPointResponse{
 			Code:   skill_center_api.AdminMoveSkillPointResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

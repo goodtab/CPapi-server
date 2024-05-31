@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
@@ -17,11 +18,11 @@ import (
 
 type ClientCfgAdminApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewClientCfgAdminApiImpl(adminCfgPath string) *ClientCfgAdminApiImpl {
-	return &ClientCfgAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewClientCfgAdminApiImpl(adminCfg *config.AdminCfg) *ClientCfgAdminApiImpl {
+	return &ClientCfgAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *ClientCfgAdminApiImpl) ListExtraMenu(ctx context.Context, req *client_cfg_api.AdminListExtraMenuRequest) (*client_cfg_api.AdminListExtraMenuResponse, error) {
@@ -42,11 +43,11 @@ func (apiImpl *ClientCfgAdminApiImpl) ListExtraMenu(ctx context.Context, req *cl
 			MenuList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Menu.Read {
+	if !adminUserCfg.PermInfo.MenuPerm.Read {
 		return &client_cfg_api.AdminListExtraMenuResponse{
 			Code:     client_cfg_api.AdminListExtraMenuResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
@@ -83,11 +84,11 @@ func (apiImpl *ClientCfgAdminApiImpl) AddExtraMenu(ctx context.Context, req *cli
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Menu.Add {
+	if !adminUserCfg.PermInfo.MenuPerm.Add {
 		return &client_cfg_api.AdminAddExtraMenuResponse{
 			Code:   client_cfg_api.AdminAddExtraMenuResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -141,11 +142,11 @@ func (apiImpl *ClientCfgAdminApiImpl) RemoveExtraMenu(ctx context.Context, req *
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Menu.Remove {
+	if !adminUserCfg.PermInfo.MenuPerm.Remove {
 		return &client_cfg_api.AdminRemoveExtraMenuResponse{
 			Code:   client_cfg_api.AdminRemoveExtraMenuResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -198,11 +199,11 @@ func (apiImpl *ClientCfgAdminApiImpl) UpdateExtraMenu(ctx context.Context, req *
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Menu.Update {
+	if !adminUserCfg.PermInfo.MenuPerm.Update {
 		return &client_cfg_api.AdminUpdateExtraMenuResponse{
 			Code:   client_cfg_api.AdminUpdateExtraMenuResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

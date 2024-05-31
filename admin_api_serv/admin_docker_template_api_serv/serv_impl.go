@@ -4,14 +4,15 @@
 package admin_docker_template_api_serv
 
 import (
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
 )
 
 type DockerTemplateAdminImpl struct {
 	docker_template_api.UnimplementedDockerTemplateAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewDockerTemplateAdminImpl(adminCfgPath string) *DockerTemplateAdminImpl {
-	return &DockerTemplateAdminImpl{adminCfgPath: adminCfgPath}
+func NewDockerTemplateAdminImpl(adminCfg *config.AdminCfg) *DockerTemplateAdminImpl {
+	return &DockerTemplateAdminImpl{adminCfg: adminCfg}
 }
