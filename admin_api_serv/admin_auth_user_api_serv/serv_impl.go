@@ -66,6 +66,7 @@ func (apiImpl *AdminAuthAdminApiImpl) AddUser(ctx context.Context, req *admin_au
 		}, nil
 	}
 
+	req.PermInfo.SuperAdminUser = false
 	permInfoData, err := proto.Marshal(req.PermInfo)
 	if err != nil {
 		return nil, err
@@ -171,6 +172,7 @@ func (apiImpl *AdminAuthAdminApiImpl) UpdateUserPerm(ctx context.Context, req *a
 		}, nil
 	}
 
+	req.PermInfo.SuperAdminUser = false
 	permInfoData, err := proto.Marshal(req.PermInfo)
 	if err != nil {
 		return nil, err
@@ -293,6 +295,71 @@ func (apiImpl *AdminAuthAdminApiImpl) ListUser(ctx context.Context, req *admin_a
 		Code:          admin_auth_api.AdminListUserResponse_CODE_OK,
 		TotalCount:    count,
 		AdminUserList: userList,
+	}, nil
+}
+
+func (apiImpl *AdminAuthAdminApiImpl) GetUser(ctx context.Context, req *admin_auth_api.AdminGetUserRequest) (*admin_auth_api.AdminGetUserResponse, error) {
+	emptyInfo := &admin_auth_api.AdminUserInfo{
+		PermInfo: &admin_auth_api.AdminPermInfo{
+			UserPerm:           &admin_auth_api.UserPerm{},
+			ProjectPerm:        &admin_auth_api.ProjectPerm{},
+			ProjectMemberPerm:  &admin_auth_api.ProjectMemberPerm{},
+			MenuPerm:           &admin_auth_api.MenuPerm{},
+			AppStorePerm:       &admin_auth_api.AppStorePerm{},
+			DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
+			DevContainerPerm:   &admin_auth_api.DevContainerPerm{},
+			IdeaStorePerm:      &admin_auth_api.IdeaStorePerm{},
+			WidgetStorePerm:    &admin_auth_api.WidgetStorePerm{},
+			SwStorePerm:        &admin_auth_api.SwStorePerm{},
+			SkillCenterPerm:    &admin_auth_api.SkillCenterPerm{},
+			OrgPerm:            &admin_auth_api.OrgPerm{},
+			OrgMemberPerm:      &admin_auth_api.OrgMemberPerm{},
+			KeywordPerm:        &admin_auth_api.KeywordPerm{},
+		},
+	}
+
+	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
+	if !ok {
+		return &admin_auth_api.AdminGetUserResponse{
+			Code:      admin_auth_api.AdminGetUserResponse_CODE_WRONG_SESSION,
+			ErrMsg:    "会话不存在",
+			AdminUser: emptyInfo,
+		}, nil
+	}
+	if !sess.AuthOk {
+		return &admin_auth_api.AdminGetUserResponse{
+			Code:      admin_auth_api.AdminGetUserResponse_CODE_NOT_AUTH,
+			ErrMsg:    "未授权会话",
+			AdminUser: emptyInfo,
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.PermInfo.SuperAdminUser {
+		return &admin_auth_api.AdminGetUserResponse{
+			Code:      admin_auth_api.AdminGetUserResponse_CODE_NO_PERMISSION,
+			ErrMsg:    "没有权限",
+			AdminUser: emptyInfo,
+		}, nil
+	}
+
+	userItem, err := dao.AdminUserDao.Get(ctx, req.UserName)
+	if err != nil {
+		return &admin_auth_api.AdminGetUserResponse{
+			Code:      admin_auth_api.AdminGetUserResponse_CODE_NO_USER,
+			ErrMsg:    "用户不存在",
+			AdminUser: emptyInfo,
+		}, nil
+	}
+	user, err := userItem.ToAdminUserInfo()
+	if err != nil {
+		return nil, err
+	}
+	return &admin_auth_api.AdminGetUserResponse{
+		Code:      admin_auth_api.AdminGetUserResponse_CODE_OK,
+		AdminUser: user,
 	}, nil
 }
 
