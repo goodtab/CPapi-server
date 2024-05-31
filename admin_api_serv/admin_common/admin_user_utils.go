@@ -23,7 +23,6 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					Create:         true,
 					SetState:       true,
 					ResetPassword:  true,
-					AccessEvent:    true,
 					SetTestAccount: true,
 				},
 				ProjectPerm: &admin_auth_api.ProjectPerm{
@@ -41,14 +40,13 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					Update: true,
 				},
 				AppStorePerm: &admin_auth_api.AppStorePerm{
-					Read:          true,
-					AddCate:       true,
-					UpdateCate:    true,
-					RemoveCate:    true,
-					AddApp:        true,
-					UpdateApp:     true,
-					RemoveApp:     true,
-					RemoveComment: true,
+					Read:       true,
+					AddCate:    true,
+					UpdateCate: true,
+					RemoveCate: true,
+					AddApp:     true,
+					UpdateApp:  true,
+					RemoveApp:  true,
 				},
 				DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{
 					Read:           true,
@@ -60,7 +58,6 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					RemoveApp:      true,
 					CreateTemplate: true,
 					RemoveTemplate: true,
-					RemoveComment:  true,
 				},
 				DevContainerPerm: &admin_auth_api.DevContainerPerm{
 					Read:                 true,
