@@ -46,6 +46,7 @@ var KeywordDao *_KeywordDao
 var BgTaskDao *_BgTaskDao
 var MsgDataDao *_MsgDataDao
 var VersionDao *_VersionDao
+var AdminUserDao *_AdminUserDao
 
 func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	_mongoClient = mgoDb.Client()
@@ -69,7 +70,12 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	if err != nil {
 		return
 	}
+	AdminUserDao, err = newAdminUserDao(mgoDb)
+	if err != nil {
+		return
+	}
 
+	//=========================================其他dao初始化
 	err = issue_dao.InitDao(mgoDb)
 	if err != nil {
 		return

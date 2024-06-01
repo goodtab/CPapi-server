@@ -9,6 +9,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
@@ -18,11 +19,11 @@ import (
 
 type UserAdminApiImpl struct {
 	user_api.UnimplementedUserAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewUserAdminApiImpl(adminCfgPath string) *UserAdminApiImpl {
-	return &UserAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewUserAdminApiImpl(adminCfg *config.AdminCfg) *UserAdminApiImpl {
+	return &UserAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminListRequest) (*user_api.AdminListResponse, error) {
@@ -43,11 +44,11 @@ func (apiImpl *UserAdminApiImpl) List(ctx context.Context, req *user_api.AdminLi
 			UserInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.Read {
+	if !adminUserCfg.PermInfo.UserPerm.Read {
 		return &user_api.AdminListResponse{
 			Code:         user_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:       "没有权限",
@@ -95,11 +96,11 @@ func (apiImpl *UserAdminApiImpl) ListById(ctx context.Context, req *user_api.Adm
 			UserInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.Read {
+	if !adminUserCfg.PermInfo.UserPerm.Read {
 		return &user_api.AdminListByIdResponse{
 			Code:         user_api.AdminListByIdResponse_CODE_NO_PERMISSION,
 			ErrMsg:       "没有权限",
@@ -136,11 +137,11 @@ func (apiImpl *UserAdminApiImpl) Exist(ctx context.Context, req *user_api.AdminE
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.Read {
+	if !adminUserCfg.PermInfo.UserPerm.Read {
 		return &user_api.AdminExistResponse{
 			Code:   user_api.AdminExistResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -177,11 +178,11 @@ func (apiImpl *UserAdminApiImpl) Get(ctx context.Context, req *user_api.AdminGet
 			UserInfo: emptyInfo,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.Read {
+	if !adminUserCfg.PermInfo.UserPerm.Read {
 		return &user_api.AdminGetResponse{
 			Code:     user_api.AdminGetResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
@@ -218,11 +219,11 @@ func (apiImpl *UserAdminApiImpl) SetState(ctx context.Context, req *user_api.Adm
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.SetState {
+	if !adminUserCfg.PermInfo.UserPerm.SetState {
 		return &user_api.AdminSetStateResponse{
 			Code:   user_api.AdminSetStateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -275,11 +276,11 @@ func (apiImpl *UserAdminApiImpl) SetTestAccount(ctx context.Context, req *user_a
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.SetTestAccount {
+	if !adminUserCfg.PermInfo.UserPerm.SetTestAccount {
 		return &user_api.AdminSetTestAccountResponse{
 			Code:   user_api.AdminSetTestAccountResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -332,11 +333,11 @@ func (apiImpl *UserAdminApiImpl) Create(ctx context.Context, req *user_api.Admin
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.Create {
+	if !adminUserCfg.PermInfo.UserPerm.Create {
 		return &user_api.AdminCreateResponse{
 			Code:   user_api.AdminCreateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -400,11 +401,11 @@ func (apiImpl *UserAdminApiImpl) ResetPassword(ctx context.Context, req *user_ap
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.User.ResetPassword {
+	if !adminUserCfg.PermInfo.UserPerm.ResetPassword {
 		return &user_api.AdminResetPasswordResponse{
 			Code:   user_api.AdminResetPasswordResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

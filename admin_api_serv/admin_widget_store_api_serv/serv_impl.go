@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas/api-server/dao/widget_dao"
@@ -18,11 +19,11 @@ import (
 
 type WidgetStoreAdminApiImpl struct {
 	widget_store_api.UnimplementedWidgetStoreAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewWidgetStoreAdminApiImpl(adminCfgPath string) *WidgetStoreAdminApiImpl {
-	return &WidgetStoreAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewWidgetStoreAdminApiImpl(adminCfg *config.AdminCfg) *WidgetStoreAdminApiImpl {
+	return &WidgetStoreAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *WidgetStoreAdminApiImpl) AddWidget(ctx context.Context, req *widget_store_api.AdminAddWidgetRequest) (*widget_store_api.AdminAddWidgetResponse, error) {
@@ -39,11 +40,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) AddWidget(ctx context.Context, req *widg
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.AddWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.AddWidget {
 		return &widget_store_api.AdminAddWidgetResponse{
 			Code:   widget_store_api.AdminAddWidgetResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -126,11 +127,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) UpdateWidget(ctx context.Context, req *w
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.UpdateWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.UpdateWidget {
 		return &widget_store_api.AdminUpdateWidgetResponse{
 			Code:   widget_store_api.AdminUpdateWidgetResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -185,11 +186,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) UpdateIconFile(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.UpdateWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.UpdateWidget {
 		return &widget_store_api.AdminUpdateIconFileResponse{
 			Code:   widget_store_api.AdminUpdateIconFileResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -258,11 +259,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) UpdateFile(ctx context.Context, req *wid
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.UpdateWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.UpdateWidget {
 		return &widget_store_api.AdminUpdateFileResponse{
 			Code:   widget_store_api.AdminUpdateFileResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -331,11 +332,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) UpdateWeight(ctx context.Context, req *w
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.UpdateWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.UpdateWidget {
 		return &widget_store_api.AdminUpdateWeightResponse{
 			Code:   widget_store_api.AdminUpdateWeightResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -388,11 +389,11 @@ func (apiImpl *WidgetStoreAdminApiImpl) RemoveWidget(ctx context.Context, req *w
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.WidgetStore.RemoveWidget {
+	if !adminUserCfg.PermInfo.WidgetStorePerm.RemoveWidget {
 		return &widget_store_api.AdminRemoveWidgetResponse{
 			Code:   widget_store_api.AdminRemoveWidgetResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

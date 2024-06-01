@@ -3,13 +3,16 @@
 
 package admin_appstore_api_serv
 
-import "atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
+import (
+	"atomgit.com/openlinksaas/api-server/config"
+	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
+)
 
 type AppstoreAdminImpl struct {
 	appstore_api.UnimplementedAppstoreAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewAppstoreAdminImpl(adminCfgPath string) *AppstoreAdminImpl {
-	return &AppstoreAdminImpl{adminCfgPath: adminCfgPath}
+func NewAppstoreAdminImpl(adminCfg *config.AdminCfg) *AppstoreAdminImpl {
+	return &AppstoreAdminImpl{adminCfg: adminCfg}
 }

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/utils"
 	"atomgit.com/openlinksaas/proto-gen-go.git/keyword_api"
@@ -16,11 +17,11 @@ import (
 
 type KeywordAdminApiImpl struct {
 	keyword_api.UnimplementedKeywordAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewKeywordAdminApiImpl(adminCfgPath string) *KeywordAdminApiImpl {
-	return &KeywordAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewKeywordAdminApiImpl(adminCfg *config.AdminCfg) *KeywordAdminApiImpl {
+	return &KeywordAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *KeywordAdminApiImpl) Add(ctx context.Context, req *keyword_api.AdminAddRequest) (*keyword_api.AdminAddResponse, error) {
@@ -37,11 +38,11 @@ func (apiImpl *KeywordAdminApiImpl) Add(ctx context.Context, req *keyword_api.Ad
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Keyword.Add {
+	if !adminUserCfg.PermInfo.KeywordPerm.Add {
 		return &keyword_api.AdminAddResponse{
 			Code:   keyword_api.AdminAddResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -115,11 +116,11 @@ func (apiImpl *KeywordAdminApiImpl) List(ctx context.Context, req *keyword_api.A
 			KeywordList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Keyword.Read {
+	if !adminUserCfg.PermInfo.KeywordPerm.Read {
 		return &keyword_api.AdminListResponse{
 			Code:        keyword_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:      "没有权限",
@@ -161,11 +162,11 @@ func (apiImpl *KeywordAdminApiImpl) Remove(ctx context.Context, req *keyword_api
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Keyword.Remove {
+	if !adminUserCfg.PermInfo.KeywordPerm.Remove {
 		return &keyword_api.AdminRemoveResponse{
 			Code:   keyword_api.AdminRemoveResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -233,11 +234,11 @@ func (apiImpl *KeywordAdminApiImpl) Test(ctx context.Context, req *keyword_api.A
 			KeywordList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Keyword.Read {
+	if !adminUserCfg.PermInfo.KeywordPerm.Read {
 		return &keyword_api.AdminTestResponse{
 			Code:        keyword_api.AdminTestResponse_CODE_NO_PERMISSION,
 			ErrMsg:      "没有权限",

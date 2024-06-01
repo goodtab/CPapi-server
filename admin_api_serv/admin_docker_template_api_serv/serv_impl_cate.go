@@ -28,11 +28,11 @@ func (apiImpl *DockerTemplateAdminImpl) CreateCate(ctx context.Context, req *doc
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.CreateCate {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.CreateCate {
 		return &docker_template_api.AdminCreateCateResponse{
 			Code:   docker_template_api.AdminCreateCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -80,11 +80,11 @@ func (apiImpl *DockerTemplateAdminImpl) UpdateCate(ctx context.Context, req *doc
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.UpdateCate {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.UpdateCate {
 		return &docker_template_api.AdminUpdateCateResponse{
 			Code:   docker_template_api.AdminUpdateCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -137,11 +137,11 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveCate(ctx context.Context, req *doc
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.RemoveCate {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.RemoveCate {
 		return &docker_template_api.AdminRemoveCateResponse{
 			Code:   docker_template_api.AdminRemoveCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

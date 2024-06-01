@@ -7,17 +7,18 @@ import (
 	"context"
 	"strings"
 
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao/skill_center_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/skill_center_api"
 )
 
 type SkillCenterAdminApiImpl struct {
 	skill_center_api.UnimplementedSkillCenterAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewSkillCenterAdminApiImpl(adminCfgPath string) *SkillCenterAdminApiImpl {
-	return &SkillCenterAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewSkillCenterAdminApiImpl(adminCfg *config.AdminCfg) *SkillCenterAdminApiImpl {
+	return &SkillCenterAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *SkillCenterAdminApiImpl) adjustFullName(ctx context.Context, cateId string, filterPointId bool, pointId string) error {

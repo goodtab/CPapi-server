@@ -16,28 +16,18 @@ import (
 
 type AdminAuthApiImpl struct {
 	admin_auth_api.UnimplementedAdminAuthApiServer
-	adminCfgPath string
+	adminCfg     *config.AdminCfg
 	globalServer bool
 }
 
-func NewAdminAuthApiImpl(adminCfgPath string, globalServer bool) *AdminAuthApiImpl {
-	return &AdminAuthApiImpl{adminCfgPath: adminCfgPath, globalServer: globalServer}
+func NewAdminAuthApiImpl(adminCfg *config.AdminCfg, globalServer bool) *AdminAuthApiImpl {
+	return &AdminAuthApiImpl{adminCfg: adminCfg, globalServer: globalServer}
 }
 
 func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_api.PreAuthRequest) (*admin_auth_api.PreAuthResponse, error) {
 	//加载admin user配置
-	adminUserCfgList, err := config.LoadAdminUserConfig(apiImpl.adminCfgPath)
+	_, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, req.UserName)
 	if err != nil {
-		return nil, err
-	}
-	match := false
-	for _, adminUserCfg := range adminUserCfgList {
-		if req.UserName == adminUserCfg.UserName {
-			match = true
-			break
-		}
-	}
-	if !match {
 		return &admin_auth_api.PreAuthResponse{
 			Code: admin_auth_api.PreAuthResponse_CODE_NO_USER,
 		}, nil
@@ -91,7 +81,7 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 		}, nil
 	}
 	//加载admin user配置
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +89,8 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	if sess.AuthOk {
 		return &admin_auth_api.AuthResponse{
 			Code:          admin_auth_api.AuthResponse_CODE_OK,
-			AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
+			AdminPermInfo: adminUserCfg.PermInfo,
+			GlobalServer:  apiImpl.globalServer,
 		}, nil
 	}
 
@@ -127,7 +118,8 @@ func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.A
 	}
 	return &admin_auth_api.AuthResponse{
 		Code:          admin_auth_api.AuthResponse_CODE_OK,
-		AdminPermInfo: adminUserCfg.Perm.ToAdminPermInfo(apiImpl.globalServer),
+		AdminPermInfo: adminUserCfg.PermInfo,
+		GlobalServer:  apiImpl.globalServer,
 	}, nil
 }
 
