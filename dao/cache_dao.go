@@ -6,7 +6,6 @@ package dao
 import (
 	"context"
 	"encoding/json"
-	"strconv"
 	"time"
 
 	"github.com/redis/go-redis/extra/redisotel/v9"
@@ -17,9 +16,6 @@ const (
 	_CACHE_PREFIX_SESS            = "sess:"
 	_CACHE_PREFIX_ADMIN_SESS      = "admSess:"
 	_CACHE_PREFIX_NOTICE_KEY      = "nk:"
-	_CACHE_PREFIX_AUTH_CODE       = "authcode:"
-	_CACHE_PREFIX_AUTH_CODE_TIME  = "authcodetime:"
-	_CACHE_PREFIX_CAPTCHA         = "captcha:"
 	_CACHE_PREFIX_DOC_EDIT        = "docedit:"
 	_CACHE_PREFIX_BOARD_NODE_EDIT = "boardnodeedit:"
 	_CACHE_PREFIX_APP_TOKEN       = "apptoken:"
@@ -181,39 +177,6 @@ func (db *_CacheDao) GetNoticeKey(ctx context.Context, channelPath string) (stri
 func (db *_CacheDao) ExistUser(ctx context.Context, userId string) (bool, error) {
 	c, err := db.rdb.Exists(ctx, CACHE_PREFIX_USER+userId).Result()
 	return c > 0, err
-}
-
-func (db *_CacheDao) SetAuthCode(ctx context.Context, userName, authCode string) error {
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_AUTH_CODE+userName, authCode, 300*time.Second).Err()
-}
-
-func (db *_CacheDao) GetAuthCode(ctx context.Context, userName string) (string, error) {
-	return db.rdb.Get(ctx, _CACHE_PREFIX_AUTH_CODE+userName).Result()
-}
-
-func (db *_CacheDao) SetAuthCodeTime(ctx context.Context, userName string, nowTime int64) error {
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_AUTH_CODE_TIME+userName, nowTime, 300*time.Second).Err()
-}
-
-func (db *_CacheDao) GetAuthCodeTime(ctx context.Context, userName string) int64 {
-	val, err := db.rdb.Get(ctx, _CACHE_PREFIX_AUTH_CODE_TIME+userName).Result()
-	if err != nil {
-		return 0
-	}
-	intVal, _ := strconv.ParseInt(val, 10, 64)
-	return intVal
-}
-
-func (db *_CacheDao) SetCaptcha(ctx context.Context, captchaId, captchaValue string) error {
-	return db.rdb.SetNX(ctx, _CACHE_PREFIX_CAPTCHA+captchaId, captchaValue, 60*time.Second).Err()
-}
-
-func (db *_CacheDao) GetCaptcha(ctx context.Context, captchaId string) (string, error) {
-	return db.rdb.Get(ctx, _CACHE_PREFIX_CAPTCHA+captchaId).Result()
-}
-
-func (db *_CacheDao) RemoveCaptcha(ctx context.Context, captchaId string) {
-	db.rdb.Del(ctx, _CACHE_PREFIX_CAPTCHA+captchaId)
 }
 
 func (db *_CacheDao) SetDocEdit(ctx context.Context, dbItem *DocEditDbItem) error {
