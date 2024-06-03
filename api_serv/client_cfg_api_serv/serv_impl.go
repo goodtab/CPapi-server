@@ -42,7 +42,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 			ProjectSetting: true,
 		},
 		CanInvite:       apiImpl.servCfg.ClientCfg.CanInvite,
-		CanRegister:     apiImpl.servCfg.ClientCfg.CanRegister,
 		EnableAdmin:     apiImpl.servCfg.Admin.Enable,
 		AtomGitClientId: apiImpl.servCfg.AtomGit.ClientId,
 		GiteeClientId:   apiImpl.servCfg.Gitee.ClientId,

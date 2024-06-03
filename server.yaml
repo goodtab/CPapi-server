@@ -33,15 +33,10 @@ dataBase:
   redis:
     addr: your_redis_host:6379
     passWord: your_redis_password
-  mail:
-    remoteAddr: "mail:5003"
-  sms:
-    remoteAddr: "sms:5004"
 clientCfg:
   brokerAddr: "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"
   canInvite: false
-  canRegister: true
   disableLogin: false
 admin:
   enable: true

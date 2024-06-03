@@ -49,15 +49,12 @@ type DataBaseCfg struct {
 	Emitter   EmitterCfg         `yaml:"emitter"`
 	FileStore ExtensionServerCfg `yaml:"fileStore"`
 	Redis     RedisCfg           `yaml:"redis"`
-	Mail      ExtensionServerCfg `yaml:"mail"`
-	Sms       ExtensionServerCfg `yaml:"sms"`
 }
 
 type ClientCfg struct {
 	BrokerAddr   string `yaml:"brokerAddr"`
 	ServerAddr   string `yaml:"serverAddr"`
 	CanInvite    bool   `yaml:"canInvite"`
-	CanRegister  bool   `yaml:"canRegister"`
 	DisableLogin bool   `yaml:"disableLogin"`
 }
 
