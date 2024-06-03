@@ -29,11 +29,11 @@ func (apiImpl *DockerTemplateAdminImpl) CreateTemplate(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.CreateTemplate {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.CreateTemplate {
 		return &docker_template_api.AdminCreateTemplateResponse{
 			Code:   docker_template_api.AdminCreateTemplateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -130,11 +130,11 @@ func (apiImpl *DockerTemplateAdminImpl) RemoveTemplate(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DockerTemplate.RemoveTemplate {
+	if !adminUserCfg.PermInfo.DockerTemplatePerm.RemoveTemplate {
 		return &docker_template_api.AdminRemoveTemplateResponse{
 			Code:   docker_template_api.AdminRemoveTemplateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

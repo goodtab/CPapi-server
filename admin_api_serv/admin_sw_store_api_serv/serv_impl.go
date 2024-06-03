@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/sw_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
@@ -17,11 +18,11 @@ import (
 
 type SwStoreAdminApiImpl struct {
 	sw_store_api.UnimplementedSwStoreAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewSwStoreAdminApiImpl(adminCfgPath string) *SwStoreAdminApiImpl {
-	return &SwStoreAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewSwStoreAdminApiImpl(adminCfg *config.AdminCfg) *SwStoreAdminApiImpl {
+	return &SwStoreAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *SwStoreAdminApiImpl) AddCate(ctx context.Context, req *sw_store_api.AdminAddCateRequest) (*sw_store_api.AdminAddCateResponse, error) {
@@ -38,11 +39,11 @@ func (apiImpl *SwStoreAdminApiImpl) AddCate(ctx context.Context, req *sw_store_a
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.AddCate {
+	if !adminUserCfg.PermInfo.SwStorePerm.AddCate {
 		return &sw_store_api.AdminAddCateResponse{
 			Code:   sw_store_api.AdminAddCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -94,11 +95,11 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateCate(ctx context.Context, req *sw_stor
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.UpdateCate {
+	if !adminUserCfg.PermInfo.SwStorePerm.UpdateCate {
 		return &sw_store_api.AdminUpdateCateResponse{
 			Code:   sw_store_api.AdminUpdateCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -152,11 +153,11 @@ func (apiImpl *SwStoreAdminApiImpl) RemoveCate(ctx context.Context, req *sw_stor
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.RemoveCate {
+	if !adminUserCfg.PermInfo.SwStorePerm.RemoveCate {
 		return &sw_store_api.AdminRemoveCateResponse{
 			Code:   sw_store_api.AdminRemoveCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -211,11 +212,11 @@ func (apiImpl *SwStoreAdminApiImpl) AddSoftWare(ctx context.Context, req *sw_sto
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.AddSoftWare {
+	if !adminUserCfg.PermInfo.SwStorePerm.AddSoftWare {
 		return &sw_store_api.AdminAddSoftWareResponse{
 			Code:   sw_store_api.AdminAddSoftWareResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -295,11 +296,11 @@ func (apiImpl *SwStoreAdminApiImpl) UpdateSoftWare(ctx context.Context, req *sw_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.UpdateSoftWare {
+	if !adminUserCfg.PermInfo.SwStorePerm.UpdateSoftWare {
 		return &sw_store_api.AdminUpdateSoftWareResponse{
 			Code:   sw_store_api.AdminUpdateSoftWareResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -396,11 +397,11 @@ func (apiImpl *SwStoreAdminApiImpl) RemoveSoftWare(ctx context.Context, req *sw_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SwStore.RemoveSoftWare {
+	if !adminUserCfg.PermInfo.SwStorePerm.RemoveSoftWare {
 		return &sw_store_api.AdminRemoveSoftWareResponse{
 			Code:   sw_store_api.AdminRemoveSoftWareResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

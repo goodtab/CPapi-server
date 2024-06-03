@@ -6,8 +6,6 @@ package config
 import (
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"gopkg.in/yaml.v2"
 )
@@ -73,27 +71,9 @@ type LoggingCfg struct {
 }
 
 type AdminCfg struct {
-	Enable   bool   `yaml:"enable"`
-	UserFile string `yaml:"userFile"`
-}
-
-func (cfg *AdminCfg) AdjustPath(baseCfgFileName string) error {
-	if !cfg.Enable {
-		return nil
-	}
-	if filepath.IsAbs(cfg.UserFile) {
-		return nil
-	} else {
-		baseDir := filepath.Dir(baseCfgFileName)
-		tmpPath := strings.Join([]string{baseDir, cfg.UserFile}, string(os.PathSeparator))
-		var err error
-		cfg.UserFile, err = filepath.Abs(tmpPath)
-		if err != nil {
-			return err
-		}
-		return nil
-	}
-
+	Enable      bool   `yaml:"enable"`
+	SuperUser   string `yaml:"superUser"`
+	SuperPubKey string `yaml:"superPubKey"`
 }
 
 type ServerConfig struct {
@@ -130,10 +110,6 @@ func ReadConfig(fileName string) (*ServerConfig, error) {
 	}
 	if servCfg.MetricPort == 0 {
 		return nil, fmt.Errorf("miss metricPort")
-	}
-	err = servCfg.Admin.AdjustPath(fileName)
-	if err != nil {
-		return nil, err
 	}
 	return servCfg, nil
 }

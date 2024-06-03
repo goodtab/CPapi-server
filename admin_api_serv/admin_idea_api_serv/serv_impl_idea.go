@@ -29,11 +29,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) CreateIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.CreateIdea {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.CreateIdea {
 		return &idea_store_api.AdminCreateIdeaResponse{
 			Code:   idea_store_api.AdminCreateIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -110,11 +110,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) UpdateIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.UpdateIdea {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.UpdateIdea {
 		return &idea_store_api.AdminUpdateIdeaResponse{
 			Code:   idea_store_api.AdminUpdateIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -171,11 +171,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) MoveIdea(ctx context.Context, req *idea_st
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.MoveIdea {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.MoveIdea {
 		return &idea_store_api.AdminMoveIdeaResponse{
 			Code:   idea_store_api.AdminMoveIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -261,11 +261,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) RemoveIdea(ctx context.Context, req *idea_
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.RemoveIdea {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.RemoveIdea {
 		return &idea_store_api.AdminRemoveIdeaResponse{
 			Code:   idea_store_api.AdminRemoveIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -329,11 +329,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) ListIdea(ctx context.Context, req *idea_st
 			IdeaList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.Read {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.Read {
 		return &idea_store_api.AdminListIdeaResponse{
 			Code:     idea_store_api.AdminListIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
@@ -381,11 +381,11 @@ func (apiImpl *IdeaStoreAdminApiImpl) GetIdea(ctx context.Context, req *idea_sto
 			Idea:   emptyIdea,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.IdeaStore.Read {
+	if !adminUserCfg.PermInfo.IdeaStorePerm.Read {
 		return &idea_store_api.AdminGetIdeaResponse{
 			Code:   idea_store_api.AdminGetIdeaResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

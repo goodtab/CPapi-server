@@ -30,11 +30,11 @@ func (apiImpl *AppstoreAdminImpl) AddApp(ctx context.Context, req *appstore_api.
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.AddApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.AddApp {
 		return &appstore_api.AdminAddAppResponse{
 			Code:   appstore_api.AdminAddAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -173,11 +173,11 @@ func (apiImpl *AppstoreAdminImpl) UpdateApp(ctx context.Context, req *appstore_a
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.UpdateApp {
 		return &appstore_api.AdminUpdateAppResponse{
 			Code:   appstore_api.AdminUpdateAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -235,11 +235,11 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppFile(ctx context.Context, req *appsto
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.UpdateApp {
 		return &appstore_api.AdminUpdateAppFileResponse{
 			Code:   appstore_api.AdminUpdateAppFileResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -307,11 +307,11 @@ func (apiImpl *AppstoreAdminImpl) RemoveApp(ctx context.Context, req *appstore_a
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.RemoveApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.RemoveApp {
 		return &appstore_api.AdminRemoveAppResponse{
 			Code:   appstore_api.AdminRemoveAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -368,11 +368,11 @@ func (apiImpl *AppstoreAdminImpl) MoveApp(ctx context.Context, req *appstore_api
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.UpdateApp {
 		return &appstore_api.AdminMoveAppResponse{
 			Code:   appstore_api.AdminMoveAppResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -462,11 +462,11 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppPerm(ctx context.Context, req *appsto
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.UpdateApp {
 		return &appstore_api.AdminUpdateAppPermResponse{
 			Code:   appstore_api.AdminUpdateAppPermResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -537,11 +537,11 @@ func (apiImpl *AppstoreAdminImpl) UpdateAppOs(ctx context.Context, req *appstore
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.AppStore.UpdateApp {
+	if !adminUserCfg.PermInfo.AppStorePerm.UpdateApp {
 		return &appstore_api.AdminUpdateAppOsResponse{
 			Code:   appstore_api.AdminUpdateAppOsResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

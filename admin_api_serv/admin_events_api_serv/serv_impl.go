@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/event_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
@@ -18,11 +19,11 @@ import (
 
 type EventsAdminApiImpl struct {
 	events_api.UnimplementedEventsAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewEventsAdminApiImpl(adminCfgPath string) *EventsAdminApiImpl {
-	return &EventsAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewEventsAdminApiImpl(adminCfg *config.AdminCfg) *EventsAdminApiImpl {
+	return &EventsAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *events_api.AdminListProjectEvRequest) (*events_api.AdminListProjectEvResponse, error) {
@@ -43,11 +44,11 @@ func (apiImpl *EventsAdminApiImpl) ListProjectEv(ctx context.Context, req *event
 			EventList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Project.AccessEvent {
+	if !adminUserCfg.PermInfo.ProjectPerm.AccessEvent {
 		return &events_api.AdminListProjectEvResponse{
 			Code:      events_api.AdminListProjectEvResponse_CODE_NO_PERMISSION,
 			ErrMsg:    "没有权限",

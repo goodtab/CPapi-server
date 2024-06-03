@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
@@ -15,11 +16,11 @@ import (
 
 type OrgMemberAdminApiImpl struct {
 	org_member_api.UnimplementedOrgMemberAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewOrgMemberAdminApiImpl(adminCfgPath string) *OrgMemberAdminApiImpl {
-	return &OrgMemberAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewOrgMemberAdminApiImpl(adminCfg *config.AdminCfg) *OrgMemberAdminApiImpl {
+	return &OrgMemberAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *OrgMemberAdminApiImpl) List(ctx context.Context, req *org_member_api.AdminListRequest) (*org_member_api.AdminListResponse, error) {
@@ -40,11 +41,11 @@ func (apiImpl *OrgMemberAdminApiImpl) List(ctx context.Context, req *org_member_
 			MemberInfoList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.OrgMember.Read {
+	if !adminUserCfg.PermInfo.OrgMemberPerm.Read {
 		return &org_member_api.AdminListResponse{
 			Code:           org_member_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:         "没有权限",

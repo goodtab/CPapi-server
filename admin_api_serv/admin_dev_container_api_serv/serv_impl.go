@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
@@ -15,11 +16,11 @@ import (
 
 type DevContainerAdminApiImpl struct {
 	dev_container_api.UnimplementedDevContainerAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewDevContainerAdminApiImpl(adminCfgPath string) *DevContainerAdminApiImpl {
-	return &DevContainerAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewDevContainerAdminApiImpl(adminCfg *config.AdminCfg) *DevContainerAdminApiImpl {
+	return &DevContainerAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *DevContainerAdminApiImpl) AddPackage(ctx context.Context, req *dev_container_api.AdminAddPackageRequest) (*dev_container_api.AdminAddPackageResponse, error) {
@@ -36,11 +37,11 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackage(ctx context.Context, req *de
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DevContainer.AddPackage {
+	if !adminUserCfg.PermInfo.DevContainerPerm.AddPackage {
 		return &dev_container_api.AdminAddPackageResponse{
 			Code:   dev_container_api.AdminAddPackageResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -95,11 +96,11 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackage(ctx context.Context, req 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DevContainer.RemovePackage {
+	if !adminUserCfg.PermInfo.DevContainerPerm.RemovePackage {
 		return &dev_container_api.AdminRemovePackageResponse{
 			Code:   dev_container_api.AdminRemovePackageResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -160,11 +161,11 @@ func (apiImpl *DevContainerAdminApiImpl) AddPackageVersion(ctx context.Context, 
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DevContainer.AddPackageVersion {
+	if !adminUserCfg.PermInfo.DevContainerPerm.AddPackageVersion {
 		return &dev_container_api.AdminAddPackageVersionResponse{
 			Code:   dev_container_api.AdminAddPackageVersionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -229,11 +230,11 @@ func (apiImpl *DevContainerAdminApiImpl) RemovePackageVersion(ctx context.Contex
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.DevContainer.RemovePackageVersion {
+	if !adminUserCfg.PermInfo.DevContainerPerm.RemovePackageVersion {
 		return &dev_container_api.AdminRemovePackageVersionResponse{
 			Code:   dev_container_api.AdminRemovePackageVersionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

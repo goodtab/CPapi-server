@@ -9,6 +9,7 @@ import (
 
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
 	"atomgit.com/openlinksaas/api-server/api_common"
+	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
@@ -19,11 +20,11 @@ import (
 
 type OrgAdminApiImpl struct {
 	org_api.UnimplementedOrgAdminApiServer
-	adminCfgPath string
+	adminCfg *config.AdminCfg
 }
 
-func NewOrgAdminApiImpl(adminCfgPath string) *OrgAdminApiImpl {
-	return &OrgAdminApiImpl{adminCfgPath: adminCfgPath}
+func NewOrgAdminApiImpl(adminCfg *config.AdminCfg) *OrgAdminApiImpl {
+	return &OrgAdminApiImpl{adminCfg: adminCfg}
 }
 
 func (apiImpl *OrgAdminApiImpl) List(ctx context.Context, req *org_api.AdminListRequest) (*org_api.AdminListResponse, error) {
@@ -44,11 +45,11 @@ func (apiImpl *OrgAdminApiImpl) List(ctx context.Context, req *org_api.AdminList
 			OrgList: emptyList,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Org.Read {
+	if !adminUserCfg.PermInfo.OrgPerm.Read {
 		return &org_api.AdminListResponse{
 			Code:    org_api.AdminListResponse_CODE_NO_PERMISSION,
 			ErrMsg:  "没有权限",
@@ -126,11 +127,11 @@ func (apiImpl *OrgAdminApiImpl) Get(ctx context.Context, req *org_api.AdminGetRe
 			OrgInfo: emptyInfo,
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Org.Read {
+	if !adminUserCfg.PermInfo.OrgPerm.Read {
 		return &org_api.AdminGetResponse{
 			Code:    org_api.AdminGetResponse_CODE_NO_PERMISSION,
 			ErrMsg:  "没有权限",
@@ -178,11 +179,11 @@ func (apiImpl *OrgAdminApiImpl) Update(ctx context.Context, req *org_api.AdminUp
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.Org.Update {
+	if !adminUserCfg.PermInfo.OrgPerm.Update {
 		return &org_api.AdminUpdateResponse{
 			Code:   org_api.AdminUpdateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

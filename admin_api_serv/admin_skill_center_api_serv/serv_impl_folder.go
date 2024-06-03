@@ -29,11 +29,11 @@ func (apiImpl *SkillCenterAdminApiImpl) CreateSkillFolder(ctx context.Context, r
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.CreateFolder {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.CreateFolder {
 		return &skill_center_api.AdminCreateSkillFolderResponse{
 			Code:   skill_center_api.AdminCreateSkillFolderResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -131,11 +131,11 @@ func (apiImpl *SkillCenterAdminApiImpl) UpdateSkillFolder(ctx context.Context, r
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.UpdateFolder {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.UpdateFolder {
 		return &skill_center_api.AdminUpdateSkillFolderResponse{
 			Code:   skill_center_api.AdminUpdateSkillFolderResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -206,11 +206,11 @@ func (apiImpl *SkillCenterAdminApiImpl) RemoveSkillFolder(ctx context.Context, r
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.RemoveFolder {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.RemoveFolder {
 		return &skill_center_api.AdminRemoveSkillFolderResponse{
 			Code:   skill_center_api.AdminRemoveSkillFolderResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -296,11 +296,11 @@ func (apiImpl *SkillCenterAdminApiImpl) MoveSkillFolder(ctx context.Context, req
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.MoveFolder {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.MoveFolder {
 		return &skill_center_api.AdminMoveSkillFolderResponse{
 			Code:   skill_center_api.AdminMoveSkillFolderResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

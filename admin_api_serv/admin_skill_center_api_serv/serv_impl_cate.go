@@ -29,11 +29,11 @@ func (apiImpl *SkillCenterAdminApiImpl) CreateSkillCate(ctx context.Context, req
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.CreateCate {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.CreateCate {
 		return &skill_center_api.AdminCreateSkillCateResponse{
 			Code:   skill_center_api.AdminCreateSkillCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -88,11 +88,11 @@ func (apiImpl *SkillCenterAdminApiImpl) UpdateSkillCate(ctx context.Context, req
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.UpdateCate {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.UpdateCate {
 		return &skill_center_api.AdminUpdateSkillCateResponse{
 			Code:   skill_center_api.AdminUpdateSkillCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -146,11 +146,11 @@ func (apiImpl *SkillCenterAdminApiImpl) RemoveSkillCate(ctx context.Context, req
 			ErrMsg: "未授权会话",
 		}, nil
 	}
-	adminUserCfg, err := admin_common.GetAdminUserConfig(apiImpl.adminCfgPath, sess.UserName)
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, sess.UserName)
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.Perm.SkillCenter.RemoveCate {
+	if !adminUserCfg.PermInfo.SkillCenterPerm.RemoveCate {
 		return &skill_center_api.AdminRemoveSkillCateResponse{
 			Code:   skill_center_api.AdminRemoveSkillCateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
