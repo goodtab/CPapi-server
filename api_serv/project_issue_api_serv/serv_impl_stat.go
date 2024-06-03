@@ -84,8 +84,10 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 
 	if sessionItem.UserId == projectItem.OwnerUserId || roleItem.BasicInfo.Admin || sessionItem.UserId == issueItem.CreateUserId ||
 		sessionItem.UserId == issueItem.ExecUserId || sessionItem.UserId == issueItem.CheckUserId {
-		canOptSubIssue = true
-		canOptDependence = true
+		if issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
+			canOptSubIssue = true
+			canOptDependence = true
+		}
 	}
 
 	if issueItem.State != int32(project_issue_api.ISSUE_STATE_ISSUE_STATE_CLOSE) {
