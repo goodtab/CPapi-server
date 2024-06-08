@@ -35,4 +35,4 @@ docker:
   COPY +build/server .
   COPY server.yaml .
   ENTRYPOINT /app/server /app/server.yaml
-  SAVE IMAGE --push linksaas/api-server:$TAG 
+  SAVE IMAGE --push ccr.ccs.tencentyun.com/linksaas/api-server:$TAG 
