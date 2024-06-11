@@ -22,7 +22,6 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.uber.org/zap"
 )
 
 func getJihulabAccessToken(clientId, clientSecret, code string) (string, string, error) {
@@ -174,7 +173,6 @@ func (apiImpl *UserApiImpl) loginJihulab(ctx context.Context, req *user_api.Logi
 				ErrMsg: "用户不存在",
 			}, nil
 		}
-		apiImpl.logger.Info("create user success in jihulab login", zap.String("userName", userName))
 	} else {
 		if userInfoItem.BasicInfo.DisplayName != displayName || userInfoItem.BasicInfo.LogoUri != logoUri {
 			err = user_dao.UserInfoDao.UpdateBasicInfo(ctx, userInfoItem.UserId, &user_dao.BasicUserInfoDbItem{
