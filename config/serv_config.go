@@ -63,7 +63,6 @@ type LoggingCfg struct {
 	Task    string `yaml:"task"`
 	Webhook string `yaml:"webhook"`
 	Search  string `yaml:"search"`
-	Reg     string `yaml:"reg"`
 	Mqtt    string `yaml:"mqtt"`
 }
 

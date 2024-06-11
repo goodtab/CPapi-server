@@ -20,7 +20,6 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.uber.org/zap"
 )
 
 type UserApiImpl struct {
@@ -28,17 +27,15 @@ type UserApiImpl struct {
 	bokerAddr string
 
 	servCfg *config.ServerConfig
-	logger  *zap.Logger
 }
 
-func NewUserApiImpl(bokerAddr string, servCfg *config.ServerConfig, logger *zap.Logger) *UserApiImpl {
+func NewUserApiImpl(bokerAddr string, servCfg *config.ServerConfig) *UserApiImpl {
 	if !strings.HasSuffix(bokerAddr, "/") {
 		bokerAddr = bokerAddr + "/"
 	}
 	go watchUser()
 	return &UserApiImpl{
 		bokerAddr: bokerAddr,
-		logger:    logger,
 		servCfg:   servCfg,
 	}
 }
