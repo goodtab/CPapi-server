@@ -22,7 +22,6 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.uber.org/zap"
 )
 
 func getGiteeAccessToken(clientId, clientSecret, code string) (string, string, error) {
@@ -207,7 +206,6 @@ func (apiImpl *UserApiImpl) loginGitee(ctx context.Context, req *user_api.LoginR
 				ErrMsg: "用户不存在",
 			}, nil
 		}
-		apiImpl.logger.Info("create user success in gitee login", zap.String("userName", userName))
 	} else {
 		if userInfoItem.BasicInfo.DisplayName != displayName || userInfoItem.BasicInfo.LogoUri != logoUri {
 			err = user_dao.UserInfoDao.UpdateBasicInfo(ctx, userInfoItem.UserId, &user_dao.BasicUserInfoDbItem{

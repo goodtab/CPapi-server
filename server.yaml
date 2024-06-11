@@ -6,7 +6,6 @@ logging:
   task: "logs/task.log"
   webhook: "logs/webhook.log"
   search: "logs/search.log"
-  reg: "logs/reg.log"
   mqtt: "logs/mqtt.log"
 webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
