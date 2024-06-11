@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"hash/fnv"
+
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
@@ -24,19 +26,21 @@ import (
 
 type UserApiImpl struct {
 	user_api.UnimplementedUserApiServer
-	bokerAddr string
+	bokerAddrList []string
 
 	servCfg *config.ServerConfig
 }
 
-func NewUserApiImpl(bokerAddr string, servCfg *config.ServerConfig) *UserApiImpl {
-	if !strings.HasSuffix(bokerAddr, "/") {
-		bokerAddr = bokerAddr + "/"
+func NewUserApiImpl(bokerAddrList []string, servCfg *config.ServerConfig) *UserApiImpl {
+	for index, bokerAddr := range bokerAddrList {
+		if !strings.HasSuffix(bokerAddr, "/") {
+			bokerAddrList[index] = bokerAddr + "/"
+		}
 	}
 	go watchUser()
 	return &UserApiImpl{
-		bokerAddr: bokerAddr,
-		servCfg:   servCfg,
+		bokerAddrList: bokerAddrList,
+		servCfg:       servCfg,
 	}
 }
 
@@ -113,7 +117,7 @@ func (apiImpl *UserApiImpl) loginInternal(ctx context.Context, req *user_api.Log
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,
 		UserInfo:   userInfoItem.ToUserInfo(),
-		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
+		NoticeUrl:  apiImpl.getBokerAddr(req.UserName) + "user/" + userInfoItem.UserId + "/",
 		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
 		ExtraToken: "",
@@ -320,4 +324,14 @@ type AuthInfo struct {
 	UserId          string       `json:"userId"`
 	UserDisplayName string       `json:"userDisplayName"`
 	ProjectInfo     *ProjectInfo `json:"projectInfo"`
+}
+
+func (apiImpl *UserApiImpl) getBokerAddr(userName string) string {
+	if len(apiImpl.bokerAddrList) == 0 {
+		return ""
+	}
+	h := fnv.New32()
+	h.Write([]byte(userName))
+	index := int(h.Sum32()) % len(apiImpl.bokerAddrList)
+	return apiImpl.bokerAddrList[index]
 }

@@ -241,7 +241,7 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,
 		UserInfo:   userInfoItem.ToUserInfo(),
-		NoticeUrl:  apiImpl.bokerAddr + "user/" + userInfoItem.UserId + "/",
+		NoticeUrl:  apiImpl.getBokerAddr(req.UserName) + "user/" + userInfoItem.UserId + "/",
 		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
 		ExtraToken: accessToken,
