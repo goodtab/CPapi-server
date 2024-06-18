@@ -33,7 +33,8 @@ dataBase:
     addr: your_redis_host:6379
     passWord: your_redis_password
 clientCfg:
-  brokerAddr: "tcp://your_server_host:8080"
+  brokerAddrList: 
+    - "tcp://your_server_host:8080"
   serverAddr: "your_server_host:5000"
   canInvite: false
   disableLogin: false

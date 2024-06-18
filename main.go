@@ -170,7 +170,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg))
-	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddr, servCfg))
+	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddrList, servCfg))
 	user_notice_api.RegisterUserNoticeApiServer(grpcServer, &user_notice_api_serv.UserNoticeApiImpl{})
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
