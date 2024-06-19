@@ -54,7 +54,6 @@ type DataBaseCfg struct {
 type ClientCfg struct {
 	BrokerAddrList []string `yaml:"brokerAddrList"`
 	ServerAddr     string   `yaml:"serverAddr"`
-	CanInvite      bool     `yaml:"canInvite"`
 	DisableLogin   bool     `yaml:"disableLogin"`
 }
 
