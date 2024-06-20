@@ -378,7 +378,7 @@ func (apiImpl *ProjectCommentApiImpl) RemoveComment(ctx context.Context, req *pr
 			ErrMsg: "评论不存在",
 		}, nil
 	}
-	if !(commentItem.SendUserId != sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	if !(commentItem.SendUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_comment_api.RemoveCommentResponse{
 			Code:   project_comment_api.RemoveCommentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有删除权限",
