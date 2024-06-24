@@ -22,13 +22,11 @@ type GitVpInfoDbItem struct {
 	GitSshUrl     string `bson:"gitSshUrl"`
 	GitHttpUrl    string `bson:"gitHttpUrl"`
 	SiteUrl       string `bson:"siteUrl"`
-	WatchCount    uint32 `bson:"watchCount"`
 	StarCount     uint32 `bson:"starCount"`
 	ForkCount     uint32 `bson:"forkCount"`
 	BranchCount   uint32 `bson:"branchCount"`
 	TagCount      uint32 `bson:"tagCount"`
 	ReleaseCount  uint32 `bson:"releaseCount"`
-	CommitCount   uint32 `bson:"commitCount"`
 	TimeStamp     int64  `bson:"timeStamp"`
 }
 
@@ -41,13 +39,11 @@ func (item *GitVpInfoDbItem) ToGitVpInfo() *git_vp_api.GitVpInfo {
 		GitSshUrl:    item.GitSshUrl,
 		GitHttpUrl:   item.GitHttpUrl,
 		SiteUrl:      item.SiteUrl,
-		WatchCount:   item.WatchCount,
 		StarCount:    item.StarCount,
 		ForkCount:    item.ForkCount,
 		BranchCount:  item.BranchCount,
 		TagCount:     item.TagCount,
 		ReleaseCount: item.ReleaseCount,
-		CommitCount:  item.CommitCount,
 		TimeStamp:    item.TimeStamp,
 	}
 }
