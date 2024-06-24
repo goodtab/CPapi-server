@@ -59,9 +59,6 @@ func newRecordDao(db *mongo.Database) (*_RecordDao, error) {
 			Keys: bson.D{{"gitVpSourceId", 1}, {"timeStamp", 1}},
 		},
 		{
-			Keys: bson.D{{"gitVpSourceId", 1}, {"watchCount", 1}, {"timeStamp", 1}},
-		},
-		{
 			Keys: bson.D{{"gitVpSourceId", 1}, {"starCount", 1}, {"timeStamp", 1}},
 		},
 		{
@@ -86,9 +83,7 @@ func (db *_RecordDao) Count(ctx context.Context, gitVpSourceId string) (uint32, 
 
 func (db *_RecordDao) List(ctx context.Context, gitVpSourceId string, sortBy git_vp_api.VP_SORT_BY, offset, limit int64) ([]*GitVpInfoDbItem, error) {
 	sortFlag := bson.D{{"timeStamp", 1}}
-	if sortBy == git_vp_api.VP_SORT_BY_VP_SORT_BY_WATCH_COUNT {
-		sortFlag = bson.D{{"watchCount", -1}, {"timeStamp", 1}}
-	} else if sortBy == git_vp_api.VP_SORT_BY_VP_SORT_BY_STAR_COUNT {
+	if sortBy == git_vp_api.VP_SORT_BY_VP_SORT_BY_STAR_COUNT {
 		sortFlag = bson.D{{"starCount", -1}, {"timeStamp", 1}}
 	} else if sortBy == git_vp_api.VP_SORT_BY_VP_SORT_BY_FORK_COUNT {
 		sortFlag = bson.D{{"forkCount", -1}, {"timeStamp", 1}}
