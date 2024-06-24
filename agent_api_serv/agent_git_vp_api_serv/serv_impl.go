@@ -82,6 +82,7 @@ func (apiImpl *GitVpAgentApiImpl) SetGitVp(ctx context.Context, req *git_vp_api.
 			TagCount:      req.VpInfo.TagCount,
 			ReleaseCount:  req.VpInfo.ReleaseCount,
 			TimeStamp:     req.VpInfo.TimeStamp,
+			NotRepo:       req.VpInfo.NotRepo,
 		})
 		if err != nil {
 			return nil, err

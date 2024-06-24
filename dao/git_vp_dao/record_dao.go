@@ -28,6 +28,7 @@ type GitVpInfoDbItem struct {
 	TagCount      uint32 `bson:"tagCount"`
 	ReleaseCount  uint32 `bson:"releaseCount"`
 	TimeStamp     int64  `bson:"timeStamp"`
+	NotRepo       bool   `bson:"notRepo"`
 }
 
 func (item *GitVpInfoDbItem) ToGitVpInfo() *git_vp_api.GitVpInfo {
@@ -45,6 +46,7 @@ func (item *GitVpInfoDbItem) ToGitVpInfo() *git_vp_api.GitVpInfo {
 		TagCount:     item.TagCount,
 		ReleaseCount: item.ReleaseCount,
 		TimeStamp:    item.TimeStamp,
+		NotRepo:      item.NotRepo,
 	}
 }
 
