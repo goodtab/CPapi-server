@@ -14,27 +14,18 @@ import (
 )
 
 type BasicInfoDbItem struct {
-	TrueName               string `bson:"trueName"`
-	TrueNameAccessScope    int32  `bson:"trueNameAccessScope"`
-	Gender                 int32  `bson:"gender"`
-	GenderAccessScope      int32  `bson:"genderAccessScope"`
-	Birthday               int64  `bson:"birthday"`
-	HasBirthDay            bool   `bson:"hasBirthDay"`
-	BirthdayAccessScope    int32  `bson:"birthdayAccessScope"`
-	Province               string `bson:"province"`
-	ProvinceAccessScope    int32  `bson:"provinceAccessScope"`
-	City                   string `bson:"city"`
-	CityAccessScope        int32  `bson:"cityAccessScope"`
-	MobilePhone            string `bson:"mobilePhone"`
-	MobilePhoneAccessScope int32  `bson:"mobilePhoneAccessScope"`
-	Email                  string `bson:"email"`
-	EmailAccessScope       int32  `bson:"emailAccessScope"`
-	SelfIntro              string `bson:"selfIntro"`
-	SelfIntroAccessScope   int32  `bson:"selfIntroAccessScope"`
+	TrueName    string `bson:"trueName"`
+	Gender      int32  `bson:"gender"`
+	Birthday    int64  `bson:"birthday"`
+	HasBirthDay bool   `bson:"hasBirthDay"`
+	Province    string `bson:"province"`
+	City        string `bson:"city"`
+	MobilePhone string `bson:"mobilePhone"`
+	Email       string `bson:"email"`
+	SelfIntro   string `bson:"selfIntro"`
 }
 
 type WorkExpDbItem struct {
-	AccessScope int32  `bson:"accessScope"`
 	FromTime    int64  `bson:"fromTime"`
 	HasFromTime bool   `bson:"hasFromTime"`
 	ToTime      int64  `bson:"toTime"`
@@ -44,7 +35,6 @@ type WorkExpDbItem struct {
 }
 
 type EduExpDbItem struct {
-	AccessScope int32  `bson:"accessScope"`
 	FromTime    int64  `bson:"fromTime"`
 	HasFromTime bool   `bson:"hasFromTime"`
 	ToTime      int64  `bson:"toTime"`
@@ -60,30 +50,21 @@ type UserResumeInfoDbItem struct {
 	EduExpItemList  []EduExpDbItem  `bson:"dduExpItemList"`
 }
 
-func (item *UserResumeInfoDbItem) ToUserResumeInfo() *user_resume_api.UserResumeInfo {
+func (item *UserResumeInfoDbItem) ToUserResumeInfo(accessItem *ResumeAccessDbItem) *user_resume_api.UserResumeInfo {
 	basicInfo := &user_resume_api.BasicInfo{
-		TrueName:               item.BasicInfo.TrueName,
-		TrueNameAccessScope:    user_resume_api.ACCESS_SCOPE(item.BasicInfo.TrueNameAccessScope),
-		Gender:                 user_resume_api.GENDER_TYPE(item.BasicInfo.Gender),
-		GenderAccessScope:      user_resume_api.ACCESS_SCOPE(item.BasicInfo.GenderAccessScope),
-		Birthday:               item.BasicInfo.Birthday,
-		HasBirthDay:            item.BasicInfo.HasBirthDay,
-		BirthdayAccessScope:    user_resume_api.ACCESS_SCOPE(item.BasicInfo.BirthdayAccessScope),
-		Province:               item.BasicInfo.Province,
-		ProvinceAccessScope:    user_resume_api.ACCESS_SCOPE(item.BasicInfo.ProvinceAccessScope),
-		City:                   item.BasicInfo.City,
-		CityAccessScope:        user_resume_api.ACCESS_SCOPE(item.BasicInfo.CityAccessScope),
-		MobilePhone:            item.BasicInfo.MobilePhone,
-		MobilePhoneAccessScope: user_resume_api.ACCESS_SCOPE(item.BasicInfo.MobilePhoneAccessScope),
-		Email:                  item.BasicInfo.Email,
-		EmailAccessScope:       user_resume_api.ACCESS_SCOPE(item.BasicInfo.EmailAccessScope),
-		SelfIntro:              item.BasicInfo.SelfIntro,
-		SelfIntroAccessScope:   user_resume_api.ACCESS_SCOPE(item.BasicInfo.SelfIntroAccessScope),
+		TrueName:    item.BasicInfo.TrueName,
+		Gender:      user_resume_api.GENDER_TYPE(item.BasicInfo.Gender),
+		Birthday:    item.BasicInfo.Birthday,
+		HasBirthDay: item.BasicInfo.HasBirthDay,
+		Province:    item.BasicInfo.Province,
+		City:        item.BasicInfo.City,
+		MobilePhone: item.BasicInfo.MobilePhone,
+		Email:       item.BasicInfo.Email,
+		SelfIntro:   item.BasicInfo.SelfIntro,
 	}
 	workExpList := []*user_resume_api.WorkExpItem{}
 	for _, workExpItem := range item.WorkExpItemList {
 		workExpList = append(workExpList, &user_resume_api.WorkExpItem{
-			AccessScope: user_resume_api.ACCESS_SCOPE(workExpItem.AccessScope),
 			FromTime:    workExpItem.FromTime,
 			HasFromTime: workExpItem.HasFromTime,
 			ToTime:      workExpItem.ToTime,
@@ -95,7 +76,6 @@ func (item *UserResumeInfoDbItem) ToUserResumeInfo() *user_resume_api.UserResume
 	eduExpList := []*user_resume_api.EduExpItem{}
 	for _, eduExpItem := range item.EduExpItemList {
 		eduExpList = append(eduExpList, &user_resume_api.EduExpItem{
-			AccessScope: user_resume_api.ACCESS_SCOPE(eduExpItem.AccessScope),
 			FromTime:    eduExpItem.FromTime,
 			HasFromTime: eduExpItem.HasFromTime,
 			ToTime:      eduExpItem.ToTime,
@@ -108,6 +88,9 @@ func (item *UserResumeInfoDbItem) ToUserResumeInfo() *user_resume_api.UserResume
 		BasicInfo:       basicInfo,
 		WorkExpItemList: workExpList,
 		EduExpItemList:  eduExpList,
+
+		AllowProjectAccess: accessItem.AllowProjectAccess,
+		AllowOrgAccess:     accessItem.AllowOrgAccess,
 	}
 }
 

@@ -33,28 +33,19 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		basicInfo := user_dao.BasicInfoDbItem{
-			TrueName:               req.ResumeInfo.BasicInfo.TrueName,
-			TrueNameAccessScope:    int32(req.ResumeInfo.BasicInfo.TrueNameAccessScope),
-			Gender:                 int32(req.ResumeInfo.BasicInfo.Gender),
-			GenderAccessScope:      int32(req.ResumeInfo.BasicInfo.GenderAccessScope),
-			Birthday:               req.ResumeInfo.BasicInfo.Birthday,
-			HasBirthDay:            req.ResumeInfo.BasicInfo.HasBirthDay,
-			BirthdayAccessScope:    int32(req.ResumeInfo.BasicInfo.BirthdayAccessScope),
-			Province:               req.ResumeInfo.BasicInfo.Province,
-			ProvinceAccessScope:    int32(req.ResumeInfo.BasicInfo.ProvinceAccessScope),
-			City:                   req.ResumeInfo.BasicInfo.City,
-			CityAccessScope:        int32(req.ResumeInfo.BasicInfo.CityAccessScope),
-			MobilePhone:            req.ResumeInfo.BasicInfo.MobilePhone,
-			MobilePhoneAccessScope: int32(req.ResumeInfo.BasicInfo.MobilePhoneAccessScope),
-			Email:                  req.ResumeInfo.BasicInfo.Email,
-			EmailAccessScope:       int32(req.ResumeInfo.BasicInfo.EmailAccessScope),
-			SelfIntro:              req.ResumeInfo.BasicInfo.SelfIntro,
-			SelfIntroAccessScope:   int32(req.ResumeInfo.BasicInfo.SelfIntroAccessScope),
+			TrueName:    req.ResumeInfo.BasicInfo.TrueName,
+			Gender:      int32(req.ResumeInfo.BasicInfo.Gender),
+			Birthday:    req.ResumeInfo.BasicInfo.Birthday,
+			HasBirthDay: req.ResumeInfo.BasicInfo.HasBirthDay,
+			Province:    req.ResumeInfo.BasicInfo.Province,
+			City:        req.ResumeInfo.BasicInfo.City,
+			MobilePhone: req.ResumeInfo.BasicInfo.MobilePhone,
+			Email:       req.ResumeInfo.BasicInfo.Email,
+			SelfIntro:   req.ResumeInfo.BasicInfo.SelfIntro,
 		}
 		workExpList := []user_dao.WorkExpDbItem{}
 		for _, workExpItem := range req.ResumeInfo.WorkExpItemList {
 			workExpList = append(workExpList, user_dao.WorkExpDbItem{
-				AccessScope: int32(workExpItem.AccessScope),
 				FromTime:    workExpItem.FromTime,
 				HasFromTime: workExpItem.HasFromTime,
 				ToTime:      workExpItem.ToTime,
@@ -66,7 +57,6 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 		eduExpList := []user_dao.EduExpDbItem{}
 		for _, eduExpItem := range req.ResumeInfo.EduExpItemList {
 			eduExpList = append(eduExpList, user_dao.EduExpDbItem{
-				AccessScope: int32(eduExpItem.AccessScope),
 				FromTime:    eduExpItem.FromTime,
 				HasFromTime: eduExpItem.HasFromTime,
 				ToTime:      eduExpItem.ToTime,
@@ -80,6 +70,14 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 			BasicInfo:       basicInfo,
 			WorkExpItemList: workExpList,
 			EduExpItemList:  eduExpList,
+		})
+		if err != nil {
+			return nil, err
+		}
+		err = user_dao.ResumeAccessDao.Set(sessCtx, &user_dao.ResumeAccessDbItem{
+			UserId:             sessionItem.UserId,
+			AllowProjectAccess: req.ResumeInfo.AllowProjectAccess,
+			AllowOrgAccess:     req.ResumeInfo.AllowOrgAccess,
 		})
 		if err != nil {
 			return nil, err
@@ -114,10 +112,17 @@ func (apiImpl *UserResumeApiImpl) Get(ctx context.Context, req *user_resume_api.
 			ResumeInfo: emptyInfo,
 		}, nil
 	}
+	accessItem, err := user_dao.ResumeAccessDao.Get(ctx, sessionItem.UserId)
+	if err != nil {
+		return &user_resume_api.GetResponse{
+			Code:       user_resume_api.GetResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
 
 	return &user_resume_api.GetResponse{
 		Code:       user_resume_api.GetResponse_CODE_OK,
-		ResumeInfo: resumeItem.ToUserResumeInfo(),
+		ResumeInfo: resumeItem.ToUserResumeInfo(accessItem),
 	}, nil
 }
 
@@ -171,6 +176,19 @@ func (apiImpl *UserResumeApiImpl) GetFromProject(ctx context.Context, req *user_
 			}, nil
 		}
 	}
+	accessItem, err := user_dao.ResumeAccessDao.Get(ctx, req.MemberUserId)
+	if err != nil {
+		return &user_resume_api.GetFromProjectResponse{
+			Code:       user_resume_api.GetFromProjectResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
+	if !accessItem.AllowProjectAccess {
+		return &user_resume_api.GetFromProjectResponse{
+			Code:       user_resume_api.GetFromProjectResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
 	resumeItem, err := user_dao.UserResumeDao.Get(ctx, req.MemberUserId)
 	if err != nil {
 		return &user_resume_api.GetFromProjectResponse{
@@ -178,60 +196,10 @@ func (apiImpl *UserResumeApiImpl) GetFromProject(ctx context.Context, req *user_
 			ResumeInfo: emptyInfo,
 		}, nil
 	}
-	if sessionItem.UserId != req.MemberUserId { //非当前用户，调整数据
-		if !(resumeItem.BasicInfo.TrueNameAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.TrueNameAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.TrueName = ""
-		}
-		if !(resumeItem.BasicInfo.GenderAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.GenderAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Gender = int32(user_resume_api.GENDER_TYPE_GENDER_TYPE_UNKNOWN)
-		}
-		if !(resumeItem.BasicInfo.BirthdayAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.BirthdayAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Birthday = 0
-			resumeItem.BasicInfo.HasBirthDay = false
-		}
-		if !(resumeItem.BasicInfo.ProvinceAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.ProvinceAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Province = ""
-		}
-		if !(resumeItem.BasicInfo.CityAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.CityAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.City = ""
-		}
-		if !(resumeItem.BasicInfo.MobilePhoneAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.MobilePhoneAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.MobilePhone = ""
-		}
-		if !(resumeItem.BasicInfo.EmailAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.EmailAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Email = ""
-		}
-		if !(resumeItem.BasicInfo.SelfIntroAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-			resumeItem.BasicInfo.SelfIntroAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Email = ""
-		}
-		tmpWorkExpList := []user_dao.WorkExpDbItem{}
-		for _, workExpItem := range resumeItem.WorkExpItemList {
-			if workExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-				workExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL) {
-				tmpWorkExpList = append(tmpWorkExpList, workExpItem)
-			}
-		}
-		tmpEduExpList := []user_dao.EduExpDbItem{}
-		for _, eduExpItem := range resumeItem.EduExpItemList {
-			if eduExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_PROJECT) ||
-				eduExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL) {
-				tmpEduExpList = append(tmpEduExpList, eduExpItem)
-			}
-		}
-		resumeItem.WorkExpItemList = tmpWorkExpList
-		resumeItem.EduExpItemList = tmpEduExpList
-	}
+
 	return &user_resume_api.GetFromProjectResponse{
 		Code:       user_resume_api.GetFromProjectResponse_CODE_OK,
-		ResumeInfo: resumeItem.ToUserResumeInfo(),
+		ResumeInfo: resumeItem.ToUserResumeInfo(accessItem),
 	}, nil
 }
 
@@ -287,7 +255,19 @@ func (apiImpl *UserResumeApiImpl) GetFromOrg(ctx context.Context, req *user_resu
 			}, nil
 		}
 	}
-
+	accessItem, err := user_dao.ResumeAccessDao.Get(ctx, req.MemberUserId)
+	if err != nil {
+		return &user_resume_api.GetFromOrgResponse{
+			Code:       user_resume_api.GetFromOrgResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
+	if !accessItem.AllowOrgAccess {
+		return &user_resume_api.GetFromOrgResponse{
+			Code:       user_resume_api.GetFromOrgResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
 	resumeItem, err := user_dao.UserResumeDao.Get(ctx, req.MemberUserId)
 	if err != nil {
 		return &user_resume_api.GetFromOrgResponse{
@@ -295,59 +275,9 @@ func (apiImpl *UserResumeApiImpl) GetFromOrg(ctx context.Context, req *user_resu
 			ResumeInfo: emptyInfo,
 		}, nil
 	}
-	if sessionItem.UserId != req.MemberUserId { //非当前用户，调整数据
-		if !(resumeItem.BasicInfo.TrueNameAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.TrueNameAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.TrueName = ""
-		}
-		if !(resumeItem.BasicInfo.GenderAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.GenderAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Gender = int32(user_resume_api.GENDER_TYPE_GENDER_TYPE_UNKNOWN)
-		}
-		if !(resumeItem.BasicInfo.BirthdayAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.BirthdayAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Birthday = 0
-			resumeItem.BasicInfo.HasBirthDay = false
-		}
-		if !(resumeItem.BasicInfo.ProvinceAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.ProvinceAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Province = ""
-		}
-		if !(resumeItem.BasicInfo.CityAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.CityAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.City = ""
-		}
-		if !(resumeItem.BasicInfo.MobilePhoneAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.MobilePhoneAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.MobilePhone = ""
-		}
-		if !(resumeItem.BasicInfo.EmailAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.EmailAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Email = ""
-		}
-		if !(resumeItem.BasicInfo.SelfIntroAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-			resumeItem.BasicInfo.SelfIntroAccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL)) {
-			resumeItem.BasicInfo.Email = ""
-		}
-		tmpWorkExpList := []user_dao.WorkExpDbItem{}
-		for _, workExpItem := range resumeItem.WorkExpItemList {
-			if workExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-				workExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL) {
-				tmpWorkExpList = append(tmpWorkExpList, workExpItem)
-			}
-		}
-		tmpEduExpList := []user_dao.EduExpDbItem{}
-		for _, eduExpItem := range resumeItem.EduExpItemList {
-			if eduExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ORG) ||
-				eduExpItem.AccessScope == int32(user_resume_api.ACCESS_SCOPE_ACCESS_SCOPE_ALL) {
-				tmpEduExpList = append(tmpEduExpList, eduExpItem)
-			}
-		}
-		resumeItem.WorkExpItemList = tmpWorkExpList
-		resumeItem.EduExpItemList = tmpEduExpList
-	}
+
 	return &user_resume_api.GetFromOrgResponse{
 		Code:       user_resume_api.GetFromOrgResponse_CODE_OK,
-		ResumeInfo: resumeItem.ToUserResumeInfo(),
+		ResumeInfo: resumeItem.ToUserResumeInfo(accessItem),
 	}, nil
 }

@@ -59,9 +59,16 @@ func (apiImpl *UserResumeAdminApiImpl) Get(ctx context.Context, req *user_resume
 			ResumeInfo: emptyInfo,
 		}, nil
 	}
+	accessItem, err := user_dao.ResumeAccessDao.Get(ctx, req.TargetUserId)
+	if err != nil {
+		return &user_resume_api.AdminGetResponse{
+			Code:       user_resume_api.AdminGetResponse_CODE_OK,
+			ResumeInfo: emptyInfo,
+		}, nil
+	}
 
 	return &user_resume_api.AdminGetResponse{
 		Code:       user_resume_api.AdminGetResponse_CODE_OK,
-		ResumeInfo: resumeItem.ToUserResumeInfo(),
+		ResumeInfo: resumeItem.ToUserResumeInfo(accessItem),
 	}, nil
 }

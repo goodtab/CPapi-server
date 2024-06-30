@@ -10,6 +10,7 @@ var UserPasswdDao *_UserPasswdDao
 var UserSecretDao *_UserSecretDao
 var UserNoticeDao *_UserNoticeDao
 var UserResumeDao *_UserResumeDao
+var ResumeAccessDao *_ResumeAccessDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	UserInfoDao, err = newUserInfoDao(mgoDb)
@@ -29,6 +30,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	UserResumeDao, err = newUserResumeDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ResumeAccessDao, err = newResumeAccessDao(mgoDb)
 	if err != nil {
 		return
 	}
