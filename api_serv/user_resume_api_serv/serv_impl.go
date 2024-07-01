@@ -3,11 +3,14 @@ package user_resume_api_serv
 import (
 	"context"
 
+	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/utils"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_resume_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -87,6 +90,25 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 	})
 	if err != nil {
 		return nil, err
+	}
+	//发送更新信息通知
+	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
+	if err == nil {
+		for _, projectId := range projectIdList {
+			go api_common.SendNoticeToProjectScope(context.Background(), projectId, &notices_project.UpdateMemberNotice{
+				ProjectId:    projectId,
+				MemberUserId: sessionItem.UserId,
+			})
+		}
+	}
+	orgIdList, err := org_dao.MemberDao.DistinctByUser(ctx, sessionItem.UserId)
+	if err == nil {
+		for _, orgId := range orgIdList {
+			go api_common.SendNoticeToOrgScope(context.Background(), orgId, &notices_org.UpdateMemberNotice{
+				OrgId:        orgId,
+				MemberUserId: sessionItem.UserId,
+			})
+		}
 	}
 	return ret.(*user_resume_api.SetResponse), nil
 }
