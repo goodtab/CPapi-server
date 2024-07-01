@@ -18,8 +18,6 @@ type BasicInfoDbItem struct {
 	Gender      int32  `bson:"gender"`
 	Birthday    int64  `bson:"birthday"`
 	HasBirthDay bool   `bson:"hasBirthDay"`
-	Province    string `bson:"province"`
-	City        string `bson:"city"`
 	MobilePhone string `bson:"mobilePhone"`
 	Email       string `bson:"email"`
 	SelfIntro   string `bson:"selfIntro"`
@@ -30,6 +28,7 @@ type WorkExpDbItem struct {
 	HasFromTime bool   `bson:"hasFromTime"`
 	ToTime      int64  `bson:"toTime"`
 	HasToTime   bool   `bson:"hasToTime"`
+	Company     string `bson:"company"`
 	Positon     string `bson:"positon"`
 	WorkDesc    string `bson:"workDesc"`
 }
@@ -56,8 +55,6 @@ func (item *UserResumeInfoDbItem) ToUserResumeInfo(accessItem *ResumeAccessDbIte
 		Gender:      user_resume_api.GENDER_TYPE(item.BasicInfo.Gender),
 		Birthday:    item.BasicInfo.Birthday,
 		HasBirthDay: item.BasicInfo.HasBirthDay,
-		Province:    item.BasicInfo.Province,
-		City:        item.BasicInfo.City,
 		MobilePhone: item.BasicInfo.MobilePhone,
 		Email:       item.BasicInfo.Email,
 		SelfIntro:   item.BasicInfo.SelfIntro,
@@ -69,6 +66,7 @@ func (item *UserResumeInfoDbItem) ToUserResumeInfo(accessItem *ResumeAccessDbIte
 			HasFromTime: workExpItem.HasFromTime,
 			ToTime:      workExpItem.ToTime,
 			HasToTime:   workExpItem.HasToTime,
+			Company:     workExpItem.Company,
 			Positon:     workExpItem.Positon,
 			WorkDesc:    workExpItem.WorkDesc,
 		})

@@ -37,8 +37,6 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 			Gender:      int32(req.ResumeInfo.BasicInfo.Gender),
 			Birthday:    req.ResumeInfo.BasicInfo.Birthday,
 			HasBirthDay: req.ResumeInfo.BasicInfo.HasBirthDay,
-			Province:    req.ResumeInfo.BasicInfo.Province,
-			City:        req.ResumeInfo.BasicInfo.City,
 			MobilePhone: req.ResumeInfo.BasicInfo.MobilePhone,
 			Email:       req.ResumeInfo.BasicInfo.Email,
 			SelfIntro:   req.ResumeInfo.BasicInfo.SelfIntro,
@@ -50,6 +48,7 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 				HasFromTime: workExpItem.HasFromTime,
 				ToTime:      workExpItem.ToTime,
 				HasToTime:   workExpItem.HasToTime,
+				Company:     workExpItem.Company,
 				Positon:     workExpItem.Positon,
 				WorkDesc:    workExpItem.WorkDesc,
 			})
