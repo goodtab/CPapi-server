@@ -21,9 +21,8 @@ type BasicUserInfoDbItem struct {
 }
 
 type FeatureInfoDbItem struct {
-	EnableProject     bool `bson:"enableProject"`
-	EnableOrg         bool `bson:"enableOrg"`
-	EnableSkillCenter bool `bson:"enableSkillCenter"`
+	EnableProject bool `bson:"enableProject"`
+	EnableOrg     bool `bson:"enableOrg"`
 }
 
 type UserInfoDbItem struct {
@@ -55,9 +54,8 @@ func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
 		UserType:    user_api.USER_TYPE(dbItem.UserType),
 		TestAccount: dbItem.TestAccount,
 		Feature: &user_api.FeatureInfo{
-			EnableProject:     dbItem.FeatureInfo.EnableProject,
-			EnableOrg:         dbItem.FeatureInfo.EnableOrg,
-			EnableSkillCenter: dbItem.FeatureInfo.EnableSkillCenter,
+			EnableProject: dbItem.FeatureInfo.EnableProject,
+			EnableOrg:     dbItem.FeatureInfo.EnableOrg,
 		},
 	}
 }
