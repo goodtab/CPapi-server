@@ -37,3 +37,16 @@ func (db *_ResumeAccessDao) Get(ctx context.Context, userId string) (*ResumeAcce
 	err := db.mc.FindOne(ctx, bson.M{"_id": userId}).Decode(retItem)
 	return retItem, err
 }
+
+func (db *_ResumeAccessDao) ListById(ctx context.Context, userIdList []string) ([]*ResumeAccessDbItem, error) {
+	if len(userIdList) == 0 {
+		return []*ResumeAccessDbItem{}, nil
+	}
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": userIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ResumeAccessDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}

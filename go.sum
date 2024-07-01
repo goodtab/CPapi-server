@@ -30,6 +30,8 @@ atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240630233736-46a7ceb4f510 h1:
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240630233736-46a7ceb4f510/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240701023227-44ef486fe880 h1:LOc30m4T/XsdeunAJ12x4hQAEQqg65OmLZkCBa8+Zig=
 atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240701023227-44ef486fe880/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240701033629-4691623f3f12 h1:qlJ8LDYVliqtlmzVAqnZ/lMFDWUFAb6xmV0+KszmBv8=
+atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240701033629-4691623f3f12/go.mod h1:jdpJbPGc0Q88Im815aR2IeQmaGGF6e5ssXSFvvJBtys=
 atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7 h1:nZ4FhkoYEEGBNYoWvEDHEhb1Dt0wvRg5F0ZpZkPvkYM=
 atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7/go.mod h1:dg0cROBXgoakcNd+57zHcwtcnWRMjwifWAivuN0FGiQ=
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=

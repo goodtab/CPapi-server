@@ -632,6 +632,15 @@ func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取简历访问权限
+	accessItemList, err := user_dao.ResumeAccessDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	accessItemMap := map[string]*user_dao.ResumeAccessDbItem{}
+	for _, accessItem := range accessItemList {
+		accessItemMap[accessItem.UserId] = accessItem
+	}
 	//生成结果
 	memberList := []*org_member_api.MemberInfo{}
 	for _, memberItem := range memberItemList {
@@ -640,6 +649,10 @@ func (apiImpl *OrgMemberApiImpl) ListMember(ctx context.Context, req *org_member
 		if ok {
 			member.DisplayName = userItem.BasicInfo.DisplayName
 			member.LogoUri = userItem.BasicInfo.LogoUri
+		}
+		accessItem, ok := accessItemMap[memberItem.MemberUserId]
+		if ok {
+			member.HasResume = accessItem.AllowOrgAccess
 		}
 		member.DepartMentIdPath = apiImpl.calcDepartMentPath(departMentItemMap, memberItem.ParentDepartMentId)
 		memberList = append(memberList, member)
@@ -713,11 +726,18 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 		return nil, err
 	}
 
+	accessItemList, err := user_dao.ResumeAccessDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
 	//生成结果
 	member := memberItem.ToMemberInfo()
 	if len(userItemList) == 1 {
 		member.DisplayName = userItemList[0].BasicInfo.DisplayName
 		member.LogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+	if len(accessItemList) == 1 {
+		member.HasResume = accessItemList[0].AllowOrgAccess
 	}
 	member.DepartMentIdPath = apiImpl.calcDepartMentPath(departMentItemMap, memberItem.ParentDepartMentId)
 
