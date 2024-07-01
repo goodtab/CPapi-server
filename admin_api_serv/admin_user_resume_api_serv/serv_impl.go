@@ -21,6 +21,7 @@ func NewUserResumeAdminApiImpl(adminCfg *config.AdminCfg) *UserResumeAdminApiImp
 
 func (apiImpl *UserResumeAdminApiImpl) Get(ctx context.Context, req *user_resume_api.AdminGetRequest) (*user_resume_api.AdminGetResponse, error) {
 	emptyInfo := &user_resume_api.UserResumeInfo{
+		BasicInfo:       &user_resume_api.BasicInfo{},
 		WorkExpItemList: []*user_resume_api.WorkExpItem{},
 		EduExpItemList:  []*user_resume_api.EduExpItem{},
 	}

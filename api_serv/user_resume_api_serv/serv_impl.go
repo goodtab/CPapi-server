@@ -94,6 +94,7 @@ func (apiImpl *UserResumeApiImpl) Set(ctx context.Context, req *user_resume_api.
 
 func (apiImpl *UserResumeApiImpl) Get(ctx context.Context, req *user_resume_api.GetRequest) (*user_resume_api.GetResponse, error) {
 	emptyInfo := &user_resume_api.UserResumeInfo{
+		BasicInfo:       &user_resume_api.BasicInfo{},
 		WorkExpItemList: []*user_resume_api.WorkExpItem{},
 		EduExpItemList:  []*user_resume_api.EduExpItem{},
 	}
@@ -128,6 +129,7 @@ func (apiImpl *UserResumeApiImpl) Get(ctx context.Context, req *user_resume_api.
 
 func (apiImpl *UserResumeApiImpl) GetFromProject(ctx context.Context, req *user_resume_api.GetFromProjectRequest) (*user_resume_api.GetFromProjectResponse, error) {
 	emptyInfo := &user_resume_api.UserResumeInfo{
+		BasicInfo:       &user_resume_api.BasicInfo{},
 		WorkExpItemList: []*user_resume_api.WorkExpItem{},
 		EduExpItemList:  []*user_resume_api.EduExpItem{},
 	}
@@ -205,6 +207,7 @@ func (apiImpl *UserResumeApiImpl) GetFromProject(ctx context.Context, req *user_
 
 func (apiImpl *UserResumeApiImpl) GetFromOrg(ctx context.Context, req *user_resume_api.GetFromOrgRequest) (*user_resume_api.GetFromOrgResponse, error) {
 	emptyInfo := &user_resume_api.UserResumeInfo{
+		BasicInfo:       &user_resume_api.BasicInfo{},
 		WorkExpItemList: []*user_resume_api.WorkExpItem{},
 		EduExpItemList:  []*user_resume_api.EduExpItem{},
 	}
