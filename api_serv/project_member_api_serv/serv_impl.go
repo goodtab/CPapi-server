@@ -485,6 +485,16 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 		extraUserMap[userItem.UserId] = userItem
 	}
 
+	//获取简历访问权限
+	accessItemList, err := user_dao.ResumeAccessDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	accessItemMap := map[string]*user_dao.ResumeAccessDbItem{}
+	for _, accessItem := range accessItemList {
+		accessItemMap[accessItem.UserId] = accessItem
+	}
+
 	memberList := []*project_member_api.MemberInfo{}
 	for _, memberItem := range memberItemList {
 		logoUri := ""
@@ -502,6 +512,10 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 		online, _ := dao.CacheDao.ExistUser(ctx, memberInfo.MemberUserId)
 		memberInfo.Online = online
 		memberInfo.IsCurUser = (memberInfo.MemberUserId == sessionItem.UserId)
+		accessItem, ok := accessItemMap[memberInfo.MemberUserId]
+		if ok {
+			memberInfo.HasResume = accessItem.AllowProjectAccess
+		}
 	}
 	//补充角色信息
 	roleItemList, err := project_dao.MemberRoleDao.ListByProjectId(ctx, req.ProjectId)
@@ -523,6 +537,7 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 			memberInfo.CanAdmin = true
 		}
 	}
+
 	return &project_member_api.ListMemberResponse{
 		Code:       project_member_api.ListMemberResponse_CODE_OK,
 		MemberList: memberList,
@@ -577,6 +592,14 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 		return nil, err
 	}
 	member := memberItem.ToMemberInfo(userItem.BasicInfo.LogoUri, userItem.BasicInfo.DisplayName)
+	//获取简历访问权限
+	accessItemList, err := user_dao.ResumeAccessDao.ListById(ctx, []string{req.MemberUserId})
+	if err != nil {
+		return nil, err
+	}
+	if len(accessItemList) == 1 {
+		member.HasResume = accessItemList[0].AllowProjectAccess
+	}
 
 	//补充在线信息
 	online, _ := dao.CacheDao.ExistUser(ctx, req.MemberUserId)

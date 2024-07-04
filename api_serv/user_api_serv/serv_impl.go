@@ -14,9 +14,11 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/api-server/notice_serv"
+	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"github.com/dchest/uniuri"
@@ -179,6 +181,15 @@ func (apiImpl *UserApiImpl) Update(ctx context.Context, req *user_api.UpdateRequ
 			})
 		}
 	}
+	orgIdList, err := org_dao.MemberDao.DistinctByUser(ctx, sessItem.UserId)
+	if err == nil {
+		for _, orgId := range orgIdList {
+			go api_common.SendNoticeToOrgScope(context.Background(), orgId, &notices_org.UpdateMemberNotice{
+				OrgId:        orgId,
+				MemberUserId: sessItem.UserId,
+			})
+		}
+	}
 	return ret.(*user_api.UpdateResponse), nil
 }
 
@@ -198,9 +209,8 @@ func (apiImpl *UserApiImpl) UpdateFeature(ctx context.Context, req *user_api.Upd
 	defer dao.EndSession(dbSess)
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = user_dao.UserInfoDao.UpdateFeatureInfo(sessCtx, sessItem.UserId, &user_dao.FeatureInfoDbItem{
-			EnableProject:     req.Feature.EnableProject,
-			EnableOrg:         req.Feature.EnableOrg,
-			EnableSkillCenter: req.Feature.EnableSkillCenter,
+			EnableProject: req.Feature.EnableProject,
+			EnableOrg:     req.Feature.EnableOrg,
 		})
 		if err != nil {
 			return nil, err

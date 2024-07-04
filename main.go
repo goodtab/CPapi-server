@@ -27,11 +27,9 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_org_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_project_member_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_center_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_resource_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_skill_test_api_serv"
 	admin_sw_strore_api_serv "atomgit.com/openlinksaas/api-server/admin_api_serv/admin_sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_resume_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_widget_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/agent_api_serv/agent_git_vp_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
@@ -71,13 +69,10 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas/api-server/api_serv/short_note_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/skill_center_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/skill_learn_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/skill_resource_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/skill_test_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/user_notice_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/user_resume_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/widget_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/bg_runner"
 	"atomgit.com/openlinksaas/api-server/config"
@@ -124,13 +119,10 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/short_note_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/skill_center_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/skill_learn_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/skill_resource_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/skill_test_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_notice_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_resume_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/widget_store_api"
 	grpc_middleware "github.com/grpc-ecosystem/go-grpc-middleware"
 	grpc_zap "github.com/grpc-ecosystem/go-grpc-middleware/logging/zap"
@@ -175,6 +167,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 	)
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddrList, servCfg))
+	user_resume_api.RegisterUserResumeApiServer(grpcServer, &user_resume_api_serv.UserResumeApiImpl{})
 	user_notice_api.RegisterUserNoticeApiServer(grpcServer, &user_notice_api_serv.UserNoticeApiImpl{})
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
@@ -211,11 +204,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 	org_forum_api.RegisterOrgForumApiServer(grpcServer, org_forum_api_serv.NewOrgForumApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
-	skill_center_api.RegisterSkillCenterApiServer(grpcServer, &skill_center_api_serv.SkillCenterApiImpl{})
-	skill_learn_api.RegisterSkillLearnApiServer(grpcServer, &skill_learn_api_serv.SkillLearnApiImpl{})
-	skill_resource_api.RegisterSkillResourceApiServer(grpcServer, &skill_resource_api_serv.SkillResourceApiImpl{})
-	skill_test_api.RegisterSkillTestApiServer(grpcServer, &skill_test_api_serv.SkillTestApiImpl{})
-
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 
@@ -227,6 +215,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 		project_api.RegisterProjectAdminApiServer(grpcServer, admin_project_api_serv.NewProjectAdminApiImpl(&servCfg.Admin))
 		project_member_api.RegisterProjectMemberAdminApiServer(grpcServer, admin_project_member_api_serv.NewProjectMemberAdminApiImpl(&servCfg.Admin))
 		user_api.RegisterUserAdminApiServer(grpcServer, admin_user_api_serv.NewUserAdminApiImpl(&servCfg.Admin))
+		user_resume_api.RegisterUserResumeAdminApiServer(grpcServer, admin_user_resume_api_serv.NewUserResumeAdminApiImpl(&servCfg.Admin))
 		client_cfg_api.RegisterClientCfgAdminApiServer(grpcServer, admin_client_cfg_api_serv.NewClientCfgAdminApiImpl(&servCfg.Admin))
 		events_api.RegisterEventsAdminApiServer(grpcServer, admin_events_api_serv.NewEventsAdminApiImpl(&servCfg.Admin))
 		appstore_api.RegisterAppstoreAdminApiServer(grpcServer, admin_appstore_api_serv.NewAppstoreAdminImpl(&servCfg.Admin))
@@ -235,9 +224,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 		idea_store_api.RegisterIdeaStoreAdminApiServer(grpcServer, admin_idea_api_serv.NewIdeaStoreAdminApiImpl(&servCfg.Admin))
 		widget_store_api.RegisterWidgetStoreAdminApiServer(grpcServer, admin_widget_store_api_serv.NewWidgetStoreAdminApiImpl(&servCfg.Admin))
 		sw_store_api.RegisterSwStoreAdminApiServer(grpcServer, admin_sw_strore_api_serv.NewSwStoreAdminApiImpl(&servCfg.Admin))
-		skill_center_api.RegisterSkillCenterAdminApiServer(grpcServer, admin_skill_center_api_serv.NewSkillCenterAdminApiImpl(&servCfg.Admin))
-		skill_resource_api.RegisterSkillResourceAdminApiServer(grpcServer, admin_skill_resource_api_serv.NewSkillResourceAdminApiImpl(&servCfg.Admin))
-		skill_test_api.RegisterSkillTestAdminApiServer(grpcServer, admin_skill_test_api_serv.NewSkillTestAdminApiImpl(&servCfg.Admin))
 		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(&servCfg.Admin))
 		org_member_api.RegisterOrgMemberAdminApiServer(grpcServer, admin_org_member_api_serv.NewOrgMemberAdminApiImpl(&servCfg.Admin))
 		keyword_api.RegisterKeywordAdminApiServer(grpcServer, admin_keyword_api_serv.NewKeywordAdminApiImpl(&servCfg.Admin))

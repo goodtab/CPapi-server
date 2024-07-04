@@ -6,7 +6,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
 	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
 	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
-	"atomgit.com/openlinksaas/api-server/dao/skill_center_dao"
 	"atomgit.com/openlinksaas/api-server/dao/sw_dao"
 	"github.com/spf13/cobra"
 )
@@ -280,65 +279,8 @@ var dumpDockerTplCmd = &cobra.Command{
 	},
 }
 
-type SkillCatePkgInfo struct {
-	ResourceList []*skill_center_dao.ResourceInfoDbItem    `json:"resourceList"`
-	FolderList   []*skill_center_dao.SkillFolderInfoDbItem `json:"folderList"`
-	PointList    []*skill_center_dao.SkillPointInfoDbItem  `json:"pointList"`
-}
-
-var dumpSkillCenterCmd = &cobra.Command{
-	Use: "skillCenter",
-	RunE: func(cmd *cobra.Command, args []string) error {
-		err := InitConfig()
-		if err != nil {
-			return err
-		}
-		cateItemList, err := skill_center_dao.CateDao.List(cmd.Context(), false, false)
-		if err != nil {
-			return err
-		}
-		cateListData, err := json.MarshalIndent(cateItemList, "", "  ")
-		if err != nil {
-			return err
-		}
-		err = saveFile([]string{dumpDataPath, "skillCenter"}, "cateList.json", cateListData)
-		if err != nil {
-			return err
-		}
-
-		for _, cateItem := range cateItemList {
-			resourceItemList, err := skill_center_dao.ResourceDao.List(cmd.Context(), cateItem.CateId)
-			if err != nil {
-				return err
-			}
-			folderItemList, err := skill_center_dao.FolderDao.List(cmd.Context(), cateItem.CateId, false, "")
-			if err != nil {
-				return err
-			}
-			pointItemList, err := skill_center_dao.PointDao.List(cmd.Context(), cateItem.CateId, false, "")
-			if err != nil {
-				return err
-			}
-			pkgInfo := &SkillCatePkgInfo{
-				ResourceList: resourceItemList,
-				FolderList:   folderItemList,
-				PointList:    pointItemList,
-			}
-			pkgInfoData, err := json.MarshalIndent(pkgInfo, "", "  ")
-			if err != nil {
-				return err
-			}
-			err = saveFile([]string{dumpDataPath, "skillCenter", "pkgs"}, cateItem.CateId+".json", pkgInfoData)
-			if err != nil {
-				return err
-			}
-		}
-		return nil
-	},
-}
-
 func init() {
 	DumpCmd.PersistentFlags().StringVar(&dumpDataPath, "dataPath", "", "dump target path")
 	DumpCmd.MarkPersistentFlagRequired("dataPath")
-	DumpCmd.AddCommand(dumpMinAppCmd, dumpSoftWareCmd, dumpIdeaStoreCmd, dumpDockerTplCmd, dumpSkillCenterCmd)
+	DumpCmd.AddCommand(dumpMinAppCmd, dumpSoftWareCmd, dumpIdeaStoreCmd, dumpDockerTplCmd)
 }

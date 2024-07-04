@@ -311,7 +311,6 @@ func (apiImpl *AdminAuthAdminApiImpl) GetUser(ctx context.Context, req *admin_au
 			IdeaStorePerm:      &admin_auth_api.IdeaStorePerm{},
 			WidgetStorePerm:    &admin_auth_api.WidgetStorePerm{},
 			SwStorePerm:        &admin_auth_api.SwStorePerm{},
-			SkillCenterPerm:    &admin_auth_api.SkillCenterPerm{},
 			OrgPerm:            &admin_auth_api.OrgPerm{},
 			OrgMemberPerm:      &admin_auth_api.OrgMemberPerm{},
 			KeywordPerm:        &admin_auth_api.KeywordPerm{},
