@@ -42,8 +42,8 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 		UserType:    uint32(userType),
 		TestAccount: testAccount,
 		FeatureInfo: user_dao.FeatureInfoDbItem{
-			EnableProject: false,
-			EnableOrg:     false,
+			EnableProject: true,
+			EnableOrg:     true,
 		},
 	})
 	if err != nil {
