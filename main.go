@@ -150,7 +150,7 @@ func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
 	return client.Database(dbName), nil
 }
 
-func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.Logger, exitChan chan error) {
+func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logger, exitChan chan error) {
 	grpcServer = grpc.NewServer(grpc.StreamInterceptor(
 		grpc_middleware.ChainStreamServer(
 			grpc_zap.StreamServerInterceptor(grpcLogger),
@@ -165,7 +165,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, searchLogger *zap.L
 			)),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
-	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg))
+	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg, errLogger))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddrList, servCfg))
 	user_resume_api.RegisterUserResumeApiServer(grpcServer, &user_resume_api_serv.UserResumeApiImpl{})
 	user_notice_api.RegisterUserNoticeApiServer(grpcServer, &user_notice_api_serv.UserNoticeApiImpl{})
@@ -308,18 +308,18 @@ func main() {
 	defer taskLogger.Sync()
 	webhookLogger := initLogger(servCfg.Logging.Webhook, zap.InfoLevel)
 	defer taskLogger.Sync()
-	searchLogger := initLogger(servCfg.Logging.Search, zap.InfoLevel)
-	defer searchLogger.Sync()
 	mqttLogger := initLogger(servCfg.Logging.Mqtt, zap.WarnLevel)
 	defer mqttLogger.Sync()
+	errLogger := initLogger(servCfg.Logging.Error, zap.InfoLevel)
+	defer errLogger.Sync()
 	go func() {
 		for {
 			time.Sleep(30 * time.Second)
 			grpcLogger.Sync()
 			taskLogger.Sync()
 			taskLogger.Sync()
-			searchLogger.Sync()
 			mqttLogger.Sync()
+			errLogger.Sync()
 		}
 	}()
 
@@ -360,7 +360,7 @@ func main() {
 	}()
 	bg_runner.StartBgRunner(4, taskLogger)
 	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
-	go runGrpcServer(servCfg, grpcLogger, searchLogger, exitChan)
+	go runGrpcServer(servCfg, grpcLogger, errLogger, exitChan)
 	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)
 	err = <-exitChan
 	fmt.Println(err)

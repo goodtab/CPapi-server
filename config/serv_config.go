@@ -61,8 +61,8 @@ type LoggingCfg struct {
 	Grpc    string `yaml:"grpc"`
 	Task    string `yaml:"task"`
 	Webhook string `yaml:"webhook"`
-	Search  string `yaml:"search"`
 	Mqtt    string `yaml:"mqtt"`
+	Error   string `yaml:"error"`
 }
 
 type AdminCfg struct {
