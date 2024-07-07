@@ -10,16 +10,19 @@ import (
 	"atomgit.com/openlinksaas/api-server/config"
 	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
+	"go.uber.org/zap"
 )
 
 type ClientCfgApiImpl struct {
 	client_cfg_api.UnimplementedClientCfgApiServer
-	servCfg *config.ServerConfig
+	servCfg   *config.ServerConfig
+	errLogger *zap.Logger
 }
 
-func NewClientCfgApiImpl(servCfg *config.ServerConfig) *ClientCfgApiImpl {
+func NewClientCfgApiImpl(servCfg *config.ServerConfig, errLogger *zap.Logger) *ClientCfgApiImpl {
 	return &ClientCfgApiImpl{
-		servCfg: servCfg,
+		servCfg:   servCfg,
+		errLogger: errLogger,
 	}
 }
 
@@ -48,4 +51,11 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		ServerTime:      time.Now().UnixNano() / 1e6,
 		DisableLogin:    apiImpl.servCfg.ClientCfg.DisableLogin,
 	}, nil
+}
+
+func (apiImpl *ClientCfgApiImpl) ReportError(ctx context.Context, req *client_cfg_api.ReportErrorRequest) (*client_cfg_api.ReportErrorResponse, error) {
+	if apiImpl.errLogger != nil {
+		apiImpl.errLogger.Info(req.ErrData)
+	}
+	return &client_cfg_api.ReportErrorResponse{}, nil
 }

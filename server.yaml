@@ -5,8 +5,8 @@ logging:
   grpc: "logs/grpc.log"
   task: "logs/task.log"
   webhook: "logs/webhook.log"
-  search: "logs/search.log"
   mqtt: "logs/mqtt.log"
+  error: "logs/error.log"
 webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
 globalServer: true
