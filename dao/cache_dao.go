@@ -13,14 +13,15 @@ import (
 )
 
 const (
-	_CACHE_PREFIX_SESS            = "sess:"
-	_CACHE_PREFIX_ADMIN_SESS      = "admSess:"
-	_CACHE_PREFIX_NOTICE_KEY      = "nk:"
-	_CACHE_PREFIX_DOC_EDIT        = "docedit:"
-	_CACHE_PREFIX_BOARD_NODE_EDIT = "boardnodeedit:"
-	_CACHE_PREFIX_APP_TOKEN       = "apptoken:"
-	_CACHE_PREFIX_K8S_TOKEN       = "k8stoken:"
-	_CACHE_PREFIX_CICD_RUNNER     = "cicdrunner:"
+	_CACHE_PREFIX_SESS               = "sess:"
+	_CACHE_PREFIX_ADMIN_SESS         = "admsess:"
+	_CACHE_PREFIX_NOTICE_KEY         = "nk:"
+	_CACHE_PREFIX_DOC_EDIT           = "docedit:"
+	_CACHE_PREFIX_BOARD_NODE_EDIT    = "boardnodeedit:"
+	_CACHE_PREFIX_APP_TOKEN          = "apptoken:"
+	_CACHE_PREFIX_K8S_TOKEN          = "k8stoken:"
+	_CACHE_PREFIX_CICD_RUNNER        = "cicdrunner:"
+	_CACHE_PREFIX_USER_ONETIME_TOKEN = "userott:"
 
 	CACHE_PREFIX_USER = "user:"
 )
@@ -323,4 +324,20 @@ func (db *_CacheDao) KeepBoardNodeEdit(ctx context.Context, nodeId string) {
 
 func (db *_CacheDao) RemoveBoardNodeEdit(ctx context.Context, nodeId string) {
 	db.rdb.Del(ctx, _CACHE_PREFIX_BOARD_NODE_EDIT+nodeId).Result()
+}
+
+func (db *_CacheDao) SetUserOnetimeToken(ctx context.Context, token, userId string) error {
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_USER_ONETIME_TOKEN+token, userId, 1*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetUserOnetimeToken(ctx context.Context, token string) (string, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_USER_ONETIME_TOKEN+token).Result()
+	if err != nil {
+		return "", false
+	}
+	return data, true
+}
+
+func (db *_CacheDao) RemoveUserOnetimeToken(ctx context.Context, token string) {
+	db.rdb.Del(ctx, _CACHE_PREFIX_USER_ONETIME_TOKEN+token).Result()
 }
