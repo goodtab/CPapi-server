@@ -325,15 +325,23 @@ func (apiImpl *UserApiImpl) CheckSession(ctx context.Context, req *user_api.Chec
 	}, nil
 }
 
-type ProjectInfo struct {
-	ProjectId   string `json:"projectId"`
-	ProjectName string `json:"projectName"`
-}
-
-type AuthInfo struct {
-	UserId          string       `json:"userId"`
-	UserDisplayName string       `json:"userDisplayName"`
-	ProjectInfo     *ProjectInfo `json:"projectInfo"`
+func (apiImpl *UserApiImpl) GenOneTimeToken(ctx context.Context, req *user_api.GenOneTimeTokenRequest) (*user_api.GenOneTimeTokenResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_api.GenOneTimeTokenResponse{
+			Code:   user_api.GenOneTimeTokenResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	token := uniuri.NewLenChars(128, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	err := dao.CacheDao.SetUserOnetimeToken(ctx, token, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	return &user_api.GenOneTimeTokenResponse{
+		Code:  user_api.GenOneTimeTokenResponse_CODE_OK,
+		Token: token,
+	}, nil
 }
 
 func (apiImpl *UserApiImpl) getBokerAddr(userName string) string {
