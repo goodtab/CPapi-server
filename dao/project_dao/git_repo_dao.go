@@ -14,16 +14,16 @@ import (
 )
 
 type BasicGitRepoInfoDbItem struct {
-	Name   string `json:"name"`
-	GitUrl string `json:"gitUrl"`
+	Name   string `bson:"name"`
+	GitUrl string `bson:"gitUrl"`
 }
 
 type GitRepoInfoDbItem struct {
-	GitRepoId  string                 `json:"_id"`
-	ProjectId  string                 `json:"projectId"`
-	BasicInfo  BasicGitRepoInfoDbItem `json:"basicInfo"`
-	CreateTime int64                  `json:"createTime"`
-	UpdateTime int64                  `json:"updateTime"`
+	GitRepoId  string                 `bson:"_id"`
+	ProjectId  string                 `bson:"projectId"`
+	BasicInfo  BasicGitRepoInfoDbItem `bson:"basicInfo"`
+	CreateTime int64                  `bson:"createTime"`
+	UpdateTime int64                  `bson:"updateTime"`
 }
 
 func (item *GitRepoInfoDbItem) ToGitRepoInfo() *project_git_api.GitRepoInfo {
