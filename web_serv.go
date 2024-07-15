@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
@@ -23,6 +23,7 @@ func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {
 		processWebHook(c, logger)
 	})
 	s.GET("/apptoken/:token", processAppToken)
+	s.POST("/usertoken", processUserToken)
 	err := s.Run(fmt.Sprintf(":%d", httpPort))
 	if err != nil {
 		exitChan <- err
@@ -33,7 +34,7 @@ func processWebHook(c *gin.Context, logger *zap.Logger) {
 	projectId := c.Param("projectId")
 	eventSourceId := c.Param("eventSourceId")
 	defer c.Request.Body.Close()
-	payload, err := ioutil.ReadAll(c.Request.Body)
+	payload, err := io.ReadAll(c.Request.Body)
 	if err != nil {
 		metric_serv.HttpCount.WithLabelValues("webhook", "500").Inc()
 		c.Status(500)
@@ -94,5 +95,33 @@ func processAppToken(c *gin.Context) {
 		ProjectName:     projectItem.BasicInfo.ProjectName,
 		UserId:          userInfo.UserId,
 		UserDisplayName: userInfo.BasicInfo.DisplayName,
+	})
+}
+
+type UserTokenInfo struct {
+	UserId          string `json:"userId"`
+	UserName        string `json:"userName"`
+	UserDisplayName string `json:"userDisplayName"`
+}
+
+func processUserToken(c *gin.Context) {
+	token := c.PostForm("token")
+	userId, ok := dao.CacheDao.GetUserOnetimeToken(c, token)
+	if !ok {
+		metric_serv.HttpCount.WithLabelValues("usertoken", "500").Inc()
+		c.String(500, "ERR\ntoken not exist")
+		return
+	}
+	userItem, err := user_dao.UserInfoDao.Get(c, userId)
+	if err != nil {
+		metric_serv.HttpCount.WithLabelValues("usertoken", "500").Inc()
+		c.String(500, fmt.Sprintf("ERR\n%s", err.Error()))
+		return
+	}
+	metric_serv.HttpCount.WithLabelValues("usertoken", "200").Inc()
+	c.JSON(200, &UserTokenInfo{
+		UserId:          userItem.UserId,
+		UserName:        userItem.UserName,
+		UserDisplayName: userItem.BasicInfo.DisplayName,
 	})
 }

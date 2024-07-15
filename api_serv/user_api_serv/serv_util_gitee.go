@@ -212,7 +212,9 @@ func (apiImpl *UserApiImpl) loginGitee(ctx context.Context, req *user_api.LoginR
 				DisplayName: displayName,
 				LogoUri:     logoUri,
 			})
-			return nil, err
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	userInfoItem.BasicInfo.DisplayName = displayName

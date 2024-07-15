@@ -205,7 +205,9 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 				DisplayName: displayName,
 				LogoUri:     logoUri,
 			})
-			return nil, err
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	userInfoItem.BasicInfo.DisplayName = displayName
