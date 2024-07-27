@@ -22,9 +22,10 @@ type ThreadInfoDbItem struct {
 	UpdateTime        int64    `bson:"updateTime"`
 	CommentCount      uint32   `bson:"commentCount"`
 	CommentUserIdList []string `bson:"commentUserIdList"`
+	LastCommentId     string   `bson:"lastCommentId"`
 }
 
-func (item *ThreadInfoDbItem) ToThreadInfo() *project_code_api.ThreadInfo {
+func (item *ThreadInfoDbItem) ToThreadInfo(lastComment *project_code_api.Comment) *project_code_api.ThreadInfo {
 	commentUserList := []*project_code_api.CommentUser{}
 	for _, commentUserId := range item.CommentUserIdList {
 		commentUserList = append(commentUserList, &project_code_api.CommentUser{
@@ -37,6 +38,7 @@ func (item *ThreadInfoDbItem) ToThreadInfo() *project_code_api.ThreadInfo {
 		UpdateTime:      item.UpdateTime,
 		CommentCount:    item.CommentCount,
 		CommentUserList: commentUserList,
+		LastComment:     lastComment,
 	}
 }
 
@@ -77,12 +79,21 @@ func (db *_ThreadDao) Remove(ctx context.Context, projectId, threadId string) er
 	return err
 }
 
-func (db *_ThreadDao) Update(ctx context.Context, projectId, threadId string, updateTime int64, commentCount uint32, userIdList []string) error {
+func (db *_ThreadDao) Update(ctx context.Context, projectId, threadId string, updateTime int64, commentCount uint32, userIdList []string, lastCommentId string) error {
 	threadInfoId := db.genThreadInfoId(projectId, threadId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": threadInfoId, "projectId": projectId}, bson.M{"$set": bson.M{
 		"updateTime":        updateTime,
 		"commentCount":      commentCount,
 		"commentUserIdList": userIdList,
+		"lastCommentId":     lastCommentId,
+	}})
+	return err
+}
+
+func (db *_ThreadDao) UpdateLastCommitId(ctx context.Context, projectId, threadId string, lastCommentId string) error {
+	threadInfoId := db.genThreadInfoId(projectId, threadId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": threadInfoId, "projectId": projectId}, bson.M{"$set": bson.M{
+		"lastCommentId": lastCommentId,
 	}})
 	return err
 }
@@ -97,6 +108,16 @@ func (db *_ThreadDao) List(ctx context.Context, projectId string, offset, limit 
 		return []*ThreadInfoDbItem{}, nil
 	}
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ThreadInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ThreadDao) ListAll(ctx context.Context) ([]*ThreadInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{})
 	if err != nil {
 		return nil, err
 	}

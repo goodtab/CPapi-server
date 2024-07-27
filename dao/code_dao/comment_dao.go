@@ -112,6 +112,16 @@ func (db *_CommentDao) ListByThread(ctx context.Context, projectId, threadId str
 	return retList, err
 }
 
+func (db *_CommentDao) ListById(ctx context.Context, commitIdList []string) ([]*CommentDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": commitIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CommentDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_CommentDao) GetLastComment(ctx context.Context, projectId, threadId string) (*CommentDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId, "threadId": threadId},
 		options.Find().SetLimit(1).SetSort(bson.M{"createTime": -1}))
