@@ -66,8 +66,10 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 	}
 	//补充用户信息
 	userIdList := []string{}
+	commitIdList := []string{}
 	for _, threadItem := range threadItemList {
 		userIdList = append(userIdList, threadItem.CommentUserIdList...)
+		commitIdList = append(commitIdList, threadItem.LastCommentId)
 	}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
@@ -77,15 +79,32 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取最后评论
+	commitItemList, err := code_dao.CommentDao.ListById(ctx, commitIdList)
+	if err != nil {
+		return nil, err
+	}
+	commitItemMap := map[string]*code_dao.CommentDbItem{}
+	for _, commitItem := range commitItemList {
+		commitItemMap[commitItem.CommentId] = commitItem
+	}
 	//生成结果
 	threadList := []*project_code_api.ThreadInfo{}
 	for _, threadItem := range threadItemList {
-		threadInfo := threadItem.ToThreadInfo()
+		commitItem, ok := commitItemMap[threadItem.LastCommentId]
+		if !ok {
+			continue
+		}
+		threadInfo := threadItem.ToThreadInfo(commitItem.ToComment())
 		for _, commentUser := range threadInfo.CommentUserList {
 			userItem, ok := userItemMap[commentUser.CommentUserId]
 			if ok {
 				commentUser.CommentDisplayName = userItem.BasicInfo.DisplayName
 				commentUser.CommentLogoUri = userItem.BasicInfo.LogoUri
+				if userItem.UserId == threadInfo.LastComment.UserId {
+					threadInfo.LastComment.UserDisplayName = userItem.BasicInfo.DisplayName
+					threadInfo.LastComment.UserLogoUri = userItem.BasicInfo.LogoUri
+				}
 			}
 		}
 		threadList = append(threadList, threadInfo)
@@ -163,7 +182,7 @@ func (apiImpl *ProjectCodeApiImpl) AddComment(ctx context.Context, req *project_
 			return nil, err
 		}
 		if exist {
-			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, req.ThreadId, nowTime, count, userIdList)
+			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, req.ThreadId, nowTime, count, userIdList, commentId)
 			if err != nil {
 				return nil, err
 			}
@@ -175,6 +194,7 @@ func (apiImpl *ProjectCodeApiImpl) AddComment(ctx context.Context, req *project_
 				UpdateTime:        nowTime,
 				CommentCount:      count,
 				CommentUserIdList: userIdList,
+				LastCommentId:     commentId,
 			})
 			if err != nil {
 				return nil, err
@@ -461,7 +481,7 @@ func (apiImpl *ProjectCodeApiImpl) RemoveComment(ctx context.Context, req *proje
 			if err != nil {
 				return nil, err
 			}
-			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, commentItem.CommentId, lastCommentItem.CreateTime, count, userIdList)
+			err = code_dao.ThreadDao.Update(sessCtx, req.ProjectId, commentItem.CommentId, lastCommentItem.CreateTime, count, userIdList, lastCommentItem.CommentId)
 			if err != nil {
 				return nil, err
 			}
