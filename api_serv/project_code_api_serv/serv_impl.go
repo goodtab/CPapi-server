@@ -101,6 +101,10 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 			if ok {
 				commentUser.CommentDisplayName = userItem.BasicInfo.DisplayName
 				commentUser.CommentLogoUri = userItem.BasicInfo.LogoUri
+				if userItem.UserId == threadInfo.LastComment.UserId {
+					threadInfo.LastComment.UserDisplayName = userItem.BasicInfo.DisplayName
+					threadInfo.LastComment.UserLogoUri = userItem.BasicInfo.LogoUri
+				}
 			}
 		}
 		threadList = append(threadList, threadInfo)
