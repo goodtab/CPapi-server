@@ -240,6 +240,15 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 			MemberUserId:       sessionItem.UserId,
 			ParentDepartMentId: orgItem.NewMemberDepartMentId,
 			CreateTime:         nowTime,
+			MemberPermInfo: org_dao.MemberPermInfoDbItem{
+				ManageDepartMentPerm:    false,
+				ManageAssetCate:         false,
+				ManageAllAsset:          false,
+				ManageDepartMentAsset:   false,
+				ManageSelfAsset:         false,
+				StartAllEvaluate:        false,
+				StartDepartMentEvaluate: false,
+			},
 		})
 		if err != nil {
 			return nil, err
@@ -745,6 +754,11 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 		Code:   org_member_api.GetMemberResponse_CODE_OK,
 		Member: member,
 	}, nil
+}
+
+func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_member_api.UpdateMemberPermRequest) (*org_member_api.UpdateMemberPermResponse, error) {
+	//TODO
+	return nil, nil
 }
 
 func (apiImpl *OrgMemberApiImpl) calcDepartMentPath(departMentItemMap map[string]*org_dao.DepartMentInfoDbItem, parentDepartMentId string) []string {
