@@ -32,7 +32,7 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 		}, nil
 	}
 	//检查权限
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_code_api.ListThreadResponse{
 			Code:       project_code_api.ListThreadResponse_CODE_NO_PROJECT,
@@ -47,13 +47,6 @@ func (apiImpl *ProjectCodeApiImpl) ListThread(ctx context.Context, req *project_
 		}, nil
 	} else if err != nil {
 		return nil, err
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_code_api.ListThreadResponse{
-			Code:       project_code_api.ListThreadResponse_CODE_NO_PERMISSION,
-			ErrMsg:     "没有权限",
-			ThreadList: emptyList,
-		}, nil
 	}
 
 	count, err := code_dao.ThreadDao.Count(ctx, req.ProjectId)
