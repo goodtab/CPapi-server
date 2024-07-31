@@ -756,9 +756,89 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 	}, nil
 }
 
+// linksaas://comment/GLvpt7JdrnMxwRnnys9P9
 func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_member_api.UpdateMemberPermRequest) (*org_member_api.UpdateMemberPermResponse, error) {
-	//TODO
-	return nil, nil
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+
+	selfMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if !(orgItem.OwnerUserId == sessionItem.UserId || selfMemberItem.MemberPermInfo.ManageDepartMentPerm) {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	targetMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_MEMBER,
+			ErrMsg: "团队成员不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId { //非管理员
+		if selfMemberItem.ParentDepartMentId != targetMemberItem.ParentDepartMentId {
+			return &org_member_api.UpdateMemberPermResponse{
+				Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+			}, nil
+		}
+		//调整权限
+		req.MemberPermInfo.ManageAssetCate = targetMemberItem.MemberPermInfo.ManageAssetCate
+		req.MemberPermInfo.ManageAllAsset = targetMemberItem.MemberPermInfo.ManageAllAsset
+		req.MemberPermInfo.StartAllEvaluate = targetMemberItem.MemberPermInfo.StartAllEvaluate
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.UpdateMemberPerm(sessCtx, req.OrgId, req.MemberUserId, &org_dao.MemberPermInfoDbItem{
+			ManageDepartMentPerm:    req.MemberPermInfo.ManageDepartMentPerm,
+			ManageAssetCate:         req.MemberPermInfo.ManageAssetCate,
+			ManageAllAsset:          req.MemberPermInfo.ManageAllAsset,
+			ManageDepartMentAsset:   req.MemberPermInfo.ManageDepartMentAsset,
+			ManageSelfAsset:         req.MemberPermInfo.ManageSelfAsset,
+			StartAllEvaluate:        req.MemberPermInfo.StartAllEvaluate,
+			StartDepartMentEvaluate: req.MemberPermInfo.StartDepartMentEvaluate,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &org_member_api.UpdateMemberPermResponse{
+			Code: org_member_api.UpdateMemberPermResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateMemberNotice{
+		OrgId:        req.OrgId,
+		MemberUserId: req.MemberUserId,
+	})
+	return ret.(*org_member_api.UpdateMemberPermResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) calcDepartMentPath(departMentItemMap map[string]*org_dao.DepartMentInfoDbItem, parentDepartMentId string) []string {

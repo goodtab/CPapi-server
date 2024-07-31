@@ -345,10 +345,10 @@ func (apiImpl *OrgApiImpl) RemoveDepartMent(ctx context.Context, req *org_api.Re
 			Code: org_api.RemoveDepartMentResponse_CODE_OK,
 		}, nil
 	}
-	if departMentItem.SubDepartMentCount != 0 && departMentItem.SubMemberCount != 0 {
+	if departMentItem.SubDepartMentCount != 0 || departMentItem.SubMemberCount != 0 || departMentItem.AssetCount != 0 {
 		return &org_api.RemoveDepartMentResponse{
 			Code:   org_api.RemoveDepartMentResponse_CODE_HAS_SUB_ITEM,
-			ErrMsg: "存在子部门或成员",
+			ErrMsg: "存在子部门/成员/部门资产",
 		}, nil
 	}
 

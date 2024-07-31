@@ -416,6 +416,16 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 				}
 			}
 		}
+		//清除资产类别
+		err = org_dao.AssetCateDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//清除资产
+		err = org_dao.AssetDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
 		//删除组织
 		err = org_dao.OrgInfoDao.Remove(sessCtx, req.OrgId)
 		if err != nil {

@@ -24,7 +24,12 @@ func (apiImpl *OrgAssetApiImpl) ListDepartMentAsset(ctx context.Context, req *or
 	return nil, nil
 }
 
-func (apiImpl *OrgAssetApiImpl) UpdateAsset(ctx context.Context, req *org_asset_api.UpdateAssetRequest) (*org_asset_api.UpdateAssetResponse, error) {
+func (apiImpl *OrgAssetApiImpl) UpdateBaseForAsset(ctx context.Context, req *org_asset_api.UpdateBaseForAssetRequest) (*org_asset_api.UpdateBaseForAssetResponse, error) {
+	//TODO
+	return nil, nil
+}
+
+func (apiImpl *OrgAssetApiImpl) UpdateCateForAsset(ctx context.Context, req *org_asset_api.UpdateCateForAssetRequest) (*org_asset_api.UpdateCateForAssetResponse, error) {
 	//TODO
 	return nil, nil
 }
