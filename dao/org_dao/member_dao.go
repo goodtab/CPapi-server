@@ -137,6 +137,16 @@ func (db *_MemberDao) ListByOrg(ctx context.Context, orgId string) ([]*MemberInf
 	return retList, err
 }
 
+func (db *_MemberDao) ListByDepartMent(ctx context.Context, orgId, parentDepartMentId string) ([]*MemberInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId}, options.Find().SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MemberInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_MemberDao) DistinctByUser(ctx context.Context, memberUserId string) ([]string, error) {
 	tmpItemList, err := db.mc.Distinct(ctx, "orgId", bson.M{"memberUserId": memberUserId})
 	if err != nil {
