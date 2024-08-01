@@ -197,7 +197,7 @@ func (apiImpl *OrgAssetApiImpl) ListMemberAsset(ctx context.Context, req *org_as
 	if err != nil {
 		return nil, err
 	}
-	userIdList := []string{}
+	userIdList := []string{req.MemberUserId}
 	for _, assetItem := range assetItemList {
 		userIdList = append(userIdList, assetItem.CreateUserId)
 		userIdList = append(userIdList, assetItem.UpdateUserId)
@@ -237,6 +237,27 @@ func (apiImpl *OrgAssetApiImpl) ListMemberAsset(ctx context.Context, req *org_as
 		if ok {
 			assetInfo.CateName = cateItem.CateName
 		}
+
+		assetInfo.UserPerm = &org_asset_api.UserPerm{}
+		if sessionItem.UserId == orgItem.OwnerUserId || curMemberItem.MemberPermInfo.ManageAllAsset {
+			assetInfo.UserPerm.CanUpdate = true
+			assetInfo.UserPerm.CanMoveInDepartMent = true
+			assetInfo.UserPerm.CanMoveGlobal = true
+			assetInfo.UserPerm.CanRemove = true
+		}
+		if curMemberItem.MemberPermInfo.ManageDepartMentAsset {
+			assetInfo.UserPerm.CanUpdate = true
+			assetInfo.UserPerm.CanMoveInDepartMent = true
+			assetInfo.UserPerm.CanRemove = true
+		} else if curMemberItem.MemberPermInfo.ManageSelfAsset && assetItem.OwnerId == sessionItem.UserId {
+			assetInfo.UserPerm.CanUpdate = true
+			assetInfo.UserPerm.CanRemove = true
+		}
+
+		ownerUserItem, ok := userItemMap[req.MemberUserId]
+		if ok {
+			assetInfo.OwnerName = ownerUserItem.BasicInfo.DisplayName
+		}
 		assetList = append(assetList, assetInfo)
 	}
 
@@ -273,18 +294,17 @@ func (apiImpl *OrgAssetApiImpl) ListDepartMentAsset(ctx context.Context, req *or
 			AssetList: emptyList,
 		}, nil
 	}
+	departMentName := "总部门"
 	if req.DepartMentId != "" {
-		exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.DepartMentId)
+		departMentItem, err := org_dao.DepartMentDao.Get(ctx, req.OrgId, req.DepartMentId)
 		if err != nil {
-			return nil, err
-		}
-		if !exist {
 			return &org_asset_api.ListDepartMentAssetResponse{
 				Code:      org_asset_api.ListDepartMentAssetResponse_CODE_NO_DEPART_MENT,
 				ErrMsg:    "部门不存在",
 				AssetList: emptyList,
 			}, nil
 		}
+		departMentName = departMentItem.DepartMentName
 	}
 	//检查部门层级关系
 	if !(orgItem.OwnerUserId == sessionItem.UserId || curMemberItem.ParentDepartMentId == "") {
@@ -325,6 +345,9 @@ func (apiImpl *OrgAssetApiImpl) ListDepartMentAsset(ctx context.Context, req *or
 	for _, assetItem := range assetItemList {
 		userIdList = append(userIdList, assetItem.CreateUserId)
 		userIdList = append(userIdList, assetItem.UpdateUserId)
+		if assetItem.OwnerType == uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_MEMBER) {
+			userIdList = append(userIdList, assetItem.OwnerId)
+		}
 	}
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
 	if err != nil {
@@ -360,6 +383,34 @@ func (apiImpl *OrgAssetApiImpl) ListDepartMentAsset(ctx context.Context, req *or
 		cateItem, ok := cateItemMap[assetInfo.AssetCateId]
 		if ok {
 			assetInfo.CateName = cateItem.CateName
+		}
+		assetInfo.UserPerm = &org_asset_api.UserPerm{}
+		if sessionItem.UserId == orgItem.OwnerUserId || curMemberItem.MemberPermInfo.ManageAllAsset {
+			assetInfo.UserPerm.CanUpdate = true
+			assetInfo.UserPerm.CanMoveInDepartMent = true
+			assetInfo.UserPerm.CanMoveGlobal = true
+			assetInfo.UserPerm.CanRemove = true
+		}
+		if assetItem.OwnerType == uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT) {
+			assetInfo.OwnerName = departMentName
+			if curMemberItem.MemberPermInfo.ManageDepartMentPerm && curMemberItem.ParentDepartMentId == assetInfo.OwnerId {
+				assetInfo.UserPerm.CanUpdate = true
+				assetInfo.UserPerm.CanMoveInDepartMent = true
+				assetInfo.UserPerm.CanRemove = true
+			}
+		} else if assetItem.OwnerType == uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_MEMBER) {
+			ownerUserItem, ok := userItemMap[assetInfo.OwnerId]
+			if ok {
+				assetInfo.OwnerName = ownerUserItem.BasicInfo.DisplayName
+			}
+			if curMemberItem.MemberPermInfo.ManageDepartMentAsset {
+				assetInfo.UserPerm.CanUpdate = true
+				assetInfo.UserPerm.CanMoveInDepartMent = true
+				assetInfo.UserPerm.CanRemove = true
+			} else if curMemberItem.MemberPermInfo.ManageSelfAsset && assetItem.OwnerId == sessionItem.UserId {
+				assetInfo.UserPerm.CanUpdate = true
+				assetInfo.UserPerm.CanRemove = true
+			}
 		}
 		assetList = append(assetList, assetInfo)
 	}
