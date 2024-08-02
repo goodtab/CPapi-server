@@ -57,15 +57,17 @@ func (apiImpl *OrgAssetApiImpl) AddAsset(ctx context.Context, req *org_asset_api
 				ErrMsg: "没有权限",
 			}, nil
 		}
-		exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.OwnerId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &org_asset_api.AddAssetResponse{
-				Code:   org_asset_api.AddAssetResponse_CODE_WRONG_OWNER,
-				ErrMsg: "部门不存在",
-			}, nil
+		if req.OwnerId != "" {
+			exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.OwnerId)
+			if err != nil {
+				return nil, err
+			}
+			if !exist {
+				return &org_asset_api.AddAssetResponse{
+					Code:   org_asset_api.AddAssetResponse_CODE_WRONG_OWNER,
+					ErrMsg: "部门不存在",
+				}, nil
+			}
 		}
 	} else if req.OwnerType == org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_MEMBER {
 		targetMemberItem := selfMemberItem
@@ -657,15 +659,17 @@ func (apiImpl *OrgAssetApiImpl) MoveAsset(ctx context.Context, req *org_asset_ap
 	}
 
 	if req.OwnerType == org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT {
-		exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.OwnerId)
-		if err != nil {
-			return nil, err
-		}
-		if !exist {
-			return &org_asset_api.MoveAssetResponse{
-				Code:   org_asset_api.MoveAssetResponse_CODE_WRONG_OWNER,
-				ErrMsg: "目标部门不存在",
-			}, nil
+		if req.OwnerId != "" {
+			exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.OwnerId)
+			if err != nil {
+				return nil, err
+			}
+			if !exist {
+				return &org_asset_api.MoveAssetResponse{
+					Code:   org_asset_api.MoveAssetResponse_CODE_WRONG_OWNER,
+					ErrMsg: "目标部门不存在",
+				}, nil
+			}
 		}
 		if !(sessionItem.UserId == orgItem.OwnerUserId || selfMemberItem.MemberPermInfo.ManageAllAsset) {
 			return &org_asset_api.MoveAssetResponse{
