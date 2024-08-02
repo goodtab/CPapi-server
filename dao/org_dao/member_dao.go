@@ -14,12 +14,23 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+type MemberPermInfoDbItem struct {
+	ManageDepartMentPerm    bool `bson:"manageDepartMentPerm"`
+	ManageAssetCate         bool `bson:"manageAssetCate"`
+	ManageAllAsset          bool `bson:"manageAllAsset"`
+	ManageDepartMentAsset   bool `bson:"manageDepartMentAsset"`
+	ManageSelfAsset         bool `bson:"manageSelfAsset"`
+	StartAllEvaluate        bool `bson:"startAllEvaluate"`
+	StartDepartMentEvaluate bool `bson:"startDepartMentEvaluate"`
+}
+
 type MemberInfoDbItem struct {
-	MemberId           string `bson:"_id"`
-	OrgId              string `bson:"orgId"`
-	MemberUserId       string `bson:"memberUserId"`
-	ParentDepartMentId string `bson:"parentDepartMentId"`
-	CreateTime         int64  `bson:"createTime"`
+	MemberId           string               `bson:"_id"`
+	OrgId              string               `bson:"orgId"`
+	MemberUserId       string               `bson:"memberUserId"`
+	ParentDepartMentId string               `bson:"parentDepartMentId"`
+	CreateTime         int64                `bson:"createTime"`
+	MemberPermInfo     MemberPermInfoDbItem `bson:"memberPermInfo"`
 }
 
 func (item *MemberInfoDbItem) ToMemberInfo() *org_member_api.MemberInfo {
@@ -28,6 +39,15 @@ func (item *MemberInfoDbItem) ToMemberInfo() *org_member_api.MemberInfo {
 		MemberUserId:       item.MemberUserId,
 		ParentDepartMentId: item.ParentDepartMentId,
 		CreateTime:         item.CreateTime,
+		MemberPermInfo: &org_member_api.MemberPermInfo{
+			ManageDepartMentPerm:    item.MemberPermInfo.ManageDepartMentPerm,
+			ManageAssetCate:         item.MemberPermInfo.ManageAssetCate,
+			ManageAllAsset:          item.MemberPermInfo.ManageAllAsset,
+			ManageDepartMentAsset:   item.MemberPermInfo.ManageDepartMentAsset,
+			ManageSelfAsset:         item.MemberPermInfo.ManageSelfAsset,
+			StartAllEvaluate:        item.MemberPermInfo.StartAllEvaluate,
+			StartDepartMentEvaluate: item.MemberPermInfo.StartDepartMentEvaluate,
+		},
 	}
 }
 
@@ -101,8 +121,24 @@ func (db *_MemberDao) UpdateDepartment(ctx context.Context, orgId, memberUserId,
 	return err
 }
 
+func (db *_MemberDao) UpdateMemberPerm(ctx context.Context, orgId, memberUserId string, dbItem *MemberPermInfoDbItem) error {
+	memberId := db.genMemberId(orgId, memberUserId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": memberId, "orgId": orgId}, bson.M{"$set": bson.M{"memberPermInfo": dbItem}})
+	return err
+}
+
 func (db *_MemberDao) ListByOrg(ctx context.Context, orgId string) ([]*MemberInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId}, options.Find().SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MemberInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_MemberDao) ListByDepartMent(ctx context.Context, orgId, parentDepartMentId string) ([]*MemberInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId}, options.Find().SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}
