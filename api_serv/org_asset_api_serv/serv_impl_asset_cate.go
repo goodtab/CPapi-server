@@ -86,16 +86,22 @@ func (apiImpl *OrgAssetApiImpl) ListAssetCate(ctx context.Context, req *org_asse
 			CateList: emptyList,
 		}, nil
 	}
-	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	exist, err := org_dao.OrgInfoDao.Exist(ctx, req.OrgId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &org_asset_api.ListAssetCateResponse{
 			Code:     org_asset_api.ListAssetCateResponse_CODE_NO_ORG,
 			ErrMsg:   "组织不存在",
 			CateList: emptyList,
 		}, nil
 	}
-	selfMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	exist, err = org_dao.MemberDao.Exist(ctx, req.OrgId, sessionItem.UserId)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &org_asset_api.ListAssetCateResponse{
 			Code:     org_asset_api.ListAssetCateResponse_CODE_NO_PERMISSION,
 			ErrMsg:   "没有权限",
@@ -103,13 +109,6 @@ func (apiImpl *OrgAssetApiImpl) ListAssetCate(ctx context.Context, req *org_asse
 		}, nil
 	}
 
-	if !(orgItem.OwnerUserId == sessionItem.UserId || selfMemberItem.MemberPermInfo.ManageAssetCate) {
-		return &org_asset_api.ListAssetCateResponse{
-			Code:     org_asset_api.ListAssetCateResponse_CODE_NO_PERMISSION,
-			ErrMsg:   "没有权限",
-			CateList: emptyList,
-		}, nil
-	}
 	cateItemList, err := org_dao.AssetCateDao.List(ctx, req.OrgId)
 	if err != nil {
 		return nil, err
