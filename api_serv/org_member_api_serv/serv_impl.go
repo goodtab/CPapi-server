@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_asset_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 	"github.com/dchest/uniuri"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -240,6 +241,15 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 			MemberUserId:       sessionItem.UserId,
 			ParentDepartMentId: orgItem.NewMemberDepartMentId,
 			CreateTime:         nowTime,
+			MemberPermInfo: org_dao.MemberPermInfoDbItem{
+				ManageDepartMentPerm:    false,
+				ManageAssetCate:         false,
+				ManageAllAsset:          false,
+				ManageDepartMentAsset:   false,
+				ManageSelfAsset:         false,
+				StartAllEvaluate:        false,
+				StartDepartMentEvaluate: false,
+			},
 		})
 		if err != nil {
 			return nil, err
@@ -281,6 +291,7 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 	return ret.(*org_member_api.JoinResponse), nil
 }
 
+// linksaas://comment/4MiKn4YF3vcMjFCicHvtI
 func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.LeaveRequest) (*org_member_api.LeaveResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -314,6 +325,8 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 		return nil, err
 	}
 
+	nowTime := time.Now().UnixNano() / 1e6
+
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -344,6 +357,28 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 		if err != nil {
 			return nil, err
 		}
+		//个人资产变成部门资产
+		assetItemList, err := org_dao.AssetDao.ListByMember(sessCtx, req.OrgId, []string{sessionItem.UserId})
+		if err != nil {
+			return nil, err
+		}
+		for _, assetItem := range assetItemList {
+			err = org_dao.AssetDao.UpdateOwner(sessCtx, req.OrgId, assetItem.AssetId, uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT), curMemberItem.ParentDepartMentId, sessionItem.UserId, nowTime)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if curMemberItem.ParentDepartMentId != "" {
+			count, err = org_dao.AssetDao.CountByDepartMent(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateAssetCount(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+
 		return &org_member_api.LeaveResponse{
 			Code: org_member_api.LeaveResponse_CODE_OK,
 		}, nil
@@ -370,6 +405,7 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 	return ret.(*org_member_api.LeaveResponse), nil
 }
 
+// linksaas://comment/RGrbieoTTtHyKCPkMtP3P
 func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_member_api.RemoveMemberRequest) (*org_member_api.RemoveMemberResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -398,7 +434,7 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		}, nil
 	}
 
-	curMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	targetMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
 	if err != nil {
 		return &org_member_api.RemoveMemberResponse{
 			Code: org_member_api.RemoveMemberResponse_CODE_OK,
@@ -409,6 +445,8 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 	if err != nil {
 		return nil, err
 	}
+
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -421,12 +459,12 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		if err != nil {
 			return nil, err
 		}
-		if curMemberItem.ParentDepartMentId != "" {
-			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId)
+		if targetMemberItem.ParentDepartMentId != "" {
+			count, err := org_dao.MemberDao.CountByDepartment(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId)
 			if err != nil {
 				return nil, err
 			}
-			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId, count)
+			err = org_dao.DepartMentDao.UpdateSubMemberCount(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId, count)
 			if err != nil {
 				return nil, err
 			}
@@ -439,6 +477,27 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, req.OrgId, count)
 		if err != nil {
 			return nil, err
+		}
+		//个人资产变成部门资产
+		assetItemList, err := org_dao.AssetDao.ListByMember(sessCtx, req.OrgId, []string{req.MemberUserId})
+		if err != nil {
+			return nil, err
+		}
+		for _, assetItem := range assetItemList {
+			err = org_dao.AssetDao.UpdateOwner(sessCtx, req.OrgId, assetItem.AssetId, uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT), targetMemberItem.ParentDepartMentId, sessionItem.UserId, nowTime)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if targetMemberItem.ParentDepartMentId != "" {
+			count, err = org_dao.AssetDao.CountByDepartMent(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId)
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateAssetCount(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId, count)
+			if err != nil {
+				return nil, err
+			}
 		}
 		return &org_member_api.RemoveMemberResponse{
 			Code: org_member_api.RemoveMemberResponse_CODE_OK,
@@ -454,10 +513,10 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 				OrgId:        req.OrgId,
 				MemberUserId: req.MemberUserId,
 			})
-			if curMemberItem.ParentDepartMentId != "" {
+			if targetMemberItem.ParentDepartMentId != "" {
 				api_common.SendNoticeToUser(context.Background(), memberItem.MemberUserId, &notices_org.UpdateDepartMentNotice{
 					OrgId:        req.OrgId,
-					DepartMentId: curMemberItem.ParentDepartMentId,
+					DepartMentId: targetMemberItem.ParentDepartMentId,
 				})
 			}
 		}
@@ -745,6 +804,91 @@ func (apiImpl *OrgMemberApiImpl) GetMember(ctx context.Context, req *org_member_
 		Code:   org_member_api.GetMemberResponse_CODE_OK,
 		Member: member,
 	}, nil
+}
+
+// linksaas://comment/GLvpt7JdrnMxwRnnys9P9
+func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_member_api.UpdateMemberPermRequest) (*org_member_api.UpdateMemberPermResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_ORG,
+			ErrMsg: "组织不存在",
+		}, nil
+	}
+
+	selfMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	if !(orgItem.OwnerUserId == sessionItem.UserId || selfMemberItem.MemberPermInfo.ManageDepartMentPerm) {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	targetMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, req.MemberUserId)
+	if err != nil {
+		return &org_member_api.UpdateMemberPermResponse{
+			Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_MEMBER,
+			ErrMsg: "团队成员不存在",
+		}, nil
+	}
+	if orgItem.OwnerUserId != sessionItem.UserId { //非管理员
+		if selfMemberItem.ParentDepartMentId != targetMemberItem.ParentDepartMentId {
+			return &org_member_api.UpdateMemberPermResponse{
+				Code:   org_member_api.UpdateMemberPermResponse_CODE_NO_PERMISSION,
+				ErrMsg: "没有权限",
+			}, nil
+		}
+		//调整权限
+		req.MemberPermInfo.ManageAssetCate = targetMemberItem.MemberPermInfo.ManageAssetCate
+		req.MemberPermInfo.ManageAllAsset = targetMemberItem.MemberPermInfo.ManageAllAsset
+		req.MemberPermInfo.StartAllEvaluate = targetMemberItem.MemberPermInfo.StartAllEvaluate
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = org_dao.MemberDao.UpdateMemberPerm(sessCtx, req.OrgId, req.MemberUserId, &org_dao.MemberPermInfoDbItem{
+			ManageDepartMentPerm:    req.MemberPermInfo.ManageDepartMentPerm,
+			ManageAssetCate:         req.MemberPermInfo.ManageAssetCate,
+			ManageAllAsset:          req.MemberPermInfo.ManageAllAsset,
+			ManageDepartMentAsset:   req.MemberPermInfo.ManageDepartMentAsset,
+			ManageSelfAsset:         req.MemberPermInfo.ManageSelfAsset,
+			StartAllEvaluate:        req.MemberPermInfo.StartAllEvaluate,
+			StartDepartMentEvaluate: req.MemberPermInfo.StartDepartMentEvaluate,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &org_member_api.UpdateMemberPermResponse{
+			Code: org_member_api.UpdateMemberPermResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	go api_common.SendNoticeToOrgScope(context.Background(), req.OrgId, &notices_org.UpdateMemberNotice{
+		OrgId:        req.OrgId,
+		MemberUserId: req.MemberUserId,
+	})
+	return ret.(*org_member_api.UpdateMemberPermResponse), nil
 }
 
 func (apiImpl *OrgMemberApiImpl) calcDepartMentPath(departMentItemMap map[string]*org_dao.DepartMentInfoDbItem, parentDepartMentId string) []string {
