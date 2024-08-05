@@ -112,6 +112,18 @@ func (db *_MemberDao) CountByDepartment(ctx context.Context, orgId, parentDepart
 	return uint32(count), err
 }
 
+func (db *_MemberDao) CountById(ctx context.Context, orgId, parentDepartMentId string, memberUserIdList []string) (uint32, error) {
+	if len(memberUserIdList) == 0 {
+		return 0, nil
+	}
+	memberIdList := []string{}
+	for _, memberUserId := range memberUserIdList {
+		memberIdList = append(memberIdList, db.genMemberId(orgId, memberUserId))
+	}
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId, "_id": memberIdList})
+	return uint32(count), err
+}
+
 func (db *_MemberDao) CountByOrg(ctx context.Context, orgId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId})
 	return uint32(count), err

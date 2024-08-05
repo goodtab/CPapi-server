@@ -76,6 +76,7 @@ func (apiImpl *OrgApiImpl) CreateDepartMent(ctx context.Context, req *org_api.Cr
 			SubDepartMentCount: 0,
 			SubMemberCount:     0,
 			AssetCount:         0,
+			EvaluateCount:      0,
 		})
 		if err != nil {
 			return nil, err

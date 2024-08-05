@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas/api-server/dao/org_eval_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
@@ -75,6 +76,7 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			SubDepartMentCount: 0,
 			SubMemberCount:     0,
 			AssetCount:         0,
+			EvaluateCount:      0,
 		})
 		if err != nil {
 			return nil, err
@@ -426,6 +428,23 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 		}
 		//清除资产
 		err = org_dao.AssetDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		//清理评估
+		err = org_eval_dao.TargetDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_eval_dao.EvaluateDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_eval_dao.ResultScoreDao.RemoveByOrg(sessCtx, req.OrgId)
+		if err != nil {
+			return nil, err
+		}
+		err = org_eval_dao.VoteScoreDao.RemoveByOrg(sessCtx, req.OrgId)
 		if err != nil {
 			return nil, err
 		}
