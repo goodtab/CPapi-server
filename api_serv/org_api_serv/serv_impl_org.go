@@ -57,6 +57,7 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 				EnbleWeekReport: req.Setting.EnbleWeekReport,
 				EnableOkr:       req.Setting.EnableOkr,
 				EnableAsset:     req.Setting.EnableAsset,
+				EnableEvaluate:  req.Setting.EnableEvaluate,
 			},
 		})
 		if err != nil {
@@ -85,13 +86,14 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			ParentDepartMentId: "",
 			CreateTime:         nowTime,
 			MemberPermInfo: org_dao.MemberPermInfoDbItem{
-				ManageDepartMentPerm:    true,
-				ManageAssetCate:         true,
-				ManageAllAsset:          true,
-				ManageDepartMentAsset:   true,
-				ManageSelfAsset:         true,
-				StartAllEvaluate:        true,
-				StartDepartMentEvaluate: true,
+				ManageDepartMentPerm:     true,
+				ManageAssetCate:          true,
+				ManageAllAsset:           true,
+				ManageDepartMentAsset:    true,
+				ManageSelfAsset:          true,
+				ManageEvaluateTarget:     true,
+				ViewAllEvaluate:          true,
+				ManageDepartMentEvaluate: true,
 			},
 		})
 		if err != nil {
@@ -202,6 +204,7 @@ func (apiImpl *OrgApiImpl) UpdateOrgSetting(ctx context.Context, req *org_api.Up
 			EnbleWeekReport: req.Setting.EnbleWeekReport,
 			EnableOkr:       req.Setting.EnableOkr,
 			EnableAsset:     req.Setting.EnableAsset,
+			EnableEvaluate:  req.Setting.EnableEvaluate,
 		}, nowTime)
 		if err != nil {
 			return nil, err
