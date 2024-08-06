@@ -610,37 +610,37 @@ func (apiImpl *OrgEvaluateApiImpl) GetEvaluate(ctx context.Context, req *org_eva
 	}, nil
 }
 
-func (apiImpl *OrgEvaluateApiImpl) RemovateEvaluate(ctx context.Context, req *org_evaluate_api.RemovateEvaluateRequest) (*org_evaluate_api.RemovateEvaluateResponse, error) {
+func (apiImpl *OrgEvaluateApiImpl) RemoveEvaluate(ctx context.Context, req *org_evaluate_api.RemoveEvaluateRequest) (*org_evaluate_api.RemoveEvaluateResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code:   org_evaluate_api.RemovateEvaluateResponse_CODE_WRONG_SESSION,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code:   org_evaluate_api.RemoveEvaluateResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	orgItem, err := org_dao.OrgInfoDao.Get(ctx, req.OrgId)
 	if err != nil {
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code:   org_evaluate_api.RemovateEvaluateResponse_CODE_NO_ORG,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code:   org_evaluate_api.RemoveEvaluateResponse_CODE_NO_ORG,
 			ErrMsg: "组织不存在",
 		}, nil
 	}
 	selfMemberItem, err := org_dao.MemberDao.Get(ctx, req.OrgId, sessionItem.UserId)
 	if err != nil {
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code:   org_evaluate_api.RemovateEvaluateResponse_CODE_NO_PERMISSION,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code:   org_evaluate_api.RemoveEvaluateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 	evaluateItem, err := org_eval_dao.EvaluateDao.Get(ctx, req.OrgId, req.EvaluateId)
 	if err != nil { //没有记录
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code: org_evaluate_api.RemovateEvaluateResponse_CODE_OK,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code: org_evaluate_api.RemoveEvaluateResponse_CODE_OK,
 		}, nil
 	}
 	if !(orgItem.OwnerUserId == sessionItem.UserId || (selfMemberItem.MemberPermInfo.ManageDepartMentEvaluate && selfMemberItem.ParentDepartMentId == evaluateItem.DepartMentId)) {
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code:   org_evaluate_api.RemovateEvaluateResponse_CODE_NO_PERMISSION,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code:   org_evaluate_api.RemoveEvaluateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -674,13 +674,13 @@ func (apiImpl *OrgEvaluateApiImpl) RemovateEvaluate(ctx context.Context, req *or
 				return nil, err
 			}
 		}
-		return &org_evaluate_api.RemovateEvaluateResponse{
-			Code: org_evaluate_api.RemovateEvaluateResponse_CODE_OK,
+		return &org_evaluate_api.RemoveEvaluateResponse{
+			Code: org_evaluate_api.RemoveEvaluateResponse_CODE_OK,
 		}, nil
 	})
 
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*org_evaluate_api.RemovateEvaluateResponse), nil
+	return ret.(*org_evaluate_api.RemoveEvaluateResponse), nil
 }
