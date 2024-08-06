@@ -120,7 +120,7 @@ func (db *_MemberDao) CountById(ctx context.Context, orgId, parentDepartMentId s
 	for _, memberUserId := range memberUserIdList {
 		memberIdList = append(memberIdList, db.genMemberId(orgId, memberUserId))
 	}
-	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId, "_id": memberIdList})
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId, "_id": bson.M{"$in": memberIdList}})
 	return uint32(count), err
 }
 
