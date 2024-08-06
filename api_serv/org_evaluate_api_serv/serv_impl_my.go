@@ -232,6 +232,9 @@ func (apiImpl *OrgEvaluateApiImpl) UpdateMyEvaluate(ctx context.Context, req *or
 		//增加投票记录
 		for _, item := range req.ItemList {
 			for _, scoreItem := range item.ScoreList {
+				if scoreItem.Score > 10 {
+					scoreItem.Score = 10 //分数范围0-10分
+				}
 				err = org_eval_dao.VoteScoreDao.Insert(sessCtx, &org_eval_dao.VoteScoreDbItem{
 					OrgId:        req.OrgId,
 					EvaluateId:   req.EvaluateId,

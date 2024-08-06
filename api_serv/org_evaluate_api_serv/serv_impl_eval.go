@@ -464,6 +464,12 @@ func (apiImpl *OrgEvaluateApiImpl) ListEvaluate(ctx context.Context, req *org_ev
 		if orgItem.OwnerUserId == sessionItem.UserId || (selfMemberItem.MemberPermInfo.ManageDepartMentEvaluate && selfMemberItem.ParentDepartMentId == req.DepartMentId) {
 			evaluateInfo.UserPerm.CanUpdate = true
 			evaluateInfo.UserPerm.CanRemove = true
+			evaluateInfo.UserPerm.CanView = true
+		}
+		for _, memberUserId := range evaluateItem.MemberUserIdList {
+			if memberUserId == sessionItem.UserId {
+				evaluateInfo.UserPerm.CanView = true
+			}
 		}
 
 		evaluateList = append(evaluateList, evaluateInfo)
@@ -615,8 +621,14 @@ func (apiImpl *OrgEvaluateApiImpl) GetEvaluate(ctx context.Context, req *org_eva
 	if orgItem.OwnerUserId == sessionItem.UserId || (selfMemberItem.MemberPermInfo.ManageDepartMentEvaluate && selfMemberItem.ParentDepartMentId == evaluateItem.DepartMentId) {
 		evaluateInfo.UserPerm.CanUpdate = true
 		evaluateInfo.UserPerm.CanRemove = true
+		evaluateInfo.UserPerm.CanView = true
 	}
 
+	for _, memberUserId := range evaluateItem.MemberUserIdList {
+		if memberUserId == sessionItem.UserId {
+			evaluateInfo.UserPerm.CanView = true
+		}
+	}
 	return &org_evaluate_api.GetEvaluateResponse{
 		Code:     org_evaluate_api.GetEvaluateResponse_CODE_OK,
 		Evaluate: evaluateInfo,
