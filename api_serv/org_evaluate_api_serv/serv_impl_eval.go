@@ -39,15 +39,17 @@ func (apiImpl *OrgEvaluateApiImpl) CreateEvaluate(ctx context.Context, req *org_
 		}, nil
 	}
 
-	exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.DepartMentId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &org_evaluate_api.CreateEvaluateResponse{
-			Code:   org_evaluate_api.CreateEvaluateResponse_CODE_NO_DEPART_MENT,
-			ErrMsg: "部门不存在",
-		}, nil
+	if req.DepartMentId != "" {
+		exist, err := org_dao.DepartMentDao.Exist(ctx, req.OrgId, req.DepartMentId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &org_evaluate_api.CreateEvaluateResponse{
+				Code:   org_evaluate_api.CreateEvaluateResponse_CODE_NO_DEPART_MENT,
+				ErrMsg: "部门不存在",
+			}, nil
+		}
 	}
 
 	if !(orgItem.OwnerUserId == sessionItem.UserId || (selfMemberItem.MemberPermInfo.ManageDepartMentEvaluate && selfMemberItem.ParentDepartMentId == req.DepartMentId)) {
@@ -114,6 +116,17 @@ func (apiImpl *OrgEvaluateApiImpl) CreateEvaluate(ctx context.Context, req *org_
 				return nil, err
 			}
 			err = org_eval_dao.TargetDao.UpdateEvaluateCount(sessCtx, req.OrgId, targetId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//更新部门评估计数
+		if req.DepartMentId != "" {
+			count, err := org_eval_dao.EvaluateDao.Count(sessCtx, req.OrgId, req.DepartMentId, false, "")
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateEvaluateCount(sessCtx, req.OrgId, req.DepartMentId, count)
 			if err != nil {
 				return nil, err
 			}
@@ -670,6 +683,17 @@ func (apiImpl *OrgEvaluateApiImpl) RemoveEvaluate(ctx context.Context, req *org_
 				return nil, err
 			}
 			err = org_eval_dao.TargetDao.UpdateEvaluateCount(sessCtx, req.OrgId, targetId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+		//更新部门评估计数
+		if evaluateItem.DepartMentId != "" {
+			count, err := org_eval_dao.EvaluateDao.Count(sessCtx, req.OrgId, evaluateItem.DepartMentId, false, "")
+			if err != nil {
+				return nil, err
+			}
+			err = org_dao.DepartMentDao.UpdateEvaluateCount(sessCtx, req.OrgId, evaluateItem.DepartMentId, count)
 			if err != nil {
 				return nil, err
 			}
