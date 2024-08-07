@@ -124,3 +124,15 @@ func (db *_UserMemoDao) Update(ctx context.Context, userId, memoId string, basic
 	})
 	return err
 }
+
+func (db *_UserMemoDao) DistinctTag(ctx context.Context, userId string) ([]string, error) {
+	itemList, err := db.mc.Distinct(ctx, "basicInfo.tagList", bson.M{"userId": userId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range itemList {
+		retList = append(retList, item.(string))
+	}
+	return retList, nil
+}
