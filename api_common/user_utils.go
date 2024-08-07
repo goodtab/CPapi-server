@@ -28,6 +28,16 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 	if err != nil {
 		return err
 	}
+	userMemoFsId := uuid.NewString()
+	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
+		FsId:      userMemoFsId,
+		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER),
+		OwnerId:   userId,
+		Status:    fs_dao.FsStatusDbItem{},
+	})
+	if err != nil {
+		return err
+	}
 	//创建用户
 	err = user_dao.UserInfoDao.Insert(ctx, &user_dao.UserInfoDbItem{
 		UserId:   userId,
@@ -36,11 +46,12 @@ func CreateUser(ctx context.Context, userId, userName, displayName, logoUri, pas
 			DisplayName: displayName,
 			LogoUri:     logoUri,
 		},
-		CreateTime:  nowTime,
-		UpdateTime:  nowTime,
-		UserFsId:    userFsId,
-		UserType:    uint32(userType),
-		TestAccount: testAccount,
+		CreateTime:   nowTime,
+		UpdateTime:   nowTime,
+		UserFsId:     userFsId,
+		UserMemoFsId: userMemoFsId,
+		UserType:     uint32(userType),
+		TestAccount:  testAccount,
 		FeatureInfo: user_dao.FeatureInfoDbItem{
 			EnableProject: true,
 			EnableOrg:     true,

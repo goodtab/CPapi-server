@@ -26,14 +26,15 @@ type FeatureInfoDbItem struct {
 }
 
 type UserInfoDbItem struct {
-	UserId     string              `bson:"_id"`
-	UserName   string              `bson:"userName"`
-	BasicInfo  BasicUserInfoDbItem `bson:"basicInfo"`
-	CreateTime int64               `bson:"createTime"`
-	UpdateTime int64               `bson:"updateTime"`
-	UserFsId   string              `bson:"userFsId"`
-	UserState  uint32              `bson:"userState"`
-	UserType   uint32              `bson:"userType"`
+	UserId       string              `bson:"_id"`
+	UserName     string              `bson:"userName"`
+	BasicInfo    BasicUserInfoDbItem `bson:"basicInfo"`
+	CreateTime   int64               `bson:"createTime"`
+	UpdateTime   int64               `bson:"updateTime"`
+	UserFsId     string              `bson:"userFsId"`
+	UserMemoFsId string              `bson:"userMemoFsId"`
+	UserState    uint32              `bson:"userState"`
+	UserType     uint32              `bson:"userType"`
 	// DefaultKbSpaceId string              `bson:"defaultKbSpaceId"`
 	TestAccount bool              `bson:"testAccount"`
 	FeatureInfo FeatureInfoDbItem `bson:"featureInfo"`
@@ -47,12 +48,13 @@ func (dbItem *UserInfoDbItem) ToUserInfo() *user_api.UserInfo {
 			DisplayName: dbItem.BasicInfo.DisplayName,
 			LogoUri:     dbItem.BasicInfo.LogoUri,
 		},
-		CreateTime:  dbItem.CreateTime,
-		UpdateTime:  dbItem.UpdateTime,
-		UserFsId:    dbItem.UserFsId,
-		UserState:   user_api.USER_STATE(dbItem.UserState),
-		UserType:    user_api.USER_TYPE(dbItem.UserType),
-		TestAccount: dbItem.TestAccount,
+		CreateTime:   dbItem.CreateTime,
+		UpdateTime:   dbItem.UpdateTime,
+		UserFsId:     dbItem.UserFsId,
+		UserMemoFsId: dbItem.UserMemoFsId,
+		UserState:    user_api.USER_STATE(dbItem.UserState),
+		UserType:     user_api.USER_TYPE(dbItem.UserType),
+		TestAccount:  dbItem.TestAccount,
 		Feature: &user_api.FeatureInfo{
 			EnableProject: dbItem.FeatureInfo.EnableProject,
 			EnableOrg:     dbItem.FeatureInfo.EnableOrg,
@@ -233,5 +235,10 @@ func (db *_UserInfoDao) UpdateUserState(ctx context.Context, userId string, user
 
 func (db *_UserInfoDao) UpdateUserTestAccount(ctx context.Context, userId string, testAccount bool) error {
 	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"testAccount": testAccount}})
+	return err
+}
+
+func (db *_UserInfoDao) UpdateUserMemoFsId(ctx context.Context, userId, userMemoFsId string) error {
+	_, err := db.mc.UpdateByID(ctx, userId, bson.M{"$set": bson.M{"userMemoFsId": userMemoFsId}})
 	return err
 }
