@@ -23,7 +23,8 @@ type DepartMentInfoDbItem struct {
 	UpdateTime         int64  `bson:"updateTime"`
 	SubDepartMentCount uint32 `bson:"subDepartMentCount"`
 	SubMemberCount     uint32 `bson:"subMemberCount"`
-	AssetCount         uint32 `bson:"assetCount"` //只记录部门公共资产数量
+	AssetCount         uint32 `bson:"assetCount"`    //只记录部门公共资产数量
+	EvaluateCount      uint32 `bson:"evaluateCount"` //部门关联评估数量
 }
 
 func (item *DepartMentInfoDbItem) ToDepartMentInfo() *org_api.DepartMentInfo {
@@ -37,6 +38,7 @@ func (item *DepartMentInfoDbItem) ToDepartMentInfo() *org_api.DepartMentInfo {
 		SubDepartMentCount: item.SubDepartMentCount,
 		SubMemberCount:     item.SubMemberCount,
 		AssetCount:         item.AssetCount,
+		EvaluateCount:      item.EvaluateCount,
 	}
 }
 
@@ -103,6 +105,11 @@ func (db *_DepartMentDao) UpdateSubMemberCount(ctx context.Context, orgId, depar
 
 func (db *_DepartMentDao) UpdateAssetCount(ctx context.Context, orgId, departMentId string, count uint32) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": departMentId, "orgId": orgId}, bson.M{"$set": bson.M{"assetCount": count}})
+	return err
+}
+
+func (db *_DepartMentDao) UpdateEvaluateCount(ctx context.Context, orgId, departMentId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": departMentId, "orgId": orgId}, bson.M{"$set": bson.M{"evaluateCount": count}})
 	return err
 }
 

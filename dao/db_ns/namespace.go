@@ -23,6 +23,7 @@ const (
 	// DB_NS_USER_APP   = "userapp_"
 	DB_NS_SHORT_NOTE           = "shortnote_"
 	DB_NS_ORG                  = "orgv2_"
+	DB_NS_ORG_EVAL             = "orgeval_"
 	DB_NS_PROJECT_REQUIRE_MENT = "prjReqMent_"
 	DB_NS_APP_STORE            = "appstore_"
 	DB_NS_WIDGET_STORE         = "widget_"
