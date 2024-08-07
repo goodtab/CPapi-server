@@ -15,13 +15,14 @@ import (
 )
 
 type MemberPermInfoDbItem struct {
-	ManageDepartMentPerm    bool `bson:"manageDepartMentPerm"`
-	ManageAssetCate         bool `bson:"manageAssetCate"`
-	ManageAllAsset          bool `bson:"manageAllAsset"`
-	ManageDepartMentAsset   bool `bson:"manageDepartMentAsset"`
-	ManageSelfAsset         bool `bson:"manageSelfAsset"`
-	StartAllEvaluate        bool `bson:"startAllEvaluate"`
-	StartDepartMentEvaluate bool `bson:"startDepartMentEvaluate"`
+	ManageDepartMentPerm     bool `bson:"manageDepartMentPerm"`
+	ManageAssetCate          bool `bson:"manageAssetCate"`
+	ManageAllAsset           bool `bson:"manageAllAsset"`
+	ManageDepartMentAsset    bool `bson:"manageDepartMentAsset"`
+	ManageSelfAsset          bool `bson:"manageSelfAsset"`
+	ManageEvaluateTarget     bool `bson:"manageEvaluateTarget"`
+	ViewAllEvaluate          bool `bson:"viewAllEvaluate"`
+	ManageDepartMentEvaluate bool `bson:"manageDepartMentEvaluate"`
 }
 
 type MemberInfoDbItem struct {
@@ -40,13 +41,14 @@ func (item *MemberInfoDbItem) ToMemberInfo() *org_member_api.MemberInfo {
 		ParentDepartMentId: item.ParentDepartMentId,
 		CreateTime:         item.CreateTime,
 		MemberPermInfo: &org_member_api.MemberPermInfo{
-			ManageDepartMentPerm:    item.MemberPermInfo.ManageDepartMentPerm,
-			ManageAssetCate:         item.MemberPermInfo.ManageAssetCate,
-			ManageAllAsset:          item.MemberPermInfo.ManageAllAsset,
-			ManageDepartMentAsset:   item.MemberPermInfo.ManageDepartMentAsset,
-			ManageSelfAsset:         item.MemberPermInfo.ManageSelfAsset,
-			StartAllEvaluate:        item.MemberPermInfo.StartAllEvaluate,
-			StartDepartMentEvaluate: item.MemberPermInfo.StartDepartMentEvaluate,
+			ManageDepartMentPerm:     item.MemberPermInfo.ManageDepartMentPerm,
+			ManageAssetCate:          item.MemberPermInfo.ManageAssetCate,
+			ManageAllAsset:           item.MemberPermInfo.ManageAllAsset,
+			ManageDepartMentAsset:    item.MemberPermInfo.ManageDepartMentAsset,
+			ManageSelfAsset:          item.MemberPermInfo.ManageSelfAsset,
+			ManageEvaluateTarget:     item.MemberPermInfo.ManageEvaluateTarget,
+			ViewAllEvaluate:          item.MemberPermInfo.ViewAllEvaluate,
+			ManageDepartMentEvaluate: item.MemberPermInfo.ManageDepartMentEvaluate,
 		},
 	}
 }
@@ -107,6 +109,18 @@ func (db *_MemberDao) RemoveByOrg(ctx context.Context, orgId string) error {
 
 func (db *_MemberDao) CountByDepartment(ctx context.Context, orgId, parentDepartMentId string) (uint32, error) {
 	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId})
+	return uint32(count), err
+}
+
+func (db *_MemberDao) CountById(ctx context.Context, orgId, parentDepartMentId string, memberUserIdList []string) (uint32, error) {
+	if len(memberUserIdList) == 0 {
+		return 0, nil
+	}
+	memberIdList := []string{}
+	for _, memberUserId := range memberUserIdList {
+		memberIdList = append(memberIdList, db.genMemberId(orgId, memberUserId))
+	}
+	count, err := db.mc.CountDocuments(ctx, bson.M{"orgId": orgId, "parentDepartMentId": parentDepartMentId, "_id": bson.M{"$in": memberIdList}})
 	return uint32(count), err
 }
 

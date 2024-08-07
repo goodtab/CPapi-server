@@ -242,13 +242,14 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 			ParentDepartMentId: orgItem.NewMemberDepartMentId,
 			CreateTime:         nowTime,
 			MemberPermInfo: org_dao.MemberPermInfoDbItem{
-				ManageDepartMentPerm:    false,
-				ManageAssetCate:         false,
-				ManageAllAsset:          false,
-				ManageDepartMentAsset:   false,
-				ManageSelfAsset:         false,
-				StartAllEvaluate:        false,
-				StartDepartMentEvaluate: false,
+				ManageDepartMentPerm:     false,
+				ManageAssetCate:          false,
+				ManageAllAsset:           false,
+				ManageDepartMentAsset:    false,
+				ManageSelfAsset:          false,
+				ManageEvaluateTarget:     false,
+				ViewAllEvaluate:          false,
+				ManageDepartMentEvaluate: false,
 			},
 		})
 		if err != nil {
@@ -854,7 +855,8 @@ func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_
 		//调整权限
 		req.MemberPermInfo.ManageAssetCate = targetMemberItem.MemberPermInfo.ManageAssetCate
 		req.MemberPermInfo.ManageAllAsset = targetMemberItem.MemberPermInfo.ManageAllAsset
-		req.MemberPermInfo.StartAllEvaluate = targetMemberItem.MemberPermInfo.StartAllEvaluate
+		req.MemberPermInfo.ManageEvaluateTarget = targetMemberItem.MemberPermInfo.ManageEvaluateTarget
+		req.MemberPermInfo.ViewAllEvaluate = targetMemberItem.MemberPermInfo.ViewAllEvaluate
 	}
 
 	dbSess, err := dao.StartSession()
@@ -865,13 +867,14 @@ func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = org_dao.MemberDao.UpdateMemberPerm(sessCtx, req.OrgId, req.MemberUserId, &org_dao.MemberPermInfoDbItem{
-			ManageDepartMentPerm:    req.MemberPermInfo.ManageDepartMentPerm,
-			ManageAssetCate:         req.MemberPermInfo.ManageAssetCate,
-			ManageAllAsset:          req.MemberPermInfo.ManageAllAsset,
-			ManageDepartMentAsset:   req.MemberPermInfo.ManageDepartMentAsset,
-			ManageSelfAsset:         req.MemberPermInfo.ManageSelfAsset,
-			StartAllEvaluate:        req.MemberPermInfo.StartAllEvaluate,
-			StartDepartMentEvaluate: req.MemberPermInfo.StartDepartMentEvaluate,
+			ManageDepartMentPerm:     req.MemberPermInfo.ManageDepartMentPerm,
+			ManageAssetCate:          req.MemberPermInfo.ManageAssetCate,
+			ManageAllAsset:           req.MemberPermInfo.ManageAllAsset,
+			ManageDepartMentAsset:    req.MemberPermInfo.ManageDepartMentAsset,
+			ManageSelfAsset:          req.MemberPermInfo.ManageSelfAsset,
+			ManageEvaluateTarget:     req.MemberPermInfo.ManageEvaluateTarget,
+			ViewAllEvaluate:          req.MemberPermInfo.ViewAllEvaluate,
+			ManageDepartMentEvaluate: req.MemberPermInfo.ManageDepartMentEvaluate,
 		})
 		if err != nil {
 			return nil, err

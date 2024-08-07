@@ -48,6 +48,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_asset_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/org_evaluate_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_forum_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_okr_api_serv"
@@ -100,6 +101,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/keyword_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_asset_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/org_evaluate_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_forum_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/org_okr_api"
@@ -208,6 +210,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	org_report_api.RegisterOrgReportApiServer(grpcServer, &org_report_api_serv.OrgReportApiImpl{})
 	org_forum_api.RegisterOrgForumApiServer(grpcServer, org_forum_api_serv.NewOrgForumApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	org_asset_api.RegisterOrgAssetApiServer(grpcServer, &org_asset_api_serv.OrgAssetApiImpl{})
+	org_evaluate_api.RegisterOrgEvaluateApiServer(grpcServer, &org_evaluate_api_serv.OrgEvaluateApiImpl{})
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
