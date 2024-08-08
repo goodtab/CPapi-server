@@ -41,6 +41,10 @@ func (apiImpl *UserMemoApiImpl) ListTag(ctx context.Context, req *user_memo_api.
 }
 
 func (apiImpl *UserMemoApiImpl) CreateMemo(ctx context.Context, req *user_memo_api.CreateMemoRequest) (*user_memo_api.CreateMemoResponse, error) {
+	if req.BasicInfo.TagList == nil {
+		req.BasicInfo.TagList = []string{}
+	}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &user_memo_api.CreateMemoResponse{
@@ -87,6 +91,10 @@ func (apiImpl *UserMemoApiImpl) CreateMemo(ctx context.Context, req *user_memo_a
 }
 
 func (apiImpl *UserMemoApiImpl) UpdateMemo(ctx context.Context, req *user_memo_api.UpdateMemoRequest) (*user_memo_api.UpdateMemoResponse, error) {
+	if req.BasicInfo.TagList == nil {
+		req.BasicInfo.TagList = []string{}
+	}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &user_memo_api.UpdateMemoResponse{
