@@ -19,6 +19,9 @@ gitee:
 jihulab:
   clientId: your_client_id
   clientSecret: your_secret
+gitCode:
+  clientId: your_client_id
+  clientSecret: your_secret
 dataBase:
   mongo:
     url: your_mongo_url

@@ -55,6 +55,8 @@ func (apiImpl *UserApiImpl) Login(ctx context.Context, req *user_api.LoginReques
 		return apiImpl.loginGitee(ctx, req)
 	} else if req.UserType == user_api.USER_TYPE_USER_TYPE_JIHU_LAB {
 		return apiImpl.loginJihulab(ctx, req)
+	} else if req.UserType == user_api.USER_TYPE_USER_TYPE_GIT_CODE {
+		return apiImpl.loginGitCode(ctx, req)
 	}
 	return &user_api.LoginResponse{
 		Code:   user_api.LoginResponse_CODE_WRONG_USERNAME,
@@ -298,8 +300,19 @@ func (apiImpl *UserApiImpl) KeepAlive(ctx context.Context, req *user_api.KeepAli
 		dao.CacheDao.SetSession(ctx, sessionItem) //skip error check
 
 		newExtraToken = accessToken
-	} else if sessionItem.UserType == uint32(user_api.USER_TYPE_USER_TYPE_JIHU_LAB) && (time.Now().Unix()-sessionItem.ExtraLastRefresh) > 1800 { //gitee用户token半个小时未刷新
+	} else if sessionItem.UserType == uint32(user_api.USER_TYPE_USER_TYPE_JIHU_LAB) && (time.Now().Unix()-sessionItem.ExtraLastRefresh) > 1800 { //jihulab用户token半个小时未刷新
 		accessToken, refreshToken, err := refreshJihulabAccessToken(apiImpl.servCfg.Jihulab.ClientId, apiImpl.servCfg.Jihulab.ClientSecret, sessionItem.ExtraRefreshToken)
+		if err != nil {
+			return nil, err
+		}
+		sessionItem.ExtraAccessToken = accessToken
+		sessionItem.ExtraRefreshToken = refreshToken
+		sessionItem.ExtraLastRefresh = time.Now().Unix()
+		dao.CacheDao.SetSession(ctx, sessionItem) //skip error check
+
+		newExtraToken = accessToken
+	} else if sessionItem.UserType == uint32(user_api.USER_TYPE_USER_TYPE_GIT_CODE) && (time.Now().Unix()-sessionItem.ExtraLastRefresh) > 7200 { //gitcode用户token两个小时未刷新
+		accessToken, refreshToken, err := refreshGitCodeAccessToken(sessionItem.ExtraRefreshToken)
 		if err != nil {
 			return nil, err
 		}
