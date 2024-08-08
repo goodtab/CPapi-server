@@ -29,7 +29,7 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 	if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT) {
 		return fpc.checkProjectRead(ctx, userId, fsItem.OwnerId, fileItem)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
-		return fpc.checkUserRead(userId, fsItem.OwnerId, fileItem)
+		return userId == fsItem.OwnerId, nil
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
 		return true, nil
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
@@ -39,7 +39,7 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 }
 
 func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
-	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) {
+	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ISSUE) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT) || fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_NONE) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_PROJECT_DOC) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
@@ -87,16 +87,6 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		}
 		return data_anno_dao.AnnoMemberDao.Exist(ctx, resourceItem.AnnoProjectId, userId)
 	}
-	return false, nil
-}
-
-func (fpc *_FsPermCheck) checkUserRead(userId, ownerUserId string, fileItem *fs_dao.FileInfoDbItem) (bool, error) {
-	if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_PHOTO) && userId == ownerUserId {
-		return true, nil
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_USER_MEMO) && userId == ownerUserId {
-		return true, nil
-	}
-
 	return false, nil
 }
 
