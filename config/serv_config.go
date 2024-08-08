@@ -44,6 +44,11 @@ type JihulabCfg struct {
 	ClientSecret string `yaml:"clientSecret"`
 }
 
+type GitCodeCfg struct {
+	ClientId     string `yaml:"clientId"`
+	ClientSecret string `yaml:"clientSecret"`
+}
+
 type DataBaseCfg struct {
 	Mongo     MongoCfg           `yaml:"mongo"`
 	Emitter   EmitterCfg         `yaml:"emitter"`
@@ -82,6 +87,7 @@ type ServerConfig struct {
 	AtomGit      AtomGitCfg  `yaml:"atomGit"`
 	Gitee        GiteeCfg    `yaml:"gitee"`
 	Jihulab      JihulabCfg  `yaml:"jihulab"`
+	GitCode      GitCodeCfg  `yaml:"gitCode"`
 	DataBase     DataBaseCfg `yaml:"dataBase"`
 	ClientCfg    ClientCfg   `yaml:"clientCfg"`
 	Admin        AdminCfg    `yaml:"admin"`
