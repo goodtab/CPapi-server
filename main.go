@@ -159,20 +159,25 @@ func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
 }
 
 func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logger, exitChan chan error) {
-	grpcServer = grpc.NewServer(grpc.StreamInterceptor(
-		grpc_middleware.ChainStreamServer(
-			grpc_zap.StreamServerInterceptor(grpcLogger),
-			grpc_recovery.StreamServerInterceptor(),
-			metric_serv.StreamServerInterceptor(),
-		)),
+	optionList := []grpc.ServerOption{
+		grpc.StreamInterceptor(
+			grpc_middleware.ChainStreamServer(
+				grpc_zap.StreamServerInterceptor(grpcLogger),
+				grpc_recovery.StreamServerInterceptor(),
+				metric_serv.StreamServerInterceptor(),
+			)),
 		grpc.UnaryInterceptor(
 			grpc_middleware.ChainUnaryServer(
 				grpc_zap.UnaryServerInterceptor(grpcLogger),
 				grpc_recovery.UnaryServerInterceptor(),
 				metric_serv.UnaryServerInterceptor(),
 			)),
-		grpc.StatsHandler(otelgrpc.NewServerHandler()),
-	)
+	}
+	if servCfg.TraceAddr != "" {
+		optionList = append(optionList, grpc.StatsHandler(otelgrpc.NewServerHandler()))
+	}
+	grpcServer = grpc.NewServer(optionList...)
+
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg, errLogger))
 	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddrList, servCfg))
 	user_resume_api.RegisterUserResumeApiServer(grpcServer, &user_resume_api_serv.UserResumeApiImpl{})
@@ -305,13 +310,17 @@ func main() {
 		fmt.Println(err)
 		return
 	}
-	//init trace
-	shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.2.14")
-	if err != nil {
-		fmt.Println(err)
-		return
+
+	if servCfg.TraceAddr != "" {
+		//init trace
+		shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.2.14")
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+
+		defer shutDownFn(context.Background())
 	}
-	defer shutDownFn(context.Background())
 
 	//init logger
 	grpcLogger := initLogger(servCfg.Logging.Grpc, zap.WarnLevel)

@@ -172,11 +172,6 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
 			HideCustomEvent:         req.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
-
-			K8SProxyAddr:   req.Setting.K8SProxyAddr,
-			SwarmProxyAddr: req.Setting.SwarmProxyAddr,
-			TraceProxyAddr: req.Setting.TraceProxyAddr,
-			NetProxyAddr:   req.Setting.NetProxyAddr,
 		})
 		if err != nil {
 			return nil, err
