@@ -265,11 +265,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		Setting: project_dao.SettingDbItem{
 			HideCustomEvent:         false,
 			HideCustomEventForAdmin: false,
-
-			K8SProxyAddr:   "",
-			SwarmProxyAddr: "",
-			TraceProxyAddr: "",
-			NetProxyAddr:   "",
 		},
 		TipList: []string{},
 	}

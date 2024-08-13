@@ -4,7 +4,9 @@ atomgit.com/openlinksaas/proto-gen-go.git GPL3
 
 atomgit.com/openlinksaas/webhook.git GPL3
 
-github.com/dchest/uniuri CC0-1.0 EPL-1.0
+github.com/dchest/uniuri CC0-1.0 
+
+github.com/eclipse/paho.mqtt.golang EPL-2.0
 
 github.com/gin-gonic/gin MIT
 

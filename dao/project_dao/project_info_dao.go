@@ -55,10 +55,10 @@ type SettingDbItem struct {
 	// HideWatchTask bool `bson:"hideWatchTask"`
 	// HideWatchBug  bool `bson:"hideWatchBug"`
 	// HideWatchChannel  bool `bson:"hideWatchChannel"`
-	K8SProxyAddr   string `bson:"k8SProxyAddr"`
-	SwarmProxyAddr string `bson:"wwarmProxyAddr"`
-	TraceProxyAddr string `bson:"traceProxyAddr"`
-	NetProxyAddr   string `bson:"netProxyAddr"`
+	// K8SProxyAddr   string `bson:"k8SProxyAddr"`
+	// SwarmProxyAddr string `bson:"wwarmProxyAddr"`
+	// TraceProxyAddr string `bson:"traceProxyAddr"`
+	// NetProxyAddr   string `bson:"netProxyAddr"`
 }
 
 type ProjectInfoDbItem struct {
@@ -130,11 +130,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		Setting: &project_api.Setting{
 			HideCustomEvent:         item.Setting.HideCustomEvent,
 			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
-
-			K8SProxyAddr:   item.Setting.K8SProxyAddr,
-			SwarmProxyAddr: item.Setting.SwarmProxyAddr,
-			TraceProxyAddr: item.Setting.TraceProxyAddr,
-			NetProxyAddr:   item.Setting.NetProxyAddr,
 		},
 		TipList: tipList,
 	}
