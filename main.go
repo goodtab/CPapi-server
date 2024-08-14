@@ -20,7 +20,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_events_api_serv"
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_git_vp_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_keyword_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_org_api_serv"
@@ -31,7 +30,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_user_resume_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_widget_store_api_serv"
-	"atomgit.com/openlinksaas/api-server/agent_api_serv/agent_git_vp_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/appstore_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/client_cfg_api_serv"
@@ -43,7 +41,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/events_subscribe_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/external_events_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/fs_api_serv"
-	"atomgit.com/openlinksaas/api-server/api_serv/git_vp_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/org_api_serv"
@@ -96,7 +93,6 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/external_events_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/git_vp_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/keyword_api"
@@ -224,8 +220,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 
-	git_vp_api.RegisterGitVpApiServer(grpcServer, &git_vp_api_serv.GitVpApiImpl{})
-
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
 		admin_auth_api.RegisterAdminAuthAdminApiServer(grpcServer, admin_auth_user_api_serv.NewAdminAuthAdminApiImpl(&servCfg.Admin))
@@ -244,10 +238,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(&servCfg.Admin))
 		org_member_api.RegisterOrgMemberAdminApiServer(grpcServer, admin_org_member_api_serv.NewOrgMemberAdminApiImpl(&servCfg.Admin))
 		keyword_api.RegisterKeywordAdminApiServer(grpcServer, admin_keyword_api_serv.NewKeywordAdminApiImpl(&servCfg.Admin))
-		git_vp_api.RegisterGitVpAdminApiServer(grpcServer, admin_git_vp_api_serv.NewGitVpAdminApiImpl(&servCfg.Admin))
 	}
-
-	git_vp_api.RegisterGitVpAgentApiServer(grpcServer, &agent_git_vp_api_serv.GitVpAgentApiImpl{})
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))
 	if err != nil {
