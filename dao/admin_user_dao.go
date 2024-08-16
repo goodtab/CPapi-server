@@ -28,9 +28,6 @@ func (item *AdminUserInfoDbItem) ToAdminUserInfo() (*admin_auth_api.AdminUserInf
 	if err != nil {
 		return nil, err
 	}
-	if permInfo.GitVpPerm == nil {
-		permInfo.GitVpPerm = &admin_auth_api.GitVpPerm{}
-	}
 	return &admin_auth_api.AdminUserInfo{
 		UserName: item.UserName,
 		UserDesc: item.UserDesc,

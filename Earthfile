@@ -8,7 +8,6 @@ build:
   COPY go.mod .
   COPY *.go .
   COPY admin_api_serv admin_api_serv
-  COPY agent_api_serv agent_api_serv
   COPY api_common api_common
   COPY api_serv api_serv
   COPY bg_runner bg_runner

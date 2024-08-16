@@ -107,14 +107,6 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					Add:    true,
 					Remove: true,
 				},
-				GitVpPerm: &admin_auth_api.GitVpPerm{
-					Read:           true,
-					RenewSecret:    true,
-					AddVpSource:    true,
-					UpdateVpSource: true,
-					RemoveVpSource: true,
-					RemoveVp:       true,
-				},
 				SuperAdminUser: true,
 			},
 		}, nil
