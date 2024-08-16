@@ -21,6 +21,7 @@ type BaseAppInfoDbItem struct {
 	AppDesc    string `bson:"appDesc" json:"appDesc"`
 	IconFileId string `bson:"iconFileId" json:"iconFileId"`
 	SrcUrl     string `bson:"srcUrl" json:"srcUrl"`
+	AppType    uint32 `bson:"appType" json:"appType"`
 }
 
 type AppNetPermDbItem struct {
@@ -79,6 +80,7 @@ func (item *AppInfoDbItem) ToAppInfo() *appstore_api.AppInfo {
 			AppDesc:    item.BaseInfo.AppDesc,
 			IconFileId: item.BaseInfo.IconFileId,
 			SrcUrl:     item.BaseInfo.SrcUrl,
+			AppType:    appstore_api.APP_TYPE(item.BaseInfo.AppType),
 		},
 		MajorCate: &appstore_api.MajorCate{
 			CateId: item.MajorCateId,
@@ -127,8 +129,13 @@ type _AppDao struct {
 
 func newAppDao(db *mongo.Database) (*_AppDao, error) {
 	mc := db.Collection(db_ns.DB_NS_APP_STORE + "app")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"updateTime", 1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"updateTime", 1}},
+		},
+		{
+			Keys: bson.D{{"baseInfo.appType", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -208,6 +215,17 @@ func (db *_AppDao) ListById(ctx context.Context, appIdList []string) ([]*AppInfo
 		return []*AppInfoDbItem{}, nil
 	}
 	query := bson.M{"_id": bson.M{"$in": appIdList}}
+	cursor, err := db.mc.Find(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	retList := []*AppInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_AppDao) ListByType(ctx context.Context, appType uint32) ([]*AppInfoDbItem, error) {
+	query := bson.M{"baseInfo.appType": appType}
 	cursor, err := db.mc.Find(ctx, query)
 	if err != nil {
 		return nil, err
