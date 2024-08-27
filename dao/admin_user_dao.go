@@ -28,6 +28,9 @@ func (item *AdminUserInfoDbItem) ToAdminUserInfo() (*admin_auth_api.AdminUserInf
 	if err != nil {
 		return nil, err
 	}
+	if permInfo.FeedBackPerm == nil {
+		permInfo.FeedBackPerm = &admin_auth_api.FeedBackPerm{}
+	}
 	return &admin_auth_api.AdminUserInfo{
 		UserName: item.UserName,
 		UserDesc: item.UserDesc,
