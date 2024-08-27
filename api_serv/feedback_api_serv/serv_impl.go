@@ -27,7 +27,7 @@ func (apiImpl *FeedBackApiImpl) Add(ctx context.Context, req *feedback_api.AddRe
 	}
 
 	feedBackId := uuid.NewString()
-	nowTime := time.Now().UnixNano()
+	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
