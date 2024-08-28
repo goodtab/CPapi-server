@@ -67,6 +67,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_recycle_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_requirement_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/project_server_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
@@ -121,6 +122,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_server_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -209,6 +211,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	project_testcase_api.RegisterProjectTestCaseApiServer(grpcServer, &project_testcase_api_serv.ProjectTestCaseApiImpl{})
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
 	project_git_api.RegisterProjectGitApiServer(grpcServer, &project_git_api_serv.ProjectGitApiImpl{})
+	project_server_api.RegisterProjectServerApiServer(grpcServer, &project_server_api_serv.ProjectServerApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
 	org_api.RegisterOrgApiServer(grpcServer, org_api_serv.NewOrgApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
