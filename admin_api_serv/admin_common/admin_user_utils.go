@@ -107,6 +107,10 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					Add:    true,
 					Remove: true,
 				},
+				FeedBackPerm: &admin_auth_api.FeedBackPerm{
+					Read:   true,
+					Remove: true,
+				},
 				SuperAdminUser: true,
 			},
 		}, nil

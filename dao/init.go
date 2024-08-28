@@ -46,6 +46,7 @@ var BgTaskDao *_BgTaskDao
 var MsgDataDao *_MsgDataDao
 var VersionDao *_VersionDao
 var AdminUserDao *_AdminUserDao
+var FeedBackDao *_FeedBackDao
 
 func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	_mongoClient = mgoDb.Client()
@@ -70,6 +71,10 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 	AdminUserDao, err = newAdminUserDao(mgoDb)
+	if err != nil {
+		return
+	}
+	FeedBackDao, err = newFeedBackDao(mgoDb)
 	if err != nil {
 		return
 	}

@@ -20,6 +20,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_dev_container_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_docker_template_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_events_api_serv"
+	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_feedback_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_idea_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_keyword_api_serv"
 	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_org_api_serv"
@@ -40,6 +41,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/events_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/events_subscribe_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/external_events_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/feedback_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/fs_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/http_custom_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/idea_store_api_serv"
@@ -65,6 +67,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_member_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_recycle_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_requirement_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/project_server_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
@@ -92,6 +95,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/external_events_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/feedback_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/http_custom_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/idea_store_api"
@@ -118,6 +122,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_server_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -206,6 +211,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	project_testcase_api.RegisterProjectTestCaseApiServer(grpcServer, &project_testcase_api_serv.ProjectTestCaseApiImpl{})
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
 	project_git_api.RegisterProjectGitApiServer(grpcServer, &project_git_api_serv.ProjectGitApiImpl{})
+	project_server_api.RegisterProjectServerApiServer(grpcServer, &project_server_api_serv.ProjectServerApiImpl{})
 	dev_container_api.RegisterDevContainerApiServer(grpcServer, &dev_container_api_serv.DevContainerApiImpl{})
 	idea_store_api.RegisterIdeaStoreApiServer(grpcServer, &idea_store_api_serv.IdeaStoreApiImpl{})
 	org_api.RegisterOrgApiServer(grpcServer, org_api_serv.NewOrgApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
@@ -219,6 +225,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
+	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
@@ -238,6 +245,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 		org_api.RegisterOrgAdminApiServer(grpcServer, admin_org_api_serv.NewOrgAdminApiImpl(&servCfg.Admin))
 		org_member_api.RegisterOrgMemberAdminApiServer(grpcServer, admin_org_member_api_serv.NewOrgMemberAdminApiImpl(&servCfg.Admin))
 		keyword_api.RegisterKeywordAdminApiServer(grpcServer, admin_keyword_api_serv.NewKeywordAdminApiImpl(&servCfg.Admin))
+		feedback_api.RegisterFeedBackAdminApiServer(grpcServer, admin_feedback_api_serv.NewFeedBackAdminApiImpl(&servCfg.Admin))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

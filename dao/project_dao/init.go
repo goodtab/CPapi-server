@@ -16,6 +16,7 @@ var TagInfoDao *_TagInfoDao
 var RecycleDao *_RecycleDao
 var AckJoinDao *_AckJoinDao
 var GitRepoDao *_GitRepoDao
+var ServerDao *_ServerDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ProjectInfoDao, err = newProjectInfoDao(mgoDb)
@@ -59,6 +60,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	GitRepoDao, err = newGitRepoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ServerDao, err = newServerDao(mgoDb)
 	if err != nil {
 		return
 	}
