@@ -133,7 +133,7 @@ func (apiImpl *ProjectServerApiImpl) UpdateServer(ctx context.Context, req *proj
 	if serverItem.BasicInfo.ServerType != uint32(req.BasicInfo.ServerType) { //服务类型不允许修改
 		return &project_server_api.UpdateServerResponse{
 			Code:   project_server_api.UpdateServerResponse_CODE_NO_SERVER,
-			ErrMsg: "服务器信息不存在",
+			ErrMsg: "服务类型不匹配",
 		}, nil
 	}
 
