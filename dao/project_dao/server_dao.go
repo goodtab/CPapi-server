@@ -20,7 +20,7 @@ type BasicServerInfoDbItem struct {
 }
 
 type ServerInfoDbItem struct {
-	ServerId   string                `bson:"serverId"`
+	ServerId   string                `bson:"_id"`
 	ProjectId  string                `bson:"projectId"`
 	BasicInfo  BasicServerInfoDbItem `bson:"basicInfo"`
 	CreateTime int64                 `bson:"createTime"`
