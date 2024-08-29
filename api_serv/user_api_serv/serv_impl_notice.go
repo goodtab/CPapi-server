@@ -6,6 +6,7 @@ package user_api_serv
 import (
 	"context"
 	"strings"
+	"time"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
@@ -77,18 +78,30 @@ func (apiImpl *UserApiImpl) PullNotice(req *user_api.PullNoticeRequest, s user_a
 
 	msgCh := subCh.Channel()
 	for {
-		msg := <-msgCh
-		notice := anypb.Any{}
-		err = proto.Unmarshal([]byte(msg.Payload), &notice)
-		if err != nil {
-			continue
+		select {
+		case msg := <-msgCh:
+			notice := anypb.Any{}
+			err = proto.Unmarshal([]byte(msg.Payload), &notice)
+			if err != nil {
+				continue
+			}
+			err = s.Send(&user_api.PullNoticeResponse{
+				Code:       user_api.PullNoticeResponse_CODE_OK,
+				NoticeData: &notice,
+			})
+			if err != nil {
+				return err
+			}
+		case <-time.After(30 * time.Second):
+			_, ok = dao.CacheDao.GetSession(ctx, req.SessionId)
+			if !ok {
+				return s.Send(&user_api.PullNoticeResponse{
+					Code:       user_api.PullNoticeResponse_CODE_WRONG_SESSION,
+					ErrMsg:     "会话不存在",
+					NoticeData: &anypb.Any{},
+				})
+			}
 		}
-		err = s.Send(&user_api.PullNoticeResponse{
-			Code:       user_api.PullNoticeResponse_CODE_OK,
-			NoticeData: &notice,
-		})
-		if err != nil {
-			return err
-		}
+
 	}
 }
