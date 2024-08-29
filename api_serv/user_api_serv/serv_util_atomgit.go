@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -17,7 +16,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/notice_serv"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
@@ -213,10 +211,6 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 	userInfoItem.BasicInfo.DisplayName = displayName
 	userInfoItem.BasicInfo.LogoUri = logoUri
 	//创建会话
-	noticeKey, ok := notice_serv.GetUserKey(userInfoItem.UserId)
-	if !ok {
-		return nil, errors.New("get sub key failed")
-	}
 	secretItem, err := user_dao.UserSecretDao.Get(ctx, userInfoItem.UserId)
 	if err != nil {
 		secretItem = &user_dao.UserSecretDbItem{}
@@ -243,8 +237,6 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,
 		UserInfo:   userInfoItem.ToUserInfo(),
-		NoticeUrl:  apiImpl.getBokerAddr(req.UserName) + "user/" + userInfoItem.UserId + "/",
-		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
 		ExtraToken: accessToken,
 	}, nil

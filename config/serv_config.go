@@ -15,11 +15,6 @@ type MongoCfg struct {
 	DataBase string `yaml:"dataBase"`
 }
 
-type EmitterCfg struct {
-	Urls      []string `yaml:"urls"`
-	SecretKey string   `yaml:"secretKey"`
-}
-
 type RedisCfg struct {
 	Addr     string `yaml:"addr"`
 	PassWord string `yaml:"passWord"`
@@ -51,22 +46,19 @@ type GitCodeCfg struct {
 
 type DataBaseCfg struct {
 	Mongo     MongoCfg           `yaml:"mongo"`
-	Emitter   EmitterCfg         `yaml:"emitter"`
 	FileStore ExtensionServerCfg `yaml:"fileStore"`
 	Redis     RedisCfg           `yaml:"redis"`
 }
 
 type ClientCfg struct {
-	BrokerAddrList []string `yaml:"brokerAddrList"`
-	ServerAddr     string   `yaml:"serverAddr"`
-	DisableLogin   bool     `yaml:"disableLogin"`
+	ServerAddr   string `yaml:"serverAddr"`
+	DisableLogin bool   `yaml:"disableLogin"`
 }
 
 type LoggingCfg struct {
 	Grpc    string `yaml:"grpc"`
 	Task    string `yaml:"task"`
 	Webhook string `yaml:"webhook"`
-	Mqtt    string `yaml:"mqtt"`
 	Error   string `yaml:"error"`
 }
 

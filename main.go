@@ -180,7 +180,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	grpcServer = grpc.NewServer(optionList...)
 
 	client_cfg_api.RegisterClientCfgApiServer(grpcServer, client_cfg_api_serv.NewClientCfgApiImpl(servCfg, errLogger))
-	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg.ClientCfg.BrokerAddrList, servCfg))
+	user_api.RegisterUserApiServer(grpcServer, user_api_serv.NewUserApiImpl(servCfg))
 	user_resume_api.RegisterUserResumeApiServer(grpcServer, &user_resume_api_serv.UserResumeApiImpl{})
 	user_notice_api.RegisterUserNoticeApiServer(grpcServer, &user_notice_api_serv.UserNoticeApiImpl{})
 	user_memo_api.RegisterUserMemoApiServer(grpcServer, &user_memo_api_serv.UserMemoApiImpl{})
@@ -328,8 +328,6 @@ func main() {
 	defer taskLogger.Sync()
 	webhookLogger := initLogger(servCfg.Logging.Webhook, zap.InfoLevel)
 	defer taskLogger.Sync()
-	mqttLogger := initLogger(servCfg.Logging.Mqtt, zap.WarnLevel)
-	defer mqttLogger.Sync()
 	errLogger := initLogger(servCfg.Logging.Error, zap.InfoLevel)
 	defer errLogger.Sync()
 	go func() {
@@ -338,7 +336,6 @@ func main() {
 			grpcLogger.Sync()
 			taskLogger.Sync()
 			taskLogger.Sync()
-			mqttLogger.Sync()
 			errLogger.Sync()
 		}
 	}()
@@ -365,7 +362,7 @@ func main() {
 		return
 	}
 
-	err = notice_serv.Init(servCfg.DataBase.Emitter.Urls, servCfg.DataBase.Emitter.SecretKey, mqttLogger)
+	err = notice_serv.Init(rdb)
 	if err != nil {
 		fmt.Println(err)
 		return
