@@ -24,21 +24,14 @@ import (
 
 type UserApiImpl struct {
 	user_api.UnimplementedUserApiServer
-	bokerAddrList []string
 
 	servCfg *config.ServerConfig
 }
 
-func NewUserApiImpl(bokerAddrList []string, servCfg *config.ServerConfig) *UserApiImpl {
-	for index, bokerAddr := range bokerAddrList {
-		if !strings.HasSuffix(bokerAddr, "/") {
-			bokerAddrList[index] = bokerAddr + "/"
-		}
-	}
+func NewUserApiImpl(servCfg *config.ServerConfig) *UserApiImpl {
 	go watchUser()
 	return &UserApiImpl{
-		bokerAddrList: bokerAddrList,
-		servCfg:       servCfg,
+		servCfg: servCfg,
 	}
 }
 
