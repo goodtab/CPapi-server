@@ -5,7 +5,6 @@ logging:
   grpc: "logs/grpc.log"
   task: "logs/task.log"
   webhook: "logs/webhook.log"
-  mqtt: "logs/mqtt.log"
   error: "logs/error.log"
 webAddr: "http://your_host:8088"
 traceAddr: "127.0.0.1:4317"
@@ -26,10 +25,6 @@ dataBase:
   mongo:
     url: your_mongo_url
     dataBase: your_mongo_db
-  emitter:
-    urls:
-      - "tcp://emitter_host:8080"
-    secretKey: your_emitter_key
   fileStore:
     remoteAddr: "storage:5002"
   redis:

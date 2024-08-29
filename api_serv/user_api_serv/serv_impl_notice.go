@@ -10,8 +10,11 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas/api-server/notice_serv"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_user"
+	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
 )
 
 func watchUser() {
@@ -53,5 +56,39 @@ func sendNotice(userId string, notice proto.Message) {
 	}
 	for memberUserId := range tmpMap {
 		go api_common.SendNoticeToUser(context.Background(), memberUserId, notice)
+	}
+}
+
+func (apiImpl *UserApiImpl) PullNotice(req *user_api.PullNoticeRequest, s user_api.UserApi_PullNoticeServer) error {
+	ctx := s.Context()
+	sessItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return s.Send(&user_api.PullNoticeResponse{
+			Code:       user_api.PullNoticeResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			NoticeData: &anypb.Any{},
+		})
+	}
+	subCh, err := notice_serv.SubscribeToUser(ctx, sessItem.UserId)
+	if err != nil {
+		return err
+	}
+	defer subCh.Close()
+
+	msgCh := subCh.Channel()
+	for {
+		msg := <-msgCh
+		notice := anypb.Any{}
+		err = proto.Unmarshal([]byte(msg.Payload), &notice)
+		if err != nil {
+			continue
+		}
+		err = s.Send(&user_api.PullNoticeResponse{
+			Code:       user_api.PullNoticeResponse_CODE_OK,
+			NoticeData: &notice,
+		})
+		if err != nil {
+			return err
+		}
 	}
 }

@@ -6,8 +6,6 @@ atomgit.com/openlinksaas/webhook.git GPL3
 
 github.com/dchest/uniuri CC0-1.0 
 
-github.com/eclipse/paho.mqtt.golang EPL-2.0
-
 github.com/gin-gonic/gin MIT
 
 github.com/golang/protobuf BSD-3-Clause

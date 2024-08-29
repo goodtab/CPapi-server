@@ -328,8 +328,6 @@ func main() {
 	defer taskLogger.Sync()
 	webhookLogger := initLogger(servCfg.Logging.Webhook, zap.InfoLevel)
 	defer taskLogger.Sync()
-	mqttLogger := initLogger(servCfg.Logging.Mqtt, zap.WarnLevel)
-	defer mqttLogger.Sync()
 	errLogger := initLogger(servCfg.Logging.Error, zap.InfoLevel)
 	defer errLogger.Sync()
 	go func() {
@@ -338,7 +336,6 @@ func main() {
 			grpcLogger.Sync()
 			taskLogger.Sync()
 			taskLogger.Sync()
-			mqttLogger.Sync()
 			errLogger.Sync()
 		}
 	}()
@@ -365,7 +362,7 @@ func main() {
 		return
 	}
 
-	err = notice_serv.Init(servCfg.DataBase.Emitter.Urls, servCfg.DataBase.Emitter.SecretKey, mqttLogger)
+	err = notice_serv.Init(rdb)
 	if err != nil {
 		fmt.Println(err)
 		return

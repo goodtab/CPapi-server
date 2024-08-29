@@ -5,11 +5,8 @@ package user_api_serv
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
-
-	"hash/fnv"
 
 	"atomgit.com/openlinksaas/api-server/api_common"
 	"atomgit.com/openlinksaas/api-server/config"
@@ -17,7 +14,6 @@ import (
 	"atomgit.com/openlinksaas/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/notice_serv"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_org"
 	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
@@ -94,10 +90,7 @@ func (apiImpl *UserApiImpl) loginInternal(ctx context.Context, req *user_api.Log
 			},
 		}, nil
 	}
-	noticeKey, ok := notice_serv.GetUserKey(userInfoItem.UserId)
-	if !ok {
-		return nil, errors.New("get sub key failed")
-	}
+
 	secretItem, err := user_dao.UserSecretDao.Get(ctx, userInfoItem.UserId)
 	if err != nil {
 		secretItem = &user_dao.UserSecretDbItem{}
@@ -121,8 +114,6 @@ func (apiImpl *UserApiImpl) loginInternal(ctx context.Context, req *user_api.Log
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,
 		UserInfo:   userInfoItem.ToUserInfo(),
-		NoticeUrl:  apiImpl.getBokerAddr(req.UserName) + "user/" + userInfoItem.UserId + "/",
-		NoticeKey:  noticeKey,
 		UserSecret: secretItem.Secret,
 		ExtraToken: "",
 	}, nil
@@ -355,14 +346,4 @@ func (apiImpl *UserApiImpl) GenOneTimeToken(ctx context.Context, req *user_api.G
 		Code:  user_api.GenOneTimeTokenResponse_CODE_OK,
 		Token: token,
 	}, nil
-}
-
-func (apiImpl *UserApiImpl) getBokerAddr(userName string) string {
-	if len(apiImpl.bokerAddrList) == 0 {
-		return ""
-	}
-	h := fnv.New32()
-	h.Write([]byte(userName))
-	index := int(h.Sum32()) % len(apiImpl.bokerAddrList)
-	return apiImpl.bokerAddrList[index]
 }
