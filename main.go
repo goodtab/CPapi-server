@@ -68,6 +68,7 @@ import (
 	"atomgit.com/openlinksaas/api-server/api_serv/project_recycle_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_requirement_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_server_api_serv"
+	"atomgit.com/openlinksaas/api-server/api_serv/project_share_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas/api-server/api_serv/project_watch_api_srev"
@@ -123,6 +124,7 @@ import (
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_server_api"
+	"atomgit.com/openlinksaas/proto-gen-go.git/project_share_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
@@ -226,6 +228,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	data_anno_project_api.RegisterDataAnnoProjectApiServer(grpcServer, &data_anno_project_api_serv.DataAnnoProjectApiImpl{})
 	data_anno_task_api.RegisterDataAnnoTaskApiServer(grpcServer, &data_anno_task_api_serv.DataAnnoTaskApiImpl{})
 	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
+	project_share_api.RegisterProjectShareApiServer(grpcServer, &project_share_api_serv.ProjectShareApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))

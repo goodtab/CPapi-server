@@ -1806,6 +1806,11 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 				return nil, err
 			}
 		}
+		//删除共享
+		err = project_dao.ShareDao.RemoveByTarget(sessCtx, req.ProjectId, req.IssueId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_issue_api.RemoveResponse{
 			Code: project_issue_api.RemoveResponse_CODE_OK,
 		}, nil

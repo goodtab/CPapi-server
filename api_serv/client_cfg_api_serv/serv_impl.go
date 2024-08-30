@@ -51,6 +51,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		GitCodeClientId: apiImpl.servCfg.GitCode.ClientId,
 		ServerTime:      time.Now().UnixNano() / 1e6,
 		DisableLogin:    apiImpl.servCfg.ClientCfg.DisableLogin,
+		ShareWebUrl:     apiImpl.servCfg.ClientCfg.ShareWebUrl,
 	}, nil
 }
 

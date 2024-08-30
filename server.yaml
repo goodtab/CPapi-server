@@ -32,6 +32,7 @@ dataBase:
     passWord: your_redis_password
 clientCfg:
   serverAddr: "your_server_host:5000"
+  shareWebUrl: "your_web_url"
   disableLogin: false
 admin:
   enable: true
