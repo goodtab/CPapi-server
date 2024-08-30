@@ -6,7 +6,7 @@ package project_sprit_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_sprit_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
 )
 
 func (apiImpl *ProjectSpritApiImpl) GetByShare(ctx context.Context, req *project_sprit_api.GetByShareRequest) (*project_sprit_api.GetByShareResponse, error) {

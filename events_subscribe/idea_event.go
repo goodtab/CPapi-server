@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"strings"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_idea"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_idea_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_idea"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_idea_api"
 )
 
 func processIdeaEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

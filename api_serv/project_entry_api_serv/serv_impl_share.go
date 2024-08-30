@@ -6,7 +6,7 @@ package project_entry_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 )
 
 func (apiImpl *ProjectEntryApiImpl) GetByShare(ctx context.Context, req *project_entry_api.GetByShareRequest) (*project_entry_api.GetByShareResponse, error) {

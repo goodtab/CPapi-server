@@ -8,9 +8,9 @@ import (
 	"math"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )

@@ -6,11 +6,11 @@ package admin_user_resume_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/user_resume_api"
+	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_resume_api"
 )
 
 type UserResumeAdminApiImpl struct {

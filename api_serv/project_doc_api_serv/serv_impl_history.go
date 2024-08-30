@@ -7,14 +7,14 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/api_common"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_doc_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas-org/api-server/api_common"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_doc_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

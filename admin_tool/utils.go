@@ -11,8 +11,8 @@ import (
 	"os"
 	"strings"
 
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 )
 
 func saveFile(dirList []string, fileName string, data []byte) error {

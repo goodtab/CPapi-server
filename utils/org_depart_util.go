@@ -6,7 +6,7 @@ package utils
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
 )
 
 func CheckIncludeDepartMent(ctx context.Context, orgId, departMentId, parentDepartMentId string) (bool, error) {

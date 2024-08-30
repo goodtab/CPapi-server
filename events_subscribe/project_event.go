@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"strings"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_project"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_project"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 )
 
 func getChatBotStr(chatBotType uint32) string {

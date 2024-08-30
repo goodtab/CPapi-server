@@ -6,7 +6,7 @@ package project_board_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_board_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_board_api"
 )
 
 func (apiImpl *ProjectBoardApiImpl) ListNodeByShare(ctx context.Context, req *project_board_api.ListNodeByShareRequest) (*project_board_api.ListNodeByShareResponse, error) {

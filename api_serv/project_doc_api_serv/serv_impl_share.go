@@ -6,7 +6,7 @@ package project_doc_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_doc_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_doc_api"
 )
 
 func (apiImpl *ProjectDocApiImpl) GetDocByShare(ctx context.Context, req *project_doc_api.GetDocByShareRequest) (*project_doc_api.GetDocByShareResponse, error) {

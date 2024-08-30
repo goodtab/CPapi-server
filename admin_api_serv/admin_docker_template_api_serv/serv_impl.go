@@ -4,8 +4,8 @@
 package admin_docker_template_api_serv
 
 import (
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/docker_template_api"
 )
 
 type DockerTemplateAdminImpl struct {

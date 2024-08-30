@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_member_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )

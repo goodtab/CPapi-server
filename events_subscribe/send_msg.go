@@ -14,8 +14,8 @@ import (
 	"net/url"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/event_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
 )
 
 func sendChatMsg(msg string, subItem *event_dao.SubscribeInfoDbItem) error {

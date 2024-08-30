@@ -6,7 +6,7 @@ package project_requirement_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_requirement_api"
 )
 
 func (apiImpl *ProjectRequirementApiImpl) GetRequirementByShare(ctx context.Context, req *project_requirement_api.GetRequirementByShareRequest) (*project_requirement_api.GetRequirementByShareResponse, error) {

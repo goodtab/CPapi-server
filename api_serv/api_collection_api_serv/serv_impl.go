@@ -4,7 +4,7 @@
 package api_collection_api_serv
 
 import (
-	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/api_collection_api"
 )
 
 type ApiCollectionApiImpl struct {

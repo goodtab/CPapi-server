@@ -7,11 +7,11 @@ import (
 	"context"
 	"encoding/json"
 
-	bg_runner_core "atomgit.com/openlinksaas/api-server/bg_runner/core"
-	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
-	"atomgit.com/openlinksaas/api-server/dao/org_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/extension-proto-gen-go.git/extension_fs_api"
+	bg_runner_core "atomgit.com/openlinksaas-org/api-server/bg_runner/core"
+	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/extension-proto-gen-go.git/extension_fs_api"
 	"go.uber.org/zap"
 )
 

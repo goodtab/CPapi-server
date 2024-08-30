@@ -6,10 +6,10 @@ package main
 import (
 	"encoding/json"
 
-	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
-	"atomgit.com/openlinksaas/api-server/dao/docker_dao"
-	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
-	"atomgit.com/openlinksaas/api-server/dao/sw_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/docker_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
 	"github.com/spf13/cobra"
 )
 

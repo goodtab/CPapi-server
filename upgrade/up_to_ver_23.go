@@ -6,10 +6,10 @@ package upgrade
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_board_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_board_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 )
 
 type UpToVer23 struct{}
