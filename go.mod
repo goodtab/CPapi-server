@@ -4,10 +4,9 @@ go 1.21.3
 
 require (
 	atomgit.com/openlinksaas/extension-proto-gen-go.git v0.0.0-20240603035325-9a5871227814
-	atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240828091701-93644c21fe6c
+	atomgit.com/openlinksaas/proto-gen-go.git v0.0.0-20240829024341-0642fd2933fb
 	atomgit.com/openlinksaas/webhook.git v0.0.0-20231221083141-98bd0af9acd7
 	github.com/dchest/uniuri v0.0.0-20200228104902-7aecb25e1fe5
-	github.com/eclipse/paho.mqtt.golang v1.5.0
 	github.com/gin-gonic/gin v1.7.7
 	github.com/golang/protobuf v1.5.3
 	github.com/google/uuid v1.3.1
@@ -28,7 +27,6 @@ require (
 
 require (
 	github.com/cenkalti/backoff/v4 v4.2.1 // indirect
-	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.16.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/montanaflynn/stats v0.0.0-20171201202039-1bf9dbcd8cbe // indirect
