@@ -286,6 +286,11 @@ func (apiImpl *ProjectShareApiImpl) ListShare(ctx context.Context, req *project_
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//获取目标标题
+	targetNameMap, err := apiImpl.getTargetNameMap(ctx, req.ProjectId, shareItemList)
+	if err != nil {
+		return nil, err
+	}
 	//生成结果
 	shareInfoList := []*project_share_api.ShareInfo{}
 	for _, shareItem := range shareItemList {
@@ -295,6 +300,7 @@ func (apiImpl *ProjectShareApiImpl) ListShare(ctx context.Context, req *project_
 			shareInfo.ShareDisplayName = userItem.BasicInfo.DisplayName
 			shareInfo.ShareLogoUri = userItem.BasicInfo.LogoUri
 		}
+		shareInfo.TargetName = targetNameMap[shareItem.TargetId]
 		shareInfoList = append(shareInfoList, shareInfo)
 	}
 
@@ -303,4 +309,55 @@ func (apiImpl *ProjectShareApiImpl) ListShare(ctx context.Context, req *project_
 		TotalCount:    count,
 		ShareInfoList: shareInfoList,
 	}, nil
+}
+
+func (apiImpl *ProjectShareApiImpl) getTargetNameMap(ctx context.Context, projectId string, shareItemList []*project_dao.ShareInfoDbItem) (map[string]string, error) {
+	targetNameMap := map[string]string{}
+
+	issueIdList := []string{}
+	reqIdList := []string{}
+	entryIdList := []string{}
+
+	for _, shareItem := range shareItemList {
+		if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_WORK_PLAN) ||
+			shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DOC) ||
+			shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_BOARD) {
+			entryIdList = append(entryIdList, shareItem.TargetId)
+		} else if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_TASK) || shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_BUG) {
+			issueIdList = append(issueIdList, shareItem.TargetId)
+		} else if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_REQUIRE_MENT) {
+			reqIdList = append(reqIdList, shareItem.TargetId)
+		}
+	}
+
+	if len(issueIdList) > 0 {
+		issueItemList, err := issue_dao.IssueDao.ListById(ctx, projectId, issueIdList)
+		if err != nil {
+			return nil, err
+		}
+		for _, issueItem := range issueItemList {
+			targetNameMap[issueItem.IssueId] = issueItem.BasicInfo.Title
+		}
+	}
+
+	if len(entryIdList) > 0 {
+		entryItemList, err := project_entry_dao.EntryDao.ListById(ctx, entryIdList)
+		if err != nil {
+			return nil, err
+		}
+		for _, entryItem := range entryItemList {
+			targetNameMap[entryItem.EntryId] = entryItem.EntryTitle
+		}
+	}
+
+	if len(reqIdList) > 0 {
+		reqItemList, err := requirement_dao.RequirementInfoDao.ListById(ctx, projectId, reqIdList)
+		if err != nil {
+			return nil, err
+		}
+		for _, reqItem := range reqItemList {
+			targetNameMap[reqItem.RequirementId] = reqItem.BaseInfo.Title
+		}
+	}
+	return targetNameMap, nil
 }
