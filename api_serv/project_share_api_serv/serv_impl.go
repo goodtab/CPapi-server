@@ -163,8 +163,9 @@ func (apiImpl *ProjectShareApiImpl) CreateShare(ctx context.Context, req *projec
 			return nil, err
 		}
 		return &project_share_api.CreateShareResponse{
-			Code:    project_share_api.CreateShareResponse_CODE_OK,
-			ShareId: shareId,
+			Code:        project_share_api.CreateShareResponse_CODE_OK,
+			ShareId:     shareId,
+			ShareSecret: shareSecret,
 		}, nil
 	})
 
