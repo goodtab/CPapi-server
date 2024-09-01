@@ -1305,7 +1305,7 @@ func (apiImpl *ProjectIssueApiImpl) listIssue(ctx context.Context,
 		watchUserIdList, ok := watchItemMap[info.IssueId]
 		if ok {
 			for _, watchUserId := range watchUserIdList {
-				if watchUserId == sessionItem.UserId {
+				if sessionItem != nil && watchUserId == sessionItem.UserId {
 					info.MyWatch = true
 				}
 				userItem, ok := userItemMap[watchUserId]

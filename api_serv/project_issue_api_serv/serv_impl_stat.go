@@ -19,7 +19,7 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 	roleItem *project_dao.RoleInfoDbItem,
 	issueItem *issue_dao.IssueInfoDbItem,
 	subIssueStatus *project_issue_api.SubIssueStatus) *project_issue_api.UserIssuePerm {
-	if projectItem == nil || roleItem == nil {
+	if projectItem == nil || roleItem == nil || sessionItem == nil {
 		return &project_issue_api.UserIssuePerm{
 			NextStateList: []project_issue_api.ISSUE_STATE{},
 		}

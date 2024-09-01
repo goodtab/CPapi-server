@@ -362,3 +362,49 @@ func (apiImpl *ProjectShareApiImpl) getTargetNameMap(ctx context.Context, projec
 	}
 	return targetNameMap, nil
 }
+
+func (apiImpl *ProjectShareApiImpl) GetShareBySecret(ctx context.Context, req *project_share_api.GetShareBySecretRequest) (*project_share_api.GetShareBySecretResponse, error) {
+	emptyInfo := &project_share_api.ShareInfo{}
+
+	shareItem, err := project_dao.ShareDao.GetBySecret(ctx, req.ShareId, req.ShareSecret)
+	if err != nil {
+		return &project_share_api.GetShareBySecretResponse{
+			Code:      project_share_api.GetShareBySecretResponse_CODE_WRONG_SECRET,
+			ErrMsg:    "错误的访问密钥",
+			ShareInfo: emptyInfo,
+		}, nil
+	}
+	nowTime := time.Now().UnixNano() / 1e6
+	if shareItem.ExpireTime < nowTime {
+		return &project_share_api.GetShareBySecretResponse{
+			Code:      project_share_api.GetShareBySecretResponse_CODE_TIME_EXPIRED,
+			ErrMsg:    "分享已过期",
+			ShareInfo: emptyInfo,
+		}, nil
+	}
+
+	//获取目标名称
+	targetNameMap, err := apiImpl.getTargetNameMap(ctx, shareItem.ProjectId, []*project_dao.ShareInfoDbItem{shareItem})
+	if err != nil {
+		return nil, err
+	}
+
+	//获取用户信息
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, []string{shareItem.ShareUserId})
+	if err != nil {
+		return nil, err
+	}
+
+	//生成结果
+	shareInfo := shareItem.ToShareInfo()
+	shareInfo.TargetName = targetNameMap[shareItem.TargetId]
+	if len(userItemList) > 0 {
+		shareInfo.ShareDisplayName = userItemList[0].BasicInfo.DisplayName
+		shareInfo.ShareLogoUri = userItemList[0].BasicInfo.LogoUri
+	}
+
+	return &project_share_api.GetShareBySecretResponse{
+		Code:      project_share_api.GetShareBySecretResponse_CODE_OK,
+		ShareInfo: shareInfo,
+	}, nil
+}
