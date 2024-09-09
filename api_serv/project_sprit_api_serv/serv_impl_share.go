@@ -112,9 +112,30 @@ func (apiImpl *ProjectSpritApiImpl) ListBurnDownByShare(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+
+	//补充用户信息
+	userIdList := []string{}
+	for _, item := range itemList {
+		userIdList = append(userIdList, item.MemberUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
 	infoList := []*project_sprit_api.BurnDownInfo{}
 	for _, item := range itemList {
-		infoList = append(infoList, item.ToBurnDownInfo())
+		info := item.ToBurnDownInfo()
+		userItem, ok := userItemMap[item.MemberUserId]
+		if ok {
+			info.MemberDisplayName = userItem.BasicInfo.DisplayName
+			info.MemberLogoUri = userItem.BasicInfo.LogoUri
+		}
+		infoList = append(infoList, info)
 	}
 
 	return &project_sprit_api.ListBurnDownByShareResponse{
