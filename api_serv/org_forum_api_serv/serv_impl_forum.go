@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/bg_runner/tasks"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
-	"atomgit.com/openlinksaas/api-server/dao/org_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/org_forum_api"
+	"atomgit.com/openlinksaas-org/api-server/bg_runner/tasks"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_forum_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )

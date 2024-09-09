@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/api-server/dao"
 	"github.com/redis/go-redis/v9"
 	"github.com/spf13/cobra"
 	"go.mongodb.org/mongo-driver/mongo"

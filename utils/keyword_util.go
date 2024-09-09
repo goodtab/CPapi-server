@@ -7,7 +7,7 @@ import (
 	"context"
 	"sync"
 
-	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
 )
 
 type _KeywordItem struct {

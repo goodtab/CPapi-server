@@ -7,7 +7,7 @@ import (
 	"context"
 	"fmt"
 
-	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
 )
 
 const (

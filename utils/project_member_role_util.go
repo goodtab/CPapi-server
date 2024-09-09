@@ -7,7 +7,7 @@ import (
 	"context"
 	"errors"
 
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 )
 
 var ErrNoProject = errors.New("no project")

@@ -7,11 +7,11 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_issue_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

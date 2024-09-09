@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/event_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	gitlab_hook "atomgit.com/openlinksaas/webhook.git/gitlab"
+	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	gitlab_hook "atomgit.com/openlinksaas-org/webhook.git/gitlab"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/types/known/anypb"

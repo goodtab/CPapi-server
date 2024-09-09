@@ -6,8 +6,8 @@ package widget_store_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/widget_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/widget_store_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/widget_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/widget_store_api"
 )
 
 type WidgetStoreApiImpl struct {

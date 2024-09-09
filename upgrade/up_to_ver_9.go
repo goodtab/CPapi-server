@@ -7,9 +7,9 @@ import (
 	"context"
 	"math"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 )
 
 type UpToVer9 struct{}

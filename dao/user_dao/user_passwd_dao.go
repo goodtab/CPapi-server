@@ -10,7 +10,7 @@ import (
 	"errors"
 	"strings"
 
-	"atomgit.com/openlinksaas/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"github.com/dchest/uniuri"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

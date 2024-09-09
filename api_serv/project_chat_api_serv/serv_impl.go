@@ -4,9 +4,9 @@
 package project_chat_api_serv
 
 import (
-	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_chat_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_chat_api"
 )
 
 const (

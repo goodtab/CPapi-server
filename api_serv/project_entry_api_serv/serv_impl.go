@@ -7,24 +7,24 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/api_common"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/data_anno_dao"
-	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_doc_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_entry"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
+	"atomgit.com/openlinksaas-org/api-server/api_common"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_entry"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -775,6 +775,11 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		}
 		//删除未读评论通知
 		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		//删除共享
+		err = project_dao.ShareDao.RemoveByTarget(sessCtx, req.ProjectId, req.EntryId)
 		if err != nil {
 			return nil, err
 		}

@@ -7,8 +7,8 @@ import (
 	"context"
 	"math"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"github.com/dchest/uniuri"
 )
 

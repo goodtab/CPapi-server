@@ -6,17 +6,17 @@ package project_recycle_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
-	"atomgit.com/openlinksaas/api-server/dao/idea_dao"
-	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
-	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/bulletin_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
 )
 
 func (apiImpl *ProjectRecycleApiImpl) List(ctx context.Context, req *project_recycle_api.ListRequest) (*project_recycle_api.ListResponse, error) {

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_requirement"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_requirement"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
 )
 
 func processRequirementEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {

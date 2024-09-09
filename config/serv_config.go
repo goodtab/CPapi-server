@@ -52,6 +52,7 @@ type DataBaseCfg struct {
 
 type ClientCfg struct {
 	ServerAddr   string `yaml:"serverAddr"`
+	ShareWebUrl  string `yaml:"shareWebUrl"`
 	DisableLogin bool   `yaml:"disableLogin"`
 }
 

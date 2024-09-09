@@ -6,8 +6,8 @@ package dev_container_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/dev_container_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/dev_container_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/dev_container_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/dev_container_api"
 )
 
 type DevContainerApiImpl struct {

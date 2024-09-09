@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/event_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	atomgit_hook "atomgit.com/openlinksaas/webhook.git/atomgit"
+	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	atomgit_hook "atomgit.com/openlinksaas-org/webhook.git/atomgit"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"google.golang.org/protobuf/types/known/anypb"

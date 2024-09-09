@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/event_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/events_subscribe"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/events_subscribe"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
 	"google.golang.org/protobuf/proto"
 )
 

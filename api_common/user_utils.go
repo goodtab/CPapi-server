@@ -7,10 +7,10 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/fs_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/user_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
 )

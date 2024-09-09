@@ -6,8 +6,8 @@ package events_subscribe
 import (
 	"fmt"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_gitlab"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_gitlab"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
 )
 
 func processGitlabEvent(event *events_api.Event, cfgItemList []*CfgItem) (bool, error) {
