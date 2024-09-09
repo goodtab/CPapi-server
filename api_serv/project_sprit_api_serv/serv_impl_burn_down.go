@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
@@ -176,9 +177,29 @@ func (apiImpl *ProjectSpritApiImpl) ListBurnDown(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
+	//补充用户信息
+	userIdList := []string{}
+	for _, item := range itemList {
+		userIdList = append(userIdList, item.MemberUserId)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
 	infoList := []*project_sprit_api.BurnDownInfo{}
 	for _, item := range itemList {
-		infoList = append(infoList, item.ToBurnDownInfo())
+		info := item.ToBurnDownInfo()
+		userItem, ok := userItemMap[item.MemberUserId]
+		if ok {
+			info.MemberDisplayName = userItem.BasicInfo.DisplayName
+			info.MemberLogoUri = userItem.BasicInfo.LogoUri
+		}
+		infoList = append(infoList, info)
 	}
 	return &project_sprit_api.ListBurnDownResponse{
 		Code:     project_sprit_api.ListBurnDownResponse_CODE_OK,
