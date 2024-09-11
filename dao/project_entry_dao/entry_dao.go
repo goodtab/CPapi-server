@@ -350,3 +350,10 @@ func (db *_EntryDao) InitParentFolder(ctx context.Context) error {
 	_, err := db.mc.UpdateMany(ctx, bson.M{}, bson.M{"$set": bson.M{"parentFolderId": ""}})
 	return err
 }
+
+// 清除所有的board入口
+// ENTRY_TYPE_BOARD = 3;
+func (db *_EntryDao) RemoveAllBoard(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"entryType": 3})
+	return err
+}

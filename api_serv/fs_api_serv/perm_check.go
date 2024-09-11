@@ -60,8 +60,6 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
-	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD) {
-		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE) {
 		return project_dao.MemberInfoDao.Exist(ctx, projectId, userId)
 	} else if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_TEST_CASE) {
@@ -152,8 +150,6 @@ func (fpc *_FsPermCheck) checkAllowProjectSetOwner(ctx context.Context, userId, 
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BULLETIN {
 		return bulletin_dao.BulletinInfoDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_API_COLL {
-		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
-	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_BOARD {
 		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)
 	} else if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_FILE {
 		return project_entry_dao.EntryDao.Exist(ctx, ownerId, projectId)

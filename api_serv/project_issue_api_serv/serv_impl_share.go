@@ -10,11 +10,9 @@ import (
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/project_board_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_board_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_issue_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_share_api"
 )
@@ -123,25 +121,6 @@ func (apiImpl *ProjectIssueApiImpl) ListByShare(ctx context.Context, req *projec
 		issueIdList := []string{}
 		for _, linkItem := range linkItemList {
 			issueIdList = append(issueIdList, linkItem.IssueId)
-		}
-		tmpItemList, err := issue_dao.IssueDao.ListById(ctx, shareItem.ProjectId, issueIdList)
-		if err != nil {
-			return nil, err
-		}
-		issueItemList = append(issueItemList, tmpItemList...)
-	} else if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_BOARD) {
-		nodeItemList, err := project_board_dao.NodeDao.List(ctx, shareItem.ProjectId, shareItem.TargetId)
-		if err != nil {
-			return nil, err
-		}
-		issueIdList := []string{}
-		for _, nodeItem := range nodeItemList {
-			if nodeItem.NodeType == uint32(project_board_api.NODE_TYPE_NODE_TYPE_REF) {
-				if nodeItem.NodeRefData != nil &&
-					(nodeItem.NodeRefData.RefType == uint32(project_board_api.NODE_REF_TYPE_NODE_REF_TYPE_TASK) || nodeItem.NodeRefData.RefType == uint32(project_board_api.NODE_REF_TYPE_NODE_REF_TYPE_BUG)) {
-					issueIdList = append(issueIdList, nodeItem.NodeRefData.RefTargetId)
-				}
-			}
 		}
 		tmpItemList, err := issue_dao.IssueDao.ListById(ctx, shareItem.ProjectId, issueIdList)
 		if err != nil {
