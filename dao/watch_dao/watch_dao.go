@@ -189,3 +189,13 @@ func (db *_MyWatchDao) Upgrade(ctx context.Context) error {
 	_, err := db.mc.UpdateMany(ctx, bson.M{"targetType": bson.M{"$in": []uint32{5, 6}}}, bson.M{"$set": bson.M{"targetType": 0}})
 	return err
 }
+
+func (db *_MyWatchDao) ListAllEntry(ctx context.Context) ([]*MyWatchInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"targetType": uint32(project_watch_api.WATCH_TARGET_TYPE_WATCH_TARGET_ENTRY)})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*MyWatchInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}

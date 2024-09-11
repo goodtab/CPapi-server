@@ -8,7 +8,6 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/project_board_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 )
 
@@ -20,10 +19,6 @@ func (up *UpToVer23) Exec(ctx context.Context) error {
 		return err
 	}
 	err = up.clearCicdComment(ctx)
-	if err != nil {
-		return err
-	}
-	err = up.clearCiCdInBoard(ctx)
 	if err != nil {
 		return err
 	}
@@ -40,26 +35,4 @@ func (up *UpToVer23) clearCicdComment(ctx context.Context) error {
 		return err
 	}
 	return comment_dao.UnReadDao.RemoveCicdTarget(ctx)
-}
-
-func (up *UpToVer23) clearCiCdInBoard(ctx context.Context) error {
-	nodeList, err := project_board_dao.NodeDao.ListCicd(ctx)
-	if err != nil {
-		return err
-	}
-	for _, node := range nodeList {
-		err = project_board_dao.EdgeDao.RemoveByToNode(ctx, node.BoardId, node.NodeId)
-		if err != nil {
-			return err
-		}
-		err = project_board_dao.EdgeDao.RemoveByFromNode(ctx, node.BoardId, node.NodeId)
-		if err != nil {
-			return err
-		}
-		err = project_board_dao.NodeDao.Remove(ctx, node.ProjectId, node.BoardId, node.NodeId)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
 }

@@ -54,7 +54,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/org_report_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_alarm_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_api_serv"
-	"atomgit.com/openlinksaas-org/api-server/api_serv/project_board_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_bulletin_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_chat_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_code_api_serv"
@@ -110,7 +109,6 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_report_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_alarm_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_api"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_board_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_bulletin_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_chat_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_code_api"
@@ -209,7 +207,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	http_custom_api.RegisterHttpCustomApiServer(grpcServer, &http_custom_api_serv.HttpCustomApiImpl{})
 	project_watch_api.RegisterProjectWatchApiServer(grpcServer, &project_watch_api_serv.ProjectWatchApiImpl{})
 	project_comment_api.RegisterProjectCommentApiServer(grpcServer, &project_comment_api_serv.ProjectCommentApiImpl{})
-	project_board_api.RegisterProjectBoardApiServer(grpcServer, &project_board_api_serv.ProjectBoardApiImpl{})
 	project_testcase_api.RegisterProjectTestCaseApiServer(grpcServer, &project_testcase_api_serv.ProjectTestCaseApiImpl{})
 	project_recycle_api.RegisterProjectRecycleApiServer(grpcServer, &project_recycle_api_serv.ProjectRecycleApiImpl{})
 	project_git_api.RegisterProjectGitApiServer(grpcServer, &project_git_api_serv.ProjectGitApiImpl{})

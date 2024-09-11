@@ -103,7 +103,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				ErrMsg: "对应内容不存在",
 			}, nil
 		}
-	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES || req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD ||
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES ||
 		req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
 		//do nothing
 	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL {
@@ -717,8 +717,6 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DOC
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES
-	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD) {
-		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BOARD
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
