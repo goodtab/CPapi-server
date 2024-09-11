@@ -6,7 +6,7 @@ package upgrade
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
 )
 
 type UpToVer35 struct{}

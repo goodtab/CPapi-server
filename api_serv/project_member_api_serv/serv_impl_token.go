@@ -6,9 +6,9 @@ package project_member_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_member_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_member_api"
 	"github.com/dchest/uniuri"
 )
 

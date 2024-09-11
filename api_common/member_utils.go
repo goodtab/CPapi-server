@@ -6,13 +6,13 @@ package api_common
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/bulletin_dao"
-	"atomgit.com/openlinksaas/api-server/dao/chat_dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/short_note_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/bulletin_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/short_note_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 )
 
 func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.ProjectInfoDbItem, memberUserId, adminRoleId string) error {

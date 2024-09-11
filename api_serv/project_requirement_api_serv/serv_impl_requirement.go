@@ -8,21 +8,21 @@ import (
 	"strings"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/api_common"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_requirement"
-	"atomgit.com/openlinksaas/proto-gen-go.git/notices/notices_requirement"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_recycle_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_requirement_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
+	"atomgit.com/openlinksaas-org/api-server/api_common"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_requirement"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_requirement"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -786,6 +786,11 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		}
 		//删除未读评论通知
 		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_REQUIRE_MENT), req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		//删除共享
+		err = project_dao.ShareDao.RemoveByTarget(sessCtx, req.ProjectId, req.RequirementId)
 		if err != nil {
 			return nil, err
 		}

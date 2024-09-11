@@ -7,9 +7,9 @@ import (
 	"context"
 	"fmt"
 
-	"atomgit.com/openlinksaas/api-server/dao/org_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/notice_serv"
+	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/notice_serv"
 	"google.golang.org/protobuf/proto"
 )
 

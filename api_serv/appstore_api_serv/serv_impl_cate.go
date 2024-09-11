@@ -6,8 +6,8 @@ package appstore_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/appstore_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/appstore_api"
 )
 
 func (apiImpl *AppstoreApiImpl) ListMajorCate(ctx context.Context, req *appstore_api.ListMajorCateRequest) (*appstore_api.ListMajorCateResponse, error) {

@@ -6,9 +6,9 @@ package events_subscribe
 import (
 	"fmt"
 
-	"atomgit.com/openlinksaas/proto-gen-go.git/events/events_entry"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events/events_entry"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 )
 
 func getEntryTypeStr(entryType uint32) string {

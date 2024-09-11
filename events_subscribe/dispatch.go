@@ -7,9 +7,9 @@ import (
 	"context"
 	"fmt"
 
-	"atomgit.com/openlinksaas/api-server/dao/event_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/events_subscribe_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
 	"google.golang.org/protobuf/proto"
 )
 

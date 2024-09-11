@@ -6,12 +6,12 @@ package project_comment_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/requirement_dao"
-	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_comment_api"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_watch_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 )
 
 type ProjectCommentApiImpl struct {

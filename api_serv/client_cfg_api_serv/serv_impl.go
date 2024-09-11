@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/api-server/dao/client_cfg_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/client_cfg_api"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/api-server/dao/client_cfg_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/client_cfg_api"
 	"go.uber.org/zap"
 )
 
@@ -51,6 +51,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		GitCodeClientId: apiImpl.servCfg.GitCode.ClientId,
 		ServerTime:      time.Now().UnixNano() / 1e6,
 		DisableLogin:    apiImpl.servCfg.ClientCfg.DisableLogin,
+		ShareWebUrl:     apiImpl.servCfg.ClientCfg.ShareWebUrl,
 	}, nil
 }
 

@@ -6,12 +6,12 @@ package upgrade
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/api_coll_dao"
-	"atomgit.com/openlinksaas/api-server/dao/comment_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_entry_dao"
-	"atomgit.com/openlinksaas/api-server/dao/watch_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_entry_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/api_coll_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 )
 
 type UpToVer28 struct{}

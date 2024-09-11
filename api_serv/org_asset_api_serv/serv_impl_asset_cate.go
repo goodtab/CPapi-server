@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/org_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/org_asset_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_asset_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )

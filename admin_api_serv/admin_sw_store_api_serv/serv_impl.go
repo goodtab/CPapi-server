@@ -7,11 +7,11 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/admin_api_serv/admin_common"
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/sw_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
+	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_common"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )

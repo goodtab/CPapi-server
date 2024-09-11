@@ -7,8 +7,8 @@ import (
 	"context"
 	"time"
 
-	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/fs_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )

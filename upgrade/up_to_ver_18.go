@@ -6,8 +6,8 @@ package upgrade
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/appstore_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/appstore_dao"
 )
 
 type UpToVer18 struct{}

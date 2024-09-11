@@ -6,8 +6,8 @@ package api_coll_dao
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/api_collection_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/api_collection_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )

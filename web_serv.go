@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"io"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/user_dao"
-	"atomgit.com/openlinksaas/api-server/metric_serv"
-	"atomgit.com/openlinksaas/api-server/webhook_serv"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
+	"atomgit.com/openlinksaas-org/api-server/metric_serv"
+	"atomgit.com/openlinksaas-org/api-server/webhook_serv"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

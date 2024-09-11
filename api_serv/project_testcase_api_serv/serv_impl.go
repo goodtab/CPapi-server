@@ -4,10 +4,10 @@
 package project_testcase_api_serv
 
 import (
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/dao/testcase_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
 )
 
 type ProjectTestCaseApiImpl struct {

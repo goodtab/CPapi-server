@@ -6,11 +6,11 @@ package project_issue_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/api-server/dao/issue_dao"
-	"atomgit.com/openlinksaas/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas/api-server/utils"
-	"atomgit.com/openlinksaas/proto-gen-go.git/project_issue_api"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_issue_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -19,7 +19,7 @@ func (apiImpl *ProjectIssueApiImpl) calcUserPerm(sessionItem *dao.SessionDbItem,
 	roleItem *project_dao.RoleInfoDbItem,
 	issueItem *issue_dao.IssueInfoDbItem,
 	subIssueStatus *project_issue_api.SubIssueStatus) *project_issue_api.UserIssuePerm {
-	if projectItem == nil || roleItem == nil {
+	if projectItem == nil || roleItem == nil || sessionItem == nil {
 		return &project_issue_api.UserIssuePerm{
 			NextStateList: []project_issue_api.ISSUE_STATE{},
 		}

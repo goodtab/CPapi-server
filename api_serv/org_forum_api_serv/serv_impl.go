@@ -4,7 +4,7 @@
 package org_forum_api_serv
 
 import (
-	"atomgit.com/openlinksaas/proto-gen-go.git/org_forum_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_forum_api"
 )
 
 type OrgForumApiImpl struct {

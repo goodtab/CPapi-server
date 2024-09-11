@@ -6,8 +6,8 @@ package sw_store_api_serv
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/dao/sw_dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/sw_store_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 )
 
 type SwStoreApiImpl struct {

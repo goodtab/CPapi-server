@@ -6,9 +6,9 @@ package admin_common
 import (
 	"context"
 
-	"atomgit.com/openlinksaas/api-server/config"
-	"atomgit.com/openlinksaas/api-server/dao"
-	"atomgit.com/openlinksaas/proto-gen-go.git/admin_auth_api"
+	"atomgit.com/openlinksaas-org/api-server/config"
+	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/admin_auth_api"
 )
 
 func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUserName string) (*admin_auth_api.AdminUserInfo, error) {

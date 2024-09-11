@@ -3,7 +3,7 @@
 
 package testcase_dao
 
-import "atomgit.com/openlinksaas/proto-gen-go.git/project_testcase_api"
+import "atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
 
 type PermSettingDbItem struct {
 	UpdateForAll          bool     `bson:"updateForAll"`

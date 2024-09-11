@@ -7,8 +7,8 @@ import (
 	"context"
 	"regexp"
 
-	"atomgit.com/openlinksaas/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas/proto-gen-go.git/docker_template_api"
+	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/docker_template_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
