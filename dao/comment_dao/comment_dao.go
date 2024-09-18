@@ -140,3 +140,15 @@ func (db *_CommentDao) Upgrade(ctx context.Context) error {
 	_, err := db.mc.UpdateMany(ctx, bson.M{"targetType": bson.M{"$in": []uint32{5, 6}}}, bson.M{"$set": bson.M{"targetType": 0}})
 	return err
 }
+
+func (db *_CommentDao) ListAllEntry(ctx context.Context) ([]*CommentDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{
+		"targetType": uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY),
+	})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*CommentDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}

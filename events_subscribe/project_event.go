@@ -63,8 +63,6 @@ func getRecycleItemTypeStr(recycleItemType uint32) string {
 		return "项目文档"
 	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES) {
 		return "静态网页"
-	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_BOARD) {
-		return "信息面板"
 	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE) {
 		return "文件"
 	} else if recycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {

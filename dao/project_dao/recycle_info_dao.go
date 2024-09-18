@@ -101,3 +101,10 @@ func (db *_RecycleDao) ListByType(ctx context.Context, projectId string, itemTyp
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+// 清除所有信息面板的记录
+// RECYCLE_ITEM_BOARD = 13;
+func (db *_RecycleDao) RemoveAllBoard(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"recycleItemType": 13})
+	return err
+}

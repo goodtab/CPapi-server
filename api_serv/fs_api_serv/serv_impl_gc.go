@@ -96,8 +96,6 @@ func (apiImpl *FsApiImpl) GcProjectFs(ctx context.Context, req *fs_api.GcProject
 		gcFileItemList, err = apiImpl.gcApiCollFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.PagesFsId {
 		gcFileItemList, err = apiImpl.gcPagesFs(ctx, req.ProjectId, req.FsId)
-	} else if req.FsId == projectItem.BoardFsId {
-		gcFileItemList, err = apiImpl.gcBoardFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.FileFsId {
 		gcFileItemList, err = apiImpl.gcFileFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.TestCaseFsId {
@@ -427,38 +425,6 @@ func (apiImpl *FsApiImpl) gcPagesFs(ctx context.Context, projectId, fsId string)
 		return nil, err
 	}
 	recycleEntryIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES)
-	if err != nil {
-		return nil, err
-	}
-	entryIdList = append(entryIdList, recycleEntryIdList...)
-
-	entryIdMap := map[string]bool{}
-	for _, entryId := range entryIdList {
-		entryIdMap[entryId] = true
-	}
-
-	gcList := []*fs_dao.FileInfoDbItem{}
-	for _, fileItem := range fileItemList {
-		if entryIdMap[fileItem.OwnerId] {
-			continue
-		}
-		gcList = append(gcList, fileItem)
-	}
-	return gcList, nil
-}
-
-func (apiImpl *FsApiImpl) gcBoardFs(ctx context.Context, projectId, fsId string) ([]*fs_dao.FileInfoDbItem, error) {
-	//列出所有文件
-	fileItemList, err := fs_dao.FsFileDao.ListByFsId(ctx, fsId, 7)
-	if err != nil {
-		return nil, err
-	}
-
-	entryIdList, err := project_entry_dao.EntryDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD)
-	if err != nil {
-		return nil, err
-	}
-	recycleEntryIdList, err := project_entry_dao.EntryRecycleDao.DistinctEntryIdByProject(ctx, projectId, project_entry_api.ENTRY_TYPE_ENTRY_TYPE_BOARD)
 	if err != nil {
 		return nil, err
 	}

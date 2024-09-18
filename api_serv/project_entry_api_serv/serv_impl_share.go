@@ -42,7 +42,6 @@ func (apiImpl *ProjectEntryApiImpl) GetByShare(ctx context.Context, req *project
 		}, nil
 	}
 	if !(shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DOC) ||
-		shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_BOARD) ||
 		shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_WORK_PLAN)) {
 		return &project_entry_api.GetByShareResponse{
 			Code:   project_entry_api.GetByShareResponse_CODE_WRONG_TARGET,
