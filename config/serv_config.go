@@ -34,11 +34,6 @@ type GiteeCfg struct {
 	ClientSecret string `yaml:"clientSecret"`
 }
 
-type JihulabCfg struct {
-	ClientId     string `yaml:"clientId"`
-	ClientSecret string `yaml:"clientSecret"`
-}
-
 type GitCodeCfg struct {
 	ClientId     string `yaml:"clientId"`
 	ClientSecret string `yaml:"clientSecret"`
@@ -51,9 +46,8 @@ type DataBaseCfg struct {
 }
 
 type ClientCfg struct {
-	ServerAddr   string `yaml:"serverAddr"`
-	ShareWebUrl  string `yaml:"shareWebUrl"`
-	DisableLogin bool   `yaml:"disableLogin"`
+	ServerAddr  string `yaml:"serverAddr"`
+	ShareWebUrl string `yaml:"shareWebUrl"`
 }
 
 type LoggingCfg struct {
@@ -79,7 +73,6 @@ type ServerConfig struct {
 	Logging      LoggingCfg  `yaml:"logging"`
 	AtomGit      AtomGitCfg  `yaml:"atomGit"`
 	Gitee        GiteeCfg    `yaml:"gitee"`
-	Jihulab      JihulabCfg  `yaml:"jihulab"`
 	GitCode      GitCodeCfg  `yaml:"gitCode"`
 	DataBase     DataBaseCfg `yaml:"dataBase"`
 	ClientCfg    ClientCfg   `yaml:"clientCfg"`

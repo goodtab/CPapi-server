@@ -15,9 +15,6 @@ atomGit:
 gitee:
   clientId: your_client_id
   clientSecret: your_secret
-jihulab:
-  clientId: your_client_id
-  clientSecret: your_secret
 gitCode:
   clientId: your_client_id
   clientSecret: your_secret
@@ -33,7 +30,6 @@ dataBase:
 clientCfg:
   serverAddr: "your_server_host:5000"
   shareWebUrl: "your_web_url"
-  disableLogin: false
 admin:
   enable: true
   superUser: "admin"
