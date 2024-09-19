@@ -37,20 +37,12 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 	}
 
 	return &client_cfg_api.GetCfgResponse{
-		ItemList: itemList,
-		ServerCap: &client_cfg_api.ServerCap{
-			ProjectDoc:     true,
-			Sprit:          true,
-			Issue:          true,
-			ProjectSetting: true,
-		},
+		ItemList:        itemList,
 		EnableAdmin:     apiImpl.servCfg.Admin.Enable,
 		AtomGitClientId: apiImpl.servCfg.AtomGit.ClientId,
 		GiteeClientId:   apiImpl.servCfg.Gitee.ClientId,
-		JihulabClientId: apiImpl.servCfg.Jihulab.ClientId,
 		GitCodeClientId: apiImpl.servCfg.GitCode.ClientId,
 		ServerTime:      time.Now().UnixNano() / 1e6,
-		DisableLogin:    apiImpl.servCfg.ClientCfg.DisableLogin,
 		ShareWebUrl:     apiImpl.servCfg.ClientCfg.ShareWebUrl,
 	}, nil
 }
