@@ -102,9 +102,13 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	memberRoleMap := map[string]string{}
 	projectIdList := []string{}
 	match := false
+	roleIdList := []string{}
 	for _, memberItem := range memberItemList {
+		memberRoleMap[memberItem.ProjectId] = memberItem.RoleId
+		roleIdList = append(roleIdList, memberItem.RoleId)
 		projectIdList = append(projectIdList, memberItem.ProjectId)
 		if req.FilterByProjectId && req.ProjectId == memberItem.ProjectId {
 			match = true
@@ -142,6 +146,15 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	roleItemList, err := project_dao.MemberRoleDao.ListById(ctx, projectIdList, roleIdList)
+	if err != nil {
+		return nil, err
+	}
+	roleItemMap := map[string]*project_dao.RoleInfoDbItem{}
+	for _, roleItem := range roleItemList {
+		roleItemMap[roleItem.RoleId] = roleItem
+	}
+
 	//获取项目信息
 	projectItemList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, false, false)
 	if err != nil {
@@ -161,9 +174,28 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 			view.OwnerLogoUri = userItem.BasicInfo.LogoUri
 		}
 		projectItem, ok := projectItemMap[viewItem.ProjectId]
+		view.UserPerm = &project_dataview_api.UserPerm{
+			CanUpdate: sessionItem.UserId == viewItem.OwnerUserId,
+			CanRemove: sessionItem.UserId == viewItem.OwnerUserId,
+		}
 		if ok {
 			view.ProjectName = projectItem.BasicInfo.ProjectName
+			if projectItem.OwnerUserId == sessionItem.UserId {
+				view.UserPerm.CanUpdate = true
+				view.UserPerm.CanRemove = true
+			}
 		}
+		roleId, ok := memberRoleMap[viewItem.ProjectId]
+		if ok {
+			roleItem, ok := roleItemMap[roleId]
+			if ok {
+				if roleItem.BasicInfo.Admin {
+					view.UserPerm.CanUpdate = true
+					view.UserPerm.CanRemove = true
+				}
+			}
+		}
+
 		viewList = append(viewList, view)
 	}
 
@@ -175,7 +207,9 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 }
 
 func (apiImpl *ProjectDataViewApiImpl) GetView(ctx context.Context, req *project_dataview_api.GetViewRequest) (*project_dataview_api.GetViewResponse, error) {
-	emptyInfo := &project_dataview_api.ViewInfo{}
+	emptyInfo := &project_dataview_api.ViewInfo{
+		UserPerm: &project_dataview_api.UserPerm{},
+	}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -186,7 +220,7 @@ func (apiImpl *ProjectDataViewApiImpl) GetView(ctx context.Context, req *project
 		}, nil
 	}
 	//检查权限
-	projectItem, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_dataview_api.GetViewResponse{
 			Code:   project_dataview_api.GetViewResponse_CODE_NO_PROJECT,
@@ -222,6 +256,11 @@ func (apiImpl *ProjectDataViewApiImpl) GetView(ctx context.Context, req *project
 		view.OwnerLogoUri = userItemnList[0].BasicInfo.LogoUri
 	}
 	view.ProjectName = projectItem.BasicInfo.ProjectName
+	view.UserPerm = &project_dataview_api.UserPerm{}
+	if viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
+		view.UserPerm.CanUpdate = true
+		view.UserPerm.CanRemove = true
+	}
 
 	return &project_dataview_api.GetViewResponse{
 		Code: project_dataview_api.GetViewResponse_CODE_OK,
