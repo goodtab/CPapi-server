@@ -85,11 +85,11 @@ type ProjectInfoDbItem struct {
 	DataAnnoFsId    string `bson:"dataAnnoFsId"`
 	// CiCdFsId        string        `bson:"ciCdFsId"`
 	// BoardFsId          string        `bson:"boardFsId"`
-	PagesFsId          string        `bson:"pagesFsId"`
-	FileFsId           string        `bson:"fileFsId"`
-	TestCaseFsId       string        `bson:"testCaseFsId"`
-	TestResultFsId     string        `bson:"testResultFsId"`
-	DefaultChatGroupId string        `bson:"defaultChatGroupId"`
+	PagesFsId      string `bson:"pagesFsId"`
+	FileFsId       string `bson:"fileFsId"`
+	TestCaseFsId   string `bson:"testCaseFsId"`
+	TestResultFsId string `bson:"testResultFsId"`
+	// DefaultChatGroupId string        `bson:"defaultChatGroupId"`
 	DefaultIdeaGroupId string        `bson:"defaultIdeaGroupId"`
 	Setting            SettingDbItem `bson:"setting"`
 	TipList            []string      `bson:"tipList"`
@@ -123,7 +123,6 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		FileFsId:           item.FileFsId,
 		TestCaseFsId:       item.TestCaseFsId,
 		TestResultFsId:     item.TestResultFsId,
-		DefaultChatGroupId: item.DefaultChatGroupId,
 		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{

@@ -10,11 +10,9 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_chat"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_api"
 	"github.com/google/uuid"
@@ -705,11 +703,6 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 		if err != nil {
 			return nil, err
 		}
-		//调整默认聊天组owner
-		err = chat_dao.GroupDao.UpdateOwnerUserId(sessCtx, req.ProjectId, projectItem.DefaultChatGroupId, req.MemberUserId)
-		if err != nil {
-			return nil, err
-		}
 		return &project_api.ChangeOwnerResponse{
 			Code: project_api.ChangeOwnerResponse_CODE_OK,
 		}, nil
@@ -724,10 +717,6 @@ func (apiImpl *ProjectApiImpl) ChangeOwner(ctx context.Context, req *project_api
 	}
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateProjectNotice{
 		ProjectId: req.ProjectId,
-	})
-	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_chat.UpdateGroupNotice{
-		ProjectId:   req.ProjectId,
-		ChatGroupId: projectItem.DefaultChatGroupId,
 	})
 	return ret.(*project_api.ChangeOwnerResponse), nil
 }

@@ -7,7 +7,7 @@ const (
 	DB_NS_GLOBAL = "global_"
 	// DB_NS_APPRAISE = "appraise_"
 	// DB_NS_CHANNEL              = "channel_"
-	DB_NS_CHAT    = "chat_"
+	// DB_NS_CHAT    = "chat_"
 	DB_NS_EVENT   = "event_"
 	DB_NS_FS      = "fs_"
 	DB_NS_ISSUE   = "issue_"
