@@ -10,11 +10,11 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/api_coll_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/appstore_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/bulletin_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/client_cfg_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/code_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/data_anno_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/dataview_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/dev_container_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/docker_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
@@ -174,11 +174,6 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 
-	err = chat_dao.InitDao(mgoDb)
-	if err != nil {
-		return
-	}
-
 	err = testcase_dao.InitDao(mgoDb)
 	if err != nil {
 		return
@@ -205,6 +200,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = data_anno_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = dataview_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

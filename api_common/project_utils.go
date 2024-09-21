@@ -7,7 +7,6 @@ import (
 	"context"
 	"math"
 
-	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
@@ -183,31 +182,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
-	defaultChatGroupId := uuid.NewString()
-	err = chat_dao.GroupDao.Insert(ctx, &chat_dao.ChatGroupInfoDbItem{
-		ChatGroupId: defaultChatGroupId,
-		ProjectId:   projectId,
-		Title:       "全体成员",
-		System:      true,
-		OwnerUserId: createUserId,
-		LastMsgId:   "",
-		CreateTime:  nowTime,
-	})
-	if err != nil {
-		return err
-	}
-	err = chat_dao.GroupMemberDao.Insert(ctx, &chat_dao.MemberDbItem{
-		ProjectId:   projectId,
-		ChatGroupId: defaultChatGroupId,
-		UserId:      createUserId,
-		UnreadCount: 0,
-		LastMsgTime: nowTime,
-		JoinTime:    nowTime,
-	})
-	if err != nil {
-		return err
-	}
-
 	defaultIdeaGroupId := uuid.NewString()
 	err = idea_dao.IdeaGroupDao.Insert(ctx, &idea_dao.IdeaGroupDbItem{
 		IdeaGroupId:  defaultIdeaGroupId,
@@ -248,7 +222,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		FileFsId:           fileFsId,
 		TestCaseFsId:       testCaseFsId,
 		TestResultFsId:     testResultFsId,
-		DefaultChatGroupId: defaultChatGroupId,
 		DefaultIdeaGroupId: defaultIdeaGroupId,
 		Setting: project_dao.SettingDbItem{
 			HideCustomEvent:         false,

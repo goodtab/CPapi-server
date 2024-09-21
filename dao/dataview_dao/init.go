@@ -1,24 +1,24 @@
 //SPDX-FileCopyrightText: Copyright 2022-2024 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
-package chat_dao
+package dataview_dao
 
 import "go.mongodb.org/mongo-driver/mongo"
 
-var GroupDao *_GroupDao
-var GroupMemberDao *_GroupMemberDao
-var GroupMsgIndexDao *_GroupMsgIndexDao
+var ViewDao *_ViewDao
+var NodeDao *_NodeDao
+var EdgeDao *_EdgeDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
-	GroupDao, err = newGroupDao(mgoDb)
+	ViewDao, err = newViewDao(mgoDb)
 	if err != nil {
 		return
 	}
-	GroupMemberDao, err = newGroupMemberDao(mgoDb)
+	NodeDao, err = newNodeDao(mgoDb)
 	if err != nil {
 		return
 	}
-	GroupMsgIndexDao, err = newGroupMsgIndexDao(mgoDb)
+	EdgeDao, err = newEdgeDao(mgoDb)
 	if err != nil {
 		return
 	}
