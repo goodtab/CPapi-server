@@ -23,7 +23,10 @@ type NodeInfoDbItem struct {
 	BgColor  string `bson:"bgColor"`
 
 	//节点数据
-	RefTargetId *string `bson:"refTargetId,omitempty"`
+	RefTargetId   *string `bson:"refTargetId,omitempty"`
+	BaseGroupName *string `bson:"baseGroupName,omitempty"`
+	BaseText      *string `bson:"baseText,omitempty"`
+	BaseIframeUrl *string `bson:"baseIframeUrl,omitempty"`
 }
 
 func (item *NodeInfoDbItem) ToNodeInfo() *project_dataview_api.NodeInfo {
@@ -36,11 +39,40 @@ func (item *NodeInfoDbItem) ToNodeInfo() *project_dataview_api.NodeInfo {
 		H:        item.H,
 		BgColor:  item.BgColor,
 	}
-	if item.RefTargetId != nil {
+	if item.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP) {
+		groupName := ""
+		if item.BaseGroupName != nil {
+			groupName = *item.BaseGroupName
+		}
+		retObj.NodeData = &project_dataview_api.NodeInfo_BaseGroupName{
+			BaseGroupName: groupName,
+		}
+	} else if item.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT) {
+		text := ""
+		if item.BaseText != nil {
+			text = *item.BaseText
+		}
+		retObj.NodeData = &project_dataview_api.NodeInfo_BaseText{
+			BaseText: text,
+		}
+	} else if item.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME) {
+		iframeUrl := ""
+		if item.BaseIframeUrl != nil {
+			iframeUrl = *item.BaseIframeUrl
+		}
+		retObj.NodeData = &project_dataview_api.NodeInfo_BaseIframeUrl{
+			BaseIframeUrl: iframeUrl,
+		}
+	} else {
+		refTargetId := ""
+		if item.RefTargetId != nil {
+			refTargetId = *item.RefTargetId
+		}
 		retObj.NodeData = &project_dataview_api.NodeInfo_RefTargetId{
-			RefTargetId: *item.RefTargetId,
+			RefTargetId: refTargetId,
 		}
 	}
+
 	return retObj
 }
 
@@ -120,6 +152,33 @@ func (db *_NodeDao) UpdateBgColor(ctx context.Context, viewId, nodeId, bgColor s
 	_, err := db.mc.UpdateOne(ctx, bson.M{"viewId": viewId, "_id": nodeId}, bson.M{
 		"$set": bson.M{
 			"bgColor": bgColor,
+		},
+	})
+	return err
+}
+
+func (db *_NodeDao) UpdateBaseGroupName(ctx context.Context, viewId, nodeId string, value *string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"viewId": viewId, "_id": nodeId}, bson.M{
+		"$set": bson.M{
+			"baseGroupName": value,
+		},
+	})
+	return err
+}
+
+func (db *_NodeDao) UpdateBaseText(ctx context.Context, viewId, nodeId string, value *string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"viewId": viewId, "_id": nodeId}, bson.M{
+		"$set": bson.M{
+			"baseText": value,
+		},
+	})
+	return err
+}
+
+func (db *_NodeDao) UpdateBaseIframeUrl(ctx context.Context, viewId, nodeId string, value *string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"viewId": viewId, "_id": nodeId}, bson.M{
+		"$set": bson.M{
+			"baseIframeUrl": value,
 		},
 	})
 	return err
