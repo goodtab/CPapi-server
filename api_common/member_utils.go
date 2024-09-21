@@ -7,7 +7,6 @@ import (
 	"context"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/bulletin_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/chat_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/short_note_dao"
@@ -64,24 +63,6 @@ func AddMember(ctx context.Context, nowTime int64, projectItem *project_dao.Proj
 		}
 	}
 
-	//加入默认聊天组
-	exist, err = chat_dao.GroupMemberDao.Exist(ctx, projectItem.ProjectId, projectItem.DefaultChatGroupId, memberUserId)
-	if err != nil {
-		return err
-	}
-	if !exist {
-		err = chat_dao.GroupMemberDao.Insert(ctx, &chat_dao.MemberDbItem{
-			ProjectId:   projectItem.ProjectId,
-			ChatGroupId: projectItem.DefaultChatGroupId,
-			UserId:      memberUserId,
-			UnreadCount: 0,
-			LastMsgTime: nowTime,
-			JoinTime:    nowTime,
-		})
-		if err != nil {
-			return err
-		}
-	}
 	//删除join ack
 	err = project_dao.AckJoinDao.Remove(ctx, projectItem.ProjectId, memberUserId)
 	if err != nil {
@@ -113,11 +94,6 @@ func RemoveMember(ctx context.Context, projectId, memberUserId string) error {
 	}
 	//删除未读评论信息
 	err = comment_dao.UnReadDao.RemoveByUser(ctx, projectId, memberUserId)
-	if err != nil {
-		return err
-	}
-	//删除聊天组成员
-	err = chat_dao.GroupMemberDao.RemoveByUser(ctx, projectId, memberUserId)
 	if err != nil {
 		return err
 	}
