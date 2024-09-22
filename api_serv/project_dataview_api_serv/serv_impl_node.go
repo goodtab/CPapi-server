@@ -69,22 +69,39 @@ func (apiImpl *ProjectDataViewApiImpl) CreateNode(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		var refTargetId *string = nil
-		refItem, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_RefTargetId)
-		if ok {
-			refTargetId = &refItem.RefTargetId
+		nodeItem := &dataview_dao.NodeInfoDbItem{
+			NodeId:   nodeId,
+			ViewId:   req.ViewId,
+			NodeType: uint32(req.NodeType),
+			X:        req.X,
+			Y:        req.Y,
+			W:        req.W,
+			H:        req.H,
+			BgColor:  req.BgColor,
 		}
-		err = dataview_dao.NodeDao.Insert(sessCtx, &dataview_dao.NodeInfoDbItem{
-			NodeId:      nodeId,
-			ViewId:      req.ViewId,
-			NodeType:    uint32(req.NodeType),
-			X:           req.X,
-			Y:           req.Y,
-			W:           req.W,
-			H:           req.H,
-			BgColor:     req.BgColor,
-			RefTargetId: refTargetId,
-		})
+		if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP {
+			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseGroupName)
+			if ok {
+				nodeItem.BaseGroupName = &item.BaseGroupName
+			}
+		} else if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT {
+			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseText)
+			if ok {
+				nodeItem.BaseText = &item.BaseText
+			}
+		} else if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME {
+			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseIframeUrl)
+			if ok {
+				nodeItem.BaseIframeUrl = &item.BaseIframeUrl
+			}
+		} else {
+			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_RefTargetId)
+			if ok {
+				nodeItem.RefTargetId = &item.RefTargetId
+			}
+		}
+
+		err = dataview_dao.NodeDao.Insert(sessCtx, nodeItem)
 		if err != nil {
 			return nil, err
 		}
@@ -565,4 +582,112 @@ func (apiImpl *ProjectDataViewApiImpl) GetNode(ctx context.Context, req *project
 		Code: project_dataview_api.GetNodeResponse_CODE_OK,
 		Node: nodeItem.ToNodeInfo(),
 	}, nil
+}
+
+func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *project_dataview_api.UpdateNodeDataRequest) (*project_dataview_api.UpdateNodeDataResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	viewItem, err := dataview_dao.ViewDao.Get(ctx, req.ProjectId, req.ViewId)
+	if err != nil {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_VIEW,
+			ErrMsg: "数据视图不存在",
+		}, nil
+	}
+	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nodeItem, err := dataview_dao.NodeDao.Get(ctx, req.ViewId, req.NodeId)
+	if err != nil {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_NODE,
+			ErrMsg: "视图节点不存在",
+		}, nil
+	}
+
+	if !(nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP) || nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT) ||
+		nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME)) {
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NOT_ALLOW,
+			ErrMsg: "不运行的操作",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP) {
+			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseGroupName)
+			if ok {
+				err = dataview_dao.NodeDao.UpdateBaseGroupName(sessCtx, req.ViewId, req.NodeId, &item.BaseGroupName)
+				if err != nil {
+					return nil, err
+				}
+			}
+		} else if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT) {
+			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseText)
+			if ok {
+				err = dataview_dao.NodeDao.UpdateBaseText(sessCtx, req.ViewId, req.NodeId, &item.BaseText)
+				if err != nil {
+					return nil, err
+				}
+			}
+		} else if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME) {
+			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseIframeUrl)
+			if ok {
+				err = dataview_dao.NodeDao.UpdateBaseIframeUrl(sessCtx, req.ViewId, req.NodeId, &item.BaseIframeUrl)
+				if err != nil {
+					return nil, err
+				}
+			}
+		}
+		return &project_dataview_api.UpdateNodeDataResponse{
+			Code: project_dataview_api.UpdateNodeDataResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_dataview.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		ViewId:    req.ViewId,
+		NodeId:    req.NodeId,
+	})
+	return ret.(*project_dataview_api.UpdateNodeDataResponse), nil
 }
