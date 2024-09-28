@@ -10,7 +10,6 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/bulletin_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/data_anno_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
@@ -102,8 +101,6 @@ func (apiImpl *FsApiImpl) GcProjectFs(ctx context.Context, req *fs_api.GcProject
 		gcFileItemList, err = apiImpl.gcTestCaseFs(ctx, req.ProjectId, req.FsId)
 	} else if req.FsId == projectItem.TestResultFsId {
 		gcFileItemList, err = apiImpl.gcTestResultFs(ctx, req.ProjectId, req.FsId)
-	} else if req.FsId == projectItem.DataAnnoFsId {
-		gcFileItemList, err = apiImpl.gcDataAnnoFs(ctx, req.ProjectId, req.FsId)
 	}
 	if err != nil {
 		return nil, err
@@ -341,38 +338,6 @@ func (apiImpl *FsApiImpl) gcBulletinFs(ctx context.Context, projectId, fsId stri
 	gcList := []*fs_dao.FileInfoDbItem{}
 	for _, fileItem := range fileItemList {
 		if bulletIdMap[fileItem.OwnerId] {
-			continue
-		}
-		gcList = append(gcList, fileItem)
-	}
-	return gcList, nil
-}
-
-func (apiImpl *FsApiImpl) gcDataAnnoFs(ctx context.Context, projectId, fsId string) ([]*fs_dao.FileInfoDbItem, error) {
-	//列出所有文件
-	fileItemList, err := fs_dao.FsFileDao.ListByFsId(ctx, fsId, 7)
-	if err != nil {
-		return nil, err
-	}
-
-	annoProjectIdList, err := data_anno_dao.AnnoProjectDao.DistinctAnnoProjectIdByProject(ctx, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	resourceIdList, err := data_anno_dao.ResourceDao.DistinctResourceIdByProject(ctx, annoProjectIdList)
-	if err != nil {
-		return nil, err
-	}
-
-	resourceIdMap := map[string]bool{}
-	for _, resourceId := range resourceIdList {
-		resourceIdMap[resourceId] = true
-	}
-
-	gcList := []*fs_dao.FileInfoDbItem{}
-	for _, fileItem := range fileItemList {
-		if resourceIdMap[fileItem.OwnerId] {
 			continue
 		}
 		gcList = append(gcList, fileItem)

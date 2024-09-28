@@ -64,12 +64,18 @@ func (apiImpl *AdminAuthApiImpl) PreAuth(ctx context.Context, req *admin_auth_ap
 
 func (apiImpl *AdminAuthApiImpl) Auth(ctx context.Context, req *admin_auth_api.AuthRequest) (*admin_auth_api.AuthResponse, error) {
 	emptyPermInfo := &admin_auth_api.AdminPermInfo{
-		UserPerm:           &admin_auth_api.UserPerm{},
-		ProjectPerm:        &admin_auth_api.ProjectPerm{},
-		ProjectMemberPerm:  &admin_auth_api.ProjectMemberPerm{},
-		MenuPerm:           &admin_auth_api.MenuPerm{},
-		AppStorePerm:       &admin_auth_api.AppStorePerm{},
-		DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
+		UserPerm:          &admin_auth_api.UserPerm{},
+		ProjectPerm:       &admin_auth_api.ProjectPerm{},
+		ProjectMemberPerm: &admin_auth_api.ProjectMemberPerm{},
+		MenuPerm:          &admin_auth_api.MenuPerm{},
+		AppStorePerm:      &admin_auth_api.AppStorePerm{},
+		IdeaStorePerm:     &admin_auth_api.IdeaStorePerm{},
+		WidgetStorePerm:   &admin_auth_api.WidgetStorePerm{},
+		SwStorePerm:       &admin_auth_api.SwStorePerm{},
+		OrgPerm:           &admin_auth_api.OrgPerm{},
+		OrgMemberPerm:     &admin_auth_api.OrgMemberPerm{},
+		KeywordPerm:       &admin_auth_api.KeywordPerm{},
+		FeedBackPerm:      &admin_auth_api.FeedBackPerm{},
 	}
 	//检查会话
 	sess, ok := dao.CacheDao.GetAdminSession(ctx, req.AdminSessionId)
