@@ -9,6 +9,8 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/dataview_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_dataview"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_dataview_api"
@@ -82,22 +84,22 @@ func (apiImpl *ProjectDataViewApiImpl) CreateNode(ctx context.Context, req *proj
 		if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP {
 			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseGroupName)
 			if ok {
-				nodeItem.BaseGroupName = &item.BaseGroupName
+				nodeItem.BaseGroupName = item.BaseGroupName
 			}
 		} else if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT {
 			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseText)
 			if ok {
-				nodeItem.BaseText = &item.BaseText
+				nodeItem.BaseText = item.BaseText
 			}
 		} else if req.NodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME {
 			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_BaseIframeUrl)
 			if ok {
-				nodeItem.BaseIframeUrl = &item.BaseIframeUrl
+				nodeItem.BaseIframeUrl = item.BaseIframeUrl
 			}
 		} else {
 			item, ok := req.NodeData.(*project_dataview_api.CreateNodeRequest_RefTargetId)
 			if ok {
-				nodeItem.RefTargetId = &item.RefTargetId
+				nodeItem.RefTargetId = item.RefTargetId
 			}
 		}
 
@@ -654,7 +656,7 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *
 		if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_GROUP) {
 			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseGroupName)
 			if ok {
-				err = dataview_dao.NodeDao.UpdateBaseGroupName(sessCtx, req.ViewId, req.NodeId, &item.BaseGroupName)
+				err = dataview_dao.NodeDao.UpdateBaseGroupName(sessCtx, req.ViewId, req.NodeId, item.BaseGroupName)
 				if err != nil {
 					return nil, err
 				}
@@ -662,7 +664,7 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *
 		} else if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_TEXT) {
 			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseText)
 			if ok {
-				err = dataview_dao.NodeDao.UpdateBaseText(sessCtx, req.ViewId, req.NodeId, &item.BaseText)
+				err = dataview_dao.NodeDao.UpdateBaseText(sessCtx, req.ViewId, req.NodeId, item.BaseText)
 				if err != nil {
 					return nil, err
 				}
@@ -670,7 +672,7 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *
 		} else if nodeItem.NodeType == uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_IFRAME) {
 			item, ok := req.NodeData.(*project_dataview_api.UpdateNodeDataRequest_BaseIframeUrl)
 			if ok {
-				err = dataview_dao.NodeDao.UpdateBaseIframeUrl(sessCtx, req.ViewId, req.NodeId, &item.BaseIframeUrl)
+				err = dataview_dao.NodeDao.UpdateBaseIframeUrl(sessCtx, req.ViewId, req.NodeId, item.BaseIframeUrl)
 				if err != nil {
 					return nil, err
 				}
@@ -690,4 +692,119 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *
 		NodeId:    req.NodeId,
 	})
 	return ret.(*project_dataview_api.UpdateNodeDataResponse), nil
+}
+
+func (apiImpl *ProjectDataViewApiImpl) ConvertToRefNode(ctx context.Context, req *project_dataview_api.ConvertToRefNodeRequest) (*project_dataview_api.ConvertToRefNodeResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	viewItem, err := dataview_dao.ViewDao.Get(ctx, req.ProjectId, req.ViewId)
+	if err != nil {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_VIEW,
+			ErrMsg: "数据视图不存在",
+		}, nil
+	}
+	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	nodeItem, err := dataview_dao.NodeDao.Get(ctx, req.ViewId, req.NodeId)
+	if err != nil {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_NODE,
+			ErrMsg: "视图节点不存在",
+		}, nil
+	}
+	if nodeItem.NodeType != uint32(project_dataview_api.NODE_TYPE_NODE_TYPE_BASE_EMPTY_REF) {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NOT_ALLOW,
+			ErrMsg: "视图节点不是空引用类型",
+		}, nil
+	}
+	//检查目标类型和id
+	if req.TargetNodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_REF_TASK || req.TargetNodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_REF_BUG {
+		exist, err := issue_dao.IssueDao.Exist(ctx, req.ProjectId, req.RefTargetId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_dataview_api.ConvertToRefNodeResponse{
+				Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_TARGET,
+				ErrMsg: "引用目标不存在",
+			}, nil
+		}
+	} else if req.TargetNodeType == project_dataview_api.NODE_TYPE_NODE_TYPE_REF_REQUIREMENT {
+		exist, err := requirement_dao.RequirementInfoDao.Exist(ctx, req.ProjectId, req.RefTargetId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_dataview_api.ConvertToRefNodeResponse{
+				Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_TARGET,
+				ErrMsg: "引用目标不存在",
+			}, nil
+		}
+	} else {
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NOT_ALLOW,
+			ErrMsg: "不能转换成目标类型",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = dataview_dao.NodeDao.UpdateRefTarget(sessCtx, req.ViewId, req.NodeId, uint32(req.TargetNodeType), req.RefTargetId)
+		if err != nil {
+			return nil, err
+		}
+		return &project_dataview_api.ConvertToRefNodeResponse{
+			Code: project_dataview_api.ConvertToRefNodeResponse_CODE_OK,
+		}, nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_dataview.UpdateNodeNotice{
+		ProjectId: req.ProjectId,
+		ViewId:    req.ViewId,
+		NodeId:    req.NodeId,
+	})
+	return ret.(*project_dataview_api.ConvertToRefNodeResponse), nil
 }
