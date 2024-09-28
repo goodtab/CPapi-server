@@ -127,17 +127,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 
-	dataAnnoFsId := uuid.NewString()
-	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
-		FsId:      dataAnnoFsId,
-		OwnerType: int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT),
-		OwnerId:   projectId,
-		Status:    fs_dao.FsStatusDbItem{},
-	})
-	if err != nil {
-		return err
-	}
-
 	pagesFsId := uuid.NewString()
 	err = fs_dao.FsInfoDao.Insert(ctx, &fs_dao.FsInfoDbItem{
 		FsId:      pagesFsId,
@@ -217,7 +206,6 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		IdeaFsId:           ideaFsId,
 		BulletinFsId:       bulletinFsId,
 		ApiCollFsId:        apiCollFsId,
-		DataAnnoFsId:       dataAnnoFsId,
 		PagesFsId:          pagesFsId,
 		FileFsId:           fileFsId,
 		TestCaseFsId:       testCaseFsId,

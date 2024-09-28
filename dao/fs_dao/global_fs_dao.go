@@ -14,7 +14,6 @@ import (
 const _GLOBAL_FS_APP_STORE = "appStore"
 const _GLOBAL_FS_WIDGET_STORE = "widgetStore"
 const _GLOBAL_FS_SW_STORE = "swStore"
-const _GLOBAL_FS_DOCKER_TEMPLATE = "dockerTemplate"
 
 type GlobalFsDbItem struct {
 	Key  string `bson:"_id"`

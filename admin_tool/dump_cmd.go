@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/appstore_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/docker_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
 	"github.com/spf13/cobra"
@@ -175,115 +174,8 @@ var dumpIdeaStoreCmd = &cobra.Command{
 	},
 }
 
-var dumpDockerTplCmd = &cobra.Command{
-	Use: "dockerTpl",
-	RunE: func(cmd *cobra.Command, args []string) error {
-		err := InitConfig()
-		if err != nil {
-			return err
-		}
-		cateItemList, err := docker_dao.CateDao.List(cmd.Context())
-		if err != nil {
-			return err
-		}
-		cateListData, err := json.MarshalIndent(cateItemList, "", "  ")
-		if err != nil {
-			return err
-		}
-		err = saveFile([]string{dumpDataPath, "dockerTpl"}, "cateList.json", cateListData)
-		if err != nil {
-			return err
-		}
-		appItemList, err := docker_dao.AppDao.ListAll(cmd.Context())
-		if err != nil {
-			return err
-		}
-		appListData, err := json.MarshalIndent(appItemList, "", "  ")
-		if err != nil {
-			return err
-		}
-		err = saveFile([]string{dumpDataPath, "dockerTpl"}, "appList.json", appListData)
-		if err != nil {
-			return err
-		}
-		imageItemList, err := docker_dao.AppImageDao.ListAll(cmd.Context())
-		if err != nil {
-			return err
-		}
-		imageListData, err := json.MarshalIndent(imageItemList, "", "  ")
-		if err != nil {
-			return err
-		}
-		err = saveFile([]string{dumpDataPath, "dockerTpl"}, "imageList.json", imageListData)
-		if err != nil {
-			return err
-		}
-		tplItemList, err := docker_dao.TemplateDao.ListAll(cmd.Context())
-		if err != nil {
-			return err
-		}
-		tplListData, err := json.MarshalIndent(tplItemList, "", "  ")
-		if err != nil {
-			return err
-		}
-		err = saveFile([]string{dumpDataPath, "dockerTpl"}, "tplList.json", tplListData)
-		if err != nil {
-			return err
-		}
-		for _, appItem := range appItemList {
-			if appItem.IconFileId == "" {
-				continue
-			}
-			data, err := getFileData(cmd.Context(), "globalDockerTemplate", appItem.IconFileId)
-			if err != nil {
-				return err
-			}
-			err = saveFile([]string{dumpDataPath, "dockerTpl", "icons"}, appItem.IconFileId+".png", data)
-			if err != nil {
-				return err
-			}
-		}
-		for _, imageItem := range imageItemList {
-			if imageItem.RawFileId != "" {
-				data, err := getFileData(cmd.Context(), "globalDockerTemplate", imageItem.RawFileId)
-				if err != nil {
-					return err
-				}
-				err = saveFile([]string{dumpDataPath, "dockerTpl", "images"}, imageItem.RawFileId+".png", data)
-				if err != nil {
-					return err
-				}
-			}
-			if imageItem.ThumbFileId != "" {
-				data, err := getFileData(cmd.Context(), "globalDockerTemplate", imageItem.ThumbFileId)
-				if err != nil {
-					return err
-				}
-				err = saveFile([]string{dumpDataPath, "dockerTpl", "images"}, imageItem.ThumbFileId+".png", data)
-				if err != nil {
-					return err
-				}
-			}
-		}
-		for _, tplItem := range tplItemList {
-			if tplItem.FileId == "" {
-				continue
-			}
-			data, err := getFileData(cmd.Context(), "globalDockerTemplate", tplItem.FileId)
-			if err != nil {
-				return err
-			}
-			err = saveFile([]string{dumpDataPath, "dockerTpl", "tpls"}, tplItem.FileId+".zip", data)
-			if err != nil {
-				return err
-			}
-		}
-		return nil
-	},
-}
-
 func init() {
 	DumpCmd.PersistentFlags().StringVar(&dumpDataPath, "dataPath", "", "dump target path")
 	DumpCmd.MarkPersistentFlagRequired("dataPath")
-	DumpCmd.AddCommand(dumpMinAppCmd, dumpSoftWareCmd, dumpIdeaStoreCmd, dumpDockerTplCmd)
+	DumpCmd.AddCommand(dumpMinAppCmd, dumpSoftWareCmd, dumpIdeaStoreCmd)
 }
