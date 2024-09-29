@@ -55,7 +55,13 @@ func (apiImpl *ProjectDataViewApiImpl) CreateNode(ctx context.Context, req *proj
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.CreateNodeResponse{
 			Code:   project_dataview_api.CreateNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -161,7 +167,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodePosition(ctx context.Context, r
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateNodePositionResponse{
 			Code:   project_dataview_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -243,7 +255,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeSize(ctx context.Context, req *
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateNodeSizeResponse{
 			Code:   project_dataview_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -325,7 +343,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeBgColor(ctx context.Context, re
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateNodeBgColorResponse{
 			Code:   project_dataview_api.UpdateNodeBgColorResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -407,7 +431,13 @@ func (apiImpl *ProjectDataViewApiImpl) RemoveNode(ctx context.Context, req *proj
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.RemoveNodeResponse{
 			Code:   project_dataview_api.RemoveNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -623,7 +653,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateNodeData(ctx context.Context, req *
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateNodeDataResponse{
 			Code:   project_dataview_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -731,7 +767,13 @@ func (apiImpl *ProjectDataViewApiImpl) ConvertToRefNode(ctx context.Context, req
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.ConvertToRefNodeResponse{
 			Code:   project_dataview_api.ConvertToRefNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

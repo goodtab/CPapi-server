@@ -60,12 +60,13 @@ func (apiImpl *ProjectDataViewApiImpl) CreateView(ctx context.Context, req *proj
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = dataview_dao.ViewDao.Insert(sessCtx, &dataview_dao.ViewInfoDbItem{
-			ViewId:      viewId,
-			ProjectId:   req.ProjectId,
-			Title:       req.Title,
-			BgColor:     req.BgColor,
-			OwnerUserId: sessionItem.UserId,
-			CreateTime:  nowTime,
+			ViewId:                viewId,
+			ProjectId:             req.ProjectId,
+			Title:                 req.Title,
+			BgColor:               req.BgColor,
+			OwnerUserId:           sessionItem.UserId,
+			CreateTime:            nowTime,
+			ExtraUpdateUserIdList: []string{},
 		})
 		if err != nil {
 			return nil, err
@@ -175,8 +176,9 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 		}
 		projectItem, ok := projectItemMap[viewItem.ProjectId]
 		view.UserPerm = &project_dataview_api.UserPerm{
-			CanUpdate: sessionItem.UserId == viewItem.OwnerUserId,
-			CanRemove: sessionItem.UserId == viewItem.OwnerUserId,
+			CanUpdate:     sessionItem.UserId == viewItem.OwnerUserId,
+			CanRemove:     sessionItem.UserId == viewItem.OwnerUserId,
+			CanUpdatePerm: sessionItem.UserId == viewItem.OwnerUserId,
 		}
 		if ok {
 			view.ProjectName = projectItem.BasicInfo.ProjectName
@@ -192,7 +194,13 @@ func (apiImpl *ProjectDataViewApiImpl) ListView(ctx context.Context, req *projec
 				if roleItem.BasicInfo.Admin {
 					view.UserPerm.CanUpdate = true
 					view.UserPerm.CanRemove = true
+					view.UserPerm.CanUpdate = true
 				}
+			}
+		}
+		for _, userId := range viewItem.ExtraUpdateUserIdList {
+			if userId == sessionItem.UserId {
+				view.UserPerm.CanUpdate = true
 			}
 		}
 
@@ -260,6 +268,13 @@ func (apiImpl *ProjectDataViewApiImpl) GetView(ctx context.Context, req *project
 	if viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin {
 		view.UserPerm.CanUpdate = true
 		view.UserPerm.CanRemove = true
+		view.UserPerm.CanUpdatePerm = true
+	}
+
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			view.UserPerm.CanUpdate = true
+		}
 	}
 
 	return &project_dataview_api.GetViewResponse{
@@ -304,7 +319,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateView(ctx context.Context, req *proj
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateViewResponse{
 			Code:   project_dataview_api.UpdateViewResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -413,4 +434,88 @@ func (apiImpl *ProjectDataViewApiImpl) RemoveView(ctx context.Context, req *proj
 		ViewId:    req.ViewId,
 	})
 	return ret.(*project_dataview_api.RemoveViewResponse), nil
+}
+
+func (apiImpl *ProjectDataViewApiImpl) UpdateViewPerm(ctx context.Context, req *project_dataview_api.UpdateViewPermRequest) (*project_dataview_api.UpdateViewPermResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code:   project_dataview_api.UpdateViewPermResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	//检查权限
+	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code:   project_dataview_api.UpdateViewPermResponse_CODE_NO_PROJECT,
+			ErrMsg: "项目不存在",
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code:   project_dataview_api.UpdateViewPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+	if projectItem.Closed {
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code:   project_dataview_api.UpdateViewPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+	viewItem, err := dataview_dao.ViewDao.Get(ctx, req.ProjectId, req.ViewId)
+	if err != nil { //对象不存在
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code: project_dataview_api.UpdateViewPermResponse_CODE_OK,
+		}, nil
+	}
+	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code:   project_dataview_api.UpdateViewPermResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	memberUserIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+	memberUserIdMap := map[string]bool{}
+	for _, memberUserId := range memberUserIdList {
+		memberUserIdMap[memberUserId] = true
+	}
+
+	newUserIdList := []string{}
+	for _, userId := range req.ExtraUpdateUserIdList {
+		if memberUserIdMap[userId] {
+			newUserIdList = append(newUserIdList, userId)
+		}
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = dataview_dao.ViewDao.UpdateExtraUpdateUserIdList(sessCtx, req.ProjectId, req.ViewId, newUserIdList)
+		if err != nil {
+			return nil, err
+		}
+		return &project_dataview_api.UpdateViewPermResponse{
+			Code: project_dataview_api.UpdateViewPermResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_dataview.UpdateViewNotice{
+		ProjectId: req.ProjectId,
+		ViewId:    req.ViewId,
+	})
+	return ret.(*project_dataview_api.UpdateViewPermResponse), nil
 }

@@ -14,22 +14,27 @@ import (
 )
 
 type ViewInfoDbItem struct {
-	ViewId      string `bson:"_id"`
-	ProjectId   string `bson:"projectId"`
-	Title       string `bson:"title"`
-	BgColor     string `bson:"bgColor"`
-	OwnerUserId string `bson:"ownerUserId"`
-	CreateTime  int64  `bson:"createTime"`
+	ViewId                string   `bson:"_id"`
+	ProjectId             string   `bson:"projectId"`
+	Title                 string   `bson:"title"`
+	BgColor               string   `bson:"bgColor"`
+	OwnerUserId           string   `bson:"ownerUserId"`
+	CreateTime            int64    `bson:"createTime"`
+	ExtraUpdateUserIdList []string `bson:"extraUpdateUserIdList"`
 }
 
 func (item *ViewInfoDbItem) ToViewInfo() *project_dataview_api.ViewInfo {
+	if item.ExtraUpdateUserIdList == nil {
+		item.ExtraUpdateUserIdList = []string{}
+	}
 	return &project_dataview_api.ViewInfo{
-		ViewId:      item.ViewId,
-		ProjectId:   item.ProjectId,
-		Title:       item.Title,
-		BgColor:     item.BgColor,
-		OwnerUserId: item.OwnerUserId,
-		CreateTime:  item.CreateTime,
+		ViewId:                item.ViewId,
+		ProjectId:             item.ProjectId,
+		Title:                 item.Title,
+		BgColor:               item.BgColor,
+		OwnerUserId:           item.OwnerUserId,
+		CreateTime:            item.CreateTime,
+		ExtraUpdateUserIdList: item.ExtraUpdateUserIdList,
 	}
 }
 
@@ -96,6 +101,14 @@ func (db *_ViewDao) Update(ctx context.Context, projectId, viewId, title, bgColo
 		bson.M{"$set": bson.M{
 			"title":   title,
 			"bgColor": bgColor,
+		}})
+	return err
+}
+
+func (db *_ViewDao) UpdateExtraUpdateUserIdList(ctx context.Context, projectId, viewId string, userIdList []string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": viewId},
+		bson.M{"$set": bson.M{
+			"extraUpdateUserIdList": userIdList,
 		}})
 	return err
 }

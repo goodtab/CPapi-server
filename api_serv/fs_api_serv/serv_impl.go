@@ -33,8 +33,6 @@ func (apiImpl *FsApiImpl) convertFsId(ctx context.Context, fsId string) (string,
 		return fs_dao.GlobalFsDao.GetAppStoreFs(ctx)
 	} else if fsId == "globalWidgetStore" {
 		return fs_dao.GlobalFsDao.GetWidgetStoreFs(ctx)
-	} else if fsId == "globalDockerTemplate" {
-		return fs_dao.GlobalFsDao.GetDockerTemplateFs(ctx)
 	} else if fsId == "globalSwStore" {
 		return fs_dao.GlobalFsDao.GetSwStoreFs(ctx)
 	}
