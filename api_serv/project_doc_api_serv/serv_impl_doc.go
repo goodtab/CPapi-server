@@ -5,10 +5,12 @@ package project_doc_api_serv
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
@@ -217,27 +219,32 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 	emptyDoc := &project_doc_api.Doc{
 		BaseInfo: &project_doc_api.BaseDoc{},
 	}
+	emptyKeywordList := []string{}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_doc_api.GetDocResponse{
-			Code:   project_doc_api.GetDocResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-			Doc:    emptyDoc,
+			Code:            project_doc_api.GetDocResponse_CODE_WRONG_SESSION,
+			ErrMsg:          "会话不存在",
+			Doc:             emptyDoc,
+			IdeaKeywordList: emptyKeywordList,
 		}, nil
 	}
 	//检查权限
 	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
 		return &project_doc_api.GetDocResponse{
-			Code:   project_doc_api.GetDocResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-			Doc:    emptyDoc,
+			Code:            project_doc_api.GetDocResponse_CODE_NO_PROJECT,
+			ErrMsg:          "项目不存在",
+			Doc:             emptyDoc,
+			IdeaKeywordList: emptyKeywordList,
 		}, nil
 	} else if err == utils.ErrNoRole {
 		return &project_doc_api.GetDocResponse{
-			Code:   project_doc_api.GetDocResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-			Doc:    emptyDoc,
+			Code:            project_doc_api.GetDocResponse_CODE_NO_PERMISSION,
+			ErrMsg:          "没有权限",
+			Doc:             emptyDoc,
+			IdeaKeywordList: emptyKeywordList,
 		}, nil
 	} else if err != nil {
 		return nil, err
@@ -246,10 +253,24 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 	contentItem, err := project_doc_dao.DocContentDao.Get(ctx, req.DocId)
 	if err != nil {
 		return &project_doc_api.GetDocResponse{
-			Code:   project_doc_api.GetDocResponse_CODE_NO_DOC,
-			ErrMsg: "文档不存在",
-			Doc:    emptyDoc,
+			Code:            project_doc_api.GetDocResponse_CODE_NO_DOC,
+			ErrMsg:          "文档不存在",
+			Doc:             emptyDoc,
+			IdeaKeywordList: emptyKeywordList,
 		}, nil
+	}
+
+	allKeywordList, err := idea_dao.IdeaDao.ListAllKeyword(ctx, req.ProjectId)
+	if err != nil {
+		return nil, err
+	}
+
+	keywordList := []string{}
+	content := strings.ToLower(contentItem.Content)
+	for _, kw := range allKeywordList {
+		if strings.Contains(content, strings.ToLower(kw)) {
+			keywordList = append(keywordList, kw)
+		}
 	}
 
 	return &project_doc_api.GetDocResponse{
@@ -260,6 +281,7 @@ func (apiImpl *ProjectDocApiImpl) GetDoc(ctx context.Context, req *project_doc_a
 				Content: contentItem.Content,
 			},
 		},
+		IdeaKeywordList: keywordList,
 	}, nil
 }
 
