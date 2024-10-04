@@ -123,12 +123,6 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 				DefaultAddr: item.ExtraApiCollInfo.DefaultAddr,
 			},
 		}
-	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DATA_ANNO) {
-		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraDataAnnoInfo{
-			ExtraDataAnnoInfo: &project_entry_api.ExtraDataAnnoInfo{
-				AnnoType: project_entry_api.ANNO_PROJECT_TYPE(item.ExtraDataAnnoInfo.AnnoType),
-			},
-		}
 	}
 	return retItem
 }
@@ -355,5 +349,12 @@ func (db *_EntryDao) InitParentFolder(ctx context.Context) error {
 // ENTRY_TYPE_BOARD = 3;
 func (db *_EntryDao) RemoveAllBoard(ctx context.Context) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"entryType": 3})
+	return err
+}
+
+// 清除数据标注所有入口
+// ENTRY_TYPE_DATA_ANNO = 6;
+func (db *_EntryDao) RemoveAllDataAnno(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"entryType": 6})
 	return err
 }

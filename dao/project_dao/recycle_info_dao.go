@@ -108,3 +108,10 @@ func (db *_RecycleDao) RemoveAllBoard(ctx context.Context) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"recycleItemType": 13})
 	return err
 }
+
+// 清除所有数据标注的记录
+// RECYCLE_ITEM_DATA_ANNO = 16
+func (db *_RecycleDao) RemoveAllDataAnno(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"recycleItemType": 16})
+	return err
+}

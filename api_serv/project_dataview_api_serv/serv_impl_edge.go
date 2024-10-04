@@ -52,7 +52,13 @@ func (apiImpl *ProjectDataViewApiImpl) CreateEdge(ctx context.Context, req *proj
 			ErrMsg: "数据视图不存在",
 		}, nil
 	}
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.CreateEdgeResponse{
 			Code:   project_dataview_api.CreateEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -167,7 +173,13 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateEdge(ctx context.Context, req *proj
 		}, nil
 	}
 
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.UpdateEdgeResponse{
 			Code:   project_dataview_api.UpdateEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -254,7 +266,13 @@ func (apiImpl *ProjectDataViewApiImpl) RemoveEdge(ctx context.Context, req *proj
 		}, nil
 	}
 
-	if !(viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
+	canUpdate := false
+	for _, userId := range viewItem.ExtraUpdateUserIdList {
+		if userId == sessionItem.UserId {
+			canUpdate = true
+		}
+	}
+	if !(canUpdate || viewItem.OwnerUserId == sessionItem.UserId || projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
 		return &project_dataview_api.RemoveEdgeResponse{
 			Code:   project_dataview_api.RemoveEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

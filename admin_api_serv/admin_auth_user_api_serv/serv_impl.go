@@ -301,19 +301,17 @@ func (apiImpl *AdminAuthAdminApiImpl) ListUser(ctx context.Context, req *admin_a
 func (apiImpl *AdminAuthAdminApiImpl) GetUser(ctx context.Context, req *admin_auth_api.AdminGetUserRequest) (*admin_auth_api.AdminGetUserResponse, error) {
 	emptyInfo := &admin_auth_api.AdminUserInfo{
 		PermInfo: &admin_auth_api.AdminPermInfo{
-			UserPerm:           &admin_auth_api.UserPerm{},
-			ProjectPerm:        &admin_auth_api.ProjectPerm{},
-			ProjectMemberPerm:  &admin_auth_api.ProjectMemberPerm{},
-			MenuPerm:           &admin_auth_api.MenuPerm{},
-			AppStorePerm:       &admin_auth_api.AppStorePerm{},
-			DockerTemplatePerm: &admin_auth_api.DockerTemplatePerm{},
-			DevContainerPerm:   &admin_auth_api.DevContainerPerm{},
-			IdeaStorePerm:      &admin_auth_api.IdeaStorePerm{},
-			WidgetStorePerm:    &admin_auth_api.WidgetStorePerm{},
-			SwStorePerm:        &admin_auth_api.SwStorePerm{},
-			OrgPerm:            &admin_auth_api.OrgPerm{},
-			OrgMemberPerm:      &admin_auth_api.OrgMemberPerm{},
-			KeywordPerm:        &admin_auth_api.KeywordPerm{},
+			UserPerm:          &admin_auth_api.UserPerm{},
+			ProjectPerm:       &admin_auth_api.ProjectPerm{},
+			ProjectMemberPerm: &admin_auth_api.ProjectMemberPerm{},
+			MenuPerm:          &admin_auth_api.MenuPerm{},
+			AppStorePerm:      &admin_auth_api.AppStorePerm{},
+			IdeaStorePerm:     &admin_auth_api.IdeaStorePerm{},
+			WidgetStorePerm:   &admin_auth_api.WidgetStorePerm{},
+			SwStorePerm:       &admin_auth_api.SwStorePerm{},
+			OrgPerm:           &admin_auth_api.OrgPerm{},
+			OrgMemberPerm:     &admin_auth_api.OrgMemberPerm{},
+			KeywordPerm:       &admin_auth_api.KeywordPerm{},
 		},
 	}
 
