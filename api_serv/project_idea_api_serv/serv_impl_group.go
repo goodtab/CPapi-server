@@ -441,7 +441,6 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 		allKeywordList = append(allKeywordList, kw)
 	}
 
-	removeKeywordList := []string{}
 	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
@@ -483,23 +482,6 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 		if err != nil {
 			return nil, err
 		}
-		//计算移除的keyword
-		existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, allKeywordList)
-		if err != nil {
-			return nil, err
-		}
-		for _, keyword := range allKeywordList {
-			exist := false
-			for _, cmpKeyword := range existKeywordList {
-				if keyword == cmpKeyword {
-					exist = true
-					break
-				}
-			}
-			if !exist {
-				removeKeywordList = append(removeKeywordList, keyword)
-			}
-		}
 		return &project_idea_api.ClearGroupResponse{
 			Code: project_idea_api.ClearGroupResponse_CODE_OK,
 		}, nil
@@ -511,14 +493,6 @@ func (apiImpl *ProjectIdeaApiImpl) ClearGroup(ctx context.Context, req *project_
 	//记录事件
 	go apiImpl.addClearGroupEvent(sessionItem, projectItem, ideaGroupItem, nowTime)
 	//发送通知
-	if len(removeKeywordList) != 0 {
-		//发送keyword变化通知
-		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
-			ProjectId:         req.ProjectId,
-			AddKeywordList:    []string{},
-			RemoveKeywordList: removeKeywordList,
-		})
-	}
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateGroupNotice{
 		ProjectId:   req.ProjectId,
 		IdeaGroupId: req.IdeaGroupId,

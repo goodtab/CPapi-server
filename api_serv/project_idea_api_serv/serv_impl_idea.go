@@ -105,25 +105,6 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 		}
 	}
 
-	//计算keyword变化
-	existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, req.BasicInfo.KeywordList)
-	if err != nil {
-		return nil, err
-	}
-	newKeywordList := []string{}
-	for _, keyword := range req.BasicInfo.KeywordList {
-		exist := false
-		for _, cmpKeyword := range existKeywordList {
-			if keyword == cmpKeyword {
-				exist = true
-				break
-			}
-		}
-		if !exist {
-			newKeywordList = append(newKeywordList, keyword)
-		}
-	}
-
 	ideaId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 	dbSess, err := dao.StartSession()
@@ -179,14 +160,6 @@ func (apiImpl *ProjectIdeaApiImpl) CreateIdea(ctx context.Context, req *project_
 	}
 	//记录事件
 	go apiImpl.addCreateIdeaEvent(sessionItem, req, projectItem, ideaId, nowTime)
-	if len(newKeywordList) != 0 {
-		//发送keyword变化的通知
-		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
-			ProjectId:         req.ProjectId,
-			AddKeywordList:    newKeywordList,
-			RemoveKeywordList: []string{},
-		})
-	}
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.CreateIdeaNotice{
 		ProjectId:   req.ProjectId,
 		IdeaGroupId: req.IdeaGroupId,
@@ -320,27 +293,8 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	//计算新增keyword
-	existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(ctx, req.ProjectId, req.KeywordList)
-	if err != nil {
-		return nil, err
-	}
-	newKeywordList := []string{}
-	for _, keyword := range req.KeywordList {
-		exist := false
-		for _, cmpKeyword := range existKeywordList {
-			if keyword == cmpKeyword {
-				exist = true
-				break
-			}
-		}
-		if !exist {
-			newKeywordList = append(newKeywordList, keyword)
-		}
-	}
 
 	nowTime := time.Now().UnixNano() / 1e6
-	removeKeywordList := []string{}
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -352,23 +306,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 		if err != nil {
 			return nil, err
 		}
-		//计算移除的keyword
-		existKeywordList, err = idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
-		if err != nil {
-			return nil, err
-		}
-		for _, keyword := range ideaItem.BasicInfo.KeywordList {
-			exist := false
-			for _, cmpKeyword := range existKeywordList {
-				if keyword == cmpKeyword {
-					exist = true
-					break
-				}
-			}
-			if !exist {
-				removeKeywordList = append(removeKeywordList, keyword)
-			}
-		}
 		return &project_idea_api.UpdateIdeaKeywordResponse{
 			Code: project_idea_api.UpdateIdeaKeywordResponse_CODE_OK,
 		}, nil
@@ -378,14 +315,6 @@ func (apiImpl *ProjectIdeaApiImpl) UpdateIdeaKeyword(ctx context.Context, req *p
 	}
 	//记录事件
 	go apiImpl.addUpdateIdeaKeywordEvent(sessionItem, req, projectItem, ideaItem, nowTime)
-	if len(newKeywordList) != 0 || len(removeKeywordList) != 0 {
-		//发送keyword变化的通知
-		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
-			ProjectId:         req.ProjectId,
-			AddKeywordList:    newKeywordList,
-			RemoveKeywordList: removeKeywordList,
-		})
-	}
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.UpdateIdeaNotice{
 		ProjectId: req.ProjectId,
 		IdeaId:    req.IdeaId,
@@ -863,7 +792,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		}, nil
 	}
 
-	removeKeywordList := []string{}
 	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
@@ -903,23 +831,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 		if err != nil {
 			return nil, err
 		}
-		//计算移除的keyword
-		existKeywordList, err := idea_dao.IdeaDao.ListExistKeyword(sessCtx, req.ProjectId, ideaItem.BasicInfo.KeywordList)
-		if err != nil {
-			return nil, err
-		}
-		for _, keyword := range ideaItem.BasicInfo.KeywordList {
-			exist := false
-			for _, cmpKeyword := range existKeywordList {
-				if keyword == cmpKeyword {
-					exist = true
-					break
-				}
-			}
-			if !exist {
-				removeKeywordList = append(removeKeywordList, keyword)
-			}
-		}
 		return &project_idea_api.RemoveIdeaResponse{
 			Code: project_idea_api.RemoveIdeaResponse_CODE_OK,
 		}, nil
@@ -929,14 +840,6 @@ func (apiImpl *ProjectIdeaApiImpl) RemoveIdea(ctx context.Context, req *project_
 	}
 	//记录事件
 	go apiImpl.addRemoveIdeaEvent(sessionItem, projectItem, ideaItem, nowTime)
-	if len(removeKeywordList) != 0 {
-		//发送keyword变化通知
-		go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.KeywordChangeNotice{
-			ProjectId:         req.ProjectId,
-			AddKeywordList:    []string{},
-			RemoveKeywordList: removeKeywordList,
-		})
-	}
 	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_idea.RemoveIdeaNotice{
 		ProjectId: req.ProjectId,
 		IdeaId:    req.IdeaId,
