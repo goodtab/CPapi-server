@@ -32,6 +32,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/api_collection_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/appstore_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/client_cfg_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/dataview_chat_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/events_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/events_subscribe_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/external_events_api_serv"
@@ -82,6 +83,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/api_collection_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/appstore_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/client_cfg_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/dataview_chat_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/external_events_api"
@@ -212,6 +214,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
 	project_share_api.RegisterProjectShareApiServer(grpcServer, &project_share_api_serv.ProjectShareApiImpl{})
 	project_dataview_api.RegisterProjectDataViewApiServer(grpcServer, &project_dataview_api_serv.ProjectDataViewApiImpl{})
+	dataview_chat_api.RegisterDataViewChatApiServer(grpcServer, &dataview_chat_api_serv.DataViewChatApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))

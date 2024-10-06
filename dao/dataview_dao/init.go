@@ -8,6 +8,7 @@ import "go.mongodb.org/mongo-driver/mongo"
 var ViewDao *_ViewDao
 var NodeDao *_NodeDao
 var EdgeDao *_EdgeDao
+var ChatMsgIndexDao *_ChatMsgIndexDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ViewDao, err = newViewDao(mgoDb)
@@ -22,5 +23,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
+	ChatMsgIndexDao, err = newChatMsgIndexDao(mgoDb)
+	if err != nil {
+		return
+	}
+
 	return
 }
