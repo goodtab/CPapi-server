@@ -5,6 +5,7 @@ package dataview_dao
 
 import (
 	"context"
+	"sort"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/dataview_chat_api"
@@ -17,6 +18,20 @@ type ChatMsgIndexDbItem struct {
 	MsgId     string `bson:"_id"`
 	ViewId    string `bson:"viewId"`
 	TimeStamp int64  `bson:"timeStamp"`
+}
+
+type ChatMsgIndexList []*ChatMsgIndexDbItem
+
+func (l ChatMsgIndexList) Len() int {
+	return len(l)
+}
+
+func (l ChatMsgIndexList) Swap(i, j int) {
+	l[i], l[j] = l[j], l[i]
+}
+
+func (l ChatMsgIndexList) Less(i, j int) bool {
+	return l[i].TimeStamp < l[j].TimeStamp
 }
 
 type _ChatMsgIndexDao struct {
@@ -62,16 +77,22 @@ func (db *_ChatMsgIndexDao) GetListMsgId(ctx context.Context, viewId string) (st
 
 func (db *_ChatMsgIndexDao) List(ctx context.Context, viewId string, listType dataview_chat_api.LIST_TYPE, listRefTime, limit int64) ([]*ChatMsgIndexDbItem, error) {
 	query := bson.M{"viewId": viewId}
+	sortOrder := 1
 	if listType == dataview_chat_api.LIST_TYPE_LIST_TYPE_BEFORE {
 		query["timeStamp"] = bson.M{"$lt": listRefTime}
+		sortOrder = -1
 	} else {
 		query["timeStamp"] = bson.M{"$gt": listRefTime}
 	}
-	cursor, err := db.mc.Find(ctx, query, options.Find().SetLimit(limit).SetSort(bson.M{"timeStamp": 1}))
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetLimit(limit).SetSort(bson.M{"timeStamp": sortOrder}))
 	if err != nil {
 		return nil, err
 	}
 	retList := []*ChatMsgIndexDbItem{}
 	err = cursor.All(ctx, &retList)
-	return retList, err
+	if err != nil {
+		return nil, err
+	}
+	sort.Sort(ChatMsgIndexList(retList))
+	return retList, nil
 }
