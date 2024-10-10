@@ -343,7 +343,7 @@ func (apiImpl *ProjectDrawApiImpl) GetDraw(ctx context.Context, req *project_dra
 	if err != nil {
 		return &project_draw_api.GetDrawResponse{
 			Code:   project_draw_api.GetDrawResponse_CODE_NO_DRAW,
-			ErrMsg: "绘画白板不存在",
+			ErrMsg: "绘图白板不存在",
 			Info:   emptyInfo,
 		}, nil
 	}
