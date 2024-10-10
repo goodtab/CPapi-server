@@ -288,11 +288,7 @@ func (apiImpl *ProjectRecycleApiImpl) removeDoc(ctx context.Context, projectItem
 	if err != nil {
 		return err
 	}
-	//删除历史
-	err = project_doc_dao.ContentHistoryDao.RemoveByDoc(ctx, recycleItemId)
-	if err != nil {
-		return err
-	}
+
 	//移除评论
 	err = comment_dao.CommentDao.RemoveByTarget(ctx, projectItem.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), recycleItemId)
 	if err != nil {

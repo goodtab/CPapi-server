@@ -52,7 +52,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 	}
 
 	docId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -65,20 +64,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 			DocId:   docId,
 			Content: req.BaseInfo.Content,
 		})
-		if err != nil {
-			return nil, err
-		}
-		//处理历史记录
-		err = project_doc_dao.ContentHistoryDao.Insert(sessCtx, &project_doc_dao.ContentHistoryDbItem{
-			DocId:        docId,
-			TimeStamp:    nowTime,
-			Content:      req.BaseInfo.Content,
-			UpdateUserId: sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.removeUnNeedHistory(sessCtx, docId)
 		if err != nil {
 			return nil, err
 		}
@@ -185,20 +170,6 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 			return nil, err
 		}
 		err = project_entry_dao.EntryDao.SetUpdateInfo(sessCtx, req.DocId, req.ProjectId, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		//处理历史记录
-		err = project_doc_dao.ContentHistoryDao.Insert(sessCtx, &project_doc_dao.ContentHistoryDbItem{
-			DocId:        req.DocId,
-			TimeStamp:    nowTime,
-			Content:      req.Content,
-			UpdateUserId: sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.removeUnNeedHistory(sessCtx, req.DocId)
 		if err != nil {
 			return nil, err
 		}
