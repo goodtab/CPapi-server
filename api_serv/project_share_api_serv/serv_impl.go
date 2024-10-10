@@ -84,6 +84,20 @@ func (apiImpl *ProjectShareApiImpl) CreateShare(ctx context.Context, req *projec
 				ErrMsg: "分享目标不存在",
 			}, nil
 		}
+	} else if req.TargetType == project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DRAW {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.TargetId, req.ProjectId)
+		if err != nil {
+			return &project_share_api.CreateShareResponse{
+				Code:   project_share_api.CreateShareResponse_CODE_NO_TARGET,
+				ErrMsg: "分享目标不存在",
+			}, nil
+		}
+		if entryItem.EntryType != uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DRAW) {
+			return &project_share_api.CreateShareResponse{
+				Code:   project_share_api.CreateShareResponse_CODE_NO_TARGET,
+				ErrMsg: "分享目标不存在",
+			}, nil
+		}
 	} else if req.TargetType == project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_TASK {
 		issueItem, err := issue_dao.IssueDao.Get(ctx, req.ProjectId, req.TargetId)
 		if err != nil {

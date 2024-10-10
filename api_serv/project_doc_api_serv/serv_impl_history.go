@@ -214,7 +214,7 @@ func (apiImpl *ProjectDocApiImpl) RecoverDocInHistory(ctx context.Context, req *
 		}, nil
 	}
 	//检查编辑状态
-	inEdit, err := dao.CacheDao.ExistDocEdit(ctx, req.DocId)
+	inEdit, err := dao.CacheDao.ExistEntryEdit(ctx, req.DocId)
 	if err != nil {
 		return nil, err
 	}

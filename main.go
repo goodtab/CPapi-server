@@ -53,6 +53,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_comment_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_dataview_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_doc_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/project_draw_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_entry_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_git_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_idea_api_serv"
@@ -104,6 +105,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_dataview_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_doc_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_draw_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_git_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_idea_api"
@@ -181,6 +183,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	project_issue_api.RegisterProjectIssueApiServer(grpcServer, &project_issue_api_serv.ProjectIssueApiImpl{})
 	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
+	project_draw_api.RegisterProjectDrawApiServer(grpcServer, &project_draw_api_serv.ProjectDrawApiImpl{})
 	project_entry_api.RegisterProjectEntryApiServer(grpcServer, &project_entry_api_serv.ProjectEntryApiImpl{})
 	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
 	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
