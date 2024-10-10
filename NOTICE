@@ -2,8 +2,6 @@ atomgit.com/openlinksaas-org/extension-proto-gen-go.git GPL3
 
 atomgit.com/openlinksaas-org/proto-gen-go.git GPL3
 
-atomgit.com/openlinksaas-org/webhook.git GPL3
-
 github.com/dchest/uniuri CC0-1.0 
 
 github.com/gin-gonic/gin MIT

@@ -193,14 +193,8 @@ func (apiImpl *EventSubscribeApiImpl) adjustEventCfg(evCfg *events_subscribe_api
 	if evCfg.IdeaEvCfg == nil {
 		evCfg.IdeaEvCfg = &events_subscribe_api.IdeaEvCfg{}
 	}
-	if evCfg.AtomgitEvCfg == nil {
-		evCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
-	}
 	if evCfg.EntryEvCfg == nil {
 		evCfg.EntryEvCfg = &events_subscribe_api.EntryEvCfg{}
-	}
-	if evCfg.HarborEvCfg == nil {
-		evCfg.HarborEvCfg = &events_subscribe_api.HarborEvCfg{}
 	}
 	if evCfg.TestcaseEvCfg == nil {
 		evCfg.TestcaseEvCfg = &events_subscribe_api.TestcaseEvCfg{}

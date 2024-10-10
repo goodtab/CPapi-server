@@ -5,13 +5,11 @@ package main
 
 import (
 	"fmt"
-	"io"
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/metric_serv"
-	"atomgit.com/openlinksaas-org/api-server/webhook_serv"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )
@@ -19,35 +17,12 @@ import (
 func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {
 	s := gin.New()
 	s.Use(gin.Recovery())
-	s.POST("/webhook/:projectId/:eventSourceId", func(c *gin.Context) {
-		processWebHook(c, logger)
-	})
 	s.GET("/apptoken/:token", processAppToken)
 	s.POST("/usertoken", processUserToken)
 	err := s.Run(fmt.Sprintf(":%d", httpPort))
 	if err != nil {
 		exitChan <- err
 	}
-}
-
-func processWebHook(c *gin.Context, logger *zap.Logger) {
-	projectId := c.Param("projectId")
-	eventSourceId := c.Param("eventSourceId")
-	defer c.Request.Body.Close()
-	payload, err := io.ReadAll(c.Request.Body)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("webhook", "500").Inc()
-		c.Status(500)
-		return
-	}
-	err = webhook_serv.Dispatch(projectId, eventSourceId, c.Request.Header, payload, logger)
-	if err != nil {
-		metric_serv.HttpCount.WithLabelValues("webhook", "500").Inc()
-		c.Status(500)
-		return
-	}
-	metric_serv.HttpCount.WithLabelValues("webhook", "200").Inc()
-	c.Status(200)
 }
 
 type AppTokenInfo struct {
