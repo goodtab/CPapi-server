@@ -321,7 +321,8 @@ func (apiImpl *ProjectShareApiImpl) getTargetNameMap(ctx context.Context, projec
 
 	for _, shareItem := range shareItemList {
 		if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_WORK_PLAN) ||
-			shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DOC) {
+			shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DOC) ||
+			shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_DRAW) {
 			entryIdList = append(entryIdList, shareItem.TargetId)
 		} else if shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_TASK) || shareItem.TargetType == uint32(project_share_api.SHARE_TARGET_TYPE_SHARE_TARGET_BUG) {
 			issueIdList = append(issueIdList, shareItem.TargetId)
