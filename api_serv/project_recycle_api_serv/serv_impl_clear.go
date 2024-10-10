@@ -112,6 +112,11 @@ func (apiImpl *ProjectRecycleApiImpl) Clear(ctx context.Context, req *project_re
 				if err != nil {
 					return nil, err
 				}
+			} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DRAW) {
+				err = apiImpl.removeDraw(sessCtx, projectItem, recycleItem.RecycleItemId)
+				if err != nil {
+					return nil, err
+				}
 			} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES) {
 				err = apiImpl.removePages(sessCtx, projectItem, recycleItem.RecycleItemId)
 				if err != nil {

@@ -15,6 +15,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_draw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
@@ -121,6 +122,11 @@ func (apiImpl *ProjectRecycleApiImpl) Remove(ctx context.Context, req *project_r
 			}
 		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DOC) {
 			err = apiImpl.removeDoc(sessCtx, projectItem, recycleItem.RecycleItemId)
+			if err != nil {
+				return nil, err
+			}
+		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DRAW) {
+			err = apiImpl.removeDraw(sessCtx, projectItem, recycleItem.RecycleItemId)
 			if err != nil {
 				return nil, err
 			}
@@ -284,6 +290,23 @@ func (apiImpl *ProjectRecycleApiImpl) removeDoc(ctx context.Context, projectItem
 	}
 	//删除历史
 	err = project_doc_dao.ContentHistoryDao.RemoveByDoc(ctx, recycleItemId)
+	if err != nil {
+		return err
+	}
+	//移除评论
+	err = comment_dao.CommentDao.RemoveByTarget(ctx, projectItem.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), recycleItemId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (apiImpl *ProjectRecycleApiImpl) removeDraw(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem, recycleItemId string) error {
+	err := project_entry_dao.EntryRecycleDao.Remove(ctx, recycleItemId, projectItem.ProjectId)
+	if err != nil {
+		return err
+	}
+	err = project_draw_dao.ContentDao.Remove(ctx, recycleItemId)
 	if err != nil {
 		return err
 	}

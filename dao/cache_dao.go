@@ -16,7 +16,7 @@ const (
 	_CACHE_PREFIX_SESS               = "sess:"
 	_CACHE_PREFIX_ADMIN_SESS         = "admsess:"
 	_CACHE_PREFIX_NOTICE_KEY         = "nk:"
-	_CACHE_PREFIX_DOC_EDIT           = "docedit:"
+	_CACHE_PREFIX_ENTRY_EDIT         = "entryedit:"
 	_CACHE_PREFIX_BOARD_NODE_EDIT    = "boardnodeedit:"
 	_CACHE_PREFIX_APP_TOKEN          = "apptoken:"
 	_CACHE_PREFIX_K8S_TOKEN          = "k8stoken:"
@@ -48,9 +48,9 @@ type AdminSessionDbItem struct {
 	AuthOk         bool   `json:"authOk"`
 }
 
-type DocEditDbItem struct {
+type EntryEditDbItem struct {
 	ProjectId  string `json:"projectId"`
-	DocId      string `json:"docId"`
+	EntryId    string `json:"entryId"`
 	EditUserId string `json:"editUserId"`
 }
 
@@ -180,25 +180,25 @@ func (db *_CacheDao) ExistUser(ctx context.Context, userId string) (bool, error)
 	return c > 0, err
 }
 
-func (db *_CacheDao) SetDocEdit(ctx context.Context, dbItem *DocEditDbItem) error {
+func (db *_CacheDao) SetEntryEdit(ctx context.Context, dbItem *EntryEditDbItem) error {
 	data, err := json.Marshal(dbItem)
 	if err != nil {
 		return err
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_DOC_EDIT+dbItem.DocId, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_ENTRY_EDIT+dbItem.EntryId, data, 1*time.Minute).Err()
 }
 
-func (db *_CacheDao) ExistDocEdit(ctx context.Context, docId string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_DOC_EDIT+docId).Result()
+func (db *_CacheDao) ExistEntryEdit(ctx context.Context, entryId string) (bool, error) {
+	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_ENTRY_EDIT+entryId).Result()
 	return c > 0, err
 }
 
-func (db *_CacheDao) GetDocEdit(ctx context.Context, docId string) (*DocEditDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_DOC_EDIT+docId).Result()
+func (db *_CacheDao) GetEntryEdit(ctx context.Context, entryId string) (*EntryEditDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_ENTRY_EDIT+entryId).Result()
 	if err != nil {
 		return nil, false
 	}
-	retItem := &DocEditDbItem{}
+	retItem := &EntryEditDbItem{}
 	err = json.Unmarshal([]byte(data), retItem)
 	if err != nil {
 		return nil, false
@@ -206,15 +206,15 @@ func (db *_CacheDao) GetDocEdit(ctx context.Context, docId string) (*DocEditDbIt
 	return retItem, true
 }
 
-func (db *_CacheDao) KeepDocEdit(ctx context.Context, docId string) {
-	ok, _ := db.ExistDocEdit(ctx, docId)
+func (db *_CacheDao) KeepEntryEdit(ctx context.Context, entryId string) {
+	ok, _ := db.ExistEntryEdit(ctx, entryId)
 	if ok {
-		db.rdb.Expire(ctx, _CACHE_PREFIX_DOC_EDIT+docId, 1*time.Minute).Result()
+		db.rdb.Expire(ctx, _CACHE_PREFIX_ENTRY_EDIT+entryId, 1*time.Minute).Result()
 	}
 }
 
-func (db *_CacheDao) RemoveDocEdit(ctx context.Context, docId string) {
-	db.rdb.Del(ctx, _CACHE_PREFIX_DOC_EDIT+docId).Result()
+func (db *_CacheDao) RemoveEntryEdit(ctx context.Context, entryId string) {
+	db.rdb.Del(ctx, _CACHE_PREFIX_ENTRY_EDIT+entryId).Result()
 }
 
 func (db *_CacheDao) SetAppToken(ctx context.Context, dbItem *AppTokenDbItem) error {
