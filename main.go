@@ -35,7 +35,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/dataview_chat_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/events_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/events_subscribe_api_serv"
-	"atomgit.com/openlinksaas-org/api-server/api_serv/external_events_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/feedback_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/fs_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/http_custom_api_serv"
@@ -86,7 +85,6 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/dataview_chat_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/external_events_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/feedback_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/http_custom_api"
@@ -180,7 +178,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	fs_api.RegisterFsApiServer(grpcServer, fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
 	events_api.RegisterEventsApiServer(grpcServer, &events_api_serv.EventsApiImpl{})
-	external_events_api.RegisterExternalEventsApiServer(grpcServer, external_events_api_serv.NewExternalEventsApiImpl(servCfg.WebAddr))
 	project_issue_api.RegisterProjectIssueApiServer(grpcServer, &project_issue_api_serv.ProjectIssueApiImpl{})
 	project_sprit_api.RegisterProjectSpritApiServer(grpcServer, &project_sprit_api_serv.ProjectSpritApiImpl{})
 	project_doc_api.RegisterProjectDocApiServer(grpcServer, &project_doc_api_serv.ProjectDocApiImpl{})
