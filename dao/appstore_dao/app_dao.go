@@ -320,10 +320,11 @@ func (db *_AppDao) DecAgreeCount(ctx context.Context, appId string) error {
 }
 
 func (db *_AppDao) GroupCountMajorCateId(ctx context.Context) (map[string]uint32, error) {
-	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
-		"_id":   "$majorCateId",
-		"count": bson.M{"$sum": 1},
-	}})
+	cursor, err := db.mc.Aggregate(ctx, []bson.M{
+		{"$group": bson.M{
+			"_id":   "$majorCateId",
+			"count": bson.M{"$sum": 1},
+		}}})
 	if err != nil {
 		return nil, err
 	}
@@ -340,10 +341,11 @@ func (db *_AppDao) GroupCountMajorCateId(ctx context.Context) (map[string]uint32
 }
 
 func (db *_AppDao) GroupCountMinorCateId(ctx context.Context) (map[string]uint32, error) {
-	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
-		"_id":   "$minorCateId",
-		"count": bson.M{"$sum": 1},
-	}})
+	cursor, err := db.mc.Aggregate(ctx, []bson.M{
+		{"$group": bson.M{
+			"_id":   "$minorCateId",
+			"count": bson.M{"$sum": 1},
+		}}})
 	if err != nil {
 		return nil, err
 	}
@@ -360,10 +362,11 @@ func (db *_AppDao) GroupCountMinorCateId(ctx context.Context) (map[string]uint32
 }
 
 func (db *_AppDao) GroupCountSubMinorCateId(ctx context.Context) (map[string]uint32, error) {
-	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
-		"_id":   "$subMinorCateId",
-		"count": bson.M{"$sum": 1},
-	}})
+	cursor, err := db.mc.Aggregate(ctx, []bson.M{
+		{"$group": bson.M{
+			"_id":   "$subMinorCateId",
+			"count": bson.M{"$sum": 1},
+		}}})
 	if err != nil {
 		return nil, err
 	}
