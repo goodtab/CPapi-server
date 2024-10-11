@@ -16,6 +16,11 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+type GroupCountDbItem struct {
+	Id    string `bson:"_id"`
+	Count uint32 `bson:"count"`
+}
+
 type BaseAppInfoDbItem struct {
 	AppName    string `bson:"appName" json:"appName"`
 	AppDesc    string `bson:"appDesc" json:"appDesc"`
@@ -312,4 +317,64 @@ func (db *_AppDao) IncAgreeCount(ctx context.Context, appId string) error {
 func (db *_AppDao) DecAgreeCount(ctx context.Context, appId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": appId, "agreeCount": bson.M{"$gt": 0}}, bson.M{"$inc": bson.M{"agreeCount": -1}})
 	return err
+}
+
+func (db *_AppDao) GroupCountMajorCateId(ctx context.Context) (map[string]uint32, error) {
+	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
+		"_id":   "$majorCateId",
+		"count": bson.M{"$sum": 1},
+	}})
+	if err != nil {
+		return nil, err
+	}
+	countItemList := []*GroupCountDbItem{}
+	err = cursor.All(ctx, &countItemList)
+	if err != nil {
+		return nil, err
+	}
+	retMap := map[string]uint32{}
+	for _, countItem := range countItemList {
+		retMap[countItem.Id] = countItem.Count
+	}
+	return retMap, nil
+}
+
+func (db *_AppDao) GroupCountMinorCateId(ctx context.Context) (map[string]uint32, error) {
+	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
+		"_id":   "$minorCateId",
+		"count": bson.M{"$sum": 1},
+	}})
+	if err != nil {
+		return nil, err
+	}
+	countItemList := []*GroupCountDbItem{}
+	err = cursor.All(ctx, &countItemList)
+	if err != nil {
+		return nil, err
+	}
+	retMap := map[string]uint32{}
+	for _, countItem := range countItemList {
+		retMap[countItem.Id] = countItem.Count
+	}
+	return retMap, nil
+}
+
+func (db *_AppDao) GroupCountSubMinorCateId(ctx context.Context) (map[string]uint32, error) {
+	cursor, err := db.mc.Aggregate(ctx, bson.M{"$group": bson.M{
+		"_id":   "$subMinorCateId",
+		"count": bson.M{"$sum": 1},
+	}})
+	if err != nil {
+		return nil, err
+	}
+	countItemList := []*GroupCountDbItem{}
+	err = cursor.All(ctx, &countItemList)
+	if err != nil {
+		return nil, err
+	}
+	retMap := map[string]uint32{}
+	for _, countItem := range countItemList {
+		retMap[countItem.Id] = countItem.Count
+	}
+	return retMap, nil
 }

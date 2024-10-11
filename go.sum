@@ -18,6 +18,8 @@ atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241010104430-aa337c949bf3
 atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241010104430-aa337c949bf3/go.mod h1:7Sma3RcckXfJg56NbIWPgTBG8Be3xW83sjJRPmIODG8=
 atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241011024214-a360c5af6c90 h1:Tv1CiLmIgQitthyAx1enPRYBoGSs9Nsk66OaFuLZdes=
 atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241011024214-a360c5af6c90/go.mod h1:7Sma3RcckXfJg56NbIWPgTBG8Be3xW83sjJRPmIODG8=
+atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241011033438-e4f1aaaa75be h1:z+5oUEcfw+B0U5d2GB1gLAHMQN6kRvG5Ru4OxwBOsTE=
+atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241011033438-e4f1aaaa75be/go.mod h1:7Sma3RcckXfJg56NbIWPgTBG8Be3xW83sjJRPmIODG8=
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
 cloud.google.com/go v0.34.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
 cloud.google.com/go v0.38.0/go.mod h1:990N+gfupTy94rShfmMCWGDn0LpTmnzTp2qbd1dvSRU=
