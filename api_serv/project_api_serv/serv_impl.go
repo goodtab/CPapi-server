@@ -168,8 +168,12 @@ func (apiImpl *ProjectApiImpl) UpdateSetting(ctx context.Context, req *project_a
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.ProjectInfoDao.UpdateSetting(sessCtx, req.ProjectId, &project_dao.SettingDbItem{
-			HideCustomEvent:         req.Setting.HideCustomEvent,
-			HideCustomEventForAdmin: req.Setting.HideCustomEventForAdmin,
+			HideCustomEvent:          req.Setting.HideCustomEvent,
+			HideCustomEventForAdmin:  req.Setting.HideCustomEventForAdmin,
+			ShowRequireMentListEntry: req.Setting.ShowRequireMentListEntry,
+			ShowTaskListEntry:        req.Setting.ShowTaskListEntry,
+			ShowBugListEntry:         req.Setting.ShowBugListEntry,
+			ShowTestCaseListEntry:    req.Setting.ShowTestCaseListEntry,
 		})
 		if err != nil {
 			return nil, err

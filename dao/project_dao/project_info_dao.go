@@ -22,43 +22,14 @@ type BasicProjectInfoDbItem struct {
 }
 
 type SettingDbItem struct {
-	// DisableMemberAppraise bool `bson:"disableMemberAppraise"`
-	// DisableTestCase       bool   `bson:"disableTestCase"`
-	// DisableSprit         bool `bson:"disableSprit"`
-	// DisableServerAgent   bool `bson:"disableServerAgent"`
-	// DisableExtEvent bool `bson:"disableExtEvent"`
-	// DisableAppStore      bool `bson:"disableAppStore"`
-	// DisableDataAnno      bool `bson:"disableDataAnno"`
-	// DisableApiCollection bool `bson:"disableApiCollection"`
-	// DisableCodeComment   bool `bson:"disableCodeComment"`
-	// DisableCiCd bool `bson:"disableCiCd"`
-	// MainContent uint32 `bson:"mainContent"`
-
-	// DisableChat     bool `bson:"disableChat"`
-	// DisableKb       bool `bson:"disableKb"`
-	// DisableWorkPlan bool `bson:"disableWorkPlan"`
-
-	//沟通相关配置
-	// MinPureTextLenInChat uint32 `bson:"minPureTextLenInChat"`
-	// DisableWidgetInChat  bool   `bson:"disableWidgetInChat"`
-
 	//自定义事件相关
 	HideCustomEvent         bool `bson:"hideCustomEvent"`
 	HideCustomEventForAdmin bool `bson:"hideCustomEventForAdmin"`
-
-	// 项目概览页面相关
-	// HideProjectInfo bool `bson:"hideProjectInfo"`
-	// HideBulletin    bool `bson:"hideBulletin"`
-	// HideExtraInfo   bool `bson:"hideExtraInfo"`
-	// HideWatchDoc      bool `bson:"hideWatchDoc"`
-	// HideWatchWalkPlan bool `bson:"hideWatchWalkPlan"`
-	// HideWatchTask bool `bson:"hideWatchTask"`
-	// HideWatchBug  bool `bson:"hideWatchBug"`
-	// HideWatchChannel  bool `bson:"hideWatchChannel"`
-	// K8SProxyAddr   string `bson:"k8SProxyAddr"`
-	// SwarmProxyAddr string `bson:"wwarmProxyAddr"`
-	// TraceProxyAddr string `bson:"traceProxyAddr"`
-	// NetProxyAddr   string `bson:"netProxyAddr"`
+	// 项目布局(2024-10-11)
+	ShowRequireMentListEntry bool `bson:"showRequireMentListEntry"`
+	ShowTaskListEntry        bool `bson:"showTaskListEntry"`
+	ShowBugListEntry         bool `bson:"showBugListEntry"`
+	ShowTestCaseListEntry    bool `bson:"showTestCaseListEntry"`
 }
 
 type ProjectInfoDbItem struct {
@@ -125,8 +96,12 @@ func (item *ProjectInfoDbItem) ToProjectInfo(userProjectPerm *project_api.UserPr
 		DefaultIdeaGroupId: item.DefaultIdeaGroupId,
 		UserProjectPerm:    userProjectPerm,
 		Setting: &project_api.Setting{
-			HideCustomEvent:         item.Setting.HideCustomEvent,
-			HideCustomEventForAdmin: item.Setting.HideCustomEventForAdmin,
+			HideCustomEvent:          item.Setting.HideCustomEvent,
+			HideCustomEventForAdmin:  item.Setting.HideCustomEventForAdmin,
+			ShowRequireMentListEntry: item.Setting.ShowRequireMentListEntry,
+			ShowTaskListEntry:        item.Setting.ShowTaskListEntry,
+			ShowBugListEntry:         item.Setting.ShowBugListEntry,
+			ShowTestCaseListEntry:    item.Setting.ShowTestCaseListEntry,
 		},
 		TipList: tipList,
 	}
