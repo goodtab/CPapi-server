@@ -78,8 +78,10 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 		}, nil
 	}
 
-	startDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.StartTime).Format("20060102")
-	endDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.EndTime).Format("20060102")
+	timeOffset := int64(req.TimeZoneOffset) * 60 * 1000
+
+	startDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.StartTime - timeOffset).UTC().Format("20060102")
+	endDayStr := time.UnixMilli(entryItem.ExtraSpritInfo.EndTime - timeOffset).UTC().Format("20060102")
 	startDay, err := strconv.Atoi(startDayStr)
 	if err != nil {
 		return nil, err
@@ -96,7 +98,7 @@ func (apiImpl *ProjectSpritApiImpl) UpdateBurnDown(ctx context.Context, req *pro
 	}
 	//检查休息日
 	for _, nonWorkDayTime := range entryItem.ExtraSpritInfo.NonWorkDayList {
-		nonWorkDayStr := time.UnixMilli(nonWorkDayTime).Format("20060102")
+		nonWorkDayStr := time.UnixMilli(nonWorkDayTime - timeOffset).UTC().Format("20060102")
 		nonWorkDay, err := strconv.Atoi(nonWorkDayStr)
 		if err != nil {
 			return nil, err
