@@ -212,8 +212,12 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		TestResultFsId:     testResultFsId,
 		DefaultIdeaGroupId: defaultIdeaGroupId,
 		Setting: project_dao.SettingDbItem{
-			HideCustomEvent:         false,
-			HideCustomEventForAdmin: false,
+			HideCustomEvent:          false,
+			HideCustomEventForAdmin:  false,
+			ShowRequireMentListEntry: true,
+			ShowTaskListEntry:        true,
+			ShowBugListEntry:         true,
+			ShowTestCaseListEntry:    true,
 		},
 		TipList: []string{},
 	}
