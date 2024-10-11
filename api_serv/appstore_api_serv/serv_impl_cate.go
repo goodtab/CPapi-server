@@ -16,12 +16,18 @@ func (apiImpl *AppstoreApiImpl) ListMajorCate(ctx context.Context, req *appstore
 		return nil, err
 	}
 
+	countMap, err := appstore_dao.AppDao.GroupCountMajorCateId(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	cateInfoList := []*appstore_api.MajorCate{}
 	for _, cateItem := range cateItemList {
 		cateInfoList = append(cateInfoList, &appstore_api.MajorCate{
 			CateId:         cateItem.CateId,
 			CateName:       cateItem.CateName,
 			MinorCateCount: cateItem.ChildCount,
+			AppCount:       countMap[cateItem.CateId],
 		})
 	}
 
@@ -45,6 +51,12 @@ func (apiImpl *AppstoreApiImpl) ListMinorCate(ctx context.Context, req *appstore
 			CateInfoList: emptyList,
 		}, nil
 	}
+
+	countMap, err := appstore_dao.AppDao.GroupCountMinorCateId(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	cateItemList, err := appstore_dao.CateDao.List(ctx, req.MajorCateId, appstore_dao.CATE_LEVEL_MINOR)
 	if err != nil {
 		return nil, err
@@ -55,6 +67,7 @@ func (apiImpl *AppstoreApiImpl) ListMinorCate(ctx context.Context, req *appstore
 			CateId:            cateItem.CateId,
 			CateName:          cateItem.CateName,
 			SubMinorCateCount: cateItem.ChildCount,
+			AppCount:          countMap[cateItem.CateId],
 		})
 	}
 	return &appstore_api.ListMinorCateResponse{
@@ -77,6 +90,12 @@ func (apiImpl *AppstoreApiImpl) ListSubMinorCate(ctx context.Context, req *appst
 			CateInfoList: emptyList,
 		}, nil
 	}
+
+	countMap, err := appstore_dao.AppDao.GroupCountSubMinorCateId(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	cateItemList, err := appstore_dao.CateDao.List(ctx, req.MinorCateId, appstore_dao.CATE_LEVEL_SUB_MINOR)
 	if err != nil {
 		return nil, err
@@ -86,6 +105,7 @@ func (apiImpl *AppstoreApiImpl) ListSubMinorCate(ctx context.Context, req *appst
 		cateInfoList = append(cateInfoList, &appstore_api.SubMinorCate{
 			CateId:   cateItem.CateId,
 			CateName: cateItem.CateName,
+			AppCount: countMap[cateItem.CateId],
 		})
 	}
 	return &appstore_api.ListSubMinorCateResponse{
