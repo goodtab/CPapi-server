@@ -52,7 +52,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 	}
 
 	docId := uuid.NewString()
-	nowTime := time.Now().UnixNano() / 1e6
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -65,20 +64,6 @@ func (apiImpl *ProjectDocApiImpl) CreateDoc(ctx context.Context, req *project_do
 			DocId:   docId,
 			Content: req.BaseInfo.Content,
 		})
-		if err != nil {
-			return nil, err
-		}
-		//处理历史记录
-		err = project_doc_dao.ContentHistoryDao.Insert(sessCtx, &project_doc_dao.ContentHistoryDbItem{
-			DocId:        docId,
-			TimeStamp:    nowTime,
-			Content:      req.BaseInfo.Content,
-			UpdateUserId: sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.removeUnNeedHistory(sessCtx, docId)
 		if err != nil {
 			return nil, err
 		}
@@ -147,14 +132,14 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 		}, nil
 	}
 	//检查编辑状态
-	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
+	editInfo, ok := dao.CacheDao.GetEntryEdit(ctx, req.DocId)
 	if !ok {
 		return &project_doc_api.UpdateDocContentResponse{
 			Code:   project_doc_api.UpdateDocContentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	if editInfo.ProjectId != req.ProjectId || editInfo.DocId != req.DocId || editInfo.EditUserId != sessionItem.UserId {
+	if editInfo.ProjectId != req.ProjectId || editInfo.EntryId != req.DocId || editInfo.EditUserId != sessionItem.UserId {
 		return &project_doc_api.UpdateDocContentResponse{
 			Code:   project_doc_api.UpdateDocContentResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -166,7 +151,7 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 	}
 	//不保存重复内容
 	if req.Content == docContentItem.Content {
-		dao.CacheDao.RemoveDocEdit(ctx, req.DocId)
+		dao.CacheDao.RemoveEntryEdit(ctx, req.DocId)
 		return &project_doc_api.UpdateDocContentResponse{
 			Code: project_doc_api.UpdateDocContentResponse_CODE_OK,
 		}, nil
@@ -185,20 +170,6 @@ func (apiImpl *ProjectDocApiImpl) UpdateDocContent(ctx context.Context, req *pro
 			return nil, err
 		}
 		err = project_entry_dao.EntryDao.SetUpdateInfo(sessCtx, req.DocId, req.ProjectId, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		//处理历史记录
-		err = project_doc_dao.ContentHistoryDao.Insert(sessCtx, &project_doc_dao.ContentHistoryDbItem{
-			DocId:        req.DocId,
-			TimeStamp:    nowTime,
-			Content:      req.Content,
-			UpdateUserId: sessionItem.UserId,
-		})
-		if err != nil {
-			return nil, err
-		}
-		err = apiImpl.removeUnNeedHistory(sessCtx, req.DocId)
 		if err != nil {
 			return nil, err
 		}
@@ -334,7 +305,7 @@ func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *proje
 	}
 	//检查是否有其他人在编辑
 
-	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
+	editInfo, ok := dao.CacheDao.GetEntryEdit(ctx, req.DocId)
 	if ok {
 		if editInfo.ProjectId != req.ProjectId || editInfo.EditUserId != sessionItem.UserId {
 			return &project_doc_api.StartUpdateDocResponse{
@@ -345,9 +316,9 @@ func (apiImpl *ProjectDocApiImpl) StartUpdateDoc(ctx context.Context, req *proje
 	}
 
 	//创建cache对象
-	err = dao.CacheDao.SetDocEdit(ctx, &dao.DocEditDbItem{
+	err = dao.CacheDao.SetEntryEdit(ctx, &dao.EntryEditDbItem{
 		ProjectId:  req.ProjectId,
-		DocId:      req.DocId,
+		EntryId:    req.DocId,
 		EditUserId: sessionItem.UserId,
 	})
 	if err != nil {
@@ -368,7 +339,7 @@ func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *projec
 			KeepUpdate: false,
 		}, nil
 	}
-	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
+	editInfo, ok := dao.CacheDao.GetEntryEdit(ctx, req.DocId)
 	if !ok {
 		return &project_doc_api.KeepUpdateDocResponse{
 			Code:       project_doc_api.KeepUpdateDocResponse_CODE_NO_PERMISSION,
@@ -383,7 +354,7 @@ func (apiImpl *ProjectDocApiImpl) KeepUpdateDoc(ctx context.Context, req *projec
 			KeepUpdate: false,
 		}, nil
 	}
-	dao.CacheDao.KeepDocEdit(ctx, req.DocId)
+	dao.CacheDao.KeepEntryEdit(ctx, req.DocId)
 	return &project_doc_api.KeepUpdateDocResponse{
 		Code:       project_doc_api.KeepUpdateDocResponse_CODE_OK,
 		KeepUpdate: true,
@@ -398,7 +369,7 @@ func (apiImpl *ProjectDocApiImpl) EndUpdateDoc(ctx context.Context, req *project
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	editInfo, ok := dao.CacheDao.GetDocEdit(ctx, req.DocId)
+	editInfo, ok := dao.CacheDao.GetEntryEdit(ctx, req.DocId)
 	if !ok {
 		return &project_doc_api.EndUpdateDocResponse{
 			Code: project_doc_api.EndUpdateDocResponse_CODE_OK,
@@ -411,7 +382,7 @@ func (apiImpl *ProjectDocApiImpl) EndUpdateDoc(ctx context.Context, req *project
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	dao.CacheDao.RemoveDocEdit(ctx, req.DocId)
+	dao.CacheDao.RemoveEntryEdit(ctx, req.DocId)
 	return &project_doc_api.EndUpdateDocResponse{
 		Code: project_doc_api.EndUpdateDocResponse_CODE_OK,
 	}, nil

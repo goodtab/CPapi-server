@@ -14,6 +14,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_draw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
@@ -82,6 +83,17 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 	//检查类型
 	if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC {
 		exist, err = project_doc_dao.DocContentDao.Exist(ctx, req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		if !exist {
+			return &project_entry_api.CreateResponse{
+				Code:   project_entry_api.CreateResponse_CODE_NO_CONTENT,
+				ErrMsg: "对应内容不存在",
+			}, nil
+		}
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DRAW {
+		exist, err = project_draw_dao.ContentDao.Exist(ctx, req.EntryId)
 		if err != nil {
 			return nil, err
 		}
@@ -698,6 +710,8 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_SPRIT
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DOC
+	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DRAW) {
+		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DRAW
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {

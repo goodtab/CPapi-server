@@ -15,6 +15,7 @@ const (
 	DB_NS_USER    = "user_"
 	// DB_NS_USER_KB       = "userkb_"
 	DB_NS_PROJECT_DOC      = "prjdoc_"
+	DB_NS_PROJECT_DRAW     = "prjdraw_"
 	DB_NS_PROJECT_DATAVIEW = "prjdataview_"
 	// DB_NS_PROJECT_BOARD = "prjboard_"
 	// DB_NS_PROJECT_CICD  = "prjcicd_"

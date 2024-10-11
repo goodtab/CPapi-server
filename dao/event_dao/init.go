@@ -9,11 +9,6 @@ var ProjectDayEventStatusDao *_ProjectDayEventStatusDao
 var ProjectEventIndexDao *_ProjectEventIndexDao
 var EventInfoDao *_EventInfoDao
 
-var EventSourceDao *_EventSourceDao
-var SourceUserDao *_SourceUserDao
-var EventStageDao *_EventStageDao
-var EventSourceStateDao *_EventSourceStateDao
-
 var DayAddonInfoDao *_DayAddonInfoDao
 
 var SubscribeDao *_SubscribeDao
@@ -28,22 +23,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	EventInfoDao, err = newEventInfoDao(mgoDb)
-	if err != nil {
-		return
-	}
-	EventSourceDao, err = newEventSourceDao(mgoDb)
-	if err != nil {
-		return
-	}
-	SourceUserDao, err = newSourceUserDao(mgoDb)
-	if err != nil {
-		return
-	}
-	EventStageDao, err = newEventStageDao(mgoDb)
-	if err != nil {
-		return
-	}
-	EventSourceStateDao, err = newEventSourceStateDao(mgoDb)
 	if err != nil {
 		return
 	}

@@ -36,12 +36,6 @@ func DispatchEvent(event *events_api.Event) error {
 		if err != nil {
 			return err
 		}
-		if eventCfg.AtomgitEvCfg == nil {
-			eventCfg.AtomgitEvCfg = &events_subscribe_api.AtomgitEvCfg{}
-		}
-		if eventCfg.HarborEvCfg == nil {
-			eventCfg.HarborEvCfg = &events_subscribe_api.HarborEvCfg{}
-		}
 		if eventCfg.TestcaseEvCfg == nil {
 			eventCfg.TestcaseEvCfg = &events_subscribe_api.TestcaseEvCfg{}
 		}
@@ -52,30 +46,6 @@ func DispatchEvent(event *events_api.Event) error {
 	}
 
 	ok, err := processProjectEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processExtEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processGiteeEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processGitlabEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
@@ -115,23 +85,7 @@ func DispatchEvent(event *events_api.Event) error {
 		return nil
 	}
 
-	ok, err = processAtomGitEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
 	ok, err = processEntryEvent(event, cfgItemList)
-	if err != nil {
-		return err
-	}
-	if ok {
-		return nil
-	}
-
-	ok, err = processHarborEvent(event, cfgItemList)
 	if err != nil {
 		return err
 	}
