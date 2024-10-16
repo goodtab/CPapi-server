@@ -122,11 +122,6 @@ func (apiImpl *ProjectRecycleApiImpl) Clear(ctx context.Context, req *project_re
 				if err != nil {
 					return nil, err
 				}
-			} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE) {
-				err = apiImpl.removeFile(sessCtx, projectItem, recycleItem.RecycleItemId)
-				if err != nil {
-					return nil, err
-				}
 			} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {
 				err = apiImpl.removeApiColl(sessCtx, projectItem, recycleItem.RecycleItemId)
 				if err != nil {

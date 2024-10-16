@@ -18,8 +18,6 @@ func getEntryTypeStr(entryType uint32) string {
 		return "工作计划"
 	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
 		return "静态网页"
-	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
-		return "文件"
 	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
 		return "接口集合"
 	} else if entryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DRAW) {

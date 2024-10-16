@@ -135,11 +135,6 @@ func (apiImpl *ProjectRecycleApiImpl) Remove(ctx context.Context, req *project_r
 			if err != nil {
 				return nil, err
 			}
-		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE) {
-			err = apiImpl.removeFile(sessCtx, projectItem, recycleItem.RecycleItemId)
-			if err != nil {
-				return nil, err
-			}
 		} else if recycleItem.RecycleItemType == uint32(project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL) {
 			err = apiImpl.removeApiColl(sessCtx, projectItem, recycleItem.RecycleItemId)
 			if err != nil {
@@ -315,19 +310,6 @@ func (apiImpl *ProjectRecycleApiImpl) removeDraw(ctx context.Context, projectIte
 }
 
 func (apiImpl *ProjectRecycleApiImpl) removePages(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem, recycleItemId string) error {
-	err := project_entry_dao.EntryRecycleDao.Remove(ctx, recycleItemId, projectItem.ProjectId)
-	if err != nil {
-		return err
-	}
-	//移除评论
-	err = comment_dao.CommentDao.RemoveByTarget(ctx, projectItem.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), recycleItemId)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-func (apiImpl *ProjectRecycleApiImpl) removeFile(ctx context.Context, projectItem *project_dao.ProjectInfoDbItem, recycleItemId string) error {
 	err := project_entry_dao.EntryRecycleDao.Remove(ctx, recycleItemId, projectItem.ProjectId)
 	if err != nil {
 		return err
