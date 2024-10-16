@@ -115,3 +115,10 @@ func (db *_RecycleDao) RemoveAllDataAnno(ctx context.Context) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"recycleItemType": 16})
 	return err
 }
+
+// 清除所有文件的记录
+// RECYCLE_ITEM_FILE = 14
+func (db *_RecycleDao) RemoveAllFile(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"recycleItemType": 14})
+	return err
+}
