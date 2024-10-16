@@ -8,7 +8,6 @@ import "go.mongodb.org/mongo-driver/mongo"
 var UserInfoDao *_UserInfoDao
 var UserPasswdDao *_UserPasswdDao
 var UserSecretDao *_UserSecretDao
-var UserNoticeDao *_UserNoticeDao
 var UserResumeDao *_UserResumeDao
 var ResumeAccessDao *_ResumeAccessDao
 var UserMemoDao *_UserMemoDao
@@ -23,10 +22,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	UserSecretDao, err = newUserSecretDao(mgoDb)
-	if err != nil {
-		return
-	}
-	UserNoticeDao, err = newUserNoticeDao(mgoDb)
 	if err != nil {
 		return
 	}
