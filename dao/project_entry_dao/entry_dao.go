@@ -36,11 +36,6 @@ type ExtraPagesInfoDbItem struct {
 	FileId string `bson:"fileId"`
 }
 
-type ExtraFileInfoDbItem struct {
-	FileId   string `bson:"fileId"`
-	FileName string `bson:"fileName"`
-}
-
 type ExtraApiCollInfoDbItem struct {
 	ApiCollType uint32 `bson:"apiCollType"`
 	DefaultAddr string `bson:"defaultAddr"`
@@ -61,7 +56,6 @@ type EntryInfoDbItem struct {
 	EntryPerm         EntryPermDbItem          `bson:"entryPerm"`
 	ExtraSpritInfo    *ExtraSpritInfoDbItem    `bson:"extraSpritInfo"`
 	ExtraPagesInfo    *ExtraPagesInfoDbItem    `bson:"extraPagesInfo"`
-	ExtraFileInfo     *ExtraFileInfoDbItem     `bson:"extraFileInfo"`
 	ExtraApiCollInfo  *ExtraApiCollInfoDbItem  `bson:"extraApiCollInfo"`
 	ExtraDataAnnoInfo *ExtraDataAnnoInfoDbItem `bson:"extraDataAnnoInfo"`
 	CreateUserId      string                   `bson:"createUserId"`
@@ -107,13 +101,6 @@ func (item *EntryInfoDbItem) ToEntryInfo(tagList []*project_entry_api.EntryTag) 
 		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraPagesInfo{
 			ExtraPagesInfo: &project_entry_api.ExtraPagesInfo{
 				FileId: item.ExtraPagesInfo.FileId,
-			},
-		}
-	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
-		retItem.ExtraInfo = &project_entry_api.EntryInfo_ExtraFileInfo{
-			ExtraFileInfo: &project_entry_api.ExtraFileInfo{
-				FileId:   item.ExtraFileInfo.FileId,
-				FileName: item.ExtraFileInfo.FileName,
 			},
 		}
 	} else if item.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
@@ -306,15 +293,6 @@ func (db *_EntryDao) UpdateExtraPagesInfo(ctx context.Context, entryId, projectI
 	return err
 }
 
-func (db *_EntryDao) UpdateExtraFileInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraFileInfoDbItem, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
-		"extraFileInfo": extraInfo,
-		"updateUserId":  updateUserId,
-		"updateTime":    updateTime,
-	}})
-	return err
-}
-
 func (db *_EntryDao) UpdateExtraApiCollInfo(ctx context.Context, entryId, projectId string, extraInfo *ExtraApiCollInfoDbItem, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": entryId, "projectId": projectId}, bson.M{"$set": bson.M{
 		"extraApiCollInfo": extraInfo,
@@ -356,5 +334,12 @@ func (db *_EntryDao) RemoveAllBoard(ctx context.Context) error {
 // ENTRY_TYPE_DATA_ANNO = 6;
 func (db *_EntryDao) RemoveAllDataAnno(ctx context.Context) error {
 	_, err := db.mc.DeleteMany(ctx, bson.M{"entryType": 6})
+	return err
+}
+
+// 清除文件所有入口
+// ENTRY_TYPE_FILE = 4;
+func (db *_EntryDao) RemoveAllFile(ctx context.Context) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"entryType": 4})
 	return err
 }

@@ -114,8 +114,7 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 				ErrMsg: "对应内容不存在",
 			}, nil
 		}
-	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES ||
-		req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
+	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES {
 		//do nothing
 	} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL {
 		extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraApiCollInfo)
@@ -242,12 +241,6 @@ func (apiImpl *ProjectEntryApiImpl) Create(ctx context.Context, req *project_ent
 			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraPagesInfo)
 			entryItem.ExtraPagesInfo = &project_entry_dao.ExtraPagesInfoDbItem{
 				FileId: extraInfo.ExtraPagesInfo.FileId,
-			}
-		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE {
-			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraFileInfo)
-			entryItem.ExtraFileInfo = &project_entry_dao.ExtraFileInfoDbItem{
-				FileId:   extraInfo.ExtraFileInfo.FileId,
-				FileName: extraInfo.ExtraFileInfo.FileName,
 			}
 		} else if req.EntryType == project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL {
 			extraInfo := req.ExtraInfo.(*project_entry_api.CreateRequest_ExtraApiCollInfo)
@@ -714,8 +707,6 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_DRAW
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_PAGES
-	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
-		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_FILE
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
 		recycleItemType = project_recycle_api.RECYCLE_ITEM_TYPE_RECYCLE_ITEM_API_COLL
 	}
@@ -1154,14 +1145,6 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 				ErrMsg: "错误的内容入口类型",
 			}, nil
 		}
-	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
-		_, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraFileInfo)
-		if !ok {
-			return &project_entry_api.UpdateExtraInfoResponse{
-				Code:   project_entry_api.UpdateExtraInfoResponse_CODE_WRONG_TYPE,
-				ErrMsg: "错误的内容入口类型",
-			}, nil
-		}
 	} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
 		newExtraInfo, ok := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraApiCollInfo)
 		if !ok {
@@ -1212,15 +1195,6 @@ func (apiImpl *ProjectEntryApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraPagesInfo)
 			err = project_entry_dao.EntryDao.UpdateExtraPagesInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraPagesInfoDbItem{
 				FileId: extraInfo.ExtraPagesInfo.FileId,
-			}, sessionItem.UserId, nowTime)
-			if err != nil {
-				return nil, err
-			}
-		} else if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_FILE) {
-			extraInfo := req.ExtraInfo.(*project_entry_api.UpdateExtraInfoRequest_ExtraFileInfo)
-			err = project_entry_dao.EntryDao.UpdateExtraFileInfo(sessCtx, req.EntryId, req.ProjectId, &project_entry_dao.ExtraFileInfoDbItem{
-				FileId:   extraInfo.ExtraFileInfo.FileId,
-				FileName: extraInfo.ExtraFileInfo.FileName,
 			}, sessionItem.UserId, nowTime)
 			if err != nil {
 				return nil, err
