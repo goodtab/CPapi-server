@@ -62,5 +62,5 @@ func (up *UpToVer43) Exec(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 42)
+	return dao.VersionDao.Set(ctx, dao.VERSION_KEY_SCHEMA, 43)
 }
