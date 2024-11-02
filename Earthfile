@@ -20,7 +20,7 @@ build:
   COPY events_subscribe events_subscribe
   RUN go env -w GOPRIVATE="gitee.com,jihulab.com,atomgit.com"
   RUN go env -w GOPROXY="https://goproxy.cn,direct"
-  RUN go mod tidy -compat=1.17
+  RUN go mod tidy
   RUN go build -o server
   RUN strip server
   SAVE ARTIFACT server
