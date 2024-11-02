@@ -110,6 +110,25 @@ func (apiImpl *UserTodoApiImpl) UpdateTodo(ctx context.Context, req *user_todo_a
 	return ret.(*user_todo_api.UpdateTodoResponse), nil
 }
 
+func (apiImpl *UserTodoApiImpl) CountTodo(ctx context.Context, req *user_todo_api.CountTodoRequest) (*user_todo_api.CountTodoResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_todo_api.CountTodoResponse{
+			Code:   user_todo_api.CountTodoResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+
+	count, err := user_dao.UserTodoDao.Count(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	return &user_todo_api.CountTodoResponse{
+		Code:       user_todo_api.CountTodoResponse_CODE_OK,
+		TotalCount: count,
+	}, nil
+}
+
 func (apiImpl *UserTodoApiImpl) ListTodo(ctx context.Context, req *user_todo_api.ListTodoRequest) (*user_todo_api.ListTodoResponse, error) {
 	emptyList := []*user_todo_api.TodoInfo{}
 

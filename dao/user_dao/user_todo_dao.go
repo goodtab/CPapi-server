@@ -74,6 +74,11 @@ func (db *_UserTodoDao) Remove(ctx context.Context, userId, todoId string) error
 	return err
 }
 
+func (db *_UserTodoDao) Count(ctx context.Context, userId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId})
+	return uint32(count), err
+}
+
 func (db *_UserTodoDao) List(ctx context.Context, userId string) ([]*TodoInfoDbItem, error) {
 	query := bson.M{"userId": userId}
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSort(bson.M{"updateTime": -1}))
