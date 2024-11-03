@@ -76,17 +76,6 @@ func (db *_UserMemoDao) Get(ctx context.Context, userId, memoId string) (*MemoIn
 	return retItem, err
 }
 
-func (db *_UserMemoDao) LookupUserId(ctx context.Context, memoId string) (string, error) {
-	itemList, err := db.mc.Distinct(ctx, "userId", bson.M{"_id": memoId})
-	if err != nil {
-		return "", err
-	}
-	if len(itemList) == 0 {
-		return "", nil
-	}
-	return itemList[0].(string), nil
-}
-
 func (db *_UserMemoDao) Remove(ctx context.Context, userId, memoId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": memoId, "userId": userId})
 	return err
