@@ -119,13 +119,18 @@ func (apiImpl *UserTodoApiImpl) CountTodo(ctx context.Context, req *user_todo_ap
 		}, nil
 	}
 
-	count, err := user_dao.UserTodoDao.Count(ctx, sessionItem.UserId)
+	totalCount, err := user_dao.UserTodoDao.Count(ctx, sessionItem.UserId, false, false)
+	if err != nil {
+		return nil, err
+	}
+	doneCount, err := user_dao.UserTodoDao.Count(ctx, req.SessionId, true, true)
 	if err != nil {
 		return nil, err
 	}
 	return &user_todo_api.CountTodoResponse{
 		Code:       user_todo_api.CountTodoResponse_CODE_OK,
-		TotalCount: count,
+		TotalCount: totalCount,
+		DoneCount:  doneCount,
 	}, nil
 }
 

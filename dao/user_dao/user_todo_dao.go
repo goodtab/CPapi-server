@@ -14,8 +14,8 @@ import (
 )
 
 type BasicTodoInfoDbItem struct {
-	Title string `bson:""`
-	Done  bool   `bson:""`
+	Title string `bson:"title"`
+	Done  bool   `bson:"done"`
 }
 
 type TodoInfoDbItem struct {
@@ -74,8 +74,12 @@ func (db *_UserTodoDao) Remove(ctx context.Context, userId, todoId string) error
 	return err
 }
 
-func (db *_UserTodoDao) Count(ctx context.Context, userId string) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId})
+func (db *_UserTodoDao) Count(ctx context.Context, userId string, filterByDone, done bool) (uint32, error) {
+	query := bson.M{"userId": userId}
+	if filterByDone {
+		query["basicInfo.done"] = done
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
