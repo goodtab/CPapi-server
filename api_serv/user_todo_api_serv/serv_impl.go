@@ -123,7 +123,7 @@ func (apiImpl *UserTodoApiImpl) CountTodo(ctx context.Context, req *user_todo_ap
 	if err != nil {
 		return nil, err
 	}
-	doneCount, err := user_dao.UserTodoDao.Count(ctx, req.SessionId, true, true)
+	doneCount, err := user_dao.UserTodoDao.Count(ctx, sessionItem.UserId, true, true)
 	if err != nil {
 		return nil, err
 	}
