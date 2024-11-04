@@ -5,6 +5,7 @@ package project_issue_api_serv
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/api_common"
@@ -270,7 +271,7 @@ func (apiImpl *ProjectIssueApiImpl) checkUpdateExtra(issueItem *issue_dao.IssueI
 	return nil, nil
 }
 
-func (apiImpl *ProjectIssueApiImpl) afterUpdate(ctx context.Context, sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem, issueItem *issue_dao.IssueInfoDbItem, newTitle string) {
+func (apiImpl *ProjectIssueApiImpl) afterUpdate(sessionItem *dao.SessionDbItem, projectItem *project_dao.ProjectInfoDbItem, issueItem *issue_dao.IssueInfoDbItem, newTitle string) {
 	go apiImpl.addUpdateEvent(sessionItem, projectItem, issueItem, newTitle)
 	go api_common.SendNoticeToProjectScope(context.Background(), projectItem.ProjectId, &notices_issue.UpdateIssueNotice{
 		ProjectId: projectItem.ProjectId,
@@ -384,7 +385,7 @@ func (apiImpl *ProjectIssueApiImpl) Update(ctx context.Context, req *project_iss
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, req.BasicInfo.Title)
+	apiImpl.afterUpdate(sessionItem, projectItem, issueItem, req.BasicInfo.Title)
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 
@@ -416,7 +417,7 @@ func (apiImpl *ProjectIssueApiImpl) UpdateTitle(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, req.Title)
+	apiImpl.afterUpdate(sessionItem, projectItem, issueItem, req.Title)
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 
@@ -522,7 +523,7 @@ func (apiImpl *ProjectIssueApiImpl) UpdateContent(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, issueItem.BasicInfo.Title)
+	apiImpl.afterUpdate(sessionItem, projectItem, issueItem, issueItem.BasicInfo.Title)
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 
@@ -567,7 +568,7 @@ func (apiImpl *ProjectIssueApiImpl) UpdateExtraInfo(ctx context.Context, req *pr
 	if err != nil {
 		return nil, err
 	}
-	apiImpl.afterUpdate(ctx, sessionItem, projectItem, issueItem, issueItem.BasicInfo.Title)
+	apiImpl.afterUpdate(sessionItem, projectItem, issueItem, issueItem.BasicInfo.Title)
 	return ret.(*project_issue_api.UpdateResponse), nil
 }
 
@@ -1441,11 +1442,14 @@ func (apiImpl *ProjectIssueApiImpl) GetMyTodoStatus(ctx context.Context, req *pr
 }
 
 func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project_issue_api.ListMyTodoRequest) (*project_issue_api.ListMyTodoResponse, error) {
+	emptyList := []*project_issue_api.IssueInfo{}
+
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
 		return &project_issue_api.ListMyTodoResponse{
-			Code:   project_issue_api.ListMyTodoResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
+			Code:     project_issue_api.ListMyTodoResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			InfoList: emptyList,
 		}, nil
 	}
 	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
@@ -1464,7 +1468,7 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		return &project_issue_api.ListMyTodoResponse{
 			Code:       project_issue_api.ListMyTodoResponse_CODE_OK,
 			TotalCount: count,
-			InfoList:   []*project_issue_api.IssueInfo{},
+			InfoList:   emptyList,
 		}, nil
 	}
 	//重建projectIdList，为了较少后续数据获取
@@ -1609,6 +1613,67 @@ func (apiImpl *ProjectIssueApiImpl) ListMyTodo(ctx context.Context, req *project
 		Code:       project_issue_api.ListMyTodoResponse_CODE_OK,
 		TotalCount: count,
 		InfoList:   infoList,
+	}, nil
+}
+
+func (apiImpl *ProjectIssueApiImpl) ListMySimpleTodo(ctx context.Context, req *project_issue_api.ListMySimpleTodoRequest) (*project_issue_api.ListMySimpleTodoResponse, error) {
+	emptyList := []*project_issue_api.SimpleIssueInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_issue_api.ListMySimpleTodoResponse{
+			Code:     project_issue_api.ListMySimpleTodoResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	issueItemList, err := issue_dao.IssueDao.ListMyTodo(ctx, projectIdList, sessionItem.UserId, req.SortKey, req.SortType, int64(0), math.MaxInt64)
+	if err != nil {
+		return nil, err
+	}
+	//获取项目信息
+	projectItemList, err := project_dao.ProjectInfoDao.ListById(ctx, projectIdList, false, false)
+	if err != nil {
+		return nil, err
+	}
+	projectItemMap := map[string]*project_dao.ProjectInfoDbItem{}
+	for _, projectItem := range projectItemList {
+		projectItemMap[projectItem.ProjectId] = projectItem
+	}
+
+	//生成结果
+	infoList := []*project_issue_api.SimpleIssueInfo{}
+	for _, issueItem := range issueItemList {
+		if issueItem.BasicInfo.TagIdList == nil {
+			issueItem.BasicInfo.TagIdList = []string{}
+		}
+		info := &project_issue_api.SimpleIssueInfo{
+			IssueId:    issueItem.IssueId,
+			IssueType:  project_issue_api.ISSUE_TYPE(issueItem.IssueType),
+			IssueIndex: issueItem.IssueIndex,
+			BasicInfo: &project_issue_api.BasicIssueInfo{
+				Title:     issueItem.BasicInfo.Title,
+				Content:   issueItem.BasicInfo.Content,
+				TagIdList: issueItem.BasicInfo.TagIdList,
+			},
+			ProjectId:  issueItem.ProjectId,
+			CreateTime: issueItem.CreateTime,
+			UpdateTime: issueItem.UpdateTime,
+			State:      project_issue_api.ISSUE_STATE(issueItem.State),
+		}
+		projectItem, ok := projectItemMap[issueItem.ProjectId]
+		if ok {
+			info.ProjectName = projectItem.BasicInfo.ProjectName
+		}
+		infoList = append(infoList, info)
+	}
+	return &project_issue_api.ListMySimpleTodoResponse{
+		Code:     project_issue_api.ListMySimpleTodoResponse_CODE_OK,
+		InfoList: infoList,
 	}, nil
 }
 
