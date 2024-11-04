@@ -15,8 +15,6 @@ var WeekReportDao *_WeekReportDao
 var ForumDao *_ForumDao
 var ForumThreadDao *_ForumThreadDao
 var ThreadContentDao *_ThreadContentDao
-var AssetCateDao *_AssetCateDao
-var AssetDao *_AssetDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	OrgInfoDao, err = newOrgInfoDao(mgoDb)
@@ -56,14 +54,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ThreadContentDao, err = newThreadContentDao(mgoDb)
-	if err != nil {
-		return
-	}
-	AssetCateDao, err = newAssetCateDao(mgoDb)
-	if err != nil {
-		return
-	}
-	AssetDao, err = newAssetDao(mgoDb)
 	if err != nil {
 		return
 	}

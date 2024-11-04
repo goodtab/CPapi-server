@@ -24,7 +24,6 @@ type SettingDbItem struct {
 	EnableDayReport bool `bson:"enableDayReport"`
 	EnbleWeekReport bool `bson:"enbleWeekReport"`
 	EnableOkr       bool `bson:"enableOkr"`
-	EnableAsset     bool `bson:"enableAsset"`
 	EnableEvaluate  bool `bson:"enableEvaluate"`
 }
 
@@ -58,7 +57,6 @@ func (item *OrgInfoDbItem) ToOrgInfo() *org_api.OrgInfo {
 			EnableDayReport: item.Setting.EnableDayReport,
 			EnbleWeekReport: item.Setting.EnbleWeekReport,
 			EnableOkr:       item.Setting.EnableOkr,
-			EnableAsset:     item.Setting.EnableAsset,
 			EnableEvaluate:  item.Setting.EnableEvaluate,
 		},
 	}
