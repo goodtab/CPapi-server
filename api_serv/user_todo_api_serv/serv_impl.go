@@ -218,3 +218,32 @@ func (apiImpl *UserTodoApiImpl) RemoveTodo(ctx context.Context, req *user_todo_a
 	}
 	return ret.(*user_todo_api.RemoveTodoResponse), nil
 }
+
+func (apiImpl *UserTodoApiImpl) ClearTodo(ctx context.Context, req *user_todo_api.ClearTodoRequest) (*user_todo_api.ClearTodoResponse, error) {
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &user_todo_api.ClearTodoResponse{
+			Code:   user_todo_api.ClearTodoResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = user_dao.UserTodoDao.RemoveByUser(sessCtx, sessionItem.UserId)
+		if err != nil {
+			return nil, err
+		}
+		return &user_todo_api.ClearTodoResponse{
+			Code: user_todo_api.ClearTodoResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*user_todo_api.ClearTodoResponse), nil
+}

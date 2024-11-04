@@ -74,6 +74,11 @@ func (db *_UserTodoDao) Remove(ctx context.Context, userId, todoId string) error
 	return err
 }
 
+func (db *_UserTodoDao) RemoveByUser(ctx context.Context, userId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"userId": userId})
+	return err
+}
+
 func (db *_UserTodoDao) Count(ctx context.Context, userId string, filterByDone, done bool) (uint32, error) {
 	query := bson.M{"userId": userId}
 	if filterByDone {
