@@ -16,10 +16,6 @@ import (
 
 type MemberPermInfoDbItem struct {
 	ManageDepartMentPerm     bool `bson:"manageDepartMentPerm"`
-	ManageAssetCate          bool `bson:"manageAssetCate"`
-	ManageAllAsset           bool `bson:"manageAllAsset"`
-	ManageDepartMentAsset    bool `bson:"manageDepartMentAsset"`
-	ManageSelfAsset          bool `bson:"manageSelfAsset"`
 	ManageEvaluateTarget     bool `bson:"manageEvaluateTarget"`
 	ViewAllEvaluate          bool `bson:"viewAllEvaluate"`
 	ManageDepartMentEvaluate bool `bson:"manageDepartMentEvaluate"`
@@ -42,10 +38,6 @@ func (item *MemberInfoDbItem) ToMemberInfo() *org_member_api.MemberInfo {
 		CreateTime:         item.CreateTime,
 		MemberPermInfo: &org_member_api.MemberPermInfo{
 			ManageDepartMentPerm:     item.MemberPermInfo.ManageDepartMentPerm,
-			ManageAssetCate:          item.MemberPermInfo.ManageAssetCate,
-			ManageAllAsset:           item.MemberPermInfo.ManageAllAsset,
-			ManageDepartMentAsset:    item.MemberPermInfo.ManageDepartMentAsset,
-			ManageSelfAsset:          item.MemberPermInfo.ManageSelfAsset,
 			ManageEvaluateTarget:     item.MemberPermInfo.ManageEvaluateTarget,
 			ViewAllEvaluate:          item.MemberPermInfo.ViewAllEvaluate,
 			ManageDepartMentEvaluate: item.MemberPermInfo.ManageDepartMentEvaluate,

@@ -12,7 +12,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/org_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_org"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_asset_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/org_member_api"
 	"github.com/dchest/uniuri"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -243,10 +242,6 @@ func (apiImpl *OrgMemberApiImpl) Join(ctx context.Context, req *org_member_api.J
 			CreateTime:         nowTime,
 			MemberPermInfo: org_dao.MemberPermInfoDbItem{
 				ManageDepartMentPerm:     false,
-				ManageAssetCate:          false,
-				ManageAllAsset:           false,
-				ManageDepartMentAsset:    false,
-				ManageSelfAsset:          false,
 				ManageEvaluateTarget:     false,
 				ViewAllEvaluate:          false,
 				ManageDepartMentEvaluate: false,
@@ -326,8 +321,6 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 		return nil, err
 	}
 
-	nowTime := time.Now().UnixNano() / 1e6
-
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -357,27 +350,6 @@ func (apiImpl *OrgMemberApiImpl) Leave(ctx context.Context, req *org_member_api.
 		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, req.OrgId, count)
 		if err != nil {
 			return nil, err
-		}
-		//个人资产变成部门资产
-		assetItemList, err := org_dao.AssetDao.ListByMember(sessCtx, req.OrgId, []string{sessionItem.UserId})
-		if err != nil {
-			return nil, err
-		}
-		for _, assetItem := range assetItemList {
-			err = org_dao.AssetDao.UpdateOwner(sessCtx, req.OrgId, assetItem.AssetId, uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT), curMemberItem.ParentDepartMentId, sessionItem.UserId, nowTime)
-			if err != nil {
-				return nil, err
-			}
-		}
-		if curMemberItem.ParentDepartMentId != "" {
-			count, err = org_dao.AssetDao.CountByDepartMent(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId)
-			if err != nil {
-				return nil, err
-			}
-			err = org_dao.DepartMentDao.UpdateAssetCount(sessCtx, req.OrgId, curMemberItem.ParentDepartMentId, count)
-			if err != nil {
-				return nil, err
-			}
 		}
 
 		return &org_member_api.LeaveResponse{
@@ -447,8 +419,6 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		return nil, err
 	}
 
-	nowTime := time.Now().UnixNano() / 1e6
-
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return nil, err
@@ -478,27 +448,6 @@ func (apiImpl *OrgMemberApiImpl) RemoveMember(ctx context.Context, req *org_memb
 		err = org_dao.OrgInfoDao.UpdateMemberCount(sessCtx, req.OrgId, count)
 		if err != nil {
 			return nil, err
-		}
-		//个人资产变成部门资产
-		assetItemList, err := org_dao.AssetDao.ListByMember(sessCtx, req.OrgId, []string{req.MemberUserId})
-		if err != nil {
-			return nil, err
-		}
-		for _, assetItem := range assetItemList {
-			err = org_dao.AssetDao.UpdateOwner(sessCtx, req.OrgId, assetItem.AssetId, uint32(org_asset_api.ASSET_OWNER_TYPE_ASSET_OWNER_DEPART_MENT), targetMemberItem.ParentDepartMentId, sessionItem.UserId, nowTime)
-			if err != nil {
-				return nil, err
-			}
-		}
-		if targetMemberItem.ParentDepartMentId != "" {
-			count, err = org_dao.AssetDao.CountByDepartMent(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId)
-			if err != nil {
-				return nil, err
-			}
-			err = org_dao.DepartMentDao.UpdateAssetCount(sessCtx, req.OrgId, targetMemberItem.ParentDepartMentId, count)
-			if err != nil {
-				return nil, err
-			}
 		}
 		return &org_member_api.RemoveMemberResponse{
 			Code: org_member_api.RemoveMemberResponse_CODE_OK,
@@ -853,8 +802,6 @@ func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_
 			}, nil
 		}
 		//调整权限
-		req.MemberPermInfo.ManageAssetCate = targetMemberItem.MemberPermInfo.ManageAssetCate
-		req.MemberPermInfo.ManageAllAsset = targetMemberItem.MemberPermInfo.ManageAllAsset
 		req.MemberPermInfo.ManageEvaluateTarget = targetMemberItem.MemberPermInfo.ManageEvaluateTarget
 		req.MemberPermInfo.ViewAllEvaluate = targetMemberItem.MemberPermInfo.ViewAllEvaluate
 	}
@@ -868,10 +815,6 @@ func (apiImpl *OrgMemberApiImpl) UpdateMemberPerm(ctx context.Context, req *org_
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = org_dao.MemberDao.UpdateMemberPerm(sessCtx, req.OrgId, req.MemberUserId, &org_dao.MemberPermInfoDbItem{
 			ManageDepartMentPerm:     req.MemberPermInfo.ManageDepartMentPerm,
-			ManageAssetCate:          req.MemberPermInfo.ManageAssetCate,
-			ManageAllAsset:           req.MemberPermInfo.ManageAllAsset,
-			ManageDepartMentAsset:    req.MemberPermInfo.ManageDepartMentAsset,
-			ManageSelfAsset:          req.MemberPermInfo.ManageSelfAsset,
 			ManageEvaluateTarget:     req.MemberPermInfo.ManageEvaluateTarget,
 			ViewAllEvaluate:          req.MemberPermInfo.ViewAllEvaluate,
 			ManageDepartMentEvaluate: req.MemberPermInfo.ManageDepartMentEvaluate,
