@@ -42,8 +42,9 @@ func (apiImpl *UserTodoApiImpl) CreateTodo(ctx context.Context, req *user_todo_a
 			TodoId: todoId,
 			UserId: sessionItem.UserId,
 			BasicInfo: user_dao.BasicTodoInfoDbItem{
-				Title: req.BasicInfo.Title,
-				Done:  req.BasicInfo.Done,
+				Title:      req.BasicInfo.Title,
+				TitleColor: req.BasicInfo.TitleColor,
+				Done:       req.BasicInfo.Done,
 			},
 			CreateTime: nowTime,
 			UpdateTime: nowTime,
@@ -93,8 +94,9 @@ func (apiImpl *UserTodoApiImpl) UpdateTodo(ctx context.Context, req *user_todo_a
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = user_dao.UserTodoDao.Update(sessCtx, sessionItem.UserId, req.TodoId,
 			&user_dao.BasicTodoInfoDbItem{
-				Title: req.BasicInfo.Title,
-				Done:  req.BasicInfo.Done,
+				Title:      req.BasicInfo.Title,
+				TitleColor: req.BasicInfo.TitleColor,
+				Done:       req.BasicInfo.Done,
 			}, nowTime)
 		if err != nil {
 			return nil, err
