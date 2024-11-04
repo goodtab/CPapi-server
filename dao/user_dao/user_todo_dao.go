@@ -14,8 +14,9 @@ import (
 )
 
 type BasicTodoInfoDbItem struct {
-	Title string `bson:"title"`
-	Done  bool   `bson:"done"`
+	Title      string `bson:"title"`
+	TitleColor string `bson:"titleColor"`
+	Done       bool   `bson:"done"`
 }
 
 type TodoInfoDbItem struct {
@@ -30,8 +31,9 @@ func (item *TodoInfoDbItem) ToTodoInfo() *user_todo_api.TodoInfo {
 	return &user_todo_api.TodoInfo{
 		TodoId: item.TodoId,
 		BasicInfo: &user_todo_api.BasicTodoInfo{
-			Title: item.BasicInfo.Title,
-			Done:  item.BasicInfo.Done,
+			Title:      item.BasicInfo.Title,
+			TitleColor: item.BasicInfo.TitleColor,
+			Done:       item.BasicInfo.Done,
 		},
 		CreateTime: item.CreateTime,
 		UpdateTime: item.UpdateTime,
@@ -71,6 +73,11 @@ func (db *_UserTodoDao) Get(ctx context.Context, userId, todoId string) (*TodoIn
 
 func (db *_UserTodoDao) Remove(ctx context.Context, userId, todoId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": todoId, "userId": userId})
+	return err
+}
+
+func (db *_UserTodoDao) RemoveByUser(ctx context.Context, userId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"userId": userId})
 	return err
 }
 

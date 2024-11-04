@@ -57,7 +57,6 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 				EnableDayReport: req.Setting.EnableDayReport,
 				EnbleWeekReport: req.Setting.EnbleWeekReport,
 				EnableOkr:       req.Setting.EnableOkr,
-				EnableAsset:     req.Setting.EnableAsset,
 				EnableEvaluate:  req.Setting.EnableEvaluate,
 			},
 		})
@@ -75,7 +74,6 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			UpdateTime:         nowTime,
 			SubDepartMentCount: 0,
 			SubMemberCount:     0,
-			AssetCount:         0,
 			EvaluateCount:      0,
 		})
 		if err != nil {
@@ -89,10 +87,6 @@ func (apiImpl *OrgApiImpl) CreateOrg(ctx context.Context, req *org_api.CreateOrg
 			CreateTime:         nowTime,
 			MemberPermInfo: org_dao.MemberPermInfoDbItem{
 				ManageDepartMentPerm:     true,
-				ManageAssetCate:          true,
-				ManageAllAsset:           true,
-				ManageDepartMentAsset:    true,
-				ManageSelfAsset:          true,
 				ManageEvaluateTarget:     true,
 				ViewAllEvaluate:          true,
 				ManageDepartMentEvaluate: true,
@@ -205,7 +199,6 @@ func (apiImpl *OrgApiImpl) UpdateOrgSetting(ctx context.Context, req *org_api.Up
 			EnableDayReport: req.Setting.EnableDayReport,
 			EnbleWeekReport: req.Setting.EnbleWeekReport,
 			EnableOkr:       req.Setting.EnableOkr,
-			EnableAsset:     req.Setting.EnableAsset,
 			EnableEvaluate:  req.Setting.EnableEvaluate,
 		}, nowTime)
 		if err != nil {
@@ -420,16 +413,6 @@ func (apiImpl *OrgApiImpl) RemoveOrg(ctx context.Context, req *org_api.RemoveOrg
 					return nil, err
 				}
 			}
-		}
-		//清除资产类别
-		err = org_dao.AssetCateDao.RemoveByOrg(sessCtx, req.OrgId)
-		if err != nil {
-			return nil, err
-		}
-		//清除资产
-		err = org_dao.AssetDao.RemoveByOrg(sessCtx, req.OrgId)
-		if err != nil {
-			return nil, err
 		}
 		//清理评估
 		err = org_eval_dao.TargetDao.RemoveByOrg(sessCtx, req.OrgId)
