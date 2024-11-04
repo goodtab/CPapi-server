@@ -68,6 +68,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/user_app_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_memo_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_resume_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_todo_api_serv"
@@ -119,6 +120,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_app_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_memo_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_resume_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_todo_api"
@@ -174,6 +176,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	user_resume_api.RegisterUserResumeApiServer(grpcServer, &user_resume_api_serv.UserResumeApiImpl{})
 	user_memo_api.RegisterUserMemoApiServer(grpcServer, &user_memo_api_serv.UserMemoApiImpl{})
 	user_todo_api.RegisterUserTodoApiServer(grpcServer, &user_todo_api_serv.UserTodoApiImpl{})
+	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApi{})
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	fs_api.RegisterFsApiServer(grpcServer, fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
