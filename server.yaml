@@ -30,6 +30,9 @@ dataBase:
 clientCfg:
   serverAddr: "your_server_host:5000"
   shareWebUrl: "your_web_url"
+  maxMailCountPerUser: 100  
+  maxMailAccountPerUser: 8
+  userMailDomain: "devmsg.online"       
 admin:
   enable: true
   superUser: "admin"
