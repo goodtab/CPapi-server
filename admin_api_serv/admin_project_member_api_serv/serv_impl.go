@@ -168,8 +168,6 @@ func (apiImpl *ProjectMemberAdminApiImpl) List(ctx context.Context, req *project
 			info.IsProjectOwner = true
 			info.CanAdmin = true
 		}
-		online, _ := dao.CacheDao.ExistUser(ctx, memberItem.MemberUserId)
-		info.Online = online
 		infoList = append(infoList, info)
 	}
 

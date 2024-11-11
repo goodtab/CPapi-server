@@ -509,8 +509,6 @@ func (apiImpl *ProjectMemberApiImpl) ListMember(ctx context.Context, req *projec
 
 	//补充在线信息
 	for _, memberInfo := range memberList {
-		online, _ := dao.CacheDao.ExistUser(ctx, memberInfo.MemberUserId)
-		memberInfo.Online = online
 		memberInfo.IsCurUser = (memberInfo.MemberUserId == sessionItem.UserId)
 		accessItem, ok := accessItemMap[memberInfo.MemberUserId]
 		if ok {
@@ -601,9 +599,6 @@ func (apiImpl *ProjectMemberApiImpl) GetMember(ctx context.Context, req *project
 		member.HasResume = accessItemList[0].AllowProjectAccess
 	}
 
-	//补充在线信息
-	online, _ := dao.CacheDao.ExistUser(ctx, req.MemberUserId)
-	member.Online = online
 	//补充角色信息
 	roleItem, err := project_dao.MemberRoleDao.Get(ctx, req.ProjectId, memberItem.RoleId)
 	if err == nil {
