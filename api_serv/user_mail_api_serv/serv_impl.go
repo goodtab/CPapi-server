@@ -5,8 +5,17 @@ package user_mail_api_serv
 
 import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_mail_api"
+
+	"atomgit.com/openlinksaas-org/api-server/config"
 )
 
 type UserMailApiImpl struct {
 	user_mail_api.UnimplementedUserMailApiServer
+	clientCfg *config.ClientCfg
+}
+
+func NewUserMailApiImpl(clientCfg *config.ClientCfg) *UserMailApiImpl {
+	return &UserMailApiImpl{
+		clientCfg: clientCfg,
+	}
 }

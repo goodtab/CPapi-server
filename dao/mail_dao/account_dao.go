@@ -60,10 +60,20 @@ func (db *_AccountDao) Get(ctx context.Context, userId, account string) (*MailAc
 	return retItem, err
 }
 
+func (db *_AccountDao) Remove(ctx context.Context, userId, account string) error {
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": account, "userId": userId})
+	return err
+}
+
 func (db *_AccountDao) UpdateRemark(ctx context.Context, userId, account, remark string, timeStamp int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": account, "userId": userId},
 		bson.M{"$set": bson.M{"remark": remark, "timeStamp": timeStamp}})
 	return err
+}
+
+func (db *_AccountDao) Count(ctx context.Context, userId string) (uint32, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId})
+	return uint32(count), err
 }
 
 func (db *_AccountDao) List(ctx context.Context, userId string) ([]*MailAccountDbItem, error) {
