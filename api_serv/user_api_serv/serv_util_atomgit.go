@@ -231,8 +231,6 @@ func (apiImpl *UserApiImpl) loginAtomGit(ctx context.Context, req *user_api.Logi
 		ExtraLastRefresh:  time.Now().Unix(),
 	})
 
-	go sendOnlineNotice(userInfoItem.UserId)
-
 	return &user_api.LoginResponse{
 		Code:       user_api.LoginResponse_CODE_OK,
 		SessionId:  sessionId,

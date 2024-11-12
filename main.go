@@ -69,6 +69,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_app_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/user_mail_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_memo_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_resume_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_todo_api_serv"
@@ -76,6 +77,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/bg_runner"
 	"atomgit.com/openlinksaas-org/api-server/config"
 	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/mail_serv"
 	"atomgit.com/openlinksaas-org/api-server/metric_serv"
 	"atomgit.com/openlinksaas-org/api-server/notice_serv"
 	"atomgit.com/openlinksaas-org/api-server/upgrade"
@@ -121,6 +123,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_app_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_mail_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_memo_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_resume_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_todo_api"
@@ -177,6 +180,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	user_memo_api.RegisterUserMemoApiServer(grpcServer, &user_memo_api_serv.UserMemoApiImpl{})
 	user_todo_api.RegisterUserTodoApiServer(grpcServer, &user_todo_api_serv.UserTodoApiImpl{})
 	user_app_api.RegisterUserAppApiServer(grpcServer, &user_app_api_serv.UserAppApi{})
+	user_mail_api.RegisterUserMailApiServer(grpcServer, user_mail_api_serv.NewUserMailApiImpl(&servCfg.ClientCfg))
 	project_api.RegisterProjectApiServer(grpcServer, &project_api_serv.ProjectApiImpl{})
 	project_member_api.RegisterProjectMemberApiServer(grpcServer, &project_member_api_serv.ProjectMemberApiImpl{})
 	fs_api.RegisterFsApiServer(grpcServer, fs_api_serv.NewProjectFsApiImpl(servCfg.DataBase.FileStore.RemoteAddr))
@@ -364,6 +368,9 @@ func main() {
 	}()
 	bg_runner.StartBgRunner(4, taskLogger)
 	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
+	if servCfg.ClientCfg.MaxMailAccountPerUser > 0 && servCfg.ClientCfg.MaxMailCountPerUser > 0 && servCfg.ClientCfg.UserMailDomain != "" {
+		go mail_serv.RunServer(&servCfg.ClientCfg, exitChan)
+	}
 	go runGrpcServer(servCfg, grpcLogger, errLogger, exitChan)
 	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)
 	err = <-exitChan

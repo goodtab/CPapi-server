@@ -22,8 +22,6 @@ const (
 	_CACHE_PREFIX_K8S_TOKEN          = "k8stoken:"
 	_CACHE_PREFIX_CICD_RUNNER        = "cicdrunner:"
 	_CACHE_PREFIX_USER_ONETIME_TOKEN = "userott:"
-
-	CACHE_PREFIX_USER = "user:"
 )
 
 type SessionDbItem struct {
@@ -106,7 +104,6 @@ func (db *_CacheDao) SetSession(ctx context.Context, dbItem *SessionDbItem) erro
 	if err != nil {
 		return err
 	}
-	db.rdb.SetEx(ctx, CACHE_PREFIX_USER+dbItem.UserId, "{}", 3*time.Minute).Err() //skip error
 	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SESS+dbItem.SessionId, data, 15*time.Minute).Err()
 }
 
@@ -128,9 +125,8 @@ func (db *_CacheDao) RemoveSession(ctx context.Context, sessionId string) {
 }
 
 func (db *_CacheDao) KeepSessionAlive(ctx context.Context, sessionId string) {
-	sessionItem, ok := db.GetSession(ctx, sessionId)
+	_, ok := db.GetSession(ctx, sessionId)
 	if ok {
-		db.rdb.SetEx(ctx, CACHE_PREFIX_USER+sessionItem.UserId, "{}", 3*time.Minute).Err() //skip error
 		db.rdb.Expire(ctx, _CACHE_PREFIX_SESS+sessionId, 15*time.Minute).Result()
 	}
 }
@@ -173,11 +169,6 @@ func (db *_CacheDao) GetNoticeKey(ctx context.Context, channelPath string) (stri
 		return "", false
 	}
 	return noticeKey, true
-}
-
-func (db *_CacheDao) ExistUser(ctx context.Context, userId string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, CACHE_PREFIX_USER+userId).Result()
-	return c > 0, err
 }
 
 func (db *_CacheDao) SetEntryEdit(ctx context.Context, dbItem *EntryEditDbItem) error {
