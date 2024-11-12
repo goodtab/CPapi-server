@@ -77,6 +77,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/bg_runner"
 	"atomgit.com/openlinksaas-org/api-server/config"
 	"atomgit.com/openlinksaas-org/api-server/dao"
+	"atomgit.com/openlinksaas-org/api-server/mail_serv"
 	"atomgit.com/openlinksaas-org/api-server/metric_serv"
 	"atomgit.com/openlinksaas-org/api-server/notice_serv"
 	"atomgit.com/openlinksaas-org/api-server/upgrade"
@@ -367,6 +368,9 @@ func main() {
 	}()
 	bg_runner.StartBgRunner(4, taskLogger)
 	go metric_serv.RunServer(servCfg.MetricPort, exitChan)
+	if servCfg.ClientCfg.MaxMailAccountPerUser > 0 && servCfg.ClientCfg.MaxMailCountPerUser > 0 && servCfg.ClientCfg.UserMailDomain != "" {
+		go mail_serv.RunServer(&servCfg.ClientCfg, exitChan)
+	}
 	go runGrpcServer(servCfg, grpcLogger, errLogger, exitChan)
 	go runWebServer(servCfg.HttpPort, webhookLogger, exitChan)
 	err = <-exitChan
