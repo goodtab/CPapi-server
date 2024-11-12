@@ -40,7 +40,7 @@ func (apiImpl *UserMailApiImpl) CreateAccount(ctx context.Context, req *user_mai
 	accountPrefix := sessionItem.UserName
 	pos := strings.Index(accountPrefix, "@")
 	if pos != -1 {
-		accountPrefix = accountPrefix[:pos-1]
+		accountPrefix = accountPrefix[:pos]
 	}
 	pos = strings.Index(accountPrefix, ":")
 	if pos != -1 {

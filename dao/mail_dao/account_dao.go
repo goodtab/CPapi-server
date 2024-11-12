@@ -60,6 +60,12 @@ func (db *_AccountDao) Get(ctx context.Context, userId, account string) (*MailAc
 	return retItem, err
 }
 
+func (db *_AccountDao) GetByAccount(ctx context.Context, account string) (*MailAccountDbItem, error) {
+	retItem := &MailAccountDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": account}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_AccountDao) Remove(ctx context.Context, userId, account string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": account, "userId": userId})
 	return err

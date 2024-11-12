@@ -71,6 +71,11 @@ func (db *_MailInfoDao) Remove(ctx context.Context, userId, mailId string) error
 	return err
 }
 
+func (db *_MailInfoDao) RemoveById(ctx context.Context, userId string, mailIdList []string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"userId": userId, "_id": bson.M{"$in": mailIdList}})
+	return err
+}
+
 func (db *_MailInfoDao) UpdateHasRead(ctx context.Context, userId, mailId string, hasRead bool) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": mailId, "userId": userId},
 		bson.M{"$set": bson.M{"hasRead": hasRead}})
@@ -85,6 +90,24 @@ func (db *_MailInfoDao) Count(ctx context.Context, userId string, filterByHasRea
 
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
+}
+
+func (db *_MailInfoDao) ListForRemove(ctx context.Context, userId string, count int64) ([]string, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"userId": userId},
+		options.Find().SetSort(bson.M{"timeStamp": 1}).SetLimit(count).SetProjection(bson.M{"_id": 1}))
+	if err != nil {
+		return nil, err
+	}
+	tmpList := []*MailInfoDbItem{}
+	err = cursor.All(ctx, &tmpList)
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, item := range tmpList {
+		retList = append(retList, item.MailId)
+	}
+	return retList, nil
 }
 
 func (db *_MailInfoDao) List(ctx context.Context, userId string, filterByHasRead, hasRead bool, offset, limit int64) ([]*MailInfoDbItem, error) {

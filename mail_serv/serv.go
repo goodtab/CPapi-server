@@ -11,7 +11,7 @@ import (
 )
 
 func RunServer(clientCfg *config.ClientCfg, exitChan chan error) {
-	s := smtp.NewServer(&MailBackEnd{})
+	s := smtp.NewServer(newMailBackEnd(clientCfg.MaxMailCountPerUser))
 	s.Addr = "0.0.0.0:25"
 	s.Domain = clientCfg.UserMailDomain
 	s.WriteTimeout = 10 * time.Second

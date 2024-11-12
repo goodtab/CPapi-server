@@ -41,3 +41,8 @@ func (db *_MailBodyDao) Remove(ctx context.Context, mailId string) error {
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": mailId})
 	return err
 }
+
+func (db *_MailBodyDao) RemoveById(ctx context.Context, mailIdList []string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"_id": bson.M{"$in": mailIdList}})
+	return err
+}
