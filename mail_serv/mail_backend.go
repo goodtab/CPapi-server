@@ -10,8 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/mail_dao"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_user"
 	"github.com/emersion/go-smtp"
 	"github.com/mnako/letters"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -125,5 +127,11 @@ func (s *MailSession) Data(r io.Reader) error {
 		return nil, nil
 	})
 
+	if err == nil && s.to != nil {
+		//发送通知
+		go api_common.SendNoticeToUser(context.Background(), s.to.UserId, &notices_user.UserMailNotice{
+			UserId: s.to.UserId,
+		})
+	}
 	return err
 }
