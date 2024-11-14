@@ -789,11 +789,6 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		if err != nil {
 			return nil, err
 		}
-		//删除共享
-		err = project_dao.ShareDao.RemoveByTarget(sessCtx, req.ProjectId, req.RequirementId)
-		if err != nil {
-			return nil, err
-		}
 		return &project_requirement_api.RemoveRequirementResponse{
 			Code: project_requirement_api.RemoveRequirementResponse_CODE_OK,
 		}, nil

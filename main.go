@@ -61,7 +61,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_recycle_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_requirement_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_server_api_serv"
-	"atomgit.com/openlinksaas-org/api-server/api_serv/project_share_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas-org/api-server/api_serv/project_watch_api_srev"
@@ -115,7 +114,6 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_requirement_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_server_api"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_share_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
@@ -216,7 +214,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	widget_store_api.RegisterWidgetStoreApiServer(grpcServer, &widget_store_api_serv.WidgetStoreApiImpl{})
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
-	project_share_api.RegisterProjectShareApiServer(grpcServer, &project_share_api_serv.ProjectShareApiImpl{})
 	project_dataview_api.RegisterProjectDataViewApiServer(grpcServer, &project_dataview_api_serv.ProjectDataViewApiImpl{})
 	dataview_chat_api.RegisterDataViewChatApiServer(grpcServer, &dataview_chat_api_serv.DataViewChatApiImpl{})
 

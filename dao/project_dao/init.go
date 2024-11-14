@@ -17,7 +17,6 @@ var RecycleDao *_RecycleDao
 var AckJoinDao *_AckJoinDao
 var GitRepoDao *_GitRepoDao
 var ServerDao *_ServerDao
-var ShareDao *_ShareDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	ProjectInfoDao, err = newProjectInfoDao(mgoDb)
@@ -65,10 +64,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ServerDao, err = newServerDao(mgoDb)
-	if err != nil {
-		return
-	}
-	ShareDao, err = newShareDao(mgoDb)
 	if err != nil {
 		return
 	}
