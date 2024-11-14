@@ -29,7 +29,6 @@ type UserApiImpl struct {
 }
 
 func NewUserApiImpl(servCfg *config.ServerConfig) *UserApiImpl {
-	go watchUser()
 	return &UserApiImpl{
 		servCfg: servCfg,
 	}
@@ -98,8 +97,6 @@ func (apiImpl *UserApiImpl) loginInternal(ctx context.Context, req *user_api.Log
 		UserType:    uint32(user_api.USER_TYPE_USER_TYPE_INTERNAL),
 		TestAccount: userInfoItem.TestAccount,
 	})
-
-	go sendOnlineNotice(userInfoItem.UserId)
 
 	return &user_api.LoginResponse{
 		Code:       user_api.LoginResponse_CODE_OK,

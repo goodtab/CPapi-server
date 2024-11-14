@@ -5,42 +5,16 @@ package user_api_serv
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/notice_serv"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_user"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
 )
-
-func watchUser() {
-	msgChan := dao.CacheDao.GetMsgChan()
-	for msg := range msgChan {
-		if strings.HasPrefix(msg.Payload, dao.CACHE_PREFIX_USER) {
-			userId := msg.Payload[len(dao.CACHE_PREFIX_USER):]
-			sendOfflineNotice(userId)
-		}
-	}
-}
-
-func sendOfflineNotice(userId string) {
-	notice := notices_user.UserOfflineNotice{
-		UserId: userId,
-	}
-	sendNotice(userId, &notice)
-}
-
-func sendOnlineNotice(userId string) {
-	notice := notices_user.UserOnlineNotice{
-		UserId: userId,
-	}
-	sendNotice(userId, &notice)
-}
 
 func sendNotice(userId string, notice proto.Message) {
 	projectIdList, err := project_dao.MemberInfoDao.ListProjectByMember(context.Background(), userId)

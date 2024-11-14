@@ -14,6 +14,7 @@ build:
   COPY config config
   COPY dao dao
   COPY metric_serv metric_serv
+  COPY mail_serv mail_serv
   COPY notice_serv notice_serv
   COPY utils utils
   COPY upgrade upgrade
