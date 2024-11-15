@@ -47,7 +47,6 @@ type DataBaseCfg struct {
 
 type ClientCfg struct {
 	ServerAddr            string `yaml:"serverAddr"`
-	ShareWebUrl           string `yaml:"shareWebUrl"`
 	MaxMailCountPerUser   uint32 `yaml:"maxMailCountPerUser"`
 	MaxMailAccountPerUser uint32 `yaml:"maxMailAccountPerUser"`
 	UserMailDomain        string `yaml:"userMailDomain"`

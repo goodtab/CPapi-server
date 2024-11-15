@@ -43,7 +43,6 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		GiteeClientId:         apiImpl.servCfg.Gitee.ClientId,
 		GitCodeClientId:       apiImpl.servCfg.GitCode.ClientId,
 		ServerTime:            time.Now().UnixNano() / 1e6,
-		ShareWebUrl:           apiImpl.servCfg.ClientCfg.ShareWebUrl,
 		EnableUserMail:        apiImpl.servCfg.ClientCfg.MaxMailCountPerUser > 0 && apiImpl.servCfg.ClientCfg.MaxMailAccountPerUser > 0 && apiImpl.servCfg.ClientCfg.UserMailDomain != "",
 		MaxMailCountPerUser:   apiImpl.servCfg.ClientCfg.MaxMailCountPerUser,
 		MaxMailAccountPerUser: apiImpl.servCfg.ClientCfg.MaxMailAccountPerUser,
