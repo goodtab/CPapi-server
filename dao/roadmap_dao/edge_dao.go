@@ -5,6 +5,7 @@ package roadmap_dao
 
 import (
 	"context"
+	"strings"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
@@ -64,4 +65,57 @@ func newEdgeDao(db *mongo.Database) (*_EdgeDao, error) {
 		return nil, err
 	}
 	return &_EdgeDao{mc: mc}, nil
+}
+
+func (db *_EdgeDao) Insert(ctx context.Context, dbItem *EdgeInfoDbItem) error {
+	dbItem.ItemId = db.genItemId(dbItem.RoadmapId, &dbItem.EdgeKey)
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_EdgeDao) genItemId(roadmapId string, edgeKey *EdgeKeyDbItem) string {
+	return strings.Join([]string{roadmapId,
+		edgeKey.FromNodeId, edgeKey.FromHandleId,
+		edgeKey.ToNodeId, edgeKey.ToHandleId}, ":")
+}
+
+func (db *_EdgeDao) Exist(ctx context.Context, roadmapId string, edgeKey *EdgeKeyDbItem) (bool, error) {
+	itemId := db.genItemId(roadmapId, edgeKey)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId})
+	return count > 0, err
+}
+
+func (db *_EdgeDao) Get(ctx context.Context, roadmapId string, edgeKey *EdgeKeyDbItem) (*EdgeInfoDbItem, error) {
+	itemId := db.genItemId(roadmapId, edgeKey)
+	retItem := &EdgeInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_EdgeDao) Remove(ctx context.Context, roadmapId string, edgeKey *EdgeKeyDbItem) error {
+	itemId := db.genItemId(roadmapId, edgeKey)
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId})
+	return err
+}
+
+func (db *_EdgeDao) RemoveByRoadmap(ctx context.Context, roadmapId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"roadmapId": roadmapId})
+	return err
+}
+
+func (db *_EdgeDao) List(ctx context.Context, roadmapId string) ([]*EdgeInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"roadmapId": roadmapId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*EdgeInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_EdgeDao) UpdateBasicInfo(ctx context.Context, roadmapId string, edgeKey *EdgeKeyDbItem, basicDbItem *BasicEdgeInfoDbItem) error {
+	itemId := db.genItemId(roadmapId, edgeKey)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo": basicDbItem}})
+	return err
 }

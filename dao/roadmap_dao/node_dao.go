@@ -5,6 +5,7 @@ package roadmap_dao
 
 import (
 	"context"
+	"fmt"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
@@ -157,4 +158,90 @@ func newNodeDao(db *mongo.Database) (*_NodeDao, error) {
 		return nil, err
 	}
 	return &_NodeDao{mc: mc}, nil
+}
+
+func (db *_NodeDao) Insert(ctx context.Context, dbItem *NodeInfoDbItem) error {
+	dbItem.ItemId = db.genItemId(dbItem.RoadmapId, dbItem.NodeId)
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_NodeDao) genItemId(roadmapId, nodeId string) string {
+	return fmt.Sprintf("%s:%s", roadmapId, nodeId)
+}
+
+func (db *_NodeDao) Exist(ctx context.Context, roadmapId, nodeId string) (bool, error) {
+	itemId := db.genItemId(roadmapId, nodeId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId})
+	return count > 0, err
+}
+
+func (db *_NodeDao) Get(ctx context.Context, roadmapId, nodeId string) (*NodeInfoDbItem, error) {
+	itemId := db.genItemId(roadmapId, nodeId)
+	retItem := &NodeInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId}).Decode(retItem)
+	return retItem, err
+}
+
+func (db *_NodeDao) Remove(ctx context.Context, roadmapId, nodeId string) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId})
+	return err
+}
+
+func (db *_NodeDao) RemoveByRoadmap(ctx context.Context, roadmapId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"roadmapId": roadmapId})
+	return err
+}
+
+func (db *_NodeDao) List(ctx context.Context, roadmapId string) ([]*NodeInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"roadmapId": roadmapId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*NodeInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_NodeDao) UpdateSize(ctx context.Context, roadmapId, nodeId string, w, h float32) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.w": w, "basicInfo.h": h}})
+	return err
+}
+
+func (db *_NodeDao) UpdatePosition(ctx context.Context, roadmapId, nodeId string, x, y float32) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.x": x, "basicInfo.y": y}})
+	return err
+}
+
+func (db *_NodeDao) UpdateTextData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataTextDbItem) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.textData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateTopicData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataTopicDbItem) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.topicData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateTodoListData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataTodoListDbItem) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.todoListData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateGroupData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataGroupDbItem) error {
+	itemId := db.genItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.groupData": dataDbItem}})
+	return err
 }
