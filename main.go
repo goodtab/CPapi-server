@@ -64,6 +64,8 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_testcase_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas-org/api-server/api_serv/project_watch_api_srev"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_state_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_api_serv"
@@ -117,6 +119,8 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_state_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
@@ -216,6 +220,8 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
 	project_dataview_api.RegisterProjectDataViewApiServer(grpcServer, &project_dataview_api_serv.ProjectDataViewApiImpl{})
 	dataview_chat_api.RegisterDataViewChatApiServer(grpcServer, &dataview_chat_api_serv.DataViewChatApiImpl{})
+	roadmap_api.RegisterRoadmapApiServer(grpcServer, &roadmap_api_serv.RoadmapApiImpl{})
+	roadmap_state_api.RegisterRoadmapStateApiServer(grpcServer, &roadmap_state_api_serv.RoadmapStateApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
