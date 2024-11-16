@@ -4,9 +4,15 @@
 package roadmap_api_serv
 
 import (
+	"atomgit.com/openlinksaas-org/api-server/config"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 )
 
 type RoadmapApiImpl struct {
 	roadmap_api.UnimplementedRoadmapApiServer
+	adminCfg *config.AdminCfg
+}
+
+func NewRoadmapApiImpl(adminCfg *config.AdminCfg) *RoadmapApiImpl {
+	return &RoadmapApiImpl{adminCfg: adminCfg}
 }

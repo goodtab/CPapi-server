@@ -99,6 +99,7 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					UpdateContent:  true,
 					UpdatePubState: true,
 					Remove:         true,
+					ChangeOwner:    true,
 				},
 				SuperAdminUser: true,
 			},
