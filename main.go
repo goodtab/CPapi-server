@@ -66,6 +66,7 @@ import (
 	project_watch_api_serv "atomgit.com/openlinksaas-org/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_state_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/sw_store_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_api_serv"
@@ -121,6 +122,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_state_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_user_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
@@ -222,6 +224,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	dataview_chat_api.RegisterDataViewChatApiServer(grpcServer, &dataview_chat_api_serv.DataViewChatApiImpl{})
 	roadmap_api.RegisterRoadmapApiServer(grpcServer, &roadmap_api_serv.RoadmapApiImpl{})
 	roadmap_state_api.RegisterRoadmapStateApiServer(grpcServer, &roadmap_state_api_serv.RoadmapStateApiImpl{})
+	roadmap_user_api.RegisterRoadmapUserApiServer(grpcServer, &roadmap_user_api_serv.RoadmapUserApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))

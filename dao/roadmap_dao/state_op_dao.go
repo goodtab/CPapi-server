@@ -4,9 +4,13 @@
 package roadmap_dao
 
 import (
+	"context"
+
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_state_api"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type StateDataDbItem struct {
@@ -66,4 +70,19 @@ type _StateOpDao struct {
 func newStateOpDao(db *mongo.Database) (*_StateOpDao, error) {
 	mc := db.Collection(db_ns.DB_NS_ROADMAP + "state_op")
 	return &_StateOpDao{mc: mc}, nil
+}
+
+func (db *_StateOpDao) Insert(ctx context.Context, dbItem *StateOpItemDbItem) error {
+	_, err := db.mc.InsertOne(ctx, dbItem)
+	return err
+}
+
+func (db *_StateOpDao) ListById(ctx context.Context, opIdList []string) ([]*StateOpItemDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": opIdList}}, options.Find().SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*StateOpItemDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, nil
 }

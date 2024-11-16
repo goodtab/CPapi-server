@@ -88,7 +88,7 @@ func (db *_RoadmapInfoDao) Remove(ctx context.Context, roadmapId string) error {
 	return err
 }
 
-func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam) bson.M {
+func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool) bson.M {
 	condList := []bson.M{}
 	if listParam.FilterByOwner {
 		condList = append(condList, bson.M{"ownerType": listParam.OwnerType})
@@ -106,18 +106,31 @@ func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam)
 			{"basicInfo.desc": regex},
 		}})
 	}
+	if filterByPubState {
+		condList = append(condList, bson.M{"pubState": pubState})
+	}
 	return bson.M{"$and": condList}
 }
 
-func (db *_RoadmapInfoDao) Count(ctx context.Context, listParam *roadmap_api.ListRoadmapParam) (uint32, error) {
-	query := db.genListQuery(listParam)
+func (db *_RoadmapInfoDao) Count(ctx context.Context, listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool) (uint32, error) {
+	query := db.genListQuery(listParam, filterByPubState, pubState)
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_RoadmapInfoDao) List(ctx context.Context, listParam *roadmap_api.ListRoadmapParam, offset, limit int64) ([]*RoadmapInfoDbItem, error) {
-	query := db.genListQuery(listParam)
+func (db *_RoadmapInfoDao) List(ctx context.Context, listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool, offset, limit int64) ([]*RoadmapInfoDbItem, error) {
+	query := db.genListQuery(listParam, filterByPubState, pubState)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*RoadmapInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_RoadmapInfoDao) ListById(ctx context.Context, roadmapIdList []string) ([]*RoadmapInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": roadmapIdList}})
 	if err != nil {
 		return nil, err
 	}
