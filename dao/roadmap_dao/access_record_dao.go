@@ -15,7 +15,7 @@ import (
 )
 
 type AccessRecordDbItem struct {
-	RecordId  string `bson:"_id"`
+	RecordId  string `bson:"_id"` //自动生成
 	RoadmapId string `bson:"roadmapId"`
 	UserId    string `bson:"userId"`
 	TimeStamp int64  `bson:"timeStamp"`
@@ -50,7 +50,7 @@ func newAccessRecordDao(db *mongo.Database) (*_AccessRecordDao, error) {
 }
 
 func (db *_AccessRecordDao) Upsert(ctx context.Context, dbItem *AccessRecordDbItem) error {
-	dbItem.RecordId = db.genRecordId(dbItem.UserId, dbItem.RecordId)
+	dbItem.RecordId = db.genRecordId(dbItem.UserId, dbItem.RoadmapId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.RecordId}, bson.M{"$set": dbItem},
 		options.Update().SetUpsert(true))
 	return err
@@ -58,6 +58,12 @@ func (db *_AccessRecordDao) Upsert(ctx context.Context, dbItem *AccessRecordDbIt
 
 func (db *_AccessRecordDao) genRecordId(userId, roadmapId string) string {
 	return fmt.Sprintf("%s:%s", userId, roadmapId)
+}
+
+func (db *_AccessRecordDao) Exist(ctx context.Context, userId, roadmapId string) (bool, error) {
+	recordId := db.genRecordId(userId, roadmapId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": recordId})
+	return count > 0, err
 }
 
 func (db *_AccessRecordDao) CountByUser(ctx context.Context, userId string) (uint32, error) {
