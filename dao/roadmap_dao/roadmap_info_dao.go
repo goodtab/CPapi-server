@@ -158,3 +158,15 @@ func (db *_RoadmapInfoDao) IncHotValue(ctx context.Context, roadmapId string, in
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": roadmapId}, bson.M{"$inc": bson.M{"hotValue": incValue}})
 	return err
 }
+
+func (db *_RoadmapInfoDao) DistinctRoadmapId(ctx context.Context, roadmapIdList []string) ([]string, error) {
+	tmpItemList, err := db.mc.Distinct(ctx, "_id", bson.M{"_id": bson.M{"$in": roadmapIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []string{}
+	for _, tmpItem := range tmpItemList {
+		retList = append(retList, tmpItem.(string))
+	}
+	return retList, nil
+}

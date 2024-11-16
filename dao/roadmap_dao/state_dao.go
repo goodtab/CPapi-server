@@ -99,6 +99,19 @@ func (db *_StateDao) genItemId(roadmapId, nodeId, userId string) string {
 	return fmt.Sprintf("%s:%s:%s", roadmapId, nodeId, userId)
 }
 
+func (db *_StateDao) Exist(ctx context.Context, roadmapId, nodeId, userId string) (bool, error) {
+	itemId := db.genItemId(roadmapId, nodeId, userId)
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": itemId})
+	return count > 0, err
+}
+
+func (db *_StateDao) Get(ctx context.Context, roadmapId, nodeId, userId string) (*StateInfoDbItem, error) {
+	itemId := db.genItemId(roadmapId, nodeId, userId)
+	retItem := &StateInfoDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": itemId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_StateDao) Remove(ctx context.Context, roadmapId, nodeId, userId string) error {
 	itemId := db.genItemId(roadmapId, nodeId, userId)
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": itemId})
