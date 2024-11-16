@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type EdgeKeyDbItem struct {
@@ -67,9 +68,10 @@ func newEdgeDao(db *mongo.Database) (*_EdgeDao, error) {
 	return &_EdgeDao{mc: mc}, nil
 }
 
-func (db *_EdgeDao) Insert(ctx context.Context, dbItem *EdgeInfoDbItem) error {
+func (db *_EdgeDao) Upsert(ctx context.Context, dbItem *EdgeInfoDbItem) error {
 	dbItem.ItemId = db.genItemId(dbItem.RoadmapId, &dbItem.EdgeKey)
-	_, err := db.mc.InsertOne(ctx, dbItem)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": dbItem.ItemId}, bson.M{"$set": dbItem},
+		options.Update().SetUpsert(true))
 	return err
 }
 
@@ -95,6 +97,16 @@ func (db *_EdgeDao) Get(ctx context.Context, roadmapId string, edgeKey *EdgeKeyD
 func (db *_EdgeDao) Remove(ctx context.Context, roadmapId string, edgeKey *EdgeKeyDbItem) error {
 	itemId := db.genItemId(roadmapId, edgeKey)
 	_, err := db.mc.DeleteOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId})
+	return err
+}
+
+func (db *_EdgeDao) RemoveByFromNode(ctx context.Context, roadmapId, nodeId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"roadmapId": roadmapId, "edgeKey.fromNodeId": nodeId})
+	return err
+}
+
+func (db *_EdgeDao) RemoveByToNode(ctx context.Context, roadmapId, nodeId string) error {
+	_, err := db.mc.DeleteMany(ctx, bson.M{"roadmapId": roadmapId, "edgeKey.toNodeId": nodeId})
 	return err
 }
 
