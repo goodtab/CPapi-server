@@ -109,6 +109,9 @@ func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam,
 	if filterByPubState {
 		condList = append(condList, bson.M{"pubState": pubState})
 	}
+	if len(condList) == 0 {
+		return bson.M{}
+	}
 	return bson.M{"$and": condList}
 }
 

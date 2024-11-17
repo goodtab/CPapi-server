@@ -131,6 +131,11 @@ func (apiImpl *RoadmapStateApiImpl) SetState(ctx context.Context, req *roadmap_s
 		if err != nil {
 			return nil, err
 		}
+		//增加热度值
+		err = roadmap_dao.RoadmapInfoDao.IncHotValue(sessCtx, req.RoadmapId, 10)
+		if err != nil {
+			return nil, err
+		}
 		return &roadmap_state_api.SetStateResponse{
 			Code: roadmap_state_api.SetStateResponse_CODE_OK,
 		}, nil

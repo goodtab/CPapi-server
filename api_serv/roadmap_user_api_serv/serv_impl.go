@@ -53,6 +53,11 @@ func (apiImpl *RoadmapUserApiImpl) SetAccess(ctx context.Context, req *roadmap_u
 		if err != nil {
 			return nil, err
 		}
+		//增加热度值
+		err = roadmap_dao.RoadmapInfoDao.IncHotValue(sessCtx, req.RoadmapId, 1)
+		if err != nil {
+			return nil, err
+		}
 		return &roadmap_user_api.SetAccessResponse{
 			Code: roadmap_user_api.SetAccessResponse_CODE_OK,
 		}, nil
