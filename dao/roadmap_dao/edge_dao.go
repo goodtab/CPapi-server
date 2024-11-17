@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -35,17 +35,17 @@ type EdgeInfoDbItem struct {
 	BasicInfo BasicEdgeInfoDbItem `bson:"basicInfo"`
 }
 
-func (item *EdgeInfoDbItem) ToEdgeInfo() *roadmap_api.EdgeInfo {
-	return &roadmap_api.EdgeInfo{
-		EdgeKey: &roadmap_api.EdgeKey{
+func (item *EdgeInfoDbItem) ToEdgeInfo() *roadmap_content_api.EdgeInfo {
+	return &roadmap_content_api.EdgeInfo{
+		EdgeKey: &roadmap_content_api.EdgeKey{
 			FromNodeId:   item.EdgeKey.FromNodeId,
 			FromHandleId: item.EdgeKey.FromHandleId,
 			ToNodeId:     item.EdgeKey.ToNodeId,
 			ToHandleId:   item.EdgeKey.ToHandleId,
 			RoadmapId:    item.RoadmapId,
 		},
-		BasicInfo: &roadmap_api.BasicEdgeInfo{
-			EdgeType:      roadmap_api.EDGE_TYPE(item.BasicInfo.EdgeType),
+		BasicInfo: &roadmap_content_api.BasicEdgeInfo{
+			EdgeType:      roadmap_content_api.EDGE_TYPE(item.BasicInfo.EdgeType),
 			EdgeColor:     item.BasicInfo.EdgeColor,
 			HasBeginArrow: item.BasicInfo.HasBeginArrow,
 			HasEndArrow:   item.BasicInfo.HasEndArrow,

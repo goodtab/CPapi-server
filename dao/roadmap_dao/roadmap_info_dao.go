@@ -88,7 +88,7 @@ func (db *_RoadmapInfoDao) Remove(ctx context.Context, roadmapId string) error {
 	return err
 }
 
-func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool) bson.M {
+func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListParam, filterByPubState, pubState bool) bson.M {
 	condList := []bson.M{}
 	if listParam.FilterByOwner {
 		condList = append(condList, bson.M{"ownerType": listParam.OwnerType})
@@ -115,13 +115,13 @@ func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListRoadmapParam,
 	return bson.M{"$and": condList}
 }
 
-func (db *_RoadmapInfoDao) Count(ctx context.Context, listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool) (uint32, error) {
+func (db *_RoadmapInfoDao) Count(ctx context.Context, listParam *roadmap_api.ListParam, filterByPubState, pubState bool) (uint32, error) {
 	query := db.genListQuery(listParam, filterByPubState, pubState)
 	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_RoadmapInfoDao) List(ctx context.Context, listParam *roadmap_api.ListRoadmapParam, filterByPubState, pubState bool, offset, limit int64) ([]*RoadmapInfoDbItem, error) {
+func (db *_RoadmapInfoDao) List(ctx context.Context, listParam *roadmap_api.ListParam, filterByPubState, pubState bool, offset, limit int64) ([]*RoadmapInfoDbItem, error) {
 	query := db.genListQuery(listParam, filterByPubState, pubState)
 	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"updateTime": -1}))
 	if err != nil {

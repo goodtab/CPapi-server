@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -63,23 +63,23 @@ type NodeInfoDbItem struct {
 	RoadmapId string              `bson:"roadmapId"`
 }
 
-func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_api.NodeInfo {
-	retItem := &roadmap_api.NodeInfo{
+func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
+	retItem := &roadmap_content_api.NodeInfo{
 		NodeId: item.NodeId,
-		BasicInfo: &roadmap_api.BasicNodeInfo{
-			NodeType: roadmap_api.NODE_TYPE(item.BasicInfo.NodeType),
-			NodeSize: &roadmap_api.NodeSize{
+		BasicInfo: &roadmap_content_api.BasicNodeInfo{
+			NodeType: roadmap_content_api.NODE_TYPE(item.BasicInfo.NodeType),
+			NodeSize: &roadmap_content_api.NodeSize{
 				W: item.BasicInfo.W,
 				H: item.BasicInfo.H,
 			},
-			NodePosition: &roadmap_api.NodePosition{
+			NodePosition: &roadmap_content_api.NodePosition{
 				X: item.BasicInfo.X,
 				Y: item.BasicInfo.Y,
 			},
 		},
 		RoadmapId: item.RoadmapId,
 	}
-	if item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_LABEL) || item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TEXT) {
+	if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
 		if item.BasicInfo.TextData == nil {
 			item.BasicInfo.TextData = &NodeDataTextDbItem{
 				FontSize:   14,
@@ -88,15 +88,15 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_api.NodeInfo {
 				Content:    "",
 			}
 		}
-		retItem.BasicInfo.NodeData = &roadmap_api.BasicNodeInfo_TextData{
-			TextData: &roadmap_api.NodeDataText{
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TextData{
+			TextData: &roadmap_content_api.NodeDataText{
 				FontSize:   item.BasicInfo.TextData.FontSize,
 				FontWeight: item.BasicInfo.TextData.FontWeight,
 				FontColor:  item.BasicInfo.TextData.FontColor,
 				Content:    item.BasicInfo.TextData.Content,
 			},
 		}
-	} else if item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TOPIC) || item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_SUB_TOPIC) {
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 		if item.BasicInfo.TopicData == nil {
 			item.BasicInfo.TopicData = &NodeDataTopicDbItem{
 				FontSize:   14,
@@ -106,8 +106,8 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_api.NodeInfo {
 				BgColor:    "white",
 			}
 		}
-		retItem.BasicInfo.NodeData = &roadmap_api.BasicNodeInfo_TopicData{
-			TopicData: &roadmap_api.NodeDataTopic{
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
+			TopicData: &roadmap_content_api.NodeDataTopic{
 				FontSize:   item.BasicInfo.TopicData.FontSize,
 				FontWeight: item.BasicInfo.TopicData.FontWeight,
 				FontColor:  item.BasicInfo.TopicData.FontColor,
@@ -115,25 +115,25 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_api.NodeInfo {
 				BgColor:    item.BasicInfo.TopicData.BgColor,
 			},
 		}
-	} else if item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TODO_LIST) {
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
 		if item.BasicInfo.TodoListData == nil {
 			item.BasicInfo.TodoListData = &NodeDataTodoListDbItem{
 				ItemList: []NodeTodoItemDbItem{},
 			}
 		}
-		todoList := []*roadmap_api.NodeTodoItem{}
+		todoList := []*roadmap_content_api.NodeTodoItem{}
 		for _, todoItem := range item.BasicInfo.TodoListData.ItemList {
-			todoList = append(todoList, &roadmap_api.NodeTodoItem{
+			todoList = append(todoList, &roadmap_content_api.NodeTodoItem{
 				TodoId: todoItem.TodoId,
 				Title:  todoItem.Title,
 			})
 		}
-		retItem.BasicInfo.NodeData = &roadmap_api.BasicNodeInfo_TodoListData{
-			TodoListData: &roadmap_api.NodeDataTodoList{
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TodoListData{
+			TodoListData: &roadmap_content_api.NodeDataTodoList{
 				ItemList: todoList,
 			},
 		}
-	} else if item.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_GROUP) {
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_GROUP) {
 		if item.BasicInfo.GroupData == nil {
 			item.BasicInfo.GroupData = &NodeDataGroupDbItem{
 				BgColor:      "white",

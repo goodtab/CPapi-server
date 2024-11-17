@@ -9,7 +9,7 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/roadmap_dao"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_state_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -44,9 +44,9 @@ func (apiImpl *RoadmapStateApiImpl) SetState(ctx context.Context, req *roadmap_s
 		}, nil
 	}
 	dataOk := false
-	if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_SUB_TOPIC) {
+	if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 		_, dataOk = req.BasicInfo.StateData.(*roadmap_state_api.BasicStateInfo_TopicState)
-	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TODO_LIST) {
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
 		_, dataOk = req.BasicInfo.StateData.(*roadmap_state_api.BasicStateInfo_TodoListState)
 	}
 	if !dataOk {
@@ -83,14 +83,14 @@ func (apiImpl *RoadmapStateApiImpl) SetState(ctx context.Context, req *roadmap_s
 			UserId:       sessionItem.UserId,
 			StateData:    roadmap_dao.StateDataDbItem{},
 		}
-		if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_SUB_TOPIC) {
+		if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 			stateData := req.BasicInfo.StateData.(*roadmap_state_api.BasicStateInfo_TopicState)
 			dbItem.BasicInfo.TopicState = &roadmap_dao.NodeTopicStateDbItem{
 				State: uint32(stateData.TopicState.State),
 				Title: stateData.TopicState.Title,
 			}
 			opDbItem.StateData.TopicState = dbItem.BasicInfo.TopicState
-		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TODO_LIST) {
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
 			stateData := req.BasicInfo.StateData.(*roadmap_state_api.BasicStateInfo_TodoListState)
 			doneList := []roadmap_dao.NodeTodoStateItemDbItem{}
 			for _, srcItem := range stateData.TodoListState.DoneList {

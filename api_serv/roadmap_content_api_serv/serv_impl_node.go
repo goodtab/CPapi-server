@@ -1,7 +1,7 @@
 //SPDX-FileCopyrightText: Copyright 2022-2024 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
-package roadmap_api_serv
+package roadmap_content_api_serv
 
 import (
 	"context"
@@ -11,11 +11,12 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/roadmap_dao"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/admin_auth_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.AddNodeRequest) (*roadmap_api.AddNodeResponse, error) {
+func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_content_api.AddNodeRequest) (*roadmap_content_api.AddNodeResponse, error) {
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
@@ -27,14 +28,14 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.AddNodeResponse{
-				Code:   roadmap_api.AddNodeResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.AddNodeResponse{
+				Code:   roadmap_content_api.AddNodeResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.AddNodeResponse{
-				Code:   roadmap_api.AddNodeResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.AddNodeResponse{
+				Code:   roadmap_content_api.AddNodeResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 			}, nil
 		}
@@ -43,8 +44,8 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.AddNodeResponse{
-				Code:   roadmap_api.AddNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.AddNodeResponse{
+				Code:   roadmap_content_api.AddNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 			}, nil
 		}
@@ -55,15 +56,15 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.AddNodeResponse{
-			Code:   roadmap_api.AddNodeResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.AddNodeResponse{
+			Code:   roadmap_content_api.AddNodeResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
 	if !userPerm.CanUpdate {
-		return &roadmap_api.AddNodeResponse{
-			Code:   roadmap_api.AddNodeResponse_CODE_NO_PERMISSION,
+		return &roadmap_content_api.AddNodeResponse{
+			Code:   roadmap_content_api.AddNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -88,11 +89,11 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 			},
 			RoadmapId: req.RoadmapId,
 		}
-		if req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_LABEL || req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_TEXT {
-			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_api.BasicNodeInfo_TextData)
+		if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_LABEL || req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TEXT {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TextData)
 			if !ok {
-				nodeData = &roadmap_api.BasicNodeInfo_TextData{
-					TextData: &roadmap_api.NodeDataText{
+				nodeData = &roadmap_content_api.BasicNodeInfo_TextData{
+					TextData: &roadmap_content_api.NodeDataText{
 						FontSize:   14,
 						FontWeight: 500,
 						FontColor:  "black",
@@ -106,11 +107,11 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 				FontColor:  nodeData.TextData.FontColor,
 				Content:    nodeData.TextData.Content,
 			}
-		} else if req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_TOPIC || req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_SUB_TOPIC {
-			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_api.BasicNodeInfo_TopicData)
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TOPIC || req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TopicData)
 			if !ok {
-				nodeData = &roadmap_api.BasicNodeInfo_TopicData{
-					TopicData: &roadmap_api.NodeDataTopic{
+				nodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
+					TopicData: &roadmap_content_api.NodeDataTopic{
 						FontSize:   14,
 						FontWeight: 500,
 						FontColor:  "black",
@@ -126,12 +127,12 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 				Title:      nodeData.TopicData.Title,
 				BgColor:    nodeData.TopicData.BgColor,
 			}
-		} else if req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_TODO_LIST {
-			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_api.BasicNodeInfo_TodoListData)
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TODO_LIST {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TodoListData)
 			if !ok {
-				nodeData = &roadmap_api.BasicNodeInfo_TodoListData{
-					TodoListData: &roadmap_api.NodeDataTodoList{
-						ItemList: []*roadmap_api.NodeTodoItem{},
+				nodeData = &roadmap_content_api.BasicNodeInfo_TodoListData{
+					TodoListData: &roadmap_content_api.NodeDataTodoList{
+						ItemList: []*roadmap_content_api.NodeTodoItem{},
 					},
 				}
 			}
@@ -145,11 +146,11 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 			dbItem.BasicInfo.TodoListData = &roadmap_dao.NodeDataTodoListDbItem{
 				ItemList: itemList,
 			}
-		} else if req.BasicInfo.NodeType == roadmap_api.NODE_TYPE_NODE_GROUP {
-			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_api.BasicNodeInfo_GroupData)
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_GROUP {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_GroupData)
 			if !ok {
-				nodeData = &roadmap_api.BasicNodeInfo_GroupData{
-					GroupData: &roadmap_api.NodeDataGroup{
+				nodeData = &roadmap_content_api.BasicNodeInfo_GroupData{
+					GroupData: &roadmap_content_api.NodeDataGroup{
 						BgColor:      "white",
 						BorderColor:  "black",
 						BorderRadius: 0,
@@ -166,19 +167,19 @@ func (apiImpl *RoadmapApiImpl) AddNode(ctx context.Context, req *roadmap_api.Add
 		if err != nil {
 			return nil, err
 		}
-		return &roadmap_api.AddNodeResponse{
-			Code:   roadmap_api.AddNodeResponse_CODE_OK,
+		return &roadmap_content_api.AddNodeResponse{
+			Code:   roadmap_content_api.AddNodeResponse_CODE_OK,
 			NodeId: nodeId,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.AddNodeResponse), nil
+	return ret.(*roadmap_content_api.AddNodeResponse), nil
 }
 
-func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.ListNodeRequest) (*roadmap_api.ListNodeResponse, error) {
-	emptyList := []*roadmap_api.NodeInfo{}
+func (apiImpl *RoadmapContentApiImpl) ListNode(ctx context.Context, req *roadmap_content_api.ListNodeRequest) (*roadmap_content_api.ListNodeResponse, error) {
+	emptyList := []*roadmap_content_api.NodeInfo{}
 
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
@@ -190,15 +191,15 @@ func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.Li
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.ListNodeResponse{
-				Code:     roadmap_api.ListNodeResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.ListNodeResponse{
+				Code:     roadmap_content_api.ListNodeResponse_CODE_WRONG_SESSION,
 				ErrMsg:   "会话不存在",
 				NodeList: emptyList,
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.ListNodeResponse{
-				Code:     roadmap_api.ListNodeResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.ListNodeResponse{
+				Code:     roadmap_content_api.ListNodeResponse_CODE_NOT_AUTH,
 				ErrMsg:   "未授权会话",
 				NodeList: emptyList,
 			}, nil
@@ -208,8 +209,8 @@ func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.Li
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.ListNodeResponse{
-				Code:     roadmap_api.ListNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.ListNodeResponse{
+				Code:     roadmap_content_api.ListNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg:   "没有权限",
 				NodeList: emptyList,
 			}, nil
@@ -220,8 +221,8 @@ func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.Li
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.ListNodeResponse{
-			Code:     roadmap_api.ListNodeResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.ListNodeResponse{
+			Code:     roadmap_content_api.ListNodeResponse_CODE_NO_ROADMAP,
 			ErrMsg:   "路线图不存在",
 			NodeList: emptyList,
 		}, nil
@@ -229,8 +230,8 @@ func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.Li
 	if ownerType == roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER {
 		//只能访问自己和公开的
 		if !(roadmapItem.OwnerUserId == ownerUserId || roadmapItem.PubState) {
-			return &roadmap_api.ListNodeResponse{
-				Code:     roadmap_api.ListNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.ListNodeResponse{
+				Code:     roadmap_content_api.ListNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg:   "没有权限",
 				NodeList: emptyList,
 			}, nil
@@ -241,23 +242,23 @@ func (apiImpl *RoadmapApiImpl) ListNode(ctx context.Context, req *roadmap_api.Li
 	if err != nil {
 		return nil, err
 	}
-	nodeList := []*roadmap_api.NodeInfo{}
+	nodeList := []*roadmap_content_api.NodeInfo{}
 	for _, nodeItem := range nodeItemList {
 		nodeList = append(nodeList, nodeItem.ToNodeInfo())
 	}
-	return &roadmap_api.ListNodeResponse{
-		Code:     roadmap_api.ListNodeResponse_CODE_OK,
+	return &roadmap_content_api.ListNodeResponse{
+		Code:     roadmap_content_api.ListNodeResponse_CODE_OK,
 		NodeList: nodeList,
 	}, nil
 }
 
-func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.GetNodeRequest) (*roadmap_api.GetNodeResponse, error) {
-	emptyInfo := &roadmap_api.NodeInfo{
-		BasicInfo: &roadmap_api.BasicNodeInfo{
-			NodeSize:     &roadmap_api.NodeSize{},
-			NodePosition: &roadmap_api.NodePosition{},
-			NodeData: &roadmap_api.BasicNodeInfo_TextData{
-				TextData: &roadmap_api.NodeDataText{},
+func (apiImpl *RoadmapContentApiImpl) GetNode(ctx context.Context, req *roadmap_content_api.GetNodeRequest) (*roadmap_content_api.GetNodeResponse, error) {
+	emptyInfo := &roadmap_content_api.NodeInfo{
+		BasicInfo: &roadmap_content_api.BasicNodeInfo{
+			NodeSize:     &roadmap_content_api.NodeSize{},
+			NodePosition: &roadmap_content_api.NodePosition{},
+			NodeData: &roadmap_content_api.BasicNodeInfo_TextData{
+				TextData: &roadmap_content_api.NodeDataText{},
 			},
 		},
 	}
@@ -272,15 +273,15 @@ func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.Get
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.GetNodeResponse{
-				Code:   roadmap_api.GetNodeResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.GetNodeResponse{
+				Code:   roadmap_content_api.GetNodeResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 				Node:   emptyInfo,
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.GetNodeResponse{
-				Code:   roadmap_api.GetNodeResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.GetNodeResponse{
+				Code:   roadmap_content_api.GetNodeResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 				Node:   emptyInfo,
 			}, nil
@@ -290,8 +291,8 @@ func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.Get
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.GetNodeResponse{
-				Code:   roadmap_api.GetNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.GetNodeResponse{
+				Code:   roadmap_content_api.GetNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 				Node:   emptyInfo,
 			}, nil
@@ -302,8 +303,8 @@ func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.Get
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.GetNodeResponse{
-			Code:   roadmap_api.GetNodeResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.GetNodeResponse{
+			Code:   roadmap_content_api.GetNodeResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 			Node:   emptyInfo,
 		}, nil
@@ -311,8 +312,8 @@ func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.Get
 	if ownerType == roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER {
 		//只能访问自己和公开的
 		if !(roadmapItem.OwnerUserId == ownerUserId || roadmapItem.PubState) {
-			return &roadmap_api.GetNodeResponse{
-				Code:   roadmap_api.GetNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.GetNodeResponse{
+				Code:   roadmap_content_api.GetNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 				Node:   emptyInfo,
 			}, nil
@@ -320,19 +321,19 @@ func (apiImpl *RoadmapApiImpl) GetNode(ctx context.Context, req *roadmap_api.Get
 	}
 	nodeItem, err := roadmap_dao.NodeDao.Get(ctx, req.RoadmapId, req.NodeId)
 	if err != nil {
-		return &roadmap_api.GetNodeResponse{
-			Code:   roadmap_api.GetNodeResponse_CODE_NO_NODE,
+		return &roadmap_content_api.GetNodeResponse{
+			Code:   roadmap_content_api.GetNodeResponse_CODE_NO_NODE,
 			ErrMsg: "节点不存在",
 			Node:   emptyInfo,
 		}, nil
 	}
-	return &roadmap_api.GetNodeResponse{
-		Code: roadmap_api.GetNodeResponse_CODE_OK,
+	return &roadmap_content_api.GetNodeResponse{
+		Code: roadmap_content_api.GetNodeResponse_CODE_OK,
 		Node: nodeItem.ToNodeInfo(),
 	}, nil
 }
 
-func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_api.UpdateNodeSizeRequest) (*roadmap_api.UpdateNodeSizeResponse, error) {
+func (apiImpl *RoadmapContentApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_content_api.UpdateNodeSizeRequest) (*roadmap_content_api.UpdateNodeSizeResponse, error) {
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
@@ -344,14 +345,14 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.UpdateNodeSizeResponse{
-				Code:   roadmap_api.UpdateNodeSizeResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.UpdateNodeSizeResponse{
+				Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.UpdateNodeSizeResponse{
-				Code:   roadmap_api.UpdateNodeSizeResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.UpdateNodeSizeResponse{
+				Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 			}, nil
 		}
@@ -360,8 +361,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.UpdateNodeSizeResponse{
-				Code:   roadmap_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.UpdateNodeSizeResponse{
+				Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 			}, nil
 		}
@@ -372,15 +373,15 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.UpdateNodeSizeResponse{
-			Code:   roadmap_api.UpdateNodeSizeResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.UpdateNodeSizeResponse{
+			Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
 	if !userPerm.CanUpdate {
-		return &roadmap_api.UpdateNodeSizeResponse{
-			Code:   roadmap_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
+		return &roadmap_content_api.UpdateNodeSizeResponse{
+			Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -390,8 +391,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_
 		return nil, err
 	}
 	if !exist {
-		return &roadmap_api.UpdateNodeSizeResponse{
-			Code:   roadmap_api.UpdateNodeSizeResponse_CODE_NO_NODE,
+		return &roadmap_content_api.UpdateNodeSizeResponse{
+			Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_NODE,
 			ErrMsg: "节点不存在",
 		}, nil
 	}
@@ -407,17 +408,17 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeSize(ctx context.Context, req *roadmap_
 		if err != nil {
 			return nil, err
 		}
-		return &roadmap_api.UpdateNodeSizeResponse{
-			Code: roadmap_api.UpdateNodeSizeResponse_CODE_OK,
+		return &roadmap_content_api.UpdateNodeSizeResponse{
+			Code: roadmap_content_api.UpdateNodeSizeResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.UpdateNodeSizeResponse), nil
+	return ret.(*roadmap_content_api.UpdateNodeSizeResponse), nil
 }
 
-func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *roadmap_api.UpdateNodePositionRequest) (*roadmap_api.UpdateNodePositionResponse, error) {
+func (apiImpl *RoadmapContentApiImpl) UpdateNodePosition(ctx context.Context, req *roadmap_content_api.UpdateNodePositionRequest) (*roadmap_content_api.UpdateNodePositionResponse, error) {
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
@@ -429,14 +430,14 @@ func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *road
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.UpdateNodePositionResponse{
-				Code:   roadmap_api.UpdateNodePositionResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.UpdateNodePositionResponse{
+				Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.UpdateNodePositionResponse{
-				Code:   roadmap_api.UpdateNodePositionResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.UpdateNodePositionResponse{
+				Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 			}, nil
 		}
@@ -445,8 +446,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *road
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.UpdateNodePositionResponse{
-				Code:   roadmap_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.UpdateNodePositionResponse{
+				Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 			}, nil
 		}
@@ -457,15 +458,15 @@ func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *road
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.UpdateNodePositionResponse{
-			Code:   roadmap_api.UpdateNodePositionResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.UpdateNodePositionResponse{
+			Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
 	if !userPerm.CanUpdate {
-		return &roadmap_api.UpdateNodePositionResponse{
-			Code:   roadmap_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
+		return &roadmap_content_api.UpdateNodePositionResponse{
+			Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -475,8 +476,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *road
 		return nil, err
 	}
 	if !exist {
-		return &roadmap_api.UpdateNodePositionResponse{
-			Code:   roadmap_api.UpdateNodePositionResponse_CODE_NO_NODE,
+		return &roadmap_content_api.UpdateNodePositionResponse{
+			Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_NODE,
 			ErrMsg: "节点不存在",
 		}, nil
 	}
@@ -492,17 +493,17 @@ func (apiImpl *RoadmapApiImpl) UpdateNodePosition(ctx context.Context, req *road
 		if err != nil {
 			return nil, err
 		}
-		return &roadmap_api.UpdateNodePositionResponse{
-			Code: roadmap_api.UpdateNodePositionResponse_CODE_OK,
+		return &roadmap_content_api.UpdateNodePositionResponse{
+			Code: roadmap_content_api.UpdateNodePositionResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.UpdateNodePositionResponse), nil
+	return ret.(*roadmap_content_api.UpdateNodePositionResponse), nil
 }
 
-func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_api.UpdateNodeDataRequest) (*roadmap_api.UpdateNodeDataResponse, error) {
+func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_content_api.UpdateNodeDataRequest) (*roadmap_content_api.UpdateNodeDataResponse, error) {
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
@@ -514,14 +515,14 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.UpdateNodeDataResponse{
-				Code:   roadmap_api.UpdateNodeDataResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.UpdateNodeDataResponse{
+				Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.UpdateNodeDataResponse{
-				Code:   roadmap_api.UpdateNodeDataResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.UpdateNodeDataResponse{
+				Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 			}, nil
 		}
@@ -530,8 +531,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.UpdateNodeDataResponse{
-				Code:   roadmap_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.UpdateNodeDataResponse{
+				Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 			}, nil
 		}
@@ -542,39 +543,39 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.UpdateNodeDataResponse{
-			Code:   roadmap_api.UpdateNodeDataResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.UpdateNodeDataResponse{
+			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
 	if !userPerm.CanUpdate {
-		return &roadmap_api.UpdateNodeDataResponse{
-			Code:   roadmap_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
+		return &roadmap_content_api.UpdateNodeDataResponse{
+			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 	//检查节点是否存在
 	nodeItem, err := roadmap_dao.NodeDao.Get(ctx, req.RoadmapId, req.NodeId)
 	if err != nil {
-		return &roadmap_api.UpdateNodeDataResponse{
-			Code:   roadmap_api.UpdateNodeDataResponse_CODE_NO_NODE,
+		return &roadmap_content_api.UpdateNodeDataResponse{
+			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_NODE,
 			ErrMsg: "节点不存在",
 		}, nil
 	}
 	dataOk := false
-	if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TEXT) {
-		_, dataOk = req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TextData)
-	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_SUB_TOPIC) {
-		_, dataOk = req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TopicData)
-	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TODO_LIST) {
-		_, dataOk = req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TodoListData)
-	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_GROUP) {
-		_, dataOk = req.NodeData.(*roadmap_api.UpdateNodeDataRequest_GroupData)
+	if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TextData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TopicData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TodoListData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_GROUP) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_GroupData)
 	}
 	if !dataOk {
-		return &roadmap_api.UpdateNodeDataResponse{
-			Code:   roadmap_api.UpdateNodeDataResponse_CODE_WRONG_DATA,
+		return &roadmap_content_api.UpdateNodeDataResponse{
+			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_WRONG_DATA,
 			ErrMsg: "错误的数据",
 		}, nil
 	}
@@ -586,8 +587,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TEXT) {
-			nodeData := req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TextData)
+		if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TextData)
 			err = roadmap_dao.NodeDao.UpdateTextData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTextDbItem{
 				FontSize:   nodeData.TextData.FontSize,
 				FontWeight: nodeData.TextData.FontWeight,
@@ -597,8 +598,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 			if err != nil {
 				return nil, err
 			}
-		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_SUB_TOPIC) {
-			nodeData := req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TopicData)
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TopicData)
 			err = roadmap_dao.NodeDao.UpdateTopicData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTopicDbItem{
 				FontSize:   nodeData.TopicData.FontSize,
 				FontWeight: nodeData.TopicData.FontWeight,
@@ -609,8 +610,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 			if err != nil {
 				return nil, err
 			}
-		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_TODO_LIST) {
-			nodeData := req.NodeData.(*roadmap_api.UpdateNodeDataRequest_TodoListData)
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TodoListData)
 			itemList := []roadmap_dao.NodeTodoItemDbItem{}
 			for _, srcItem := range nodeData.TodoListData.ItemList {
 				itemList = append(itemList, roadmap_dao.NodeTodoItemDbItem{
@@ -624,8 +625,8 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 			if err != nil {
 				return nil, err
 			}
-		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_api.NODE_TYPE_NODE_GROUP) {
-			nodeData := req.NodeData.(*roadmap_api.UpdateNodeDataRequest_GroupData)
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_GROUP) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_GroupData)
 			err = roadmap_dao.NodeDao.UpdateGroupData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataGroupDbItem{
 				BgColor:      nodeData.GroupData.BgColor,
 				BorderColor:  nodeData.GroupData.BorderColor,
@@ -635,17 +636,17 @@ func (apiImpl *RoadmapApiImpl) UpdateNodeData(ctx context.Context, req *roadmap_
 				return nil, err
 			}
 		}
-		return &roadmap_api.UpdateNodeDataResponse{
-			Code: roadmap_api.UpdateNodeDataResponse_CODE_OK,
+		return &roadmap_content_api.UpdateNodeDataResponse{
+			Code: roadmap_content_api.UpdateNodeDataResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.UpdateNodeDataResponse), nil
+	return ret.(*roadmap_content_api.UpdateNodeDataResponse), nil
 }
 
-func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.RemoveNodeRequest) (*roadmap_api.RemoveNodeResponse, error) {
+func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadmap_content_api.RemoveNodeRequest) (*roadmap_content_api.RemoveNodeResponse, error) {
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
@@ -657,14 +658,14 @@ func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
-			return &roadmap_api.RemoveNodeResponse{
-				Code:   roadmap_api.RemoveNodeResponse_CODE_WRONG_SESSION,
+			return &roadmap_content_api.RemoveNodeResponse{
+				Code:   roadmap_content_api.RemoveNodeResponse_CODE_WRONG_SESSION,
 				ErrMsg: "会话不存在",
 			}, nil
 		}
 		if !adminSess.AuthOk {
-			return &roadmap_api.RemoveNodeResponse{
-				Code:   roadmap_api.RemoveNodeResponse_CODE_NOT_AUTH,
+			return &roadmap_content_api.RemoveNodeResponse{
+				Code:   roadmap_content_api.RemoveNodeResponse_CODE_NOT_AUTH,
 				ErrMsg: "未授权会话",
 			}, nil
 		}
@@ -673,8 +674,8 @@ func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.
 			return nil, err
 		}
 		if !adminUserCfg.PermInfo.RoadmapPerm.Read {
-			return &roadmap_api.RemoveNodeResponse{
-				Code:   roadmap_api.RemoveNodeResponse_CODE_NO_PERMISSION,
+			return &roadmap_content_api.RemoveNodeResponse{
+				Code:   roadmap_content_api.RemoveNodeResponse_CODE_NO_PERMISSION,
 				ErrMsg: "没有权限",
 			}, nil
 		}
@@ -685,15 +686,15 @@ func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.
 
 	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
 	if err != nil {
-		return &roadmap_api.RemoveNodeResponse{
-			Code:   roadmap_api.RemoveNodeResponse_CODE_NO_ROADMAP,
+		return &roadmap_content_api.RemoveNodeResponse{
+			Code:   roadmap_content_api.RemoveNodeResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
 	if !userPerm.CanUpdate {
-		return &roadmap_api.RemoveNodeResponse{
-			Code:   roadmap_api.RemoveNodeResponse_CODE_NO_PERMISSION,
+		return &roadmap_content_api.RemoveNodeResponse{
+			Code:   roadmap_content_api.RemoveNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -703,8 +704,8 @@ func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.
 		return nil, err
 	}
 	if !exist {
-		return &roadmap_api.RemoveNodeResponse{
-			Code: roadmap_api.RemoveNodeResponse_CODE_OK,
+		return &roadmap_content_api.RemoveNodeResponse{
+			Code: roadmap_content_api.RemoveNodeResponse_CODE_OK,
 		}, nil
 	}
 
@@ -732,12 +733,12 @@ func (apiImpl *RoadmapApiImpl) RemoveNode(ctx context.Context, req *roadmap_api.
 		if err != nil {
 			return nil, err
 		}
-		return &roadmap_api.RemoveNodeResponse{
-			Code: roadmap_api.RemoveNodeResponse_CODE_OK,
+		return &roadmap_content_api.RemoveNodeResponse{
+			Code: roadmap_content_api.RemoveNodeResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.RemoveNodeResponse), nil
+	return ret.(*roadmap_content_api.RemoveNodeResponse), nil
 }
