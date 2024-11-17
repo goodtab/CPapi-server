@@ -70,11 +70,16 @@ func (apiImpl *RoadmapApiImpl) ListPub(ctx context.Context, req *roadmap_api.Lis
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &roadmap_api.ListPubResponse{
-			Code:        roadmap_api.ListPubResponse_CODE_WRONG_SESSION,
-			ErrMsg:      "会话不存在",
-			RoadmapList: emptyList,
-		}, nil
+		if req.SessionId != "" {
+			return &roadmap_api.ListPubResponse{
+				Code:        roadmap_api.ListPubResponse_CODE_WRONG_SESSION,
+				ErrMsg:      "会话不存在",
+				RoadmapList: emptyList,
+			}, nil
+		} else {
+			//未登录用户也能查看路线图
+			sessionItem = &dao.SessionDbItem{}
+		}
 	}
 	listParam := &roadmap_api.ListParam{
 		FilterByOwner:       false,
