@@ -21,6 +21,11 @@ type NodeDataTextDbItem struct {
 	BgColor    string `bson:"bgColor"`
 }
 
+type NodeDataRichTextDbItem struct {
+	Content string `bson:"content"`
+	BgColor string `bson:"bgColor"`
+}
+
 type NodeDataTopicDbItem struct {
 	FontSize   uint32 `bson:"fontSize"`
 	FontWeight uint32 `bson:"fontWeight"`
@@ -53,6 +58,7 @@ type BasicNodeInfoDbItem struct {
 	Y        float32 `bson:"y"`
 
 	TextData     *NodeDataTextDbItem     `bson:"textData"`
+	RichTextData *NodeDataRichTextDbItem `bson:"richTextData"`
 	TopicData    *NodeDataTopicDbItem    `bson:"topicData"`
 	TodoListData *NodeDataTodoListDbItem `bson:"todoListData"`
 	GroupData    *NodeDataGroupDbItem    `bson:"groupData"`
@@ -81,7 +87,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 		},
 		RoadmapId: item.RoadmapId,
 	}
-	if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
+	if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) {
 		if item.BasicInfo.TextData == nil {
 			item.BasicInfo.TextData = &NodeDataTextDbItem{
 				FontSize:   14,
@@ -98,6 +104,19 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				FontColor:  item.BasicInfo.TextData.FontColor,
 				Content:    item.BasicInfo.TextData.Content,
 				BgColor:    item.BasicInfo.TextData.BgColor,
+			},
+		}
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_RICH_TEXT) {
+		if item.BasicInfo.RichTextData == nil {
+			item.BasicInfo.RichTextData = &NodeDataRichTextDbItem{
+				Content: "",
+				BgColor: "white",
+			}
+		}
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_RichTextData{
+			RichTextData: &roadmap_content_api.NodeDataRichText{
+				Content: item.BasicInfo.RichTextData.Content,
+				BgColor: item.BasicInfo.RichTextData.BgColor,
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
@@ -235,6 +254,13 @@ func (db *_NodeDao) UpdateTextData(ctx context.Context, roadmapId, nodeId string
 	itemId := GenNodeItemId(roadmapId, nodeId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
 		bson.M{"$set": bson.M{"basicInfo.textData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateRichTextData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataRichTextDbItem) error {
+	itemId := GenNodeItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.richTextData": dataDbItem}})
 	return err
 }
 

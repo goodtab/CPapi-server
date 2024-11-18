@@ -89,7 +89,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 			},
 			RoadmapId: req.RoadmapId,
 		}
-		if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_LABEL || req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TEXT {
+		if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_LABEL {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TextData)
 			if !ok {
 				nodeData = &roadmap_content_api.BasicNodeInfo_TextData{
@@ -108,6 +108,20 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				FontColor:  nodeData.TextData.FontColor,
 				Content:    nodeData.TextData.Content,
 				BgColor:    nodeData.TextData.BgColor,
+			}
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_RICH_TEXT {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_RichTextData)
+			if !ok {
+				nodeData = &roadmap_content_api.BasicNodeInfo_RichTextData{
+					RichTextData: &roadmap_content_api.NodeDataRichText{
+						Content: "",
+						BgColor: "white",
+					},
+				}
+			}
+			dbItem.BasicInfo.RichTextData = &roadmap_dao.NodeDataRichTextDbItem{
+				Content: nodeData.RichTextData.Content,
+				BgColor: nodeData.RichTextData.BgColor,
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TOPIC || req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TopicData)
@@ -568,8 +582,10 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 		}, nil
 	}
 	dataOk := false
-	if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
+	if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) {
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TextData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_RICH_TEXT) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_RichTextData)
 	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TopicData)
 	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
@@ -591,7 +607,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TEXT) {
+		if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_LABEL) {
 			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TextData)
 			err = roadmap_dao.NodeDao.UpdateTextData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTextDbItem{
 				FontSize:   nodeData.TextData.FontSize,
@@ -599,6 +615,15 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 				FontColor:  nodeData.TextData.FontColor,
 				Content:    nodeData.TextData.Content,
 				BgColor:    nodeData.TextData.BgColor,
+			})
+			if err != nil {
+				return nil, err
+			}
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_RICH_TEXT) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_RichTextData)
+			err = roadmap_dao.NodeDao.UpdateRichTextData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataRichTextDbItem{
+				Content: nodeData.RichTextData.Content,
+				BgColor: nodeData.RichTextData.BgColor,
 			})
 			if err != nil {
 				return nil, err
