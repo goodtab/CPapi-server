@@ -141,6 +141,13 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				BorderRadius: 0,
 			}
 		}
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_GroupData{
+			GroupData: &roadmap_content_api.NodeDataGroup{
+				BgColor:      item.BasicInfo.GroupData.BgColor,
+				BorderColor:  item.BasicInfo.GroupData.BorderColor,
+				BorderRadius: item.BasicInfo.GroupData.BorderRadius,
+			},
+		}
 	}
 	return retItem
 }
