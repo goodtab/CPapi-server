@@ -18,6 +18,7 @@ type NodeDataTextDbItem struct {
 	FontWeight uint32 `bson:"fontWeight"`
 	FontColor  string `bson:"fontColor"`
 	Content    string `bson:"content"`
+	BgColor    string `bson:"bgColor"`
 }
 
 type NodeDataTopicDbItem struct {
@@ -35,6 +36,7 @@ type NodeTodoItemDbItem struct {
 
 type NodeDataTodoListDbItem struct {
 	ItemList []NodeTodoItemDbItem `bson:"itemList"`
+	BgColor  string               `bson:"bgColor"`
 }
 
 type NodeDataGroupDbItem struct {
@@ -86,6 +88,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				FontWeight: 500,
 				FontColor:  "black",
 				Content:    "",
+				BgColor:    "white",
 			}
 		}
 		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TextData{
@@ -94,6 +97,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				FontWeight: item.BasicInfo.TextData.FontWeight,
 				FontColor:  item.BasicInfo.TextData.FontColor,
 				Content:    item.BasicInfo.TextData.Content,
+				BgColor:    item.BasicInfo.TextData.BgColor,
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
@@ -119,6 +123,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 		if item.BasicInfo.TodoListData == nil {
 			item.BasicInfo.TodoListData = &NodeDataTodoListDbItem{
 				ItemList: []NodeTodoItemDbItem{},
+				BgColor:  "white",
 			}
 		}
 		todoList := []*roadmap_content_api.NodeTodoItem{}
@@ -131,6 +136,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TodoListData{
 			TodoListData: &roadmap_content_api.NodeDataTodoList{
 				ItemList: todoList,
+				BgColor:  item.BasicInfo.TodoListData.BgColor,
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_GROUP) {

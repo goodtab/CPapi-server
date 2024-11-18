@@ -98,6 +98,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 						FontWeight: 500,
 						FontColor:  "black",
 						Content:    "",
+						BgColor:    "white",
 					},
 				}
 			}
@@ -106,6 +107,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				FontWeight: nodeData.TextData.FontWeight,
 				FontColor:  nodeData.TextData.FontColor,
 				Content:    nodeData.TextData.Content,
+				BgColor:    nodeData.TextData.BgColor,
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TOPIC || req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TopicData)
@@ -133,6 +135,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				nodeData = &roadmap_content_api.BasicNodeInfo_TodoListData{
 					TodoListData: &roadmap_content_api.NodeDataTodoList{
 						ItemList: []*roadmap_content_api.NodeTodoItem{},
+						BgColor:  "white",
 					},
 				}
 			}
@@ -145,6 +148,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 			}
 			dbItem.BasicInfo.TodoListData = &roadmap_dao.NodeDataTodoListDbItem{
 				ItemList: itemList,
+				BgColor:  nodeData.TodoListData.BgColor,
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_GROUP {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_GroupData)
@@ -594,6 +598,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 				FontWeight: nodeData.TextData.FontWeight,
 				FontColor:  nodeData.TextData.FontColor,
 				Content:    nodeData.TextData.Content,
+				BgColor:    nodeData.TextData.BgColor,
 			})
 			if err != nil {
 				return nil, err
@@ -621,6 +626,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 			}
 			err = roadmap_dao.NodeDao.UpdateTodoListData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTodoListDbItem{
 				ItemList: itemList,
+				BgColor:  nodeData.TodoListData.BgColor,
 			})
 			if err != nil {
 				return nil, err

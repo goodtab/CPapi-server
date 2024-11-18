@@ -109,6 +109,7 @@ func (apiImpl *RoadmapContentApiImpl) AddEdge(ctx context.Context, req *roadmap_
 				EdgeColor:     req.BasicInfo.EdgeColor,
 				HasBeginArrow: req.BasicInfo.HasBeginArrow,
 				HasEndArrow:   req.BasicInfo.HasEndArrow,
+				EdgeWidth:     req.BasicInfo.EdgeWidth,
 			},
 		})
 		if err != nil {
@@ -364,6 +365,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateEdge(ctx context.Context, req *roadm
 			EdgeColor:     req.BasicInfo.EdgeColor,
 			HasBeginArrow: req.BasicInfo.HasBeginArrow,
 			HasEndArrow:   req.BasicInfo.HasEndArrow,
+			EdgeWidth:     req.BasicInfo.EdgeWidth,
 		})
 		if err != nil {
 			return nil, err

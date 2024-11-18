@@ -26,6 +26,7 @@ type BasicEdgeInfoDbItem struct {
 	EdgeColor     string `bson:"edgeColor"`
 	HasBeginArrow bool   `bson:"hasBeginArrow"`
 	HasEndArrow   bool   `bson:"hasEndArrow"`
+	EdgeWidth     uint32 `bson:"edgeWidth"`
 }
 
 type EdgeInfoDbItem struct {
@@ -49,6 +50,7 @@ func (item *EdgeInfoDbItem) ToEdgeInfo() *roadmap_content_api.EdgeInfo {
 			EdgeColor:     item.BasicInfo.EdgeColor,
 			HasBeginArrow: item.BasicInfo.HasBeginArrow,
 			HasEndArrow:   item.BasicInfo.HasEndArrow,
+			EdgeWidth:     item.BasicInfo.EdgeWidth,
 		},
 	}
 }
