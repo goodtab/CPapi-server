@@ -32,6 +32,7 @@ type NodeDataTopicDbItem struct {
 	FontColor  string `bson:"fontColor"`
 	Title      string `bson:"title"`
 	BgColor    string `bson:"bgColor"`
+	Content    string `bson:"content"`
 }
 
 type NodeTodoItemDbItem struct {
@@ -127,6 +128,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				FontColor:  "black",
 				Title:      "",
 				BgColor:    "white",
+				Content:    "",
 			}
 		}
 		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
@@ -136,6 +138,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				FontColor:  item.BasicInfo.TopicData.FontColor,
 				Title:      item.BasicInfo.TopicData.Title,
 				BgColor:    item.BasicInfo.TopicData.BgColor,
+				Content:    item.BasicInfo.TopicData.Content,
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {

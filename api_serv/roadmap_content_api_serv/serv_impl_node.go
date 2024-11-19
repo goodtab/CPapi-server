@@ -133,6 +133,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 						FontColor:  "black",
 						Title:      "",
 						BgColor:    "white",
+						Content:    "",
 					},
 				}
 			}
@@ -142,6 +143,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				FontColor:  nodeData.TopicData.FontColor,
 				Title:      nodeData.TopicData.Title,
 				BgColor:    nodeData.TopicData.BgColor,
+				Content:    nodeData.TopicData.Content,
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TODO_LIST {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TodoListData)
@@ -636,6 +638,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 				FontColor:  nodeData.TopicData.FontColor,
 				Title:      nodeData.TopicData.Title,
 				BgColor:    nodeData.TopicData.BgColor,
+				Content:    nodeData.TopicData.Content,
 			})
 			if err != nil {
 				return nil, err
