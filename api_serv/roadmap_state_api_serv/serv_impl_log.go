@@ -57,7 +57,7 @@ func (apiImpl *RoadmapStateApiImpl) ListNodeLog(ctx context.Context, req *roadma
 	if err != nil {
 		return nil, err
 	}
-	opItemList, err := apiImpl.listOpItem(ctx, opIdList)
+	opItemList, err := apiImpl.listOpItem(ctx, sessionItem.UserId, opIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func (apiImpl *RoadmapStateApiImpl) ListMyLog(ctx context.Context, req *roadmap_
 	if err != nil {
 		return nil, err
 	}
-	opItemList, err := apiImpl.listOpItem(ctx, opIdList)
+	opItemList, err := apiImpl.listOpItem(ctx, sessionItem.UserId, opIdList)
 	if err != nil {
 		return nil, err
 	}
@@ -98,18 +98,16 @@ func (apiImpl *RoadmapStateApiImpl) ListMyLog(ctx context.Context, req *roadmap_
 	}, nil
 }
 
-func (apiImpl *RoadmapStateApiImpl) listOpItem(ctx context.Context, opIdList []string) ([]*roadmap_state_api.StateOpItem, error) {
+func (apiImpl *RoadmapStateApiImpl) listOpItem(ctx context.Context, ownerUserId string, opIdList []string) ([]*roadmap_state_api.StateOpItem, error) {
 	opItemList, err := roadmap_dao.StateOpDao.ListById(ctx, opIdList)
 	if err != nil {
 		return nil, err
 	}
 	userIdList := []string{}
 	roadmapIdList := []string{}
-	nodeItemIdList := []string{}
 	for _, opItem := range opItemList {
 		userIdList = append(userIdList, opItem.UserId)
 		roadmapIdList = append(roadmapIdList, opItem.RoadmapId)
-		nodeItemIdList = append(nodeItemIdList, roadmap_dao.GenNodeItemId(opItem.RoadmapId, opItem.NodeId))
 	}
 	//获取用户信息
 	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
@@ -121,22 +119,13 @@ func (apiImpl *RoadmapStateApiImpl) listOpItem(ctx context.Context, opIdList []s
 		userItemMap[userItem.UserId] = userItem
 	}
 	//检查路线图是否存在
-	existRoadmapIdList, err := roadmap_dao.RoadmapInfoDao.DistinctRoadmapId(ctx, roadmapIdList)
+	roadmapItemList, err := roadmap_dao.RoadmapInfoDao.ListById(ctx, roadmapIdList)
 	if err != nil {
 		return nil, err
 	}
-	roadmapIdMap := map[string]bool{}
-	for _, roadmapId := range existRoadmapIdList {
-		roadmapIdMap[roadmapId] = true
-	}
-	//检查节点是否存在
-	existNodeItemIdList, err := roadmap_dao.NodeDao.DistinctItemId(ctx, nodeItemIdList)
-	if err != nil {
-		return nil, err
-	}
-	nodeItemIdMap := map[string]bool{}
-	for _, nodeItemId := range existNodeItemIdList {
-		nodeItemIdMap[nodeItemId] = true
+	roadmapItemMap := map[string]*roadmap_dao.RoadmapInfoDbItem{}
+	for _, roadmapItem := range roadmapItemList {
+		roadmapItemMap[roadmapItem.RoadmapId] = roadmapItem
 	}
 
 	//生成结果
@@ -148,9 +137,11 @@ func (apiImpl *RoadmapStateApiImpl) listOpItem(ctx context.Context, opIdList []s
 			retItem.UserDisplayName = userItem.BasicInfo.DisplayName
 			retItem.UserLogoUri = userItem.BasicInfo.LogoUri
 		}
-		retItem.RoadmapExist = roadmapIdMap[opItem.RoadmapId]
-		nodeItemId := roadmap_dao.GenNodeItemId(opItem.RoadmapId, opItem.NodeId)
-		retItem.NodeExist = nodeItemIdMap[nodeItemId]
+		roadmapItem, ok := roadmapItemMap[opItem.RoadmapId]
+		if ok {
+			retItem.RoadmapExist = roadmapItem.PubState || roadmapItem.OwnerUserId == ownerUserId
+			retItem.CanUpdateRoadmap = (!roadmapItem.PubState && roadmapItem.OwnerUserId == ownerUserId)
+		}
 		retItemList = append(retItemList, retItem)
 	}
 

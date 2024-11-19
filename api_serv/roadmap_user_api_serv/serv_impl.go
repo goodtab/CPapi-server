@@ -109,6 +109,7 @@ func (apiImpl *RoadmapUserApiImpl) ListAccess(ctx context.Context, req *roadmap_
 		if ok {
 			record.RoadmapTitle = roadmapItem.BasicInfo.Title
 			record.RoadmapDesc = roadmapItem.BasicInfo.Desc
+			record.CanUpdateRoadmap = (!roadmapItem.PubState && roadmapItem.OwnerUserId == sessionItem.UserId)
 		}
 		recordList = append(recordList, record)
 	}
