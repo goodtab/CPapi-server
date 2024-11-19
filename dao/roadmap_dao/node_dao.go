@@ -27,12 +27,13 @@ type NodeDataRichTextDbItem struct {
 }
 
 type NodeDataTopicDbItem struct {
-	FontSize   uint32 `bson:"fontSize"`
-	FontWeight uint32 `bson:"fontWeight"`
-	FontColor  string `bson:"fontColor"`
-	Title      string `bson:"title"`
-	BgColor    string `bson:"bgColor"`
-	Content    string `bson:"content"`
+	FontSize    uint32 `bson:"fontSize"`
+	FontWeight  uint32 `bson:"fontWeight"`
+	FontColor   string `bson:"fontColor"`
+	Title       string `bson:"title"`
+	BgColor     string `bson:"bgColor"`
+	Content     string `bson:"content"`
+	LearnPolicy uint32 `bson:"learnPolicy"`
 }
 
 type NodeTodoItemDbItem struct {
@@ -123,22 +124,24 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 		if item.BasicInfo.TopicData == nil {
 			item.BasicInfo.TopicData = &NodeDataTopicDbItem{
-				FontSize:   14,
-				FontWeight: 500,
-				FontColor:  "black",
-				Title:      "",
-				BgColor:    "white",
-				Content:    "",
+				FontSize:    14,
+				FontWeight:  500,
+				FontColor:   "black",
+				Title:       "",
+				BgColor:     "white",
+				Content:     "",
+				LearnPolicy: uint32(roadmap_content_api.LEARN_POLICY_TYPE_LEARN_POLICY_NONE),
 			}
 		}
 		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
 			TopicData: &roadmap_content_api.NodeDataTopic{
-				FontSize:   item.BasicInfo.TopicData.FontSize,
-				FontWeight: item.BasicInfo.TopicData.FontWeight,
-				FontColor:  item.BasicInfo.TopicData.FontColor,
-				Title:      item.BasicInfo.TopicData.Title,
-				BgColor:    item.BasicInfo.TopicData.BgColor,
-				Content:    item.BasicInfo.TopicData.Content,
+				FontSize:    item.BasicInfo.TopicData.FontSize,
+				FontWeight:  item.BasicInfo.TopicData.FontWeight,
+				FontColor:   item.BasicInfo.TopicData.FontColor,
+				Title:       item.BasicInfo.TopicData.Title,
+				BgColor:     item.BasicInfo.TopicData.BgColor,
+				Content:     item.BasicInfo.TopicData.Content,
+				LearnPolicy: roadmap_content_api.LEARN_POLICY_TYPE(item.BasicInfo.TopicData.LearnPolicy),
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {

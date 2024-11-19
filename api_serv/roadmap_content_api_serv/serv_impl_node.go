@@ -128,22 +128,24 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 			if !ok {
 				nodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
 					TopicData: &roadmap_content_api.NodeDataTopic{
-						FontSize:   14,
-						FontWeight: 500,
-						FontColor:  "black",
-						Title:      "",
-						BgColor:    "white",
-						Content:    "",
+						FontSize:    14,
+						FontWeight:  500,
+						FontColor:   "black",
+						Title:       "",
+						BgColor:     "white",
+						Content:     "",
+						LearnPolicy: roadmap_content_api.LEARN_POLICY_TYPE_LEARN_POLICY_NONE,
 					},
 				}
 			}
 			dbItem.BasicInfo.TopicData = &roadmap_dao.NodeDataTopicDbItem{
-				FontSize:   nodeData.TopicData.FontSize,
-				FontWeight: nodeData.TopicData.FontWeight,
-				FontColor:  nodeData.TopicData.FontColor,
-				Title:      nodeData.TopicData.Title,
-				BgColor:    nodeData.TopicData.BgColor,
-				Content:    nodeData.TopicData.Content,
+				FontSize:    nodeData.TopicData.FontSize,
+				FontWeight:  nodeData.TopicData.FontWeight,
+				FontColor:   nodeData.TopicData.FontColor,
+				Title:       nodeData.TopicData.Title,
+				BgColor:     nodeData.TopicData.BgColor,
+				Content:     nodeData.TopicData.Content,
+				LearnPolicy: uint32(nodeData.TopicData.LearnPolicy),
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TODO_LIST {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TodoListData)
@@ -633,12 +635,13 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TopicData)
 			err = roadmap_dao.NodeDao.UpdateTopicData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTopicDbItem{
-				FontSize:   nodeData.TopicData.FontSize,
-				FontWeight: nodeData.TopicData.FontWeight,
-				FontColor:  nodeData.TopicData.FontColor,
-				Title:      nodeData.TopicData.Title,
-				BgColor:    nodeData.TopicData.BgColor,
-				Content:    nodeData.TopicData.Content,
+				FontSize:    nodeData.TopicData.FontSize,
+				FontWeight:  nodeData.TopicData.FontWeight,
+				FontColor:   nodeData.TopicData.FontColor,
+				Title:       nodeData.TopicData.Title,
+				BgColor:     nodeData.TopicData.BgColor,
+				Content:     nodeData.TopicData.Content,
+				LearnPolicy: uint32(nodeData.TopicData.LearnPolicy),
 			})
 			if err != nil {
 				return nil, err
