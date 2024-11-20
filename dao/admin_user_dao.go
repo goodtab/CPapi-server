@@ -31,6 +31,9 @@ func (item *AdminUserInfoDbItem) ToAdminUserInfo() (*admin_auth_api.AdminUserInf
 	if permInfo.FeedBackPerm == nil {
 		permInfo.FeedBackPerm = &admin_auth_api.FeedBackPerm{}
 	}
+	if permInfo.RoadmapPerm == nil {
+		permInfo.RoadmapPerm = &admin_auth_api.RoadmapPerm{}
+	}
 	return &admin_auth_api.AdminUserInfo{
 		UserName: item.UserName,
 		UserDesc: item.UserDesc,
