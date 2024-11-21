@@ -15,17 +15,25 @@ import (
 )
 
 type AccessRecordDbItem struct {
-	RecordId  string `bson:"_id"` //自动生成
-	RoadmapId string `bson:"roadmapId"`
-	UserId    string `bson:"userId"`
-	TimeStamp int64  `bson:"timeStamp"`
+	RecordId           string `bson:"_id"` //自动生成
+	RoadmapId          string `bson:"roadmapId"`
+	UserId             string `bson:"userId"`
+	TimeStamp          int64  `bson:"timeStamp"`
+	DoneTopicCount     uint32 `bson:"doneTopicCount"`
+	TotalTopicCount    uint32 `bson:"totalTopicCount"`
+	DoneSubTopicCount  uint32 `bson:"doneSubTopicCount"`
+	TotalSubTopicCount uint32 `bson:"totalSubTopicCount"`
 }
 
 func (item *AccessRecordDbItem) ToAccessRecord() *roadmap_user_api.AccessRecord {
 	return &roadmap_user_api.AccessRecord{
-		RoadmapId: item.RoadmapId,
-		UserId:    item.UserId,
-		TimeStamp: item.TimeStamp,
+		RoadmapId:          item.RoadmapId,
+		UserId:             item.UserId,
+		TimeStamp:          item.TimeStamp,
+		DoneTopicCount:     item.DoneTopicCount,
+		TotalTopicCount:    item.TotalTopicCount,
+		DoneSubTopicCount:  item.DoneSubTopicCount,
+		TotalSubTopicCount: item.TotalSubTopicCount,
 	}
 }
 

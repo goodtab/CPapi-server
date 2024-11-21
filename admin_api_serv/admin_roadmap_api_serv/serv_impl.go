@@ -519,7 +519,6 @@ func (apiImpl *RoadmapAdminApiImpl) calcUserPerm(roadmapItem *roadmap_dao.Roadma
 	}
 
 	if roadmapItem.PubState {
-		userPerm.CanUpdate = false
 		userPerm.CanRemove = false
 	}
 	return userPerm

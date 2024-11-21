@@ -27,6 +27,10 @@ func (apiImpl *RoadmapContentApiImpl) calcUserPerm(roadmapItem *roadmap_dao.Road
 			userPerm.CanUpdate = true
 			userPerm.CanRemove = true
 		}
+		if roadmapItem.PubState {
+			userPerm.CanUpdate = false
+			userPerm.CanRemove = false
+		}
 	} else if ownerType == roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN {
 		if roadmapPerm.UpdateContent && ownerUserId == roadmapItem.OwnerUserId {
 			userPerm.CanUpdate = true
@@ -34,10 +38,9 @@ func (apiImpl *RoadmapContentApiImpl) calcUserPerm(roadmapItem *roadmap_dao.Road
 		if roadmapPerm.Remove {
 			userPerm.CanRemove = true
 		}
-	}
-	if roadmapItem.PubState {
-		userPerm.CanUpdate = false
-		userPerm.CanRemove = false
+		if roadmapItem.PubState {
+			userPerm.CanRemove = false
+		}
 	}
 	return userPerm
 }
