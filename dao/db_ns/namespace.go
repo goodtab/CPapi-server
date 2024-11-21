@@ -47,5 +47,6 @@ const (
 	// DB_NS_SKILL_CENTER  = "skillcenter_"
 	// DB_NS_SKILL_LEARN   = "skilllearn_"
 	// DB_NS_GIT_VP = "gitvp_"
-	DB_NS_MAIL = "mail_"
+	DB_NS_MAIL    = "mail_"
+	DB_NS_ROADMAP = "roadmap_"
 )

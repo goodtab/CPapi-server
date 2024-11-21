@@ -93,6 +93,14 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					Read:   true,
 					Remove: true,
 				},
+				RoadmapPerm: &admin_auth_api.RoadmapPerm{
+					Read:           true,
+					Create:         true,
+					UpdateContent:  true,
+					UpdatePubState: true,
+					Remove:         true,
+					ChangeOwner:    true,
+				},
 				SuperAdminUser: true,
 			},
 		}, nil
