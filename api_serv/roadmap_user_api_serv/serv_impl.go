@@ -46,9 +46,13 @@ func (apiImpl *RoadmapUserApiImpl) SetAccess(ctx context.Context, req *roadmap_u
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = roadmap_dao.AccessRecordDao.Upsert(sessCtx, &roadmap_dao.AccessRecordDbItem{
-			RoadmapId: req.RoadmapId,
-			UserId:    sessionItem.UserId,
-			TimeStamp: nowTime,
+			RoadmapId:          req.RoadmapId,
+			UserId:             sessionItem.UserId,
+			TimeStamp:          nowTime,
+			DoneTopicCount:     req.DoneTopicCount,
+			TotalTopicCount:    req.TotalTopicCount,
+			DoneSubTopicCount:  req.DoneSubTopicCount,
+			TotalSubTopicCount: req.TotalSubTopicCount,
 		})
 		if err != nil {
 			return nil, err
