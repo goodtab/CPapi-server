@@ -155,11 +155,11 @@ func (apiImpl *RoadmapApiImpl) ListMy(ctx context.Context, req *roadmap_api.List
 		FilterByKeyword:     req.FilterByKeyword,
 		Keyword:             req.Keyword,
 	}
-	count, err := roadmap_dao.RoadmapInfoDao.Count(ctx, listParam, true, true)
+	count, err := roadmap_dao.RoadmapInfoDao.Count(ctx, listParam, false, false)
 	if err != nil {
 		return nil, err
 	}
-	roadmapItemList, err := roadmap_dao.RoadmapInfoDao.List(ctx, listParam, true, true, int64(req.Offset), int64(req.Limit))
+	roadmapItemList, err := roadmap_dao.RoadmapInfoDao.List(ctx, listParam, false, false, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
