@@ -13,6 +13,8 @@ var StateOpDao *_StateOpDao
 var NodeOpIndexDao *_NodeOpIndexDao
 var UserOpIndexDao *_UserOpIndexDao
 var AccessRecordDao *_AccessRecordDao
+var RoadmapLinkDao *_RoadmapLinkDao
+var UserLinkDao *_UserLinkDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	RoadmapInfoDao, err = newRoadmapInfoDao(mgoDb)
@@ -44,6 +46,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	AccessRecordDao, err = newAccessRecordDao(mgoDb)
+	if err != nil {
+		return
+	}
+	RoadmapLinkDao, err = newRoadmapLinkDao(mgoDb)
+	if err != nil {
+		return
+	}
+	UserLinkDao, err = newUserLinkDao(mgoDb)
 	if err != nil {
 		return
 	}

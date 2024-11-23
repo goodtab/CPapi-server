@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/admin_auth_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_link_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -736,11 +737,8 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 		}, nil
 	}
 	//检查节点是否存在
-	exist, err := roadmap_dao.NodeDao.Exist(ctx, req.RoadmapId, req.NodeId)
+	nodeItem, err := roadmap_dao.NodeDao.Get(ctx, req.RoadmapId, req.NodeId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &roadmap_content_api.RemoveNodeResponse{
 			Code: roadmap_content_api.RemoveNodeResponse_CODE_OK,
 		}, nil
@@ -770,6 +768,35 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 		if err != nil {
 			return nil, err
 		}
+
+		if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
+			//清除链接
+			err = roadmap_dao.RoadmapLinkDao.RemoveByNode(sessCtx, req.RoadmapId, req.NodeId)
+			if err != nil {
+				return nil, err
+			}
+			err = roadmap_dao.UserLinkDao.RemoveByNode(sessCtx, req.RoadmapId, req.NodeId)
+			if err != nil {
+				return nil, err
+			}
+			//调整未审核链接数
+			count, err := roadmap_dao.RoadmapLinkDao.Count(sessCtx, &roadmap_dao.ListLinkParam{
+				FilterByRoadmapId: true,
+				RoadmapId:         req.RoadmapId,
+				FilterByNodeId:    false,
+				NodeId:            "",
+				FilterByLinkState: true,
+				LinkState:         roadmap_link_api.ROADMAP_LINK_STATE_ROADMAP_LINK_IN_APPLY,
+			})
+			if err != nil {
+				return nil, err
+			}
+			err = roadmap_dao.RoadmapInfoDao.SetApplyLinkCount(sessCtx, req.RoadmapId, count)
+			if err != nil {
+				return nil, err
+			}
+		}
+
 		return &roadmap_content_api.RemoveNodeResponse{
 			Code: roadmap_content_api.RemoveNodeResponse_CODE_OK,
 		}, nil

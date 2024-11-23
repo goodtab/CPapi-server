@@ -21,14 +21,15 @@ type BasicRoadmapInfoDbItem struct {
 }
 
 type RoadmapInfoDbItem struct {
-	RoadmapId   string                 `bson:"_id"`
-	BasicInfo   BasicRoadmapInfoDbItem `bson:"basicInfo"`
-	OwnerType   uint32                 `bson:"ownerType"`
-	PubState    bool                   `bson:"pubState"`
-	HotValue    uint32                 `bson:"hotValue"`
-	OwnerUserId string                 `bson:"ownerUserId"`
-	CreateTime  int64                  `bson:"createTime"`
-	UpdateTime  int64                  `bson:"updateTime"`
+	RoadmapId      string                 `bson:"_id"`
+	BasicInfo      BasicRoadmapInfoDbItem `bson:"basicInfo"`
+	OwnerType      uint32                 `bson:"ownerType"`
+	PubState       bool                   `bson:"pubState"`
+	HotValue       uint32                 `bson:"hotValue"`
+	OwnerUserId    string                 `bson:"ownerUserId"`
+	CreateTime     int64                  `bson:"createTime"`
+	UpdateTime     int64                  `bson:"updateTime"`
+	ApplyLinkCount uint32                 `bson:"applyLinkCount"`
 }
 
 func (item *RoadmapInfoDbItem) ToRoadmapInfo(userPerm *roadmap_api.UserPerm) *roadmap_api.RoadmapInfo {
@@ -38,13 +39,14 @@ func (item *RoadmapInfoDbItem) ToRoadmapInfo(userPerm *roadmap_api.UserPerm) *ro
 			Title: item.BasicInfo.Title,
 			Desc:  item.BasicInfo.Desc,
 		},
-		OwnerType:   roadmap_api.ROADMAP_OWNER_TYPE(item.OwnerType),
-		PubState:    item.PubState,
-		OwnerUserId: item.OwnerUserId,
-		CreateTime:  item.CreateTime,
-		UpdateTime:  item.UpdateTime,
-		HotValue:    item.HotValue,
-		UserPerm:    userPerm,
+		OwnerType:      roadmap_api.ROADMAP_OWNER_TYPE(item.OwnerType),
+		PubState:       item.PubState,
+		OwnerUserId:    item.OwnerUserId,
+		CreateTime:     item.CreateTime,
+		UpdateTime:     item.UpdateTime,
+		HotValue:       item.HotValue,
+		UserPerm:       userPerm,
+		ApplyLinkCount: item.ApplyLinkCount,
 	}
 }
 
@@ -154,6 +156,11 @@ func (db *_RoadmapInfoDao) UpdatePubState(ctx context.Context, roadmapId string,
 
 func (db *_RoadmapInfoDao) UpdateOwnerUser(ctx context.Context, roadmapId, ownerUserId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": roadmapId}, bson.M{"$set": bson.M{"ownerUserId": ownerUserId}})
+	return err
+}
+
+func (db *_RoadmapInfoDao) SetApplyLinkCount(ctx context.Context, roadmapId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": roadmapId}, bson.M{"$set": bson.M{"applyLinkCount": count}})
 	return err
 }
 

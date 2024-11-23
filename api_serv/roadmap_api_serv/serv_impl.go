@@ -346,6 +346,11 @@ func (apiImpl *RoadmapApiImpl) Remove(ctx context.Context, req *roadmap_api.Remo
 		if err != nil {
 			return nil, err
 		}
+		//清除链接
+		err = roadmap_dao.RoadmapLinkDao.RemoveByRoadmap(sessCtx, req.RoadmapId)
+		if err != nil {
+			return nil, err
+		}
 		return &roadmap_api.RemoveResponse{
 			Code: roadmap_api.RemoveResponse_CODE_OK,
 		}, nil

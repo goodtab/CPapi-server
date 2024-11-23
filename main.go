@@ -26,6 +26,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_project_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_project_member_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_roadmap_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_roadmap_link_api_serv"
 	admin_sw_strore_api_serv "atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_sw_store_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_user_resume_api_serv"
@@ -67,6 +68,7 @@ import (
 	project_watch_api_serv "atomgit.com/openlinksaas-org/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_content_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_link_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_state_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/short_note_api_serv"
@@ -124,6 +126,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_link_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_state_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_user_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/short_note_api"
@@ -229,6 +232,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	roadmap_content_api.RegisterRoadmapContentApiServer(grpcServer, roadmap_content_api_serv.NewRoadmapContentApiImpl(&servCfg.Admin))
 	roadmap_state_api.RegisterRoadmapStateApiServer(grpcServer, &roadmap_state_api_serv.RoadmapStateApiImpl{})
 	roadmap_user_api.RegisterRoadmapUserApiServer(grpcServer, &roadmap_user_api_serv.RoadmapUserApiImpl{})
+	roadmap_link_api.RegisterRoadmapLinkApiServer(grpcServer, &roadmap_link_api_serv.RoadmapLinkApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
@@ -248,6 +252,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 		keyword_api.RegisterKeywordAdminApiServer(grpcServer, admin_keyword_api_serv.NewKeywordAdminApiImpl(&servCfg.Admin))
 		feedback_api.RegisterFeedBackAdminApiServer(grpcServer, admin_feedback_api_serv.NewFeedBackAdminApiImpl(&servCfg.Admin))
 		roadmap_api.RegisterRoadmapAdminApiServer(grpcServer, admin_roadmap_api_serv.NewRoadmapAdminApiImpl(&servCfg.Admin))
+		roadmap_link_api.RegisterRoadmapLinkAdminApiServer(grpcServer, admin_roadmap_link_api_serv.NewRoadmapLinkAdminApiImpl(&servCfg.Admin))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

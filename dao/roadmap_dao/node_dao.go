@@ -242,6 +242,16 @@ func (db *_NodeDao) List(ctx context.Context, roadmapId string) ([]*NodeInfoDbIt
 	return retList, err
 }
 
+func (db *_NodeDao) ListById(ctx context.Context, itemIdList []string) ([]*NodeInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": itemIdList}})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*NodeInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
 func (db *_NodeDao) UpdateSize(ctx context.Context, roadmapId, nodeId string, w, h float32) error {
 	itemId := GenNodeItemId(roadmapId, nodeId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
