@@ -100,7 +100,6 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					UpdatePubState: true,
 					Remove:         true,
 					ChangeOwner:    true,
-					SetLinkState:   true,
 				},
 				SuperAdminUser: true,
 			},
