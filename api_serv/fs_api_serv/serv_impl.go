@@ -35,6 +35,8 @@ func (apiImpl *FsApiImpl) convertFsId(ctx context.Context, fsId string) (string,
 		return fs_dao.GlobalFsDao.GetWidgetStoreFs(ctx)
 	} else if fsId == "globalSwStore" {
 		return fs_dao.GlobalFsDao.GetSwStoreFs(ctx)
+	} else if fsId == "globalGrowCenter" {
+		return fs_dao.GlobalFsDao.GetGrowCenterFs(ctx)
 	}
 	return fsId, nil
 }
@@ -244,7 +246,7 @@ func (apiImpl *FsApiImpl) WriteFile(s fs_api.FsApi_WriteFileServer) error {
 				})
 			}
 			if !adminOk {
-				allow, err := apiImpl.fsPermCheck.CheckAllowWrite(ctx, userId, fsItem)
+				allow, err := apiImpl.fsPermCheck.CheckAllowWrite(ctx, userId, fsItem, req.FsId)
 				if err != nil {
 					return err
 				}
@@ -419,7 +421,7 @@ func (apiImpl *FsApiImpl) CopyFile(ctx context.Context, req *fs_api.CopyFileRequ
 			ErrMsg: "文件存储不存在",
 		}, nil
 	}
-	allow, err = apiImpl.fsPermCheck.CheckAllowWrite(ctx, sessionItem.UserId, toFsItem)
+	allow, err = apiImpl.fsPermCheck.CheckAllowWrite(ctx, sessionItem.UserId, toFsItem, req.ToFsId)
 	if err != nil {
 		return nil, err
 	}

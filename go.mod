@@ -4,7 +4,7 @@ go 1.21.3
 
 require (
 	atomgit.com/openlinksaas-org/extension-proto-gen-go.git v0.0.0-20240830093527-1e6e50183e23
-	atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241124034112-56b912e2d4e1
+	atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20241124111616-80f31fbfdb1a
 	github.com/dchest/uniuri v0.0.0-20200228104902-7aecb25e1fe5
 	github.com/emersion/go-smtp v0.21.3
 	github.com/gin-gonic/gin v1.7.7
