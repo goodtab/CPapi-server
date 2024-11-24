@@ -5,6 +5,7 @@ package roadmap_user_api_serv
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
@@ -162,4 +163,33 @@ func (apiImpl *RoadmapUserApiImpl) RemoveAccess(ctx context.Context, req *roadma
 		return nil, err
 	}
 	return ret.(*roadmap_user_api.RemoveAccessResponse), nil
+}
+
+func (apiImpl *RoadmapUserApiImpl) GetLearnState(ctx context.Context, req *roadmap_user_api.GetLearnStateRequest) (*roadmap_user_api.GetLearnStateResponse, error) {
+	learnState := &roadmap_user_api.LearnState{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &roadmap_user_api.GetLearnStateResponse{
+			Code:       roadmap_user_api.GetLearnStateResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			LearnState: learnState,
+		}, nil
+	}
+	accessItemList, err := roadmap_dao.AccessRecordDao.ListByUser(ctx, sessionItem.UserId, 0, math.MaxInt64)
+	if err != nil {
+		return nil, err
+	}
+	learnState.AccessRecordCount = uint32(len(accessItemList))
+	for _, accaccessItem := range accessItemList {
+		learnState.DoneTopicCount += accaccessItem.DoneTopicCount
+		learnState.TotalTopicCount += accaccessItem.TotalTopicCount
+		learnState.DoneSubTopicCount += accaccessItem.DoneSubTopicCount
+		learnState.TotalSubTopicCount += accaccessItem.TotalSubTopicCount
+	}
+
+	return &roadmap_user_api.GetLearnStateResponse{
+		Code:       roadmap_user_api.GetLearnStateResponse_CODE_OK,
+		LearnState: learnState,
+	}, nil
 }
