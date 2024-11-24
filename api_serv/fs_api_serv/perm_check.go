@@ -15,6 +15,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/roadmap_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 )
@@ -30,7 +31,17 @@ func (fpc *_FsPermCheck) CheckAllowRead(ctx context.Context, userId string, fsIt
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return userId == fsItem.OwnerId, nil
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
-		return true, nil
+		if fileItem.OwnerType == int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ROADMAP) {
+			roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, fileItem.OwnerId)
+			if err != nil {
+				return false, err
+			}
+			if roadmapItem.PubState || roadmapItem.OwnerUserId == userId {
+				return true, nil
+			}
+		} else {
+			return true, nil
+		}
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
 		return org_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
 	}
@@ -67,13 +78,17 @@ func (fpc *_FsPermCheck) checkProjectRead(ctx context.Context, userId, projectId
 	return false, nil
 }
 
-func (fpc *_FsPermCheck) CheckAllowWrite(ctx context.Context, userId string, fsItem *fs_dao.FsInfoDbItem) (bool, error) {
+func (fpc *_FsPermCheck) CheckAllowWrite(ctx context.Context, userId string, fsItem *fs_dao.FsInfoDbItem, reqFsId string) (bool, error) {
 	if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_PROJECT) {
 		return project_dao.MemberInfoDao.Exist(ctx, fsItem.OwnerId, userId)
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_USER) {
 		return userId == fsItem.OwnerId, nil
 	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_ORG) {
 		return org_dao.MemberDao.Exist(ctx, fsItem.OwnerId, userId)
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
+		if reqFsId == "globalGrowCenter" {
+			return true, nil
+		}
 	}
 	return false, nil
 }
@@ -101,6 +116,19 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 				return false, err
 			}
 			return contentItem.UserId == userId, nil
+		}
+	} else if fsItem.OwnerType == int32(fs_api.FS_OWNER_TYPE_FS_OWNER_TYPE_GLOBAL) {
+		if fileItem.OwnerType != int32(fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_NONE) {
+			return false, nil
+		}
+		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ROADMAP {
+			roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, fileItem.OwnerId)
+			if err != nil {
+				return false, err
+			}
+			if roadmapItem.OwnerUserId == userId {
+				return true, nil
+			}
 		}
 	}
 	return false, nil

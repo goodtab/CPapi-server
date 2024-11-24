@@ -14,6 +14,7 @@ import (
 const _GLOBAL_FS_APP_STORE = "appStore"
 const _GLOBAL_FS_WIDGET_STORE = "widgetStore"
 const _GLOBAL_FS_SW_STORE = "swStore"
+const _GLOBAL_FS_GROW_CENTER = "growCenter"
 
 type GlobalFsDbItem struct {
 	Key  string `bson:"_id"`
@@ -90,6 +91,28 @@ func (db *_GlobalFsDao) ExistSwStoreFs(ctx context.Context) (bool, error) {
 func (db *_GlobalFsDao) GetSwStoreFs(ctx context.Context) (string, error) {
 	dbItem := &GlobalFsDbItem{}
 	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_SW_STORE}).Decode(dbItem)
+	if err != nil {
+		return "", err
+	}
+	return dbItem.FsId, nil
+}
+
+func (db *_GlobalFsDao) InsertGrowCenterFs(ctx context.Context, fsId string) error {
+	_, err := db.mc.InsertOne(ctx, &GlobalFsDbItem{
+		Key:  _GLOBAL_FS_GROW_CENTER,
+		FsId: fsId,
+	})
+	return err
+}
+
+func (db *_GlobalFsDao) ExistGrowCenterFs(ctx context.Context) (bool, error) {
+	count, err := db.mc.CountDocuments(ctx, bson.M{"_id": _GLOBAL_FS_GROW_CENTER})
+	return count > 0, err
+}
+
+func (db *_GlobalFsDao) GetGrowCenterFs(ctx context.Context) (string, error) {
+	dbItem := &GlobalFsDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": _GLOBAL_FS_GROW_CENTER}).Decode(dbItem)
 	if err != nil {
 		return "", err
 	}
