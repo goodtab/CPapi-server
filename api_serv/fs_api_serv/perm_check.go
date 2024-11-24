@@ -122,7 +122,7 @@ func (fpc *_FsPermCheck) CheckAllowSetOwner(ctx context.Context, userId string, 
 			return false, nil
 		}
 		if ownerType == fs_api.FILE_OWNER_TYPE_FILE_OWNER_TYPE_ROADMAP {
-			roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, fileItem.OwnerId)
+			roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, ownerId)
 			if err != nil {
 				return false, err
 			}
