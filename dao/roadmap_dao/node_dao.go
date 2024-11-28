@@ -26,14 +26,22 @@ type NodeDataRichTextDbItem struct {
 	BgColor string `bson:"bgColor"`
 }
 
+type ExtraLinkItemDbItem struct {
+	LinkId    string `bson:"linkId"`
+	LinkType  uint32 `bson:"linkType"`
+	LinkTitle string `bson:"linkTitle"`
+	LinkUrl   string `bson:"linkUrl"`
+}
+
 type NodeDataTopicDbItem struct {
-	FontSize    uint32 `bson:"fontSize"`
-	FontWeight  uint32 `bson:"fontWeight"`
-	FontColor   string `bson:"fontColor"`
-	Title       string `bson:"title"`
-	BgColor     string `bson:"bgColor"`
-	Content     string `bson:"content"`
-	LearnPolicy uint32 `bson:"learnPolicy"`
+	FontSize    uint32                `bson:"fontSize"`
+	FontWeight  uint32                `bson:"fontWeight"`
+	FontColor   string                `bson:"fontColor"`
+	Title       string                `bson:"title"`
+	BgColor     string                `bson:"bgColor"`
+	Content     string                `bson:"content"`
+	LearnPolicy uint32                `bson:"learnPolicy"`
+	LinkList    []ExtraLinkItemDbItem `bson:"linkList"`
 }
 
 type NodeTodoItemDbItem struct {
@@ -131,6 +139,18 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				BgColor:     "white",
 				Content:     "",
 				LearnPolicy: uint32(roadmap_content_api.LEARN_POLICY_TYPE_LEARN_POLICY_NONE),
+				LinkList:    []ExtraLinkItemDbItem{},
+			}
+		}
+		linkList := []*roadmap_content_api.ExtraLinkItem{}
+		if item.BasicInfo.TopicData.LinkList != nil {
+			for _, linkItem := range item.BasicInfo.TopicData.LinkList {
+				linkList = append(linkList, &roadmap_content_api.ExtraLinkItem{
+					LinkId:    linkItem.LinkId,
+					LinkType:  roadmap_content_api.EXTRA_LINK_TYPE(linkItem.LinkType),
+					LinkTitle: linkItem.LinkTitle,
+					LinkUrl:   linkItem.LinkUrl,
+				})
 			}
 		}
 		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_TopicData{
@@ -142,6 +162,7 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				BgColor:     item.BasicInfo.TopicData.BgColor,
 				Content:     item.BasicInfo.TopicData.Content,
 				LearnPolicy: roadmap_content_api.LEARN_POLICY_TYPE(item.BasicInfo.TopicData.LearnPolicy),
+				LinkList:    linkList,
 			},
 		}
 	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TODO_LIST) {
@@ -234,6 +255,16 @@ func (db *_NodeDao) RemoveByRoadmap(ctx context.Context, roadmapId string) error
 
 func (db *_NodeDao) List(ctx context.Context, roadmapId string) ([]*NodeInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"roadmapId": roadmapId})
+	if err != nil {
+		return nil, err
+	}
+	retList := []*NodeInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_NodeDao) ListById(ctx context.Context, itemIdList []string) ([]*NodeInfoDbItem, error) {
+	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": itemIdList}})
 	if err != nil {
 		return nil, err
 	}

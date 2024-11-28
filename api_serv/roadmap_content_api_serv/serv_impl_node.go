@@ -135,7 +135,19 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 						BgColor:     "white",
 						Content:     "",
 						LearnPolicy: roadmap_content_api.LEARN_POLICY_TYPE_LEARN_POLICY_NONE,
+						LinkList:    []*roadmap_content_api.ExtraLinkItem{},
 					},
+				}
+			}
+			linkList := []roadmap_dao.ExtraLinkItemDbItem{}
+			if nodeData.TopicData.LinkList != nil {
+				for _, linkItem := range nodeData.TopicData.LinkList {
+					linkList = append(linkList, roadmap_dao.ExtraLinkItemDbItem{
+						LinkId:    linkItem.LinkId,
+						LinkType:  uint32(linkItem.LinkType),
+						LinkTitle: linkItem.LinkTitle,
+						LinkUrl:   linkItem.LinkUrl,
+					})
 				}
 			}
 			dbItem.BasicInfo.TopicData = &roadmap_dao.NodeDataTopicDbItem{
@@ -146,6 +158,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				BgColor:     nodeData.TopicData.BgColor,
 				Content:     nodeData.TopicData.Content,
 				LearnPolicy: uint32(nodeData.TopicData.LearnPolicy),
+				LinkList:    linkList,
 			}
 		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_TODO_LIST {
 			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_TodoListData)
@@ -634,6 +647,17 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 			}
 		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_TOPIC) || nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_SUB_TOPIC) {
 			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TopicData)
+			linkList := []roadmap_dao.ExtraLinkItemDbItem{}
+			if nodeData.TopicData.LinkList != nil {
+				for _, linkItem := range nodeData.TopicData.LinkList {
+					linkList = append(linkList, roadmap_dao.ExtraLinkItemDbItem{
+						LinkId:    linkItem.LinkId,
+						LinkType:  uint32(linkItem.LinkType),
+						LinkTitle: linkItem.LinkTitle,
+						LinkUrl:   linkItem.LinkUrl,
+					})
+				}
+			}
 			err = roadmap_dao.NodeDao.UpdateTopicData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataTopicDbItem{
 				FontSize:    nodeData.TopicData.FontSize,
 				FontWeight:  nodeData.TopicData.FontWeight,
@@ -642,6 +666,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 				BgColor:     nodeData.TopicData.BgColor,
 				Content:     nodeData.TopicData.Content,
 				LearnPolicy: uint32(nodeData.TopicData.LearnPolicy),
+				LinkList:    linkList,
 			})
 			if err != nil {
 				return nil, err
@@ -770,6 +795,7 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 		if err != nil {
 			return nil, err
 		}
+
 		return &roadmap_content_api.RemoveNodeResponse{
 			Code: roadmap_content_api.RemoveNodeResponse_CODE_OK,
 		}, nil
