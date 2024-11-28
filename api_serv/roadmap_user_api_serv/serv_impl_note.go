@@ -36,15 +36,17 @@ func (apiImpl *RoadmapUserApiImpl) SetNote(ctx context.Context, req *roadmap_use
 			ErrMsg: "没有权限",
 		}, nil
 	}
-	exist, err := roadmap_dao.NodeDao.Exist(ctx, req.RoadmapId, req.NodeId)
+	nodeItem, err := roadmap_dao.NodeDao.Get(ctx, req.RoadmapId, req.NodeId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &roadmap_user_api.SetNoteResponse{
 			Code:   roadmap_user_api.SetNoteResponse_CODE_NO_NODE,
 			ErrMsg: "节点不存在",
 		}, nil
+	}
+
+	nodeTitle := ""
+	if nodeItem.BasicInfo.TopicData != nil {
+		nodeTitle = nodeItem.BasicInfo.TopicData.Title
 	}
 
 	opId := uuid.NewString()
@@ -77,7 +79,9 @@ func (apiImpl *RoadmapUserApiImpl) SetNote(ctx context.Context, req *roadmap_use
 			TimeStamp:    nowTime,
 			UserId:       sessionItem.UserId,
 			StateData: roadmap_dao.StateDataDbItem{
-				UserNoteState: &roadmap_dao.UserNoteStateDbItem{},
+				UserNoteState: &roadmap_dao.UserNoteStateDbItem{
+					Title: nodeTitle,
+				},
 			},
 		})
 		if err != nil {
@@ -237,6 +241,17 @@ func (apiImpl *RoadmapUserApiImpl) RemoveNote(ctx context.Context, req *roadmap_
 		roadmapTitle = roadmapItemList[0].BasicInfo.Title
 	}
 
+	nodeTitle := ""
+	nodeItemList, err := roadmap_dao.NodeDao.ListById(ctx, []string{roadmap_dao.GenNodeItemId(req.RoadmapId, req.NodeId)})
+	if err != nil {
+		return nil, err
+	}
+	if len(nodeItemList) > 0 {
+		if nodeItemList[0].BasicInfo.TopicData != nil {
+			nodeTitle = nodeItemList[0].BasicInfo.TopicData.Title
+		}
+	}
+
 	opId := uuid.NewString()
 	nowTime := time.Now().UnixNano() / 1e6
 
@@ -259,7 +274,9 @@ func (apiImpl *RoadmapUserApiImpl) RemoveNote(ctx context.Context, req *roadmap_
 			TimeStamp:    nowTime,
 			UserId:       sessionItem.UserId,
 			StateData: roadmap_dao.StateDataDbItem{
-				UserNoteState: &roadmap_dao.UserNoteStateDbItem{},
+				UserNoteState: &roadmap_dao.UserNoteStateDbItem{
+					Title: nodeTitle,
+				},
 			},
 		})
 		if err != nil {
