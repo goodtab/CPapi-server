@@ -13,9 +13,12 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+type UserNoteStateDbItem struct{}
+
 type StateDataDbItem struct {
 	TopicState    *NodeTopicStateDbItem    `bson:"topicState"`
 	TodoListState *NodeTodoListStateDbItem `bson:"todoListState"`
+	UserNoteState *UserNoteStateDbItem     `bson:"userNoteState"`
 }
 
 type StateOpItemDbItem struct {
@@ -58,6 +61,10 @@ func (item *StateOpItemDbItem) ToStateOpItem() *roadmap_state_api.StateOpItem {
 			TodoListState: &roadmap_state_api.NodeTodoListState{
 				DoneList: doneList,
 			},
+		}
+	} else if item.StateData.UserNoteState != nil {
+		retItem.StateData = &roadmap_state_api.StateOpItem_UserNoteState{
+			UserNoteState: &roadmap_state_api.UserNoteState{},
 		}
 	}
 	return retItem
