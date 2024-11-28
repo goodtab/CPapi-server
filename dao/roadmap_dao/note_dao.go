@@ -15,20 +15,24 @@ import (
 )
 
 type NoteInfoDbItem struct {
-	NoteId    string `bson:"_id"` //自动生成
-	RoadmapId string `bson:"roadmapId"`
-	NodeId    string `bson:"nodeId"`
-	UserId    string `bson:"userId"`
-	Content   string `bson:"content"`
-	TimeStamp int64  `bson:"timeStamp"`
+	NoteId       string `bson:"_id"` //自动生成
+	RoadmapId    string `bson:"roadmapId"`
+	NodeId       string `bson:"nodeId"`
+	UserId       string `bson:"userId"`
+	Content      string `bson:"content"`
+	RoadmapTitle string `bson:"roadmapTitle"`
+	NodeTitle    string `bson:"nodeTitle"`
+	TimeStamp    int64  `bson:"timeStamp"`
 }
 
 func (item *NoteInfoDbItem) ToNoteInfo() *roadmap_user_api.NoteInfo {
 	return &roadmap_user_api.NoteInfo{
-		RoadmapId: item.RoadmapId,
-		NodeId:    item.NodeId,
-		Content:   item.Content,
-		TimeStamp: item.TimeStamp,
+		RoadmapId:    item.RoadmapId,
+		NodeId:       item.NodeId,
+		Content:      item.Content,
+		RoadmapTitle: item.RoadmapTitle,
+		NodeTitle:    item.NodeTitle,
+		TimeStamp:    item.TimeStamp,
 	}
 }
 

@@ -60,11 +60,13 @@ func (apiImpl *RoadmapUserApiImpl) SetNote(ctx context.Context, req *roadmap_use
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = roadmap_dao.NoteDao.Upsert(sessCtx, &roadmap_dao.NoteInfoDbItem{
-			RoadmapId: req.RoadmapId,
-			NodeId:    req.NodeId,
-			UserId:    sessionItem.UserId,
-			Content:   req.Content,
-			TimeStamp: nowTime,
+			RoadmapId:    req.RoadmapId,
+			NodeId:       req.NodeId,
+			UserId:       sessionItem.UserId,
+			Content:      req.Content,
+			RoadmapTitle: roadmapItem.BasicInfo.Title,
+			NodeTitle:    nodeTitle,
+			TimeStamp:    nowTime,
 		})
 		if err != nil {
 			return nil, err
