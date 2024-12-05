@@ -175,11 +175,11 @@ func (apiImpl *RoadmapUserApiImpl) ListMyNote(ctx context.Context, req *roadmap_
 		}, nil
 	}
 
-	count, err := roadmap_dao.NoteDao.CountByUser(ctx, sessionItem.UserId)
+	count, err := roadmap_dao.NoteDao.CountByUser(ctx, sessionItem.UserId, req.FilterByRoadmapId, req.RoadmapId)
 	if err != nil {
 		return nil, err
 	}
-	noteItemList, err := roadmap_dao.NoteDao.ListByUser(ctx, sessionItem.UserId, int64(req.Offset), int64(req.Limit))
+	noteItemList, err := roadmap_dao.NoteDao.ListByUser(ctx, sessionItem.UserId, req.FilterByRoadmapId, req.RoadmapId, int64(req.Offset), int64(req.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -309,4 +309,33 @@ func (apiImpl *RoadmapUserApiImpl) RemoveNote(ctx context.Context, req *roadmap_
 		return nil, err
 	}
 	return ret.(*roadmap_user_api.RemoveNoteResponse), nil
+}
+
+func (apiImpl *RoadmapUserApiImpl) ListNoteRoadmap(ctx context.Context, req *roadmap_user_api.ListNoteRoadmapRequest) (*roadmap_user_api.ListNoteRoadmapResponse, error) {
+	emptyList := []*roadmap_user_api.SimpleRoadmapInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &roadmap_user_api.ListNoteRoadmapResponse{
+			Code:     roadmap_user_api.ListNoteRoadmapResponse_CODE_WRONG_SESSION,
+			ErrMsg:   "会话不存在",
+			InfoList: emptyList,
+		}, nil
+	}
+
+	noteItemList, err := roadmap_dao.NoteDao.ListSimpleRoadmapInfo(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+	infoList := []*roadmap_user_api.SimpleRoadmapInfo{}
+	for _, noteItem := range noteItemList {
+		infoList = append(infoList, &roadmap_user_api.SimpleRoadmapInfo{
+			RoadmapId:    noteItem.RoadmapId,
+			RoadmapTitle: noteItem.RoadmapTitle,
+		})
+	}
+	return &roadmap_user_api.ListNoteRoadmapResponse{
+		Code:     roadmap_user_api.ListNoteRoadmapResponse_CODE_OK,
+		InfoList: infoList,
+	}, nil
 }

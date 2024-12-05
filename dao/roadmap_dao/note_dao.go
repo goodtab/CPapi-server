@@ -86,13 +86,21 @@ func (db *_NoteDao) Remove(ctx context.Context, userId, roadmapId, nodeId string
 	return err
 }
 
-func (db *_NoteDao) CountByUser(ctx context.Context, userId string) (uint32, error) {
-	count, err := db.mc.CountDocuments(ctx, bson.M{"userId": userId})
+func (db *_NoteDao) CountByUser(ctx context.Context, userId string, filterByRoadmapId bool, roadmapId string) (uint32, error) {
+	query := bson.M{"userId": userId}
+	if filterByRoadmapId {
+		query["roadmapId"] = roadmapId
+	}
+	count, err := db.mc.CountDocuments(ctx, query)
 	return uint32(count), err
 }
 
-func (db *_NoteDao) ListByUser(ctx context.Context, userId string, offset, limit int64) ([]*NoteInfoDbItem, error) {
-	cursor, err := db.mc.Find(ctx, bson.M{"userId": userId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
+func (db *_NoteDao) ListByUser(ctx context.Context, userId string, filterByRoadmapId bool, roadmapId string, offset, limit int64) ([]*NoteInfoDbItem, error) {
+	query := bson.M{"userId": userId}
+	if filterByRoadmapId {
+		query["roadmapId"] = roadmapId
+	}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"timeStamp": -1}))
 	if err != nil {
 		return nil, err
 	}
@@ -113,4 +121,27 @@ func (db *_NoteDao) ListByRoadmap(ctx context.Context, roadmapId string, filterB
 	retList := []*NoteInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_NoteDao) ListSimpleRoadmapInfo(ctx context.Context, userId string) ([]*NoteInfoDbItem, error) {
+	query := bson.M{"userId": userId}
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetProjection(bson.M{"roadmapId": 1, "roadmapTitle": 1}).SetSort(bson.M{"timeStamp": -1}))
+	if err != nil {
+		return nil, err
+	}
+	tmpList := []*NoteInfoDbItem{}
+	err = cursor.All(ctx, &tmpList)
+	if err != nil {
+		return nil, err
+	}
+	roadmapIdMap := map[string]bool{}
+	retList := []*NoteInfoDbItem{}
+	for _, item := range tmpList {
+		if roadmapIdMap[item.RoadmapId] {
+			continue
+		}
+		roadmapIdMap[item.RoadmapId] = true
+		retList = append(retList, item)
+	}
+	return retList, nil
 }
