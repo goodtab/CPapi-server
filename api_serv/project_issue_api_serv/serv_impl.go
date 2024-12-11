@@ -14,6 +14,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
@@ -25,6 +26,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_issue_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -1870,6 +1872,15 @@ func (apiImpl *ProjectIssueApiImpl) Remove(ctx context.Context, req *project_iss
 			if err != nil {
 				return nil, err
 			}
+		}
+		//删除复盘链接
+		linkType := project_review_api.LINK_TYPE_LINK_TYPE_BUG
+		if issueItem.IssueType == int32(project_issue_api.ISSUE_TYPE_ISSUE_TYPE_TASK) {
+			linkType = project_review_api.LINK_TYPE_LINK_TYPE_TASK
+		}
+		err = project_review_dao.LinkDao.RemoveByTarget(sessCtx, req.ProjectId, req.IssueId, linkType)
+		if err != nil {
+			return nil, err
 		}
 		return &project_issue_api.RemoveResponse{
 			Code: project_issue_api.RemoveResponse_CODE_OK,

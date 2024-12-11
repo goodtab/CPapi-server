@@ -16,6 +16,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_draw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
@@ -24,6 +25,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -759,6 +761,11 @@ func (apiImpl *ProjectEntryApiImpl) Remove(ctx context.Context, req *project_ent
 		}
 		//删除未读评论通知
 		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_ENTRY), req.EntryId)
+		if err != nil {
+			return nil, err
+		}
+		//删除复盘链接
+		err = project_review_dao.LinkDao.RemoveByTarget(sessCtx, req.ProjectId, req.EntryId, project_review_api.LINK_TYPE_LINK_TYPE_CONTENT)
 		if err != nil {
 			return nil, err
 		}

@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
@@ -22,6 +23,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -786,6 +788,11 @@ func (apiImpl *ProjectRequirementApiImpl) RemoveRequirement(ctx context.Context,
 		}
 		//删除未读评论通知
 		err = comment_dao.UnReadDao.RemoveByTarget(sessCtx, req.ProjectId, uint32(project_comment_api.COMMENT_TARGET_TYPE_COMMENT_TARGET_REQUIRE_MENT), req.RequirementId)
+		if err != nil {
+			return nil, err
+		}
+		//删除复盘链接
+		err = project_review_dao.LinkDao.RemoveByTarget(sessCtx, req.ProjectId, req.RequirementId, project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT)
 		if err != nil {
 			return nil, err
 		}
