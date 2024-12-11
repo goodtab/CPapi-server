@@ -67,9 +67,10 @@ func (apiImpl *ProjectServerApiImpl) AddServer(ctx context.Context, req *project
 			ServerId:  serverId,
 			ProjectId: req.ProjectId,
 			BasicInfo: project_dao.BasicServerInfoDbItem{
-				ServerName: req.BasicInfo.ServerName,
-				ServerType: uint32(req.BasicInfo.ServerType),
-				AddrList:   req.BasicInfo.AddrList,
+				ServerName:       req.BasicInfo.ServerName,
+				ServerType:       uint32(req.BasicInfo.ServerType),
+				AddrList:         req.BasicInfo.AddrList,
+				ExternServerType: uint32(req.BasicInfo.ExternServerType),
 			},
 			CreateTime: nowTime,
 			UpdateTime: nowTime,
@@ -146,9 +147,10 @@ func (apiImpl *ProjectServerApiImpl) UpdateServer(ctx context.Context, req *proj
 
 	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = project_dao.ServerDao.Update(sessCtx, req.ProjectId, req.ServerId, &project_dao.BasicServerInfoDbItem{
-			ServerName: req.BasicInfo.ServerName,
-			ServerType: uint32(req.BasicInfo.ServerType),
-			AddrList:   req.BasicInfo.AddrList,
+			ServerName:       req.BasicInfo.ServerName,
+			ServerType:       uint32(req.BasicInfo.ServerType),
+			AddrList:         req.BasicInfo.AddrList,
+			ExternServerType: uint32(req.BasicInfo.ExternServerType),
 		}, nowTime)
 		if err != nil {
 			return nil, err
