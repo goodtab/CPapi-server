@@ -11,6 +11,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/comment_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
@@ -18,6 +19,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_testcase"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_comment_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"github.com/google/uuid"
@@ -942,6 +944,11 @@ func (apiImpl *ProjectTestCaseApiImpl) RemoveCase(ctx context.Context, req *proj
 		}
 		//取消工作计划关联
 		err = testcase_dao.LinkSpritDao.RemoveByCase(sessCtx, req.CaseId)
+		if err != nil {
+			return nil, err
+		}
+		//删除复盘链接
+		err = project_review_dao.LinkDao.RemoveByTarget(sessCtx, req.ProjectId, req.CaseId, project_review_api.LINK_TYPE_LINK_TYPE_TEST_CASE)
 		if err != nil {
 			return nil, err
 		}

@@ -61,6 +61,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_member_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_recycle_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_requirement_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/project_review_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_server_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_testcase_api_serv"
@@ -118,6 +119,7 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_member_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_recycle_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_requirement_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_server_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
@@ -224,6 +226,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	sw_store_api.RegisterSwStoreApiServer(grpcServer, &sw_store_api_serv.SwStoreApiImpl{})
 	feedback_api.RegisterFeedBackApiServer(grpcServer, &feedback_api_serv.FeedBackApiImpl{})
 	project_dataview_api.RegisterProjectDataViewApiServer(grpcServer, &project_dataview_api_serv.ProjectDataViewApiImpl{})
+	project_review_api.RegisterProjectReviewApiServer(grpcServer, &project_review_api_serv.ProjectReviewApiImpl{})
 	dataview_chat_api.RegisterDataViewChatApiServer(grpcServer, &dataview_chat_api_serv.DataViewChatApiImpl{})
 	roadmap_api.RegisterRoadmapApiServer(grpcServer, &roadmap_api_serv.RoadmapApiImpl{})
 	roadmap_content_api.RegisterRoadmapContentApiServer(grpcServer, roadmap_content_api_serv.NewRoadmapContentApiImpl(&servCfg.Admin))
