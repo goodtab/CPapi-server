@@ -7,6 +7,7 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/issue_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
@@ -14,6 +15,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -122,6 +124,11 @@ func (apiImpl *ProjectReviewApiImpl) AddLink(ctx context.Context, req *project_r
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateReviewNotice{
+		ProjectId: req.ProjectId,
+		ReviewId:  req.ReviewId,
+	})
 	return ret.(*project_review_api.AddLinkResponse), nil
 }
 
@@ -189,5 +196,10 @@ func (apiImpl *ProjectReviewApiImpl) RemoveLink(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateReviewNotice{
+		ProjectId: req.ProjectId,
+		ReviewId:  req.ReviewId,
+	})
 	return ret.(*project_review_api.RemoveLinkResponse), nil
 }

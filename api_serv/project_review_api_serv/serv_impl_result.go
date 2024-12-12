@@ -7,9 +7,11 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -89,6 +91,11 @@ func (apiImpl *ProjectReviewApiImpl) AddResult(ctx context.Context, req *project
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateReviewNotice{
+		ProjectId: req.ProjectId,
+		ReviewId:  req.ReviewId,
+	})
 	return ret.(*project_review_api.AddResultResponse), nil
 }
 
@@ -156,6 +163,11 @@ func (apiImpl *ProjectReviewApiImpl) RemoveResult(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateReviewNotice{
+		ProjectId: req.ProjectId,
+		ReviewId:  req.ReviewId,
+	})
 	return ret.(*project_review_api.RemoveResultResponse), nil
 }
 
@@ -223,5 +235,10 @@ func (apiImpl *ProjectReviewApiImpl) UpdateResult(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_project.UpdateReviewNotice{
+		ProjectId: req.ProjectId,
+		ReviewId:  req.ReviewId,
+	})
 	return ret.(*project_review_api.UpdateResultResponse), nil
 }
