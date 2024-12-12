@@ -81,8 +81,7 @@ func (apiImpl *ProjectReviewApiImpl) Create(ctx context.Context, req *project_re
 			ProjectId:        req.ProjectId,
 			Title:            req.Title,
 			ReviewType:       uint32(req.ReviewType),
-			StartTime:        req.StartTime,
-			EndTime:          req.EndTime,
+			Desc:             req.Desc,
 			MemberUserIdList: memberUserIdList,
 			CreateTime:       nowTime,
 			UpdateTime:       nowTime,
@@ -490,7 +489,7 @@ func (apiImpl *ProjectReviewApiImpl) UpdateBasic(ctx context.Context, req *proje
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = project_review_dao.ReviewDao.Update(sessCtx, req.ProjectId, req.ReviewId, req.Title, req.ReviewType, req.StartTime, req.EndTime, memberUserIdList, nowTime)
+		err = project_review_dao.ReviewDao.Update(sessCtx, req.ProjectId, req.ReviewId, req.Title, req.ReviewType, req.Desc, memberUserIdList, nowTime)
 		if err != nil {
 			return nil, err
 		}

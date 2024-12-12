@@ -18,8 +18,7 @@ type ReviewInfoDbItem struct {
 	ProjectId        string   `bson:"projectId"`
 	Title            string   `bson:"title"`
 	ReviewType       uint32   `bson:"reviewType"`
-	StartTime        int64    `bson:"startTime"`
-	EndTime          int64    `bson:"endTime"`
+	Desc             string   `bson:"desc"`
 	MemberUserIdList []string `bson:"memberUserIdList"`
 	CreateTime       int64    `bson:"createTime"`
 	UpdateTime       int64    `bson:"updateTime"`
@@ -30,11 +29,10 @@ func (item *ReviewInfoDbItem) ToReviewInfo() *project_review_api.ReviewInfo {
 		ReviewId:   item.ReviewId,
 		Title:      item.Title,
 		ReviewType: project_review_api.REVIEW_TYPE(item.ReviewType),
-		StartTime:  item.StartTime,
-		EndTime:    item.EndTime,
 		MemberList: []*project_review_api.ReviewMemberItem{},
 		ResultList: []*project_review_api.ReviewResultItem{},
 		LinkList:   []*project_review_api.ReviewLinkItem{},
+		Desc:       item.Desc,
 		CreateTime: item.CreateTime,
 		UpdateTime: item.UpdateTime,
 	}
@@ -77,13 +75,12 @@ func (db *_ReviewDao) Remove(ctx context.Context, projectId, reviewId string) er
 }
 
 func (db *_ReviewDao) Update(ctx context.Context, projectId, reviewId, title string,
-	reviewType project_review_api.REVIEW_TYPE, startTime, endTime int64, memberUserIdList []string, nowTime int64) error {
+	reviewType project_review_api.REVIEW_TYPE, desc string, memberUserIdList []string, nowTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": reviewId, "projectId": projectId},
 		bson.M{"$set": bson.M{
 			"title":            title,
 			"reviewType":       uint32(reviewType),
-			"startTime":        startTime,
-			"endTime":          endTime,
+			"desc":             desc,
 			"memberUserIdList": memberUserIdList,
 			"updateTime":       nowTime,
 		}})
