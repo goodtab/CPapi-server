@@ -25,6 +25,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/project_doc_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_draw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/roadmap_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/short_note_dao"
@@ -204,6 +205,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = roadmap_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = project_review_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

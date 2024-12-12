@@ -14,9 +14,10 @@ import (
 )
 
 type BasicServerInfoDbItem struct {
-	ServerName string   `bson:"serverName"`
-	ServerType uint32   `bson:"serverType"`
-	AddrList   []string `bson:"addrList"`
+	ServerName       string   `bson:"serverName"`
+	ServerType       uint32   `bson:"serverType"`
+	AddrList         []string `bson:"addrList"`
+	ExternServerType uint32   `bson:"externServerType"`
 }
 
 type ServerInfoDbItem struct {
@@ -31,9 +32,10 @@ func (item *ServerInfoDbItem) ToServerInfo() *project_server_api.ServerInfo {
 	return &project_server_api.ServerInfo{
 		ServerId: item.ServerId,
 		BasicInfo: &project_server_api.BasicServerInfo{
-			ServerName: item.BasicInfo.ServerName,
-			ServerType: project_server_api.SERVER_TYPE(item.BasicInfo.ServerType),
-			AddrList:   item.BasicInfo.AddrList,
+			ServerName:       item.BasicInfo.ServerName,
+			ServerType:       project_server_api.SERVER_TYPE(item.BasicInfo.ServerType),
+			AddrList:         item.BasicInfo.AddrList,
+			ExternServerType: project_server_api.EXTERN_SERVER_TYPE(item.BasicInfo.ExternServerType),
 		},
 		CreateTime: item.CreateTime,
 		UpdateTime: item.UpdateTime,
