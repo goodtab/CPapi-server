@@ -147,15 +147,42 @@ func (apiImpl *ProjectReviewApiImpl) ListSimple(ctx context.Context, req *projec
 		return nil, err
 	}
 
+	//获取用户信息
+	userIdList := []string{}
+	for _, reviewItem := range reviewItemList {
+		userIdList = append(userIdList, reviewItem.MemberUserIdList...)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
 	//生成结果
 	reviewList := []*project_review_api.SimpleReviewInfo{}
 
 	for _, reviewItem := range reviewItemList {
+		memberList := []*project_review_api.ReviewMemberItem{}
+		for _, userId := range reviewItem.MemberUserIdList {
+			userItem, ok := userItemMap[userId]
+			if ok {
+				memberList = append(memberList, &project_review_api.ReviewMemberItem{
+					MemberUserId:      userId,
+					MemberDisplayName: userItem.BasicInfo.DisplayName,
+					MemberLogoUri:     userItem.BasicInfo.LogoUri,
+				})
+			}
+		}
+
 		reviewList = append(reviewList, &project_review_api.SimpleReviewInfo{
 			ReviewId:   reviewItem.ReviewId,
 			Title:      reviewItem.Title,
 			ReviewType: project_review_api.REVIEW_TYPE(reviewItem.ReviewType),
 			Desc:       reviewItem.Desc,
+			MemberList: memberList,
 			CreateTime: reviewItem.CreateTime,
 			UpdateTime: reviewItem.UpdateTime,
 		})
