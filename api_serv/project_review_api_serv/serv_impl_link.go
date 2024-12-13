@@ -16,6 +16,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
 	"atomgit.com/openlinksaas-org/api-server/utils"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_entry_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -72,6 +73,46 @@ func (apiImpl *ProjectReviewApiImpl) AddLink(ctx context.Context, req *project_r
 		exist, err = project_entry_dao.EntryDao.Exist(ctx, req.LinkTargetId, req.ProjectId)
 		if err != nil {
 			return nil, err
+		}
+	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_SPRIT {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.LinkTargetId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_SPRIT) {
+			exist = true
+		}
+	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_DOC {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.LinkTargetId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DOC) {
+			exist = true
+		}
+	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_PAGES {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.LinkTargetId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_PAGES) {
+			exist = true
+		}
+	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_API_COLL {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.LinkTargetId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL) {
+			exist = true
+		}
+	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_DRAW {
+		entryItem, err := project_entry_dao.EntryDao.Get(ctx, req.LinkTargetId, req.ProjectId)
+		if err != nil {
+			return nil, err
+		}
+		if entryItem.EntryType == uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_DRAW) {
+			exist = true
 		}
 	} else if req.LinkType == project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT {
 		exist, err = requirement_dao.RequirementInfoDao.Exist(ctx, req.ProjectId, req.LinkTargetId)
