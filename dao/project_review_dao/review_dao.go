@@ -5,10 +5,12 @@ package project_review_dao
 
 import (
 	"context"
+	"regexp"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/db_ns"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_review_api"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -94,6 +96,46 @@ func (db *_ReviewDao) Count(ctx context.Context, projectId string) (uint32, erro
 
 func (db *_ReviewDao) List(ctx context.Context, projectId string, offset, limit int64) ([]*ReviewInfoDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"projectId": projectId}, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
+	if err != nil {
+		return nil, err
+	}
+	retList := []*ReviewInfoDbItem{}
+	err = cursor.All(ctx, &retList)
+	return retList, err
+}
+
+func (db *_ReviewDao) CountSimple(ctx context.Context, projectId string,
+	filterByReviewType bool, reviewType project_review_api.REVIEW_TYPE, filterByTitleKeyword bool, titleKeyword string) (uint32, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByReviewType {
+		query["reviewType"] = uint32(reviewType)
+	}
+	if filterByTitleKeyword {
+		query["title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(titleKeyword),
+			Options: "i",
+		}
+	}
+
+	count, err := db.mc.CountDocuments(ctx, query)
+	return uint32(count), err
+}
+
+func (db *_ReviewDao) ListSimple(ctx context.Context, projectId string,
+	filterByReviewType bool, reviewType project_review_api.REVIEW_TYPE, filterByTitleKeyword bool, titleKeyword string,
+	offset, limit int64) ([]*ReviewInfoDbItem, error) {
+	query := bson.M{"projectId": projectId}
+	if filterByReviewType {
+		query["reviewType"] = uint32(reviewType)
+	}
+	if filterByTitleKeyword {
+		query["title"] = primitive.Regex{
+			Pattern: regexp.QuoteMeta(titleKeyword),
+			Options: "i",
+		}
+	}
+
+	cursor, err := db.mc.Find(ctx, query, options.Find().SetSkip(offset).SetLimit(limit).SetSort(bson.M{"createTime": -1}))
 	if err != nil {
 		return nil, err
 	}

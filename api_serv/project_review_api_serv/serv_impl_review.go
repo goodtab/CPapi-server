@@ -106,6 +106,96 @@ func (apiImpl *ProjectReviewApiImpl) Create(ctx context.Context, req *project_re
 	return ret.(*project_review_api.CreateResponse), nil
 }
 
+func (apiImpl *ProjectReviewApiImpl) ListSimple(ctx context.Context, req *project_review_api.ListSimpleRequest) (*project_review_api.ListSimpleResponse, error) {
+	emptyList := []*project_review_api.SimpleReviewInfo{}
+
+	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
+	if !ok {
+		return &project_review_api.ListSimpleResponse{
+			Code:       project_review_api.ListSimpleResponse_CODE_WRONG_SESSION,
+			ErrMsg:     "会话不存在",
+			ReviewList: emptyList,
+		}, nil
+	}
+	_, _, _, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
+	if err == utils.ErrNoProject {
+		return &project_review_api.ListSimpleResponse{
+			Code:       project_review_api.ListSimpleResponse_CODE_NO_PROJECT,
+			ErrMsg:     "项目不存在",
+			ReviewList: emptyList,
+		}, nil
+	} else if err == utils.ErrNoRole {
+		return &project_review_api.ListSimpleResponse{
+			Code:       project_review_api.ListSimpleResponse_CODE_NO_PERMISSION,
+			ErrMsg:     "没有权限",
+			ReviewList: emptyList,
+		}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	count, err := project_review_dao.ReviewDao.CountSimple(ctx, req.ProjectId,
+		req.FilterByReviewType, req.ReviewType, req.FilterByTitleKeyword, req.TitleKeyword)
+	if err != nil {
+		return nil, err
+	}
+
+	reviewItemList, err := project_review_dao.ReviewDao.ListSimple(ctx, req.ProjectId,
+		req.FilterByReviewType, req.ReviewType, req.FilterByTitleKeyword, req.TitleKeyword,
+		int64(req.Offset), int64(req.Limit))
+	if err != nil {
+		return nil, err
+	}
+
+	//获取用户信息
+	userIdList := []string{}
+	for _, reviewItem := range reviewItemList {
+		userIdList = append(userIdList, reviewItem.MemberUserIdList...)
+	}
+	userItemList, err := user_dao.UserInfoDao.ListById(ctx, userIdList)
+	if err != nil {
+		return nil, err
+	}
+	userItemMap := map[string]*user_dao.UserInfoDbItem{}
+	for _, userItem := range userItemList {
+		userItemMap[userItem.UserId] = userItem
+	}
+
+	//生成结果
+	reviewList := []*project_review_api.SimpleReviewInfo{}
+
+	for _, reviewItem := range reviewItemList {
+		memberList := []*project_review_api.ReviewMemberItem{}
+		for _, userId := range reviewItem.MemberUserIdList {
+			userItem, ok := userItemMap[userId]
+			if ok {
+				memberList = append(memberList, &project_review_api.ReviewMemberItem{
+					MemberUserId:      userId,
+					MemberDisplayName: userItem.BasicInfo.DisplayName,
+					MemberLogoUri:     userItem.BasicInfo.LogoUri,
+				})
+			}
+		}
+
+		reviewList = append(reviewList, &project_review_api.SimpleReviewInfo{
+			ReviewId:   reviewItem.ReviewId,
+			Title:      reviewItem.Title,
+			ReviewType: project_review_api.REVIEW_TYPE(reviewItem.ReviewType),
+			Desc:       reviewItem.Desc,
+			MemberList: memberList,
+			CreateTime: reviewItem.CreateTime,
+			UpdateTime: reviewItem.UpdateTime,
+		})
+	}
+
+	return &project_review_api.ListSimpleResponse{
+		Code:       project_review_api.ListSimpleResponse_CODE_OK,
+		TotalCount: count,
+		ReviewList: reviewList,
+	}, nil
+
+}
+
 func (apiImpl *ProjectReviewApiImpl) List(ctx context.Context, req *project_review_api.ListRequest) (*project_review_api.ListResponse, error) {
 	emptyList := []*project_review_api.ReviewInfo{}
 
@@ -251,7 +341,12 @@ func (apiImpl *ProjectReviewApiImpl) convertReviewList(ctx context.Context, proj
 		oldList = append(oldList, linkItem)
 		linkItemListMap[linkItem.ReviewId] = oldList
 
-		if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) {
+		if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_SPRIT) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DOC) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DRAW) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_PAGES) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_API_COLL) {
 			entryIdList = append(entryIdList, linkItem.LinkTargetId)
 		} else if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT) {
 			reqIdList = append(reqIdList, linkItem.LinkTargetId)
@@ -328,7 +423,12 @@ func (apiImpl *ProjectReviewApiImpl) convertReviewList(ctx context.Context, proj
 		linkItemList := linkItemListMap[reviewItem.ReviewId]
 		for _, linkItem := range linkItemList {
 			link := linkItem.ToReviewLinkItem()
-			if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) {
+			if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_SPRIT) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DOC) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DRAW) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_PAGES) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_API_COLL) {
 				link.LinkTitle = entryTitleMap[linkItem.LinkTargetId]
 			} else if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT) {
 				link.LinkTitle = reqTitleMap[linkItem.LinkTargetId]
