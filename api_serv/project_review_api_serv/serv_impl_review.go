@@ -314,7 +314,12 @@ func (apiImpl *ProjectReviewApiImpl) convertReviewList(ctx context.Context, proj
 		oldList = append(oldList, linkItem)
 		linkItemListMap[linkItem.ReviewId] = oldList
 
-		if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) {
+		if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_SPRIT) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DOC) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DRAW) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_PAGES) ||
+			linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_API_COLL) {
 			entryIdList = append(entryIdList, linkItem.LinkTargetId)
 		} else if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT) {
 			reqIdList = append(reqIdList, linkItem.LinkTargetId)
@@ -391,7 +396,12 @@ func (apiImpl *ProjectReviewApiImpl) convertReviewList(ctx context.Context, proj
 		linkItemList := linkItemListMap[reviewItem.ReviewId]
 		for _, linkItem := range linkItemList {
 			link := linkItem.ToReviewLinkItem()
-			if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) {
+			if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_CONTENT) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_SPRIT) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DOC) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_DRAW) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_PAGES) ||
+				linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_API_COLL) {
 				link.LinkTitle = entryTitleMap[linkItem.LinkTargetId]
 			} else if linkItem.LinkType == uint32(project_review_api.LINK_TYPE_LINK_TYPE_REQUIREMENT) {
 				link.LinkTitle = reqTitleMap[linkItem.LinkTargetId]
