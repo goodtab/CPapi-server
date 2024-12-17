@@ -20,8 +20,9 @@ const (
 	_CACHE_PREFIX_BOARD_NODE_EDIT    = "boardnodeedit:"
 	_CACHE_PREFIX_APP_TOKEN          = "apptoken:"
 	_CACHE_PREFIX_K8S_TOKEN          = "k8stoken:"
-	_CACHE_PREFIX_CICD_RUNNER        = "cicdrunner:"
 	_CACHE_PREFIX_USER_ONETIME_TOKEN = "userott:"
+	_CACHE_PREFIX_SJ_JOIN_TOKEN      = "sjjoin:"
+	_CACHE_PREFIX_SJ_ACCESS_TOKEN    = "sjaccess:"
 )
 
 type SessionDbItem struct {
@@ -72,9 +73,18 @@ type K8sTokenDbItem struct {
 	Admin        bool   `json:"admin"`
 }
 
-type CiCdRunnerDbItem struct {
-	RunnerId      string   `json:"runnerId"`
-	RandomStrList []string `json:"randomStrList"`
+type SjJoinTokenDbItem struct {
+	SjJoinToken string `json:"sjJoinToken"`
+	ProjectId   string `json:"projectId"`
+}
+
+type SjAccessTokenDbItem struct {
+	SjAccessToken     string `json:"sjAccessToken"`
+	ProjectId         string `json:"projectId"`
+	MemberUserId      string `json:"memberUserId"`
+	MemberDisplayName string `json:"memberDisplayName"`
+	MemberLogoUri     string `json:"memberLogoUri"`
+	MemberIsAdmin     bool   `json:"memberIsAdmin"`
 }
 
 type _CacheDao struct {
@@ -254,32 +264,6 @@ func (db *_CacheDao) RemoveK8sToken(ctx context.Context, k8sToken string) {
 	db.rdb.Del(ctx, _CACHE_PREFIX_K8S_TOKEN+k8sToken).Result()
 }
 
-func (db *_CacheDao) SetCiCdRunner(ctx context.Context, dbItem *CiCdRunnerDbItem) error {
-	data, err := json.Marshal(dbItem)
-	if err != nil {
-		return nil
-	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_CICD_RUNNER+dbItem.RunnerId, data, 10*time.Minute).Err()
-}
-
-func (db *_CacheDao) GetCiCdRunner(ctx context.Context, runnerId string) (*CiCdRunnerDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_CICD_RUNNER+runnerId).Result()
-	if err != nil {
-		return nil, false
-	}
-	retItem := &CiCdRunnerDbItem{}
-	err = json.Unmarshal([]byte(data), retItem)
-	if err != nil {
-		return nil, false
-	}
-	return retItem, true
-}
-
-func (db *_CacheDao) ExistCiCdRunner(ctx context.Context, runnerId string) (bool, error) {
-	c, err := db.rdb.Exists(ctx, _CACHE_PREFIX_CICD_RUNNER+runnerId).Result()
-	return c > 0, err
-}
-
 func (db *_CacheDao) SetBoardNodeEdit(ctx context.Context, dbItem *BoardNodeEditDbItem) error {
 	data, err := json.Marshal(dbItem)
 	if err != nil {
@@ -331,4 +315,46 @@ func (db *_CacheDao) GetUserOnetimeToken(ctx context.Context, token string) (str
 
 func (db *_CacheDao) RemoveUserOnetimeToken(ctx context.Context, token string) {
 	db.rdb.Del(ctx, _CACHE_PREFIX_USER_ONETIME_TOKEN+token).Result()
+}
+
+func (db *_CacheDao) SetSjJoinToken(ctx context.Context, dbItem *SjJoinTokenDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return nil
+	}
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SJ_JOIN_TOKEN+dbItem.SjJoinToken, data, 5*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetSjJoinToken(ctx context.Context, sjJoinToken string) (*SjJoinTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_SJ_JOIN_TOKEN+sjJoinToken).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &SjJoinTokenDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
+}
+
+func (db *_CacheDao) SetSjAccessToken(ctx context.Context, dbItem *SjAccessTokenDbItem) error {
+	data, err := json.Marshal(dbItem)
+	if err != nil {
+		return nil
+	}
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SJ_ACCESS_TOKEN+dbItem.SjAccessToken, data, 1*time.Minute).Err()
+}
+
+func (db *_CacheDao) GetSjAccessToken(ctx context.Context, sjAccessToken string) (*SjAccessTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_SJ_ACCESS_TOKEN+sjAccessToken).Result()
+	if err != nil {
+		return nil, false
+	}
+	retItem := &SjAccessTokenDbItem{}
+	err = json.Unmarshal([]byte(data), retItem)
+	if err != nil {
+		return nil, false
+	}
+	return retItem, true
 }
