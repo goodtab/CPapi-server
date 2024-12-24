@@ -79,17 +79,17 @@ func (apiImpl *RoadmapAdminApiImpl) AddWhiteUser(ctx context.Context, req *roadm
 	}
 	return ret.(*roadmap_api.AdminAddWhiteUserResponse), nil
 }
-func (apiImpl *RoadmapAdminApiImpl) UpateWhiteUser(ctx context.Context, req *roadmap_api.AdminUpateWhiteUserRequest) (*roadmap_api.AdminUpateWhiteUserResponse, error) {
+func (apiImpl *RoadmapAdminApiImpl) UpdateWhiteUser(ctx context.Context, req *roadmap_api.AdminUpdateWhiteUserRequest) (*roadmap_api.AdminUpdateWhiteUserResponse, error) {
 	adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 	if !ok {
-		return &roadmap_api.AdminUpateWhiteUserResponse{
-			Code:   roadmap_api.AdminUpateWhiteUserResponse_CODE_WRONG_SESSION,
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code:   roadmap_api.AdminUpdateWhiteUserResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	if !adminSess.AuthOk {
-		return &roadmap_api.AdminUpateWhiteUserResponse{
-			Code:   roadmap_api.AdminUpateWhiteUserResponse_CODE_NOT_AUTH,
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code:   roadmap_api.AdminUpdateWhiteUserResponse_CODE_NOT_AUTH,
 			ErrMsg: "未授权会话",
 		}, nil
 	}
@@ -98,8 +98,8 @@ func (apiImpl *RoadmapAdminApiImpl) UpateWhiteUser(ctx context.Context, req *roa
 		return nil, err
 	}
 	if !adminUserCfg.PermInfo.RoadmapPerm.UpdateWhiteUser {
-		return &roadmap_api.AdminUpateWhiteUserResponse{
-			Code:   roadmap_api.AdminUpateWhiteUserResponse_CODE_NO_PERMISSION,
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code:   roadmap_api.AdminUpdateWhiteUserResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
@@ -109,8 +109,8 @@ func (apiImpl *RoadmapAdminApiImpl) UpateWhiteUser(ctx context.Context, req *roa
 		return nil, err
 	}
 	if !exist {
-		return &roadmap_api.AdminUpateWhiteUserResponse{
-			Code:   roadmap_api.AdminUpateWhiteUserResponse_CODE_NO_TARGET_USER,
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code:   roadmap_api.AdminUpdateWhiteUserResponse_CODE_NO_TARGET_USER,
 			ErrMsg: "目标用户记录不存在",
 		}, nil
 	}
@@ -128,14 +128,14 @@ func (apiImpl *RoadmapAdminApiImpl) UpateWhiteUser(ctx context.Context, req *roa
 		if err != nil {
 			return nil, err
 		}
-		return &roadmap_api.AdminUpateWhiteUserResponse{
-			Code: roadmap_api.AdminUpateWhiteUserResponse_CODE_OK,
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code: roadmap_api.AdminUpdateWhiteUserResponse_CODE_OK,
 		}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*roadmap_api.AdminUpateWhiteUserResponse), nil
+	return ret.(*roadmap_api.AdminUpdateWhiteUserResponse), nil
 }
 
 func (apiImpl *RoadmapAdminApiImpl) RemoveWhiteUser(ctx context.Context, req *roadmap_api.AdminRemoveWhiteUserRequest) (*roadmap_api.AdminRemoveWhiteUserResponse, error) {
