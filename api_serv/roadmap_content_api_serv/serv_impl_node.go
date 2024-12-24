@@ -62,7 +62,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.AddNodeResponse{
 			Code:   roadmap_content_api.AddNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -414,7 +414,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeSize(ctx context.Context, req *r
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodeSizeResponse{
 			Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -499,7 +499,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodePosition(ctx context.Context, re
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodePositionResponse{
 			Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -584,7 +584,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodeDataResponse{
 			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -754,7 +754,7 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.RemoveNodeResponse{
 			Code:   roadmap_content_api.RemoveNodeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

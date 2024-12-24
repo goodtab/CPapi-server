@@ -61,7 +61,7 @@ func (apiImpl *RoadmapContentApiImpl) AddEdge(ctx context.Context, req *roadmap_
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.AddEdgeResponse{
 			Code:   roadmap_content_api.AddEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -325,7 +325,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateEdge(ctx context.Context, req *roadm
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateEdgeResponse{
 			Code:   roadmap_content_api.UpdateEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -426,7 +426,7 @@ func (apiImpl *RoadmapContentApiImpl) RemoveEdge(ctx context.Context, req *roadm
 		}, nil
 	}
 	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
-	if !userPerm.CanUpdate {
+	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.RemoveEdgeResponse{
 			Code:   roadmap_content_api.RemoveEdgeResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",

@@ -112,10 +112,15 @@ func (apiImpl *RoadmapApiImpl) ListPub(ctx context.Context, req *roadmap_api.Lis
 	for _, userItem := range userItemList {
 		userItemMap[userItem.UserId] = userItem
 	}
+	//是否是白名单用户
+	isWhiteUser, err := roadmap_dao.WhiteUserDao.Exist(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
 	//生成结果
 	infoList := []*roadmap_api.RoadmapInfo{}
 	for _, roadmapItem := range roadmapItemList {
-		userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId)
+		userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId, isWhiteUser)
 		info := roadmapItem.ToRoadmapInfo(userPerm)
 		if roadmapItem.OwnerType == uint32(roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN) {
 			info.OwnerUserId = ""
@@ -164,10 +169,16 @@ func (apiImpl *RoadmapApiImpl) ListMy(ctx context.Context, req *roadmap_api.List
 		return nil, err
 	}
 
+	//是否是白名单用户
+	isWhiteUser, err := roadmap_dao.WhiteUserDao.Exist(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+
 	//生成结果
 	infoList := []*roadmap_api.RoadmapInfo{}
 	for _, roadmapItem := range roadmapItemList {
-		userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId)
+		userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId, isWhiteUser)
 		info := roadmapItem.ToRoadmapInfo(userPerm)
 		info.OwnerDisplayName = sessionItem.DisplayName
 		info.OwnerLogoUri = sessionItem.LogoUri
@@ -227,8 +238,14 @@ func (apiImpl *RoadmapApiImpl) Get(ctx context.Context, req *roadmap_api.GetRequ
 		userItemMap[userItem.UserId] = userItem
 	}
 
+	//是否是白名单用户
+	isWhiteUser, err := roadmap_dao.WhiteUserDao.Exist(ctx, sessionItem.UserId)
+	if err != nil {
+		return nil, err
+	}
+
 	//生成结果
-	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId, isWhiteUser)
 	info := roadmapItem.ToRoadmapInfo(userPerm)
 	if roadmapItem.OwnerType == uint32(roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN) {
 		info.OwnerUserId = ""
@@ -261,8 +278,9 @@ func (apiImpl *RoadmapApiImpl) Update(ctx context.Context, req *roadmap_api.Upda
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId)
-	if !userPerm.CanUpdate {
+
+	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId, false)
+	if !userPerm.CanUpdateContent {
 		return &roadmap_api.UpdateResponse{
 			Code:   roadmap_api.UpdateResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
@@ -309,7 +327,7 @@ func (apiImpl *RoadmapApiImpl) Remove(ctx context.Context, req *roadmap_api.Remo
 			Code: roadmap_api.RemoveResponse_CODE_OK,
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, sessionItem.UserId, false)
 	if !userPerm.CanRemove {
 		return &roadmap_api.RemoveResponse{
 			Code:   roadmap_api.RemoveResponse_CODE_NO_PERMISSION,
@@ -357,14 +375,15 @@ func (apiImpl *RoadmapApiImpl) Remove(ctx context.Context, req *roadmap_api.Remo
 	return ret.(*roadmap_api.RemoveResponse), nil
 }
 
-func (apiImpl *RoadmapApiImpl) calcUserPerm(roadmapItem *roadmap_dao.RoadmapInfoDbItem, ownerUserId string) *roadmap_api.UserPerm {
+func (apiImpl *RoadmapApiImpl) calcUserPerm(roadmapItem *roadmap_dao.RoadmapInfoDbItem, ownerUserId string, isWhiteUser bool) *roadmap_api.UserPerm {
 	userPerm := &roadmap_api.UserPerm{}
 	if ownerUserId == roadmapItem.OwnerUserId {
-		userPerm.CanUpdate = true
+		userPerm.CanUpdateContent = true
 		userPerm.CanRemove = true
+		userPerm.CanUpdatePubState = isWhiteUser
 	}
 	if roadmapItem.PubState {
-		userPerm.CanUpdate = false
+		userPerm.CanUpdateContent = false
 		userPerm.CanRemove = false
 	}
 	return userPerm
