@@ -61,6 +61,7 @@ func (apiImpl *RoadmapAdminApiImpl) Create(ctx context.Context, req *roadmap_api
 			OwnerType:   uint32(roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN),
 			PubState:    false,
 			HotValue:    0,
+			TagList:     []string{},
 			OwnerUserId: adminSess.UserName,
 			CreateTime:  nowTime,
 			UpdateTime:  nowTime,
@@ -294,6 +295,67 @@ func (apiImpl *RoadmapAdminApiImpl) Update(ctx context.Context, req *roadmap_api
 		return nil, err
 	}
 	return ret.(*roadmap_api.AdminUpdateResponse), nil
+}
+
+func (apiImpl *RoadmapAdminApiImpl) UpdateTag(ctx context.Context, req *roadmap_api.AdminUpdateTagRequest) (*roadmap_api.AdminUpdateTagResponse, error) {
+	adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
+	if !ok {
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code:   roadmap_api.AdminUpdateTagResponse_CODE_WRONG_SESSION,
+			ErrMsg: "会话不存在",
+		}, nil
+	}
+	if !adminSess.AuthOk {
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NOT_AUTH,
+			ErrMsg: "未授权会话",
+		}, nil
+	}
+	adminUserCfg, err := admin_common.GetAdminUserConfig(ctx, apiImpl.adminCfg, adminSess.UserName)
+	if err != nil {
+		return nil, err
+	}
+	if !adminUserCfg.PermInfo.RoadmapPerm.UpdateContent {
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
+	if err != nil {
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_ROADMAP,
+			ErrMsg: "路线图不存在",
+		}, nil
+	}
+	userPerm := apiImpl.calcUserPerm(roadmapItem, adminSess.UserName, adminUserCfg.PermInfo.RoadmapPerm)
+	if !userPerm.CanUpdateContent {
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
+	dbSess, err := dao.StartSession()
+	if err != nil {
+		return nil, err
+	}
+	defer dao.EndSession(dbSess)
+
+	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = roadmap_dao.RoadmapInfoDao.UpdateTagList(sessCtx, req.RoadmapId, req.TagList)
+		if err != nil {
+			return nil, err
+		}
+		return &roadmap_api.AdminUpdateTagResponse{
+			Code: roadmap_api.AdminUpdateTagResponse_CODE_OK,
+		}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return ret.(*roadmap_api.AdminUpdateTagResponse), nil
 }
 
 func (apiImpl *RoadmapAdminApiImpl) UpdatePubState(ctx context.Context, req *roadmap_api.AdminUpdatePubStateRequest) (*roadmap_api.AdminUpdatePubStateResponse, error) {
