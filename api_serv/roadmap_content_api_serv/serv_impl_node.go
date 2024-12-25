@@ -20,11 +20,17 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
+	isWhiteUser := false
 
 	userSess, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if ok {
 		ownerType = roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER
 		ownerUserId = userSess.UserId
+		exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, userSess.UserId)
+		if err != nil {
+			return nil, err
+		}
+		isWhiteUser = exist
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
@@ -61,7 +67,7 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm, isWhiteUser)
 	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.AddNodeResponse{
 			Code:   roadmap_content_api.AddNodeResponse_CODE_NO_PERMISSION,
@@ -372,11 +378,17 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeSize(ctx context.Context, req *r
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
+	isWhiteUser := false
 
 	userSess, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if ok {
 		ownerType = roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER
 		ownerUserId = userSess.UserId
+		exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, userSess.UserId)
+		if err != nil {
+			return nil, err
+		}
+		isWhiteUser = exist
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
@@ -413,7 +425,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeSize(ctx context.Context, req *r
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm, isWhiteUser)
 	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodeSizeResponse{
 			Code:   roadmap_content_api.UpdateNodeSizeResponse_CODE_NO_PERMISSION,
@@ -457,11 +469,17 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodePosition(ctx context.Context, re
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
+	isWhiteUser := false
 
 	userSess, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if ok {
 		ownerType = roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER
 		ownerUserId = userSess.UserId
+		exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, userSess.UserId)
+		if err != nil {
+			return nil, err
+		}
+		isWhiteUser = exist
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
@@ -498,7 +516,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodePosition(ctx context.Context, re
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm, isWhiteUser)
 	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodePositionResponse{
 			Code:   roadmap_content_api.UpdateNodePositionResponse_CODE_NO_PERMISSION,
@@ -542,11 +560,17 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
+	isWhiteUser := false
 
 	userSess, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if ok {
 		ownerType = roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER
 		ownerUserId = userSess.UserId
+		exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, userSess.UserId)
+		if err != nil {
+			return nil, err
+		}
+		isWhiteUser = exist
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
@@ -583,7 +607,7 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm, isWhiteUser)
 	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.UpdateNodeDataResponse{
 			Code:   roadmap_content_api.UpdateNodeDataResponse_CODE_NO_PERMISSION,
@@ -712,11 +736,17 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 	ownerType := roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN
 	ownerUserId := ""
 	var roadmapPerm *admin_auth_api.RoadmapPerm
+	isWhiteUser := false
 
 	userSess, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if ok {
 		ownerType = roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER
 		ownerUserId = userSess.UserId
+		exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, userSess.UserId)
+		if err != nil {
+			return nil, err
+		}
+		isWhiteUser = exist
 	} else {
 		adminSess, ok := dao.CacheDao.GetAdminSession(ctx, req.SessionId)
 		if !ok {
@@ -753,7 +783,7 @@ func (apiImpl *RoadmapContentApiImpl) RemoveNode(ctx context.Context, req *roadm
 			ErrMsg: "路线图不存在",
 		}, nil
 	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm)
+	userPerm := apiImpl.calcUserPerm(roadmapItem, ownerType, ownerUserId, roadmapPerm, isWhiteUser)
 	if !userPerm.CanUpdateContent {
 		return &roadmap_content_api.RemoveNodeResponse{
 			Code:   roadmap_content_api.RemoveNodeResponse_CODE_NO_PERMISSION,
