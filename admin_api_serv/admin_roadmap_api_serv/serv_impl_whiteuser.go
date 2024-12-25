@@ -40,18 +40,15 @@ func (apiImpl *RoadmapAdminApiImpl) AddWhiteUser(ctx context.Context, req *roadm
 		}, nil
 	}
 
-	exist, err := user_dao.UserInfoDao.ExistById(ctx, req.TargetUserId)
+	targetUserItem, err := user_dao.UserInfoDao.GetByName(ctx, req.TargetUserName)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &roadmap_api.AdminAddWhiteUserResponse{
 			Code:   roadmap_api.AdminAddWhiteUserResponse_CODE_NO_TARGET_USER,
 			ErrMsg: "目标用户不存在",
 		}, nil
 	}
 
-	exist, err = roadmap_dao.TagDao.Exist(ctx, req.DefaultTag)
+	exist, err := roadmap_dao.TagDao.Exist(ctx, req.DefaultTag)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +69,7 @@ func (apiImpl *RoadmapAdminApiImpl) AddWhiteUser(ctx context.Context, req *roadm
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = roadmap_dao.WhiteUserDao.Insert(sessCtx, &roadmap_dao.WhiteUserInfoDbItem{
-			UserId:     req.TargetUserId,
+			UserId:     targetUserItem.UserId,
 			DefaultTag: req.DefaultTag,
 			UserDesc:   req.UserDesc,
 			CreateTime: nowTime,
@@ -115,7 +112,15 @@ func (apiImpl *RoadmapAdminApiImpl) UpdateWhiteUser(ctx context.Context, req *ro
 		}, nil
 	}
 
-	exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, req.TargetUserId)
+	targetUserItem, err := user_dao.UserInfoDao.GetByName(ctx, req.TargetUserName)
+	if err != nil {
+		return &roadmap_api.AdminUpdateWhiteUserResponse{
+			Code:   roadmap_api.AdminUpdateWhiteUserResponse_CODE_NO_TARGET_USER,
+			ErrMsg: "目标用户不存在",
+		}, nil
+	}
+
+	exist, err := roadmap_dao.WhiteUserDao.Exist(ctx, targetUserItem.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -146,7 +151,7 @@ func (apiImpl *RoadmapAdminApiImpl) UpdateWhiteUser(ctx context.Context, req *ro
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = roadmap_dao.WhiteUserDao.Update(sessCtx, req.TargetUserId, req.DefaultTag, req.UserDesc, nowTime)
+		err = roadmap_dao.WhiteUserDao.Update(sessCtx, targetUserItem.UserId, req.DefaultTag, req.UserDesc, nowTime)
 		if err != nil {
 			return nil, err
 		}
@@ -274,6 +279,7 @@ func (apiImpl *RoadmapAdminApiImpl) ListWhiteUser(ctx context.Context, req *road
 		whiteUser := whiteUserItem.ToWhiteUserInfo()
 		userItem, ok := userItemMap[whiteUserItem.UserId]
 		if ok {
+			whiteUser.UserName = userItem.UserName
 			whiteUser.UserDisplayName = userItem.BasicInfo.DisplayName
 			whiteUser.UserLogoUri = userItem.BasicInfo.LogoUri
 		}
