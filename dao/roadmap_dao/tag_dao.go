@@ -14,9 +14,9 @@ import (
 )
 
 type TagInfoDbItem struct {
-	Tag       string `json:"_id"`
-	Name      string `json:"name"`
-	TimeStamp int64  `json:"timeStamp"`
+	Tag       string `bson:"_id"`
+	Name      string `bson:"name"`
+	TimeStamp int64  `bson:"timeStamp"`
 }
 
 func (item *TagInfoDbItem) ToTagInfo() *roadmap_api.TagInfo {

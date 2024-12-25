@@ -14,11 +14,11 @@ import (
 )
 
 type WhiteUserInfoDbItem struct {
-	UserId     string `json:"_id"`
-	DefaultTag string `json:"defaultTag"`
-	UserDesc   string `json:"userDesc"`
-	CreateTime int64  `json:"createTime"`
-	UpdateTime int64  `json:"updateTime"`
+	UserId     string `bson:"_id"`
+	DefaultTag string `bson:"defaultTag"`
+	UserDesc   string `bson:"userDesc"`
+	CreateTime int64  `bson:"createTime"`
+	UpdateTime int64  `bson:"updateTime"`
 }
 
 func (item *WhiteUserInfoDbItem) ToWhiteUserInfo() *roadmap_api.WhiteUserInfo {
