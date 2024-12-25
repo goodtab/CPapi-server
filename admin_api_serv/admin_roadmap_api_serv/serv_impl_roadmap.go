@@ -322,18 +322,14 @@ func (apiImpl *RoadmapAdminApiImpl) UpdateTag(ctx context.Context, req *roadmap_
 		}, nil
 	}
 
-	roadmapItem, err := roadmap_dao.RoadmapInfoDao.Get(ctx, req.RoadmapId)
+	exist, err := roadmap_dao.RoadmapInfoDao.Exist(ctx, req.RoadmapId, false, false)
 	if err != nil {
+		return nil, err
+	}
+	if !exist {
 		return &roadmap_api.AdminUpdateTagResponse{
 			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_ROADMAP,
 			ErrMsg: "路线图不存在",
-		}, nil
-	}
-	userPerm := apiImpl.calcUserPerm(roadmapItem, adminSess.UserName, adminUserCfg.PermInfo.RoadmapPerm)
-	if !userPerm.CanUpdateContent {
-		return &roadmap_api.AdminUpdateTagResponse{
-			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
 		}, nil
 	}
 
