@@ -20,20 +20,22 @@ func NewRoadmapContentApiImpl(adminCfg *config.AdminCfg) *RoadmapContentApiImpl 
 	return &RoadmapContentApiImpl{adminCfg: adminCfg}
 }
 
-func (apiImpl *RoadmapContentApiImpl) calcUserPerm(roadmapItem *roadmap_dao.RoadmapInfoDbItem, ownerType roadmap_api.ROADMAP_OWNER_TYPE, ownerUserId string, roadmapPerm *admin_auth_api.RoadmapPerm) *roadmap_api.UserPerm {
+func (apiImpl *RoadmapContentApiImpl) calcUserPerm(roadmapItem *roadmap_dao.RoadmapInfoDbItem, ownerType roadmap_api.ROADMAP_OWNER_TYPE, ownerUserId string, roadmapPerm *admin_auth_api.RoadmapPerm, isWhiteUser bool) *roadmap_api.UserPerm {
 	userPerm := &roadmap_api.UserPerm{}
 	if ownerType == roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_USER {
 		if ownerUserId == roadmapItem.OwnerUserId {
-			userPerm.CanUpdate = true
+			userPerm.CanUpdateContent = true
 			userPerm.CanRemove = true
 		}
 		if roadmapItem.PubState {
-			userPerm.CanUpdate = false
+			if !isWhiteUser {
+				userPerm.CanUpdateContent = false
+			}
 			userPerm.CanRemove = false
 		}
 	} else if ownerType == roadmap_api.ROADMAP_OWNER_TYPE_ROADMAP_OWNER_ADMIN {
 		if roadmapPerm.UpdateContent && ownerUserId == roadmapItem.OwnerUserId {
-			userPerm.CanUpdate = true
+			userPerm.CanUpdateContent = true
 		}
 		if roadmapPerm.Remove {
 			userPerm.CanRemove = true
