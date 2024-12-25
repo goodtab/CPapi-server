@@ -315,7 +315,7 @@ func (apiImpl *RoadmapAdminApiImpl) UpdateTag(ctx context.Context, req *roadmap_
 	if err != nil {
 		return nil, err
 	}
-	if !adminUserCfg.PermInfo.RoadmapPerm.UpdateContent {
+	if !adminUserCfg.PermInfo.RoadmapPerm.UpdateTag {
 		return &roadmap_api.AdminUpdateTagResponse{
 			Code:   roadmap_api.AdminUpdateTagResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
