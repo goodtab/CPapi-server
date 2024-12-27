@@ -60,6 +60,11 @@ type NodeDataGroupDbItem struct {
 	BorderRadius uint32 `bson:"borderRadius"`
 }
 
+type NodeDataRoadmapRefDbItem struct {
+	TargetTitle string `bson:"targetTitle"`
+	TargetId    string `bson:"targetId"`
+}
+
 type BasicNodeInfoDbItem struct {
 	NodeType uint32  `bson:"nodeType"`
 	W        float32 `bson:"w"`
@@ -67,11 +72,12 @@ type BasicNodeInfoDbItem struct {
 	X        float32 `bson:"x"`
 	Y        float32 `bson:"y"`
 
-	TextData     *NodeDataTextDbItem     `bson:"textData"`
-	RichTextData *NodeDataRichTextDbItem `bson:"richTextData"`
-	TopicData    *NodeDataTopicDbItem    `bson:"topicData"`
-	TodoListData *NodeDataTodoListDbItem `bson:"todoListData"`
-	GroupData    *NodeDataGroupDbItem    `bson:"groupData"`
+	TextData       *NodeDataTextDbItem       `bson:"textData"`
+	RichTextData   *NodeDataRichTextDbItem   `bson:"richTextData"`
+	TopicData      *NodeDataTopicDbItem      `bson:"topicData"`
+	TodoListData   *NodeDataTodoListDbItem   `bson:"todoListData"`
+	GroupData      *NodeDataGroupDbItem      `bson:"groupData"`
+	RoadmapRefData *NodeDataRoadmapRefDbItem `bson:"roadmapRefData"`
 }
 
 type NodeInfoDbItem struct {
@@ -200,6 +206,16 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				BorderRadius: item.BasicInfo.GroupData.BorderRadius,
 			},
 		}
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_ROADMAP_REF) {
+		if item.BasicInfo.RoadmapRefData == nil {
+			item.BasicInfo.RoadmapRefData = &NodeDataRoadmapRefDbItem{}
+		}
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_RoadmapRefData{
+			RoadmapRefData: &roadmap_content_api.NodeDataRoadmapRef{
+				TargetTitle: item.BasicInfo.RoadmapRefData.TargetTitle,
+				TargetId:    item.BasicInfo.RoadmapRefData.TargetId,
+			},
+		}
 	}
 	return retItem
 }
@@ -319,6 +335,13 @@ func (db *_NodeDao) UpdateGroupData(ctx context.Context, roadmapId, nodeId strin
 	itemId := GenNodeItemId(roadmapId, nodeId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
 		bson.M{"$set": bson.M{"basicInfo.groupData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateRoadmapRefData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataRoadmapRefDbItem) error {
+	itemId := GenNodeItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.roadmapRefData": dataDbItem}})
 	return err
 }
 
