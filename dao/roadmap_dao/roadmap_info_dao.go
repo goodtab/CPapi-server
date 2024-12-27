@@ -25,6 +25,7 @@ type RoadmapInfoDbItem struct {
 	BasicInfo   BasicRoadmapInfoDbItem `bson:"basicInfo"`
 	OwnerType   uint32                 `bson:"ownerType"`
 	PubState    bool                   `bson:"pubState"`
+	TagList     []string               `bson:"tagList"`
 	HotValue    uint32                 `bson:"hotValue"`
 	OwnerUserId string                 `bson:"ownerUserId"`
 	CreateTime  int64                  `bson:"createTime"`
@@ -32,6 +33,9 @@ type RoadmapInfoDbItem struct {
 }
 
 func (item *RoadmapInfoDbItem) ToRoadmapInfo(userPerm *roadmap_api.UserPerm) *roadmap_api.RoadmapInfo {
+	if item.TagList == nil {
+		item.TagList = []string{}
+	}
 	return &roadmap_api.RoadmapInfo{
 		RoadmapId: item.RoadmapId,
 		BasicInfo: &roadmap_api.BasicRoadmapInfo{
@@ -41,6 +45,7 @@ func (item *RoadmapInfoDbItem) ToRoadmapInfo(userPerm *roadmap_api.UserPerm) *ro
 		OwnerType:   roadmap_api.ROADMAP_OWNER_TYPE(item.OwnerType),
 		PubState:    item.PubState,
 		OwnerUserId: item.OwnerUserId,
+		TagList:     item.TagList,
 		CreateTime:  item.CreateTime,
 		UpdateTime:  item.UpdateTime,
 		HotValue:    item.HotValue,
@@ -54,8 +59,13 @@ type _RoadmapInfoDao struct {
 
 func newRoadmapInfoDao(db *mongo.Database) (*_RoadmapInfoDao, error) {
 	mc := db.Collection(db_ns.DB_NS_ROADMAP + "info")
-	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
-		Keys: bson.D{{"ownerType", 1}, {"ownerUserId", 1}, {"updateTime", 1}},
+	_, err := mc.Indexes().CreateMany(context.Background(), []mongo.IndexModel{
+		{
+			Keys: bson.D{{"ownerType", 1}, {"ownerUserId", 1}, {"updateTime", 1}},
+		},
+		{
+			Keys: bson.D{{"tagList", 1}, {"updateTime", 1}},
+		},
 	})
 	if err != nil {
 		return nil, err
@@ -106,6 +116,9 @@ func (db *_RoadmapInfoDao) genListQuery(listParam *roadmap_api.ListParam, filter
 			{"basicInfo.desc": regex},
 		}})
 	}
+	if listParam.FilterByTag {
+		condList = append(condList, bson.M{"tagList": listParam.Tag})
+	}
 	if filterByPubState {
 		condList = append(condList, bson.M{"pubState": pubState})
 	}
@@ -154,6 +167,11 @@ func (db *_RoadmapInfoDao) UpdatePubState(ctx context.Context, roadmapId string,
 
 func (db *_RoadmapInfoDao) UpdateOwnerUser(ctx context.Context, roadmapId, ownerUserId string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": roadmapId}, bson.M{"$set": bson.M{"ownerUserId": ownerUserId}})
+	return err
+}
+
+func (db *_RoadmapInfoDao) UpdateTagList(ctx context.Context, roadmapId string, tagList []string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": roadmapId}, bson.M{"$set": bson.M{"tagList": tagList}})
 	return err
 }
 

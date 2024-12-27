@@ -14,6 +14,8 @@ var NodeOpIndexDao *_NodeOpIndexDao
 var UserOpIndexDao *_UserOpIndexDao
 var AccessRecordDao *_AccessRecordDao
 var NoteDao *_NoteDao
+var WhiteUserDao *_WhiteUserDao
+var TagDao *_TagDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	RoadmapInfoDao, err = newRoadmapInfoDao(mgoDb)
@@ -49,6 +51,14 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	NoteDao, err = newNoteDao(mgoDb)
+	if err != nil {
+		return
+	}
+	WhiteUserDao, err = newWhiteUserDao(mgoDb)
+	if err != nil {
+		return
+	}
+	TagDao, err = newTagDao(mgoDb)
 	if err != nil {
 		return
 	}
