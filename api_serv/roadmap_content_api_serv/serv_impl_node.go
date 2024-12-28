@@ -203,6 +203,17 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				BorderColor:  nodeData.GroupData.BorderColor,
 				BorderRadius: nodeData.GroupData.BorderRadius,
 			}
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_ROADMAP_REF {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_RoadmapRefData)
+			if !ok {
+				nodeData = &roadmap_content_api.BasicNodeInfo_RoadmapRefData{
+					RoadmapRefData: &roadmap_content_api.NodeDataRoadmapRef{},
+				}
+			}
+			dbItem.BasicInfo.RoadmapRefData = &roadmap_dao.NodeDataRoadmapRefDbItem{
+				TargetTitle: nodeData.RoadmapRefData.TargetTitle,
+				TargetId:    nodeData.RoadmapRefData.TargetId,
+			}
 		}
 		err = roadmap_dao.NodeDao.Insert(sessCtx, dbItem)
 		if err != nil {
@@ -633,6 +644,8 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_TodoListData)
 	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_GROUP) {
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_GroupData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_ROADMAP_REF) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_RoadmapRefData)
 	}
 	if !dataOk {
 		return &roadmap_content_api.UpdateNodeDataResponse{
@@ -717,6 +730,15 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 				BgColor:      nodeData.GroupData.BgColor,
 				BorderColor:  nodeData.GroupData.BorderColor,
 				BorderRadius: nodeData.GroupData.BorderRadius,
+			})
+			if err != nil {
+				return nil, err
+			}
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_ROADMAP_REF) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_RoadmapRefData)
+			err = roadmap_dao.NodeDao.UpdateRoadmapRefData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataRoadmapRefDbItem{
+				TargetTitle: nodeData.RoadmapRefData.TargetTitle,
+				TargetId:    nodeData.RoadmapRefData.TargetId,
 			})
 			if err != nil {
 				return nil, err
