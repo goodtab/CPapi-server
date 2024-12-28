@@ -214,6 +214,28 @@ func (apiImpl *RoadmapContentApiImpl) AddNode(ctx context.Context, req *roadmap_
 				TargetTitle: nodeData.RoadmapRefData.TargetTitle,
 				TargetId:    nodeData.RoadmapRefData.TargetId,
 			}
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_WEB_LINK {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_WebLinkData)
+			if !ok {
+				nodeData = &roadmap_content_api.BasicNodeInfo_WebLinkData{
+					WebLinkData: &roadmap_content_api.NodeDataWebLink{},
+				}
+			}
+			dbItem.BasicInfo.WebLinkData = &roadmap_dao.NodeDataWebLinkDbItem{
+				LinkName: nodeData.WebLinkData.LinkName,
+				LinkUrl:  nodeData.WebLinkData.LinkUrl,
+			}
+		} else if req.BasicInfo.NodeType == roadmap_content_api.NODE_TYPE_NODE_CODE {
+			nodeData, ok := req.BasicInfo.NodeData.(*roadmap_content_api.BasicNodeInfo_CodeData)
+			if !ok {
+				nodeData = &roadmap_content_api.BasicNodeInfo_CodeData{
+					CodeData: &roadmap_content_api.NodeDataCode{},
+				}
+			}
+			dbItem.BasicInfo.CodeData = &roadmap_dao.NodeDataCodeDbItem{
+				Lang: nodeData.CodeData.Lang,
+				Code: nodeData.CodeData.Code,
+			}
 		}
 		err = roadmap_dao.NodeDao.Insert(sessCtx, dbItem)
 		if err != nil {
@@ -646,6 +668,10 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_GroupData)
 	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_ROADMAP_REF) {
 		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_RoadmapRefData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_WEB_LINK) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_WebLinkData)
+	} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_CODE) {
+		_, dataOk = req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_CodeData)
 	}
 	if !dataOk {
 		return &roadmap_content_api.UpdateNodeDataResponse{
@@ -739,6 +765,24 @@ func (apiImpl *RoadmapContentApiImpl) UpdateNodeData(ctx context.Context, req *r
 			err = roadmap_dao.NodeDao.UpdateRoadmapRefData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataRoadmapRefDbItem{
 				TargetTitle: nodeData.RoadmapRefData.TargetTitle,
 				TargetId:    nodeData.RoadmapRefData.TargetId,
+			})
+			if err != nil {
+				return nil, err
+			}
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_WEB_LINK) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_WebLinkData)
+			err = roadmap_dao.NodeDao.UpdateWebLinkData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataWebLinkDbItem{
+				LinkName: nodeData.WebLinkData.LinkName,
+				LinkUrl:  nodeData.WebLinkData.LinkUrl,
+			})
+			if err != nil {
+				return nil, err
+			}
+		} else if nodeItem.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_CODE) {
+			nodeData := req.NodeData.(*roadmap_content_api.UpdateNodeDataRequest_CodeData)
+			err = roadmap_dao.NodeDao.UpdateCodeData(sessCtx, req.RoadmapId, req.NodeId, &roadmap_dao.NodeDataCodeDbItem{
+				Lang: nodeData.CodeData.Lang,
+				Code: nodeData.CodeData.Code,
 			})
 			if err != nil {
 				return nil, err
