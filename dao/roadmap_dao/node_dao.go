@@ -65,6 +65,16 @@ type NodeDataRoadmapRefDbItem struct {
 	TargetId    string `bson:"targetId"`
 }
 
+type NodeDataWebLinkDbItem struct {
+	LinkName string `bson:"linkName"`
+	LinkUrl  string `bson:"linkUrl"`
+}
+
+type NodeDataCodeDbItem struct {
+	Lang string `bson:"lang"`
+	Code string `bson:"code"`
+}
+
 type BasicNodeInfoDbItem struct {
 	NodeType uint32  `bson:"nodeType"`
 	W        float32 `bson:"w"`
@@ -78,6 +88,8 @@ type BasicNodeInfoDbItem struct {
 	TodoListData   *NodeDataTodoListDbItem   `bson:"todoListData"`
 	GroupData      *NodeDataGroupDbItem      `bson:"groupData"`
 	RoadmapRefData *NodeDataRoadmapRefDbItem `bson:"roadmapRefData"`
+	WebLinkData    *NodeDataWebLinkDbItem    `bson:"webLinkData"`
+	CodeData       *NodeDataCodeDbItem       `bson:"codeData"`
 }
 
 type NodeInfoDbItem struct {
@@ -216,6 +228,26 @@ func (item *NodeInfoDbItem) ToNodeInfo() *roadmap_content_api.NodeInfo {
 				TargetId:    item.BasicInfo.RoadmapRefData.TargetId,
 			},
 		}
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_WEB_LINK) {
+		if item.BasicInfo.WebLinkData == nil {
+			item.BasicInfo.WebLinkData = &NodeDataWebLinkDbItem{}
+		}
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_WebLinkData{
+			WebLinkData: &roadmap_content_api.NodeDataWebLink{
+				LinkName: item.BasicInfo.WebLinkData.LinkName,
+				LinkUrl:  item.BasicInfo.WebLinkData.LinkUrl,
+			},
+		}
+	} else if item.BasicInfo.NodeType == uint32(roadmap_content_api.NODE_TYPE_NODE_CODE) {
+		if item.BasicInfo.CodeData == nil {
+			item.BasicInfo.CodeData = &NodeDataCodeDbItem{}
+		}
+		retItem.BasicInfo.NodeData = &roadmap_content_api.BasicNodeInfo_CodeData{
+			CodeData: &roadmap_content_api.NodeDataCode{
+				Lang: item.BasicInfo.CodeData.Lang,
+				Code: item.BasicInfo.CodeData.Code,
+			},
+		}
 	}
 	return retItem
 }
@@ -342,6 +374,20 @@ func (db *_NodeDao) UpdateRoadmapRefData(ctx context.Context, roadmapId, nodeId 
 	itemId := GenNodeItemId(roadmapId, nodeId)
 	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
 		bson.M{"$set": bson.M{"basicInfo.roadmapRefData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateWebLinkData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataWebLinkDbItem) error {
+	itemId := GenNodeItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.webLinkData": dataDbItem}})
+	return err
+}
+
+func (db *_NodeDao) UpdateCodeData(ctx context.Context, roadmapId, nodeId string, dataDbItem *NodeDataCodeDbItem) error {
+	itemId := GenNodeItemId(roadmapId, nodeId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": itemId, "roadmapId": roadmapId},
+		bson.M{"$set": bson.M{"basicInfo.codeData": dataDbItem}})
 	return err
 }
 
