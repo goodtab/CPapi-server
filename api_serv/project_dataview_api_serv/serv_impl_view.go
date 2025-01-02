@@ -64,6 +64,7 @@ func (apiImpl *ProjectDataViewApiImpl) CreateView(ctx context.Context, req *proj
 			ProjectId:             req.ProjectId,
 			Title:                 req.Title,
 			BgColor:               req.BgColor,
+			Desc:                  req.Desc,
 			OwnerUserId:           sessionItem.UserId,
 			CreateTime:            nowTime,
 			ExtraUpdateUserIdList: []string{},
@@ -339,7 +340,7 @@ func (apiImpl *ProjectDataViewApiImpl) UpdateView(ctx context.Context, req *proj
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = dataview_dao.ViewDao.Update(sessCtx, req.ProjectId, req.ViewId, req.Title, req.BgColor)
+		err = dataview_dao.ViewDao.Update(sessCtx, req.ProjectId, req.ViewId, req.Title, req.BgColor, req.Desc)
 		if err != nil {
 			return nil, err
 		}

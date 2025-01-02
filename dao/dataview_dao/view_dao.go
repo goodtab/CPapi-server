@@ -18,6 +18,7 @@ type ViewInfoDbItem struct {
 	ProjectId             string   `bson:"projectId"`
 	Title                 string   `bson:"title"`
 	BgColor               string   `bson:"bgColor"`
+	Desc                  string   `bson:"desc"`
 	OwnerUserId           string   `bson:"ownerUserId"`
 	CreateTime            int64    `bson:"createTime"`
 	ExtraUpdateUserIdList []string `bson:"extraUpdateUserIdList"`
@@ -32,6 +33,7 @@ func (item *ViewInfoDbItem) ToViewInfo() *project_dataview_api.ViewInfo {
 		ProjectId:             item.ProjectId,
 		Title:                 item.Title,
 		BgColor:               item.BgColor,
+		Desc:                  item.Desc,
 		OwnerUserId:           item.OwnerUserId,
 		CreateTime:            item.CreateTime,
 		ExtraUpdateUserIdList: item.ExtraUpdateUserIdList,
@@ -96,11 +98,12 @@ func (db *_ViewDao) List(ctx context.Context, projectIdList []string, offset, li
 	return retList, err
 }
 
-func (db *_ViewDao) Update(ctx context.Context, projectId, viewId, title, bgColor string) error {
+func (db *_ViewDao) Update(ctx context.Context, projectId, viewId, title, bgColor, desc string) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": viewId},
 		bson.M{"$set": bson.M{
 			"title":   title,
 			"bgColor": bgColor,
+			"desc":    desc,
 		}})
 	return err
 }
