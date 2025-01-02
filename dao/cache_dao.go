@@ -13,16 +13,16 @@ import (
 )
 
 const (
-	_CACHE_PREFIX_SESS               = "sess:"
-	_CACHE_PREFIX_ADMIN_SESS         = "admsess:"
-	_CACHE_PREFIX_NOTICE_KEY         = "nk:"
-	_CACHE_PREFIX_ENTRY_EDIT         = "entryedit:"
-	_CACHE_PREFIX_BOARD_NODE_EDIT    = "boardnodeedit:"
-	_CACHE_PREFIX_APP_TOKEN          = "apptoken:"
-	_CACHE_PREFIX_K8S_TOKEN          = "k8stoken:"
-	_CACHE_PREFIX_USER_ONETIME_TOKEN = "userott:"
-	_CACHE_PREFIX_SJ_JOIN_TOKEN      = "sjjoin:"
-	_CACHE_PREFIX_SJ_ACCESS_TOKEN    = "sjaccess:"
+	_CACHE_PREFIX_SESS                    = "sess:"
+	_CACHE_PREFIX_ADMIN_SESS              = "admsess:"
+	_CACHE_PREFIX_NOTICE_KEY              = "nk:"
+	_CACHE_PREFIX_ENTRY_EDIT              = "entryedit:"
+	_CACHE_PREFIX_BOARD_NODE_EDIT         = "boardnodeedit:"
+	_CACHE_PREFIX_APP_TOKEN               = "apptoken:"
+	_CACHE_PREFIX_K8S_TOKEN               = "k8stoken:"
+	_CACHE_PREFIX_USER_ONETIME_TOKEN      = "userott:"
+	_CACHE_PREFIX_EXT_SERVER_JOIN_TOKEN   = "extjoin:"
+	_CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN = "extaccess:"
 )
 
 type SessionDbItem struct {
@@ -73,13 +73,14 @@ type K8sTokenDbItem struct {
 	Admin        bool   `json:"admin"`
 }
 
-type SjJoinTokenDbItem struct {
-	SjJoinToken string `json:"sjJoinToken"`
-	ProjectId   string `json:"projectId"`
+type ExtServerJoinTokenDbItem struct {
+	JoinToken  string `json:"joinToken"`
+	ProjectId  string `json:"projectId"`
+	ServerType uint32 `json:"serverType"`
 }
 
-type SjAccessTokenDbItem struct {
-	SjAccessToken     string `json:"sjAccessToken"`
+type ExtServerAccessTokenDbItem struct {
+	AccessToken       string `json:"accessToken"`
 	ProjectId         string `json:"projectId"`
 	MemberUserId      string `json:"memberUserId"`
 	MemberDisplayName string `json:"memberDisplayName"`
@@ -317,20 +318,20 @@ func (db *_CacheDao) RemoveUserOnetimeToken(ctx context.Context, token string) {
 	db.rdb.Del(ctx, _CACHE_PREFIX_USER_ONETIME_TOKEN+token).Result()
 }
 
-func (db *_CacheDao) SetSjJoinToken(ctx context.Context, dbItem *SjJoinTokenDbItem) error {
+func (db *_CacheDao) SetExtServerJoinToken(ctx context.Context, dbItem *ExtServerJoinTokenDbItem) error {
 	data, err := json.Marshal(dbItem)
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SJ_JOIN_TOKEN+dbItem.SjJoinToken, data, 5*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_EXT_SERVER_JOIN_TOKEN+dbItem.JoinToken, data, 5*time.Minute).Err()
 }
 
-func (db *_CacheDao) GetSjJoinToken(ctx context.Context, sjJoinToken string) (*SjJoinTokenDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_SJ_JOIN_TOKEN+sjJoinToken).Result()
+func (db *_CacheDao) GetExtServerJoinToken(ctx context.Context, joinToken string) (*ExtServerJoinTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_EXT_SERVER_JOIN_TOKEN+joinToken).Result()
 	if err != nil {
 		return nil, false
 	}
-	retItem := &SjJoinTokenDbItem{}
+	retItem := &ExtServerJoinTokenDbItem{}
 	err = json.Unmarshal([]byte(data), retItem)
 	if err != nil {
 		return nil, false
@@ -338,20 +339,20 @@ func (db *_CacheDao) GetSjJoinToken(ctx context.Context, sjJoinToken string) (*S
 	return retItem, true
 }
 
-func (db *_CacheDao) SetSjAccessToken(ctx context.Context, dbItem *SjAccessTokenDbItem) error {
+func (db *_CacheDao) SetExtServerAccessToken(ctx context.Context, dbItem *ExtServerAccessTokenDbItem) error {
 	data, err := json.Marshal(dbItem)
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_SJ_ACCESS_TOKEN+dbItem.SjAccessToken, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+dbItem.AccessToken, data, 1*time.Minute).Err()
 }
 
-func (db *_CacheDao) GetSjAccessToken(ctx context.Context, sjAccessToken string) (*SjAccessTokenDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_SJ_ACCESS_TOKEN+sjAccessToken).Result()
+func (db *_CacheDao) GetExtServerAccessToken(ctx context.Context, sjAccessToken string) (*ExtServerAccessTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+sjAccessToken).Result()
 	if err != nil {
 		return nil, false
 	}
-	retItem := &SjAccessTokenDbItem{}
+	retItem := &ExtServerAccessTokenDbItem{}
 	err = json.Unmarshal([]byte(data), retItem)
 	if err != nil {
 		return nil, false

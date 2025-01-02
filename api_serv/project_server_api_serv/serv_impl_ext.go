@@ -17,79 +17,86 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func (apiImpl *ProjectServerApiImpl) GenSjJoinToken(ctx context.Context, req *project_server_api.GenSjJoinTokenRequest) (*project_server_api.GenSjJoinTokenResponse, error) {
+func (apiImpl *ProjectServerApiImpl) GenJoinToken(ctx context.Context, req *project_server_api.GenJoinTokenRequest) (*project_server_api.GenJoinTokenResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:   project_server_api.GenSjJoinTokenResponse_CODE_WRONG_SESSION,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
+		}, nil
+	}
+	if !(req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_SEA_JELLY || req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_DRAGON_FLY) {
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_WRONG_SERVER_TYPE,
+			ErrMsg: "错误的服务类型",
 		}, nil
 	}
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:   project_server_api.GenSjJoinTokenResponse_CODE_NO_PROJECT,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_NO_PROJECT,
 			ErrMsg: "项目不存在",
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:   project_server_api.GenSjJoinTokenResponse_CODE_NO_PERMISSION,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	} else if err != nil {
 		return nil, err
 	}
 	if projectItem.Closed {
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:   project_server_api.GenSjJoinTokenResponse_CODE_NO_PERMISSION,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:   project_server_api.GenSjJoinTokenResponse_CODE_NO_PERMISSION,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:   project_server_api.GenJoinTokenResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	}
 	for {
 		token := uniuri.NewLen(64)
-		_, ok = dao.CacheDao.GetSjJoinToken(ctx, token)
+		_, ok = dao.CacheDao.GetExtServerJoinToken(ctx, token)
 		if ok {
 			time.Sleep(1 * time.Second)
 			continue
 		}
-		err = dao.CacheDao.SetSjJoinToken(ctx, &dao.SjJoinTokenDbItem{
-			SjJoinToken: token,
-			ProjectId:   req.ProjectId,
+		err = dao.CacheDao.SetExtServerJoinToken(ctx, &dao.ExtServerJoinTokenDbItem{
+			JoinToken:  token,
+			ProjectId:  req.ProjectId,
+			ServerType: uint32(req.ServerType),
 		})
 		if err != nil {
 			return nil, err
 		}
-		return &project_server_api.GenSjJoinTokenResponse{
-			Code:  project_server_api.GenSjJoinTokenResponse_CODE_OK,
+		return &project_server_api.GenJoinTokenResponse{
+			Code:  project_server_api.GenJoinTokenResponse_CODE_OK,
 			Token: token,
 		}, nil
 	}
 
 }
 
-func (apiImpl *ProjectServerApiImpl) GenSjAccessToken(ctx context.Context, req *project_server_api.GenSjAccessTokenRequest) (*project_server_api.GenSjAccessTokenResponse, error) {
+func (apiImpl *ProjectServerApiImpl) GenAccessToken(ctx context.Context, req *project_server_api.GenAccessTokenRequest) (*project_server_api.GenAccessTokenResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
-		return &project_server_api.GenSjAccessTokenResponse{
-			Code:   project_server_api.GenSjAccessTokenResponse_CODE_WRONG_SESSION,
+		return &project_server_api.GenAccessTokenResponse{
+			Code:   project_server_api.GenAccessTokenResponse_CODE_WRONG_SESSION,
 			ErrMsg: "会话不存在",
 		}, nil
 	}
 	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
 	if err == utils.ErrNoProject {
-		return &project_server_api.GenSjAccessTokenResponse{
-			Code:   project_server_api.GenSjAccessTokenResponse_CODE_NO_PROJECT,
+		return &project_server_api.GenAccessTokenResponse{
+			Code:   project_server_api.GenAccessTokenResponse_CODE_NO_PROJECT,
 			ErrMsg: "项目不存在",
 		}, nil
 	} else if err == utils.ErrNoRole {
-		return &project_server_api.GenSjAccessTokenResponse{
-			Code:   project_server_api.GenSjAccessTokenResponse_CODE_NO_PERMISSION,
+		return &project_server_api.GenAccessTokenResponse{
+			Code:   project_server_api.GenAccessTokenResponse_CODE_NO_PERMISSION,
 			ErrMsg: "没有权限",
 		}, nil
 	} else if err != nil {
@@ -105,13 +112,13 @@ func (apiImpl *ProjectServerApiImpl) GenSjAccessToken(ctx context.Context, req *
 	}
 	for {
 		token := uniuri.NewLen(64)
-		_, ok = dao.CacheDao.GetSjAccessToken(ctx, token)
+		_, ok = dao.CacheDao.GetExtServerAccessToken(ctx, token)
 		if ok {
 			time.Sleep(1 * time.Second)
 			continue
 		}
-		err = dao.CacheDao.SetSjAccessToken(ctx, &dao.SjAccessTokenDbItem{
-			SjAccessToken:     token,
+		err = dao.CacheDao.SetExtServerAccessToken(ctx, &dao.ExtServerAccessTokenDbItem{
+			AccessToken:       token,
 			ProjectId:         req.ProjectId,
 			MemberUserId:      sessionItem.UserId,
 			MemberDisplayName: userInfo.BasicInfo.DisplayName,
@@ -121,18 +128,18 @@ func (apiImpl *ProjectServerApiImpl) GenSjAccessToken(ctx context.Context, req *
 		if err != nil {
 			return nil, err
 		}
-		return &project_server_api.GenSjAccessTokenResponse{
-			Code:  project_server_api.GenSjAccessTokenResponse_CODE_OK,
+		return &project_server_api.GenAccessTokenResponse{
+			Code:  project_server_api.GenAccessTokenResponse_CODE_OK,
 			Token: token,
 		}, nil
 	}
 }
 
-func (apiImpl *ProjectServerApiImpl) JoinBySjJoinToken(ctx context.Context, req *project_server_api.JoinBySjJoinTokenRequest) (*project_server_api.JoinBySjJoinTokenResponse, error) {
-	joinItem, ok := dao.CacheDao.GetSjJoinToken(ctx, req.SjToken)
+func (apiImpl *ProjectServerApiImpl) JoinByJoinToken(ctx context.Context, req *project_server_api.JoinByJoinTokenRequest) (*project_server_api.JoinByJoinTokenResponse, error) {
+	joinItem, ok := dao.CacheDao.GetExtServerJoinToken(ctx, req.Token)
 	if !ok {
-		return &project_server_api.JoinBySjJoinTokenResponse{
-			Code:   project_server_api.JoinBySjJoinTokenResponse_CODE_WRONG_TOKEN,
+		return &project_server_api.JoinByJoinTokenResponse{
+			Code:   project_server_api.JoinByJoinTokenResponse_CODE_WRONG_TOKEN,
 			ErrMsg: "访问令牌不存在",
 		}, nil
 	}
@@ -150,7 +157,7 @@ func (apiImpl *ProjectServerApiImpl) JoinBySjJoinToken(ctx context.Context, req 
 			ProjectId: joinItem.ProjectId,
 			BasicInfo: project_dao.BasicServerInfoDbItem{
 				ServerName:       req.ServerName,
-				ServerType:       uint32(project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_SEA_JELLY),
+				ServerType:       joinItem.ServerType,
 				AddrList:         []string{req.ServerAddr},
 				ExternServerType: 0,
 			},
@@ -160,8 +167,8 @@ func (apiImpl *ProjectServerApiImpl) JoinBySjJoinToken(ctx context.Context, req 
 		if err != nil {
 			return nil, err
 		}
-		return &project_server_api.JoinBySjJoinTokenResponse{
-			Code:      project_server_api.JoinBySjJoinTokenResponse_CODE_OK,
+		return &project_server_api.JoinByJoinTokenResponse{
+			Code:      project_server_api.JoinByJoinTokenResponse_CODE_OK,
 			ServerId:  serverId,
 			ProjectId: joinItem.ProjectId,
 		}, nil
@@ -169,20 +176,20 @@ func (apiImpl *ProjectServerApiImpl) JoinBySjJoinToken(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	return ret.(*project_server_api.JoinBySjJoinTokenResponse), nil
+	return ret.(*project_server_api.JoinByJoinTokenResponse), nil
 }
 
-func (apiImpl *ProjectServerApiImpl) QueryBySjAccessToken(ctx context.Context, req *project_server_api.QueryBySjAccessTokenRequest) (*project_server_api.QueryBySjAccessTokenResponse, error) {
-	accessToken, ok := dao.CacheDao.GetSjAccessToken(ctx, req.SjToken)
+func (apiImpl *ProjectServerApiImpl) QueryByAccessToken(ctx context.Context, req *project_server_api.QueryByAccessTokenRequest) (*project_server_api.QueryByAccessTokenResponse, error) {
+	accessToken, ok := dao.CacheDao.GetExtServerAccessToken(ctx, req.Token)
 	if !ok {
-		return &project_server_api.QueryBySjAccessTokenResponse{
-			Code:   project_server_api.QueryBySjAccessTokenResponse_CODE_WRONG_TOKEN,
+		return &project_server_api.QueryByAccessTokenResponse{
+			Code:   project_server_api.QueryByAccessTokenResponse_CODE_WRONG_TOKEN,
 			ErrMsg: "访问令牌不存在",
 		}, nil
 	}
 
-	return &project_server_api.QueryBySjAccessTokenResponse{
-		Code:              project_server_api.QueryBySjAccessTokenResponse_CODE_OK,
+	return &project_server_api.QueryByAccessTokenResponse{
+		Code:              project_server_api.QueryByAccessTokenResponse_CODE_OK,
 		ProjectId:         accessToken.ProjectId,
 		MemberUserId:      accessToken.MemberUserId,
 		MemberDisplayName: accessToken.MemberDisplayName,
