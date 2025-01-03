@@ -161,8 +161,9 @@ func (apiImpl *ProjectServerApiImpl) JoinByJoinToken(ctx context.Context, req *p
 				AddrList:         []string{req.ServerAddr},
 				ExternServerType: 0,
 			},
-			CreateTime: nowTime,
-			UpdateTime: nowTime,
+			ShareSecret: req.ShareSecret,
+			CreateTime:  nowTime,
+			UpdateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err
