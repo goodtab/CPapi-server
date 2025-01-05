@@ -5,12 +5,10 @@ package api_common
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/event_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas-org/api-server/events_subscribe"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_project"
 	"google.golang.org/protobuf/proto"
@@ -47,12 +45,6 @@ func AddEvent(ctx context.Context, event *events_api.Event, skipUserIndex bool, 
 		if err != nil {
 			return err
 		}
-		go func() {
-			err = events_subscribe.DispatchEvent(event)
-			if err != nil {
-				fmt.Println(err)
-			}
-		}()
 	}
 	eventTime := time.Unix(event.EventTime/1e3, 0)
 	//更新project day status
