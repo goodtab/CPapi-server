@@ -21,11 +21,12 @@ type BasicServerInfoDbItem struct {
 }
 
 type ServerInfoDbItem struct {
-	ServerId   string                `bson:"_id"`
-	ProjectId  string                `bson:"projectId"`
-	BasicInfo  BasicServerInfoDbItem `bson:"basicInfo"`
-	CreateTime int64                 `bson:"createTime"`
-	UpdateTime int64                 `bson:"updateTime"`
+	ServerId    string                `bson:"_id"`
+	ProjectId   string                `bson:"projectId"`
+	BasicInfo   BasicServerInfoDbItem `bson:"basicInfo"`
+	ShareSecret string                `bson:"shareSecret"` //只有在OpenLinkSaas扩展服务时有用
+	CreateTime  int64                 `bson:"createTime"`
+	UpdateTime  int64                 `bson:"updateTime"`
 }
 
 func (item *ServerInfoDbItem) ToServerInfo() *project_server_api.ServerInfo {

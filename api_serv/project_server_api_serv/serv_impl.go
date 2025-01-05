@@ -72,8 +72,9 @@ func (apiImpl *ProjectServerApiImpl) AddServer(ctx context.Context, req *project
 				AddrList:         req.BasicInfo.AddrList,
 				ExternServerType: uint32(req.BasicInfo.ExternServerType),
 			},
-			CreateTime: nowTime,
-			UpdateTime: nowTime,
+			ShareSecret: "",
+			CreateTime:  nowTime,
+			UpdateTime:  nowTime,
 		})
 		if err != nil {
 			return nil, err
