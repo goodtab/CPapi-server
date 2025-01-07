@@ -58,7 +58,7 @@ func newTraceProvider(traceCfg *config.TraceCfg, res *resource.Resource) (*trace
 		if traceCfg.Username != "" && traceCfg.Password != "" {
 			usernameAndPassword := fmt.Sprintf("%s:%s", traceCfg.Username, traceCfg.Password)
 			optionList = append(optionList, otlptracegrpc.WithHeaders(map[string]string{
-				"Authorization": "Basic " + base64.RawStdEncoding.EncodeToString([]byte(usernameAndPassword)),
+				"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(usernameAndPassword)),
 			}))
 		}
 
