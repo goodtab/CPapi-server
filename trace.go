@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 
 	"go.opentelemetry.io/otel"
@@ -48,7 +49,11 @@ func newTraceProvider(traceAddr string, res *resource.Resource) (*trace.TracerPr
 	if traceAddr == "" {
 		traceExporter = &noopSpanExporter{}
 	} else {
-		traceExporter, err = otlptracegrpc.New(context.Background(), otlptracegrpc.WithInsecure(), otlptracegrpc.WithEndpoint(traceAddr))
+
+		traceExporter, err = otlptracegrpc.New(context.Background(), otlptracegrpc.WithInsecure(), otlptracegrpc.WithEndpoint(traceAddr),
+			otlptracegrpc.WithHeaders(map[string]string{
+				"Authorization": "Basic " + base64.RawStdEncoding.EncodeToString([]byte("linksaas:great")),
+			}))
 		if err != nil {
 			return nil, err
 		}

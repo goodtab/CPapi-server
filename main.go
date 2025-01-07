@@ -314,7 +314,7 @@ func main() {
 
 	if servCfg.TraceAddr != "" {
 		//init trace
-		shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.2.14")
+		shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.3.41")
 		if err != nil {
 			fmt.Println(err)
 			return
