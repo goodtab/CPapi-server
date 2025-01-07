@@ -176,7 +176,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	}
-	if servCfg.TraceAddr != "" {
+	if servCfg.Trace.Addr != "" {
 		optionList = append(optionList, grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	}
 	grpcServer = grpc.NewServer(optionList...)
@@ -312,9 +312,9 @@ func main() {
 		return
 	}
 
-	if servCfg.TraceAddr != "" {
+	if servCfg.Trace.Addr != "" {
 		//init trace
-		shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.3.41")
+		shutDownFn, err := setupOtel(&servCfg.Trace, "linksaasApi", "0.3.41")
 		if err != nil {
 			fmt.Println(err)
 			return
