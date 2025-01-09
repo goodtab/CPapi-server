@@ -5,8 +5,11 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
+	"fmt"
 
+	"atomgit.com/openlinksaas-org/api-server/config"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/propagation"
@@ -41,14 +44,25 @@ func newPropagator() propagation.TextMapPropagator {
 	)
 }
 
-func newTraceProvider(traceAddr string, res *resource.Resource) (*trace.TracerProvider, error) {
+func newTraceProvider(traceCfg *config.TraceCfg, res *resource.Resource) (*trace.TracerProvider, error) {
 	var traceExporter trace.SpanExporter
 	var err error
 
-	if traceAddr == "" {
+	if traceCfg.Addr == "" {
 		traceExporter = &noopSpanExporter{}
 	} else {
-		traceExporter, err = otlptracegrpc.New(context.Background(), otlptracegrpc.WithInsecure(), otlptracegrpc.WithEndpoint(traceAddr))
+		optionList := []otlptracegrpc.Option{
+			otlptracegrpc.WithInsecure(),
+			otlptracegrpc.WithEndpoint(traceCfg.Addr),
+		}
+		if traceCfg.Username != "" && traceCfg.Password != "" {
+			usernameAndPassword := fmt.Sprintf("%s:%s", traceCfg.Username, traceCfg.Password)
+			optionList = append(optionList, otlptracegrpc.WithHeaders(map[string]string{
+				"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(usernameAndPassword)),
+			}))
+		}
+
+		traceExporter, err = otlptracegrpc.New(context.Background(), optionList...)
 		if err != nil {
 			return nil, err
 		}
@@ -61,7 +75,7 @@ func newTraceProvider(traceAddr string, res *resource.Resource) (*trace.TracerPr
 	return traceProvider, nil
 }
 
-func setupOtel(traceAddr, serviceName, serviceVersion string) (shutdown func(context.Context) error, err error) {
+func setupOtel(traceCfg *config.TraceCfg, serviceName, serviceVersion string) (shutdown func(context.Context) error, err error) {
 	var shutdownFuncs []func(context.Context) error
 
 	shutdown = func(ctx context.Context) error {
@@ -89,7 +103,7 @@ func setupOtel(traceAddr, serviceName, serviceVersion string) (shutdown func(con
 	otel.SetTextMapPropagator(prop)
 
 	// Set up trace provider.
-	tracerProvider, err := newTraceProvider(traceAddr, res)
+	tracerProvider, err := newTraceProvider(traceCfg, res)
 	if err != nil {
 		handleErr(err)
 		return
