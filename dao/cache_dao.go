@@ -344,11 +344,11 @@ func (db *_CacheDao) SetExtServerAccessToken(ctx context.Context, dbItem *ExtSer
 	if err != nil {
 		return nil
 	}
-	return db.rdb.SetEx(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+dbItem.AccessToken, data, 1*time.Minute).Err()
+	return db.rdb.SetEx(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+dbItem.AccessToken, data, 10*time.Second).Err()
 }
 
-func (db *_CacheDao) GetExtServerAccessToken(ctx context.Context, sjAccessToken string) (*ExtServerAccessTokenDbItem, bool) {
-	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+sjAccessToken).Result()
+func (db *_CacheDao) GetExtServerAccessToken(ctx context.Context, accessToken string) (*ExtServerAccessTokenDbItem, bool) {
+	data, err := db.rdb.Get(ctx, _CACHE_PREFIX_EXT_SERVER_ACCESS_TOKEN+accessToken).Result()
 	if err != nil {
 		return nil, false
 	}

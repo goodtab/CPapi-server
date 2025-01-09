@@ -35,7 +35,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/client_cfg_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/dataview_chat_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/events_api_serv"
-	"atomgit.com/openlinksaas-org/api-server/api_serv/events_subscribe_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/feedback_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/fs_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/http_custom_api_serv"
@@ -92,7 +91,6 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/client_cfg_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/dataview_chat_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_api"
-	"atomgit.com/openlinksaas-org/proto-gen-go.git/events_subscribe_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/feedback_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/http_custom_api"
@@ -178,7 +176,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 				metric_serv.UnaryServerInterceptor(),
 			)),
 	}
-	if servCfg.TraceAddr != "" {
+	if servCfg.Trace.Addr != "" {
 		optionList = append(optionList, grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	}
 	grpcServer = grpc.NewServer(optionList...)
@@ -200,7 +198,6 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	project_draw_api.RegisterProjectDrawApiServer(grpcServer, &project_draw_api_serv.ProjectDrawApiImpl{})
 	project_entry_api.RegisterProjectEntryApiServer(grpcServer, &project_entry_api_serv.ProjectEntryApiImpl{})
 	short_note_api.RegisterShortNoteApiServer(grpcServer, &short_note_api_serv.ShortNoteApiImpl{})
-	events_subscribe_api.RegisterEventSubscribeApiServer(grpcServer, &events_subscribe_api_serv.EventSubscribeApiImpl{})
 	project_requirement_api.RegisterProjectRequirementApiServer(grpcServer, &project_requirement_api_serv.ProjectRequirementApiImpl{})
 	appstore_api.RegisterAppstoreApiServer(grpcServer, &appstore_api_serv.AppstoreApiImpl{})
 	project_code_api.RegisterProjectCodeApiServer(grpcServer, &project_code_api_serv.ProjectCodeApiImpl{})
@@ -315,9 +312,9 @@ func main() {
 		return
 	}
 
-	if servCfg.TraceAddr != "" {
+	if servCfg.Trace.Addr != "" {
 		//init trace
-		shutDownFn, err := setupOtel(servCfg.TraceAddr, "linksaasApi", "0.2.14")
+		shutDownFn, err := setupOtel(&servCfg.Trace, "linksaasApi", "0.3.41")
 		if err != nil {
 			fmt.Println(err)
 			return

@@ -65,12 +65,18 @@ type AdminCfg struct {
 	SuperPubKey string `yaml:"superPubKey"`
 }
 
+type TraceCfg struct {
+	Addr     string `yaml:"addr"`
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
+}
+
 type ServerConfig struct {
 	GrpcPort     uint16      `yaml:"grpcPort"`
 	HttpPort     uint16      `yaml:"httpPort"`
 	MetricPort   uint16      `yaml:"metricPort"`
 	WebAddr      string      `yaml:"webAddr"`
-	TraceAddr    string      `yaml:"traceAddr"`
+	Trace        TraceCfg    `yaml:"trace"`
 	GlobalServer bool        `yaml:"globalServer"`
 	Logging      LoggingCfg  `yaml:"logging"`
 	AtomGit      AtomGitCfg  `yaml:"atomGit"`
