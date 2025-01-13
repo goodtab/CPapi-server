@@ -149,6 +149,10 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
+const (
+	VERSION = "0.3.42"
+)
+
 var grpcServer *grpc.Server
 
 func connMongoDb(dbUrl, dbName string) (*mongo.Database, error) {
@@ -314,7 +318,7 @@ func main() {
 
 	if servCfg.Trace.Addr != "" {
 		//init trace
-		shutDownFn, err := setupOtel(&servCfg.Trace, "linksaasApi", "0.3.41")
+		shutDownFn, err := setupOtel(&servCfg.Trace, "linksaasApi", VERSION)
 		if err != nil {
 			fmt.Println(err)
 			return
