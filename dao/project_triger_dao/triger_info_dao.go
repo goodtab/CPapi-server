@@ -34,6 +34,7 @@ type TrigerInfoDbItem struct {
 	Secret       string               `bson:"secret"`
 	ConfigList   []TrigerConfigDbItem `bson:"configList"`
 	Perm         TrigerPermDbItem     `bson:"perm"`
+	ActionCount  uint32               `bson:"actionCount"`
 	CreateTime   int64                `bson:"createTime"`
 	CreateUserId string               `bson:"createUserId"`
 	UpdateTime   int64                `bson:"updateTime"`
@@ -62,6 +63,7 @@ func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
 		Secret:       item.Secret,
 		ConfigList:   configList,
 		Perm:         perm,
+		ActionCount:  item.ActionCount,
 		CreateTime:   item.CreateTime,
 		CreateUserId: item.CreateUserId,
 		UpdateTime:   item.UpdateTime,
@@ -133,4 +135,44 @@ func (db *_TrigerInfoDao) List(ctx context.Context, projectId string, offset, li
 	retList := []*TrigerInfoDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_TrigerInfoDao) UpdateConfig(ctx context.Context, projectId, trigerId string, cfgList []TrigerConfigDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
+		bson.M{"$set": bson.M{
+			"configList":   cfgList,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
+		}})
+	return err
+}
+
+func (db *_TrigerInfoDao) UpdatePerm(ctx context.Context, projectId, trigerId string, perm TrigerPermDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
+		bson.M{"$set": bson.M{
+			"perm":         perm,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
+		}})
+	return err
+}
+
+func (db *_TrigerInfoDao) UpdateSecret(ctx context.Context, projectId, trigerId, secret, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
+		bson.M{"$set": bson.M{
+			"secret":       secret,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
+		}})
+	return err
+}
+
+func (db *_TrigerInfoDao) UpdateActionCount(ctx context.Context, projectId, trigerId string, actionCount uint32, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
+		bson.M{"$set": bson.M{
+			"actionCount":  actionCount,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
+		}})
+	return err
 }

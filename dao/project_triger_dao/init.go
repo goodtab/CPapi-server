@@ -7,6 +7,9 @@ import "go.mongodb.org/mongo-driver/mongo"
 
 var AgentSecretDao *_AgentSecretDao
 var TrigerInfoDao *_TrigerInfoDao
+var ActionInfoDao *_ActionInfoDao
+var MsgIndexDao *_MsgIndexDao
+var MsgContentDao *_MsgContentDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	AgentSecretDao, err = newAgentSecretDao(mgoDb)
@@ -17,6 +20,17 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 	if err != nil {
 		return
 	}
-	//TODO
+	ActionInfoDao, err = newActionInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	MsgIndexDao, err = newMsgIndexDao(mgoDb)
+	if err != nil {
+		return
+	}
+	MsgContentDao, err = newMsgContentDao(mgoDb)
+	if err != nil {
+		return
+	}
 	return
 }
