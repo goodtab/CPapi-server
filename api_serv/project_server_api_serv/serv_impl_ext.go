@@ -25,7 +25,7 @@ func (apiImpl *ProjectServerApiImpl) GenJoinToken(ctx context.Context, req *proj
 			ErrMsg: "会话不存在",
 		}, nil
 	}
-	if !(req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_SEA_JELLY || req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_DRAGON_FLY) {
+	if !(req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_SEA_JELLY || req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_DRAGON_FLY || req.ServerType == project_server_api.SERVER_TYPE_SERVER_TYPE_OPEN_SEA_OTTER) {
 		return &project_server_api.GenJoinTokenResponse{
 			Code:   project_server_api.GenJoinTokenResponse_CODE_WRONG_SERVER_TYPE,
 			ErrMsg: "错误的服务类型",
