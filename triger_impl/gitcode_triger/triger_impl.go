@@ -5,6 +5,8 @@ package gitcode_triger
 
 import (
 	"fmt"
+	"io"
+	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/core"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
@@ -42,22 +44,73 @@ func (tr *GitCodeTrigerRunner) Init(group *gin.RouterGroup, queryHandler core.Qu
 }
 
 func (tr *GitCodeTrigerRunner) GetTypeInfo() *project_triger_api.TrigerTypeInfo {
-	//TODO
-	return nil
+	return &project_triger_api.TrigerTypeInfo{
+		TypeId:         _RUNNER_NAME,
+		TypeName:       _RUNNER_NAME,
+		TypeDesc:       "接收来自gitcode的webhook调用",
+		HasSecret:      true,
+		ConfigDescList: []*project_triger_api.ConfigDesc{},
+		AttrDescList:   core.GitAttrDescList,
+	}
 }
 
 func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerConfigInfo) {
 	evType := c.GetHeader("X-GitCode-Event")
 	evId := c.GetHeader("X-GitCode-Delivery")
-	if evType == "Push Hook" {
-		//TODO
-	} else if evType == "Issue Hook" {
-		//TODO
-	} else if evType == "Note Hook" {
-		//TODO
-	} else if evType == "Tag Push Hook" {
-		//TODO
+
+	reqData, err := io.ReadAll(c.Request.Body)
+	if err != nil {
+		c.String(503, err.Error())
+		return
 	}
-	//TODO
-	fmt.Println(evId)
+
+	nowTime := time.Now()
+
+	attrList := []string{
+		fmt.Sprintf("%s=%s", core.COMMON_TRIGER_TYPE, _RUNNER_NAME),
+		fmt.Sprintf("%s=%s", core.COMMON_TRIGER_ID, trigerCfg.TrigerId),
+		fmt.Sprintf("%s=%s", core.COMMON_TRIGER_TIME_AT, nowTime.Format(time.RFC3339)),
+	}
+
+	if evType == "Push Hook" {
+		newAttrList, err := ExtractPushHookAttr(reqData)
+		if err != nil {
+			c.String(503, err.Error())
+			return
+		}
+		attrList = append(attrList, newAttrList...)
+	} else if evType == "Issue Hook" {
+		newAttrList, err := ExtractIssueHookAttr(reqData)
+		if err != nil {
+			c.String(503, err.Error())
+			return
+		}
+		attrList = append(attrList, newAttrList...)
+	} else if evType == "Note Hook" {
+		newAttrList, err := ExtractNoteHookAttr(reqData)
+		if err != nil {
+			c.String(503, err.Error())
+			return
+		}
+		attrList = append(attrList, newAttrList...)
+	} else if evType == "Tag Push Hook" {
+		newAttrList, err := ExtractTagHookAttr(reqData)
+		if err != nil {
+			c.String(503, err.Error())
+			return
+		}
+		attrList = append(attrList, newAttrList...)
+	}
+	err = tr.msgHandler(&project_triger_api.TrigerMsgInfo{
+		MsgId:     evId,
+		TrigerId:  trigerCfg.TrigerId,
+		TimeStamp: nowTime.UnixMilli(),
+		AttrList:  attrList,
+		Content:   reqData,
+	})
+	if err != nil {
+		c.String(503, err.Error())
+		return
+	}
+	c.Status(200)
 }

@@ -1,4 +1,4 @@
-//SPDX-FileCopyrightText: Copyright 2022-2024 深圳市同心圆网络有限公司
+//SPDX-FileCopyrightText: Copyright 2022-2025 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
 package db_ns
@@ -34,6 +34,7 @@ const (
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
 	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
+	DB_NS_PROJECT_TRIGER       = "prjtriger_"
 	// DB_NS_DATA_ANNO            = "dataanno_"
 	DB_NS_PROJECT_TEST_CASE = "prjtc_"
 	DB_NS_PROJECT_REVIEW    = "prjreview_"

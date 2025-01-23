@@ -15,7 +15,7 @@ type TrigerConfigInfo struct {
 	CfgList  []*project_triger_api.TrigerConfig
 }
 
-type TrigerMsgHandler func(msgInfo project_triger_api.TrigerMsgInfo) error
+type TrigerMsgHandler func(msgInfo *project_triger_api.TrigerMsgInfo) error
 
 type QueryTrigerInfoHandler func(trigerTypeId, trigerId string) (*TrigerConfigInfo, bool)
 

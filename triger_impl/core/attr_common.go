@@ -6,7 +6,7 @@ package core
 //所有触发消息都会出现的属性
 
 const (
-	COMMON_TRIGER_TYPE       = "trigerType"
-	COMMON_TRIGER_ID         = "trigerId"
-	COMMON_TRIGER_TIME_STAMP = "trigerTimeStamp"
+	COMMON_TRIGER_TYPE    = "trigerType"
+	COMMON_TRIGER_ID      = "trigerId"
+	COMMON_TRIGER_TIME_AT = "trigerTimeAt"
 )

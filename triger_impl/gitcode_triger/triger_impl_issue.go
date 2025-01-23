@@ -17,6 +17,7 @@ type IssueHookObjectAttrInfo struct {
 	Action    string     `json:"action"`
 	State     string     `json:"state"`
 	Author    AuthorInfo `json:"author"`
+	Url       string     `json:"url"`
 }
 
 type IssueHookInfo struct {
@@ -45,6 +46,7 @@ func ExtractIssueHookAttr(data []byte) ([]string, error) {
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_TITLE, obj.ObjectAttr.Title),
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_ACTION, obj.ObjectAttr.Action),
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_STATE, obj.ObjectAttr.State),
+		fmt.Sprintf("%s=%s", core.GIT_ISSUE_URL, obj.ObjectAttr.State),
 	}
 	return retList, nil
 }
