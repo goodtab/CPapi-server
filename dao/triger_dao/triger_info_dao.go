@@ -1,7 +1,7 @@
 //SPDX-FileCopyrightText: Copyright 2025-2025 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
-package project_triger_dao
+package triger_dao
 
 import (
 	"context"
@@ -30,7 +30,6 @@ type TrigerInfoDbItem struct {
 	ProjectId    string               `bson:"projectId"`
 	TrigerName   string               `bson:"trigerName"`
 	TypeId       string               `bson:"typeId"`
-	TypeName     string               `bson:"typeName"`
 	Secret       string               `bson:"secret"`
 	ConfigList   []TrigerConfigDbItem `bson:"configList"`
 	Perm         TrigerPermDbItem     `bson:"perm"`
@@ -59,7 +58,6 @@ func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
 		TrigerId:     item.TrigerId,
 		TrigerName:   item.TrigerName,
 		TypeId:       item.TypeId,
-		TypeName:     item.TypeName,
 		Secret:       item.Secret,
 		ConfigList:   configList,
 		Perm:         perm,
@@ -76,7 +74,7 @@ type _TrigerInfoDao struct {
 }
 
 func newTrigerInfoDao(db *mongo.Database) (*_TrigerInfoDao, error) {
-	mc := db.Collection(db_ns.DB_NS_PROJECT_TRIGER + "triger_info")
+	mc := db.Collection(db_ns.DB_NS_TRIGER + "triger_info")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
 		Keys: bson.D{{"projectId", 1}, {"createTime", 1}},
 	})

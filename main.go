@@ -239,6 +239,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	roadmap_user_api.RegisterRoadmapUserApiServer(grpcServer, &roadmap_user_api_serv.RoadmapUserApiImpl{})
 	project_triger_api.RegisterProjectTrigerApiServer(grpcServer, &project_triger_api_serv.ProjectTrigerApiImpl{})
 	project_triger_action_api.RegisterProjectTrigerActionApiServer(grpcServer, &project_triger_action_api_serv.ProjectTrigerActionApiImpl{})
+	project_triger_action_api.RegisterProjectTrigerActionAgentApiServer(grpcServer, &project_triger_action_api_serv.ProjectTrigerActionAgentApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))

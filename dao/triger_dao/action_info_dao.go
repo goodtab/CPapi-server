@@ -1,7 +1,7 @@
 //SPDX-FileCopyrightText: Copyright 2025-2025 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
-package project_triger_dao
+package triger_dao
 
 import (
 	"context"
@@ -14,18 +14,25 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+type ExecOptionDbItem struct {
+	FiterByLabel bool     `bson:"fiterByLabel"`
+	LableList    []string `bson:"lableList"`
+	AllExec      bool     `bson:"allExec"`
+}
+
 type ActionInfoDbItem struct {
-	ActionId      string `bson:"_id"`
-	ActionName    string `bson:"actionName"`
-	TrigerId      string `bson:"trigerId"`
-	FilterData    []byte `bson:"filterData"`
-	PermData      []byte `bson:"permData"`
-	ScriptContent string `bson:"scriptContent"`
-	ExtConfigName string `bson:"extConfigName"`
-	CreateTime    int64  `bson:"createTime"`
-	CreateUserId  string `bson:"createUserId"`
-	UpdateTime    int64  `bson:"updateTime"`
-	UpdateUserId  string `bson:"updateUserId"`
+	ActionId      string           `bson:"_id"`
+	ActionName    string           `bson:"actionName"`
+	TrigerId      string           `bson:"trigerId"`
+	FilterData    []byte           `bson:"filterData"`
+	PermData      []byte           `bson:"permData"`
+	ScriptContent string           `bson:"scriptContent"`
+	ExtraAttrList []string         `bson:"extraAttrList"`
+	ExecOption    ExecOptionDbItem `bson:"execOption"`
+	CreateTime    int64            `bson:"createTime"`
+	CreateUserId  string           `bson:"createUserId"`
+	UpdateTime    int64            `bson:"updateTime"`
+	UpdateUserId  string           `bson:"updateUserId"`
 }
 
 func (item *ActionInfoDbItem) ToActionInfo() (*project_triger_action_api.ActionInfo, error) {
@@ -47,11 +54,16 @@ func (item *ActionInfoDbItem) ToActionInfo() (*project_triger_action_api.ActionI
 		Filter:        filter,
 		Perm:          perm,
 		ScriptContent: item.ScriptContent,
-		ExtConfigName: item.ExtConfigName,
-		CreateTime:    item.CreateTime,
-		CreateUserId:  item.CreateUserId,
-		UpdateTime:    item.UpdateTime,
-		UpdateUserId:  item.UpdateUserId,
+		ExtraAttrList: item.ExtraAttrList,
+		ExecOption: &project_triger_action_api.ExecOption{
+			FiterByLabel: item.ExecOption.FiterByLabel,
+			LableList:    item.ExecOption.LableList,
+			AllExec:      item.ExecOption.AllExec,
+		},
+		CreateTime:   item.CreateTime,
+		CreateUserId: item.CreateUserId,
+		UpdateTime:   item.UpdateTime,
+		UpdateUserId: item.UpdateUserId,
 	}, nil
 }
 
@@ -60,7 +72,7 @@ type _ActionInfoDao struct {
 }
 
 func newActionInfoDao(db *mongo.Database) (*_ActionInfoDao, error) {
-	mc := db.Collection(db_ns.DB_NS_PROJECT_TRIGER + "action_info")
+	mc := db.Collection(db_ns.DB_NS_TRIGER + "action_info")
 	_, err := mc.Indexes().CreateOne(context.Background(), mongo.IndexModel{
 		Keys: bson.D{{"trigerId", 1}, {"createTime", 1}},
 	})
@@ -126,12 +138,22 @@ func (db *_ActionInfoDao) UpdatePerm(ctx context.Context, trigerId, actionId str
 	return err
 }
 
-func (db *_ActionInfoDao) UpdateExtConfigName(ctx context.Context, trigerId, actionId, extConfigName, updateUserId string, updateTime int64) error {
+func (db *_ActionInfoDao) UpdateExtraAttrList(ctx context.Context, trigerId, actionId string, extraAttrList []string, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"trigerId": trigerId, "_id": actionId},
 		bson.M{"$set": bson.M{
-			"extConfigName": extConfigName,
+			"extraAttrList": extraAttrList,
 			"updateUserId":  updateUserId,
 			"updateTime":    updateTime,
+		}})
+	return err
+}
+
+func (db *_ActionInfoDao) UpdateExecOption(ctx context.Context, trigerId, actionId string, dbItem ExecOptionDbItem, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"trigerId": trigerId, "_id": actionId},
+		bson.M{"$set": bson.M{
+			"execOption":   dbItem,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
 		}})
 	return err
 }

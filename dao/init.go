@@ -26,12 +26,12 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/project_draw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_entry_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_review_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/project_triger_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/requirement_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/roadmap_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/short_note_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/widget_dao"
@@ -215,7 +215,7 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 		return
 	}
 
-	err = project_triger_dao.InitDao(mgoDb)
+	err = triger_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}

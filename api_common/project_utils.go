@@ -10,7 +10,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/fs_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/idea_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/project_triger_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/fs_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
@@ -222,7 +222,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 	}
 	//创建triger agent密钥
 	trigerAgentSecret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
-	err = project_triger_dao.AgentSecretDao.Insert(ctx, &project_triger_dao.AgentSecretDbItem{
+	err = triger_dao.AgentSecretDao.Insert(ctx, &triger_dao.AgentSecretDbItem{
 		ProjectId: projectId,
 		Secret:    trigerAgentSecret,
 	})

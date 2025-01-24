@@ -1,7 +1,7 @@
 //SPDX-FileCopyrightText: Copyright 2025-2025 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
-package project_triger_dao
+package triger_dao
 
 import (
 	"context"
@@ -21,7 +21,7 @@ type _AgentSecretDao struct {
 }
 
 func newAgentSecretDao(db *mongo.Database) (*_AgentSecretDao, error) {
-	mc := db.Collection(db_ns.DB_NS_PROJECT_TRIGER + "agent_secret")
+	mc := db.Collection(db_ns.DB_NS_TRIGER + "agent_secret")
 	return &_AgentSecretDao{mc: mc}, nil
 }
 

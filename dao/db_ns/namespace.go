@@ -34,7 +34,7 @@ const (
 	DB_NS_PROJECT_IDEA         = "prjidea_"
 	DB_NS_PROJECT_ALARM        = "prjalarm_"
 	DB_NS_PROJECT_BULLETIN     = "prjbulletin_"
-	DB_NS_PROJECT_TRIGER       = "prjtriger_"
+	DB_NS_TRIGER               = "triger_"
 	// DB_NS_DATA_ANNO            = "dataanno_"
 	DB_NS_PROJECT_TEST_CASE = "prjtc_"
 	DB_NS_PROJECT_REVIEW    = "prjreview_"

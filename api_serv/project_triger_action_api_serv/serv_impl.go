@@ -48,17 +48,12 @@ func (apiImpl *ProjectTrigerActionApiImpl) UpdateFilter(ctx context.Context, req
 	return nil, nil
 }
 
-func (apiImpl *ProjectTrigerActionApiImpl) UpdateExtConfigName(ctx context.Context, req *project_triger_action_api.UpdateExtConfigNameRequest) (*project_triger_action_api.UpdateExtConfigNameResponse, error) {
+func (apiImpl *ProjectTrigerActionApiImpl) UpdateExtraAttrList(ctx context.Context, req *project_triger_action_api.UpdateExtraAttrListRequest) (*project_triger_action_api.UpdateExtraAttrListResponse, error) {
 	//TODO
 	return nil, nil
 }
 
-func (apiImpl *ProjectTrigerActionApiImpl) GetAgentSecret(ctx context.Context, req *project_triger_action_api.GetAgentSecretRequest) (*project_triger_action_api.GetAgentSecretResponse, error) {
-	//TODO
-	return nil, nil
-}
-
-func (apiImpl *ProjectTrigerActionApiImpl) ResetAgentSecret(ctx context.Context, rq *project_triger_action_api.ResetAgentSecretRequest) (*project_triger_action_api.ResetAgentSecretResponse, error) {
+func (apiImpl *ProjectTrigerActionApiImpl) UpdateExecOption(ctx context.Context, req *project_triger_action_api.UpdateExecOptionRequest) (*project_triger_action_api.UpdateExecOptionResponse, error) {
 	//TODO
 	return nil, nil
 }
