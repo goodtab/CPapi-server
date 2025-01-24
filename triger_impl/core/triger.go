@@ -4,20 +4,23 @@
 package core
 
 import (
+	"context"
+
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )
 
 type TrigerConfigInfo struct {
-	TrigerId string
-	Secret   string
-	CfgList  []*project_triger_api.TrigerConfig
+	TrigerId  string
+	ProjectId string
+	Secret    string
+	CfgList   []*project_triger_api.TrigerConfig
 }
 
-type TrigerMsgHandler func(msgInfo *project_triger_api.TrigerMsgInfo) error
+type TrigerMsgHandler func(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo) error
 
-type QueryTrigerInfoHandler func(trigerTypeId, trigerId string) (*TrigerConfigInfo, bool)
+type QueryTrigerInfoHandler func(ctx context.Context, trigerTypeId, trigerId string) (*TrigerConfigInfo, bool)
 
 type TrigerRunner interface {
 	Init(group *gin.RouterGroup, queryHandler QueryTrigerInfoHandler, msgHandler TrigerMsgHandler, logger *zap.Logger)

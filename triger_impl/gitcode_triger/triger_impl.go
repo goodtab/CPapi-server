@@ -34,7 +34,7 @@ func (tr *GitCodeTrigerRunner) Init(group *gin.RouterGroup, queryHandler core.Qu
 	runnerUrl := fmt.Sprintf("/%s/:id", _RUNNER_NAME)
 	group.POST(runnerUrl, func(c *gin.Context) {
 		id := c.Param("id")
-		cfg, ok := tr.queryHandler(_RUNNER_NAME, id)
+		cfg, ok := tr.queryHandler(c.Request.Context(), _RUNNER_NAME, id)
 		if !ok {
 			c.Status(404)
 			return
@@ -56,6 +56,11 @@ func (tr *GitCodeTrigerRunner) GetTypeInfo() *project_triger_api.TrigerTypeInfo 
 func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerConfigInfo) {
 	evType := c.GetHeader("X-GitCode-Event")
 	evId := c.GetHeader("X-GitCode-Delivery")
+
+	if evId == "" {
+		c.String(403, "not gitcode webhook request")
+		return
+	}
 
 	reqData, err := io.ReadAll(c.Request.Body)
 	if err != nil {
@@ -100,7 +105,7 @@ func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerCo
 		}
 		attrList = append(attrList, newAttrList...)
 	}
-	err = tr.msgHandler(&project_triger_api.TrigerMsgInfo{
+	err = tr.msgHandler(c.Request.Context(), trigerCfg.ProjectId, &project_triger_api.TrigerMsgInfo{
 		MsgId:     evId,
 		TrigerId:  trigerCfg.TrigerId,
 		TimeStamp: nowTime.UnixMilli(),
