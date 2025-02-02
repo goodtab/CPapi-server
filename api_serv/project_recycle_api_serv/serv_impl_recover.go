@@ -272,28 +272,9 @@ func (apiImpl *ProjectRecycleApiImpl) recoverEntry(ctx context.Context, projectI
 	if err != nil {
 		return err
 	}
-	if item.ParentFolderId != "" {
-		exist, err := project_entry_dao.FolderDao.Exist(ctx, projectItem.ProjectId, item.ParentFolderId)
-		if err != nil {
-			return err
-		}
-		if !exist {
-			item.ParentFolderId = ""
-		}
-	}
 	err = project_entry_dao.EntryDao.Insert(ctx, item)
 	if err != nil {
 		return err
-	}
-	if item.ParentFolderId != "" {
-		count, err := project_entry_dao.EntryDao.CountByParentFolder(ctx, projectItem.ProjectId, item.ParentFolderId)
-		if err != nil {
-			return err
-		}
-		err = project_entry_dao.FolderDao.UpdateSubEntryCount(ctx, projectItem.ProjectId, item.ParentFolderId, count)
-		if err != nil {
-			return err
-		}
 	}
 	return nil
 }

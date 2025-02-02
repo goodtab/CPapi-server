@@ -53,13 +53,11 @@ func (up *UpToVer28) processApiColl(ctx context.Context) error {
 			continue
 		}
 		err = project_entry_dao.EntryDao.Insert(ctx, &project_entry_dao.EntryInfoDbItem{
-			EntryId:        apiCollItem.ApiCollId,
-			ProjectId:      apiCollItem.ProjectId,
-			ParentFolderId: "",
-			EntryType:      uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL),
-			EntryTitle:     apiCollItem.Name,
-			MarkSys:        false,
-			TagIdList:      []string{},
+			EntryId:    apiCollItem.ApiCollId,
+			ProjectId:  apiCollItem.ProjectId,
+			EntryType:  uint32(project_entry_api.ENTRY_TYPE_ENTRY_TYPE_API_COLL),
+			EntryTitle: apiCollItem.Name,
+			TagIdList:  []string{},
 			EntryPerm: project_entry_dao.EntryPermDbItem{
 				UpdateForAll:          true,
 				ExtraUpdateUserIdList: []string{},
