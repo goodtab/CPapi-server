@@ -7,12 +7,14 @@ import (
 	"context"
 	"time"
 
+	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl"
 	"atomgit.com/openlinksaas-org/api-server/utils"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/notices/notices_triger"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"github.com/dchest/uniuri"
 	"github.com/google/uuid"
@@ -151,6 +153,11 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.CreateTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  trigerId,
+	})
 	return ret.(*project_triger_api.CreateResponse), nil
 }
 
@@ -220,6 +227,11 @@ func (apiImpl *ProjectTrigerApiImpl) UpdateName(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  req.TrigerId,
+	})
 	return ret.(*project_triger_api.UpdateNameResponse), nil
 }
 
@@ -330,6 +342,11 @@ func (apiImpl *ProjectTrigerApiImpl) UpdateConfig(ctx context.Context, req *proj
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  req.TrigerId,
+	})
 	return ret.(*project_triger_api.UpdateConfigResponse), nil
 }
 
@@ -444,6 +461,11 @@ func (apiImpl *ProjectTrigerApiImpl) UpdatePerm(ctx context.Context, req *projec
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  req.TrigerId,
+	})
 	return ret.(*project_triger_api.UpdatePermResponse), nil
 }
 
@@ -514,6 +536,11 @@ func (apiImpl *ProjectTrigerApiImpl) ResetSecret(ctx context.Context, req *proje
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  req.TrigerId,
+	})
 	return ret.(*project_triger_api.ResetSecretResponse), nil
 }
 
@@ -588,6 +615,11 @@ func (apiImpl *ProjectTrigerApiImpl) Remove(ctx context.Context, req *project_tr
 	if err != nil {
 		return nil, err
 	}
+	//发送通知
+	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.RemoveTrigerNotice{
+		ProjectId: req.ProjectId,
+		TrigerId:  req.TrigerId,
+	})
 	return ret.(*project_triger_api.RemoveResponse), nil
 }
 

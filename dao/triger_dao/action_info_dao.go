@@ -108,6 +108,16 @@ func (db *_ActionInfoDao) RemoveByTriger(ctx context.Context, trigerId string) e
 	return err
 }
 
+func (db *_ActionInfoDao) UpdateName(ctx context.Context, trigerId, actionId, actionName, updateUserId string, updateTime int64) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"trigerId": trigerId, "_id": actionId},
+		bson.M{"$set": bson.M{
+			"actionName":   actionName,
+			"updateUserId": updateUserId,
+			"updateTime":   updateTime,
+		}})
+	return err
+}
+
 func (db *_ActionInfoDao) UpdateScript(ctx context.Context, trigerId, actionId, scriptContent, updateUserId string, updateTime int64) error {
 	_, err := db.mc.UpdateOne(ctx, bson.M{"trigerId": trigerId, "_id": actionId},
 		bson.M{"$set": bson.M{

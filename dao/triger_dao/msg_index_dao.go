@@ -19,6 +19,7 @@ type MsgIndexDbItem struct {
 	TrigerId  string   `bson:"trigerId"`
 	TimeStamp int64    `bson:"timeStamp"`
 	AttrList  []string `bson:"attrList"`
+	ExecCount uint32   `bson:"execCount"`
 }
 
 func GenMsgRecordId(trigerId, msgId string) string {
@@ -87,4 +88,12 @@ func (db *_MsgIndexDao) List(ctx context.Context, trigerId string, filterByAttr 
 	retList := []*MsgIndexDbItem{}
 	err = cursor.All(ctx, &retList)
 	return retList, err
+}
+
+func (db *_MsgIndexDao) UpdateExecCount(ctx context.Context, trigerId, msgId string, execCount uint32) error {
+	recordId := GenMsgRecordId(trigerId, msgId)
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": recordId}, bson.M{"$set": bson.M{
+		"execCount": execCount,
+	}})
+	return err
 }

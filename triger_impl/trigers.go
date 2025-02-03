@@ -88,6 +88,7 @@ func saveMsg(ctx context.Context, projectId string, msgInfo *project_triger_api.
 			TrigerId:  msgInfo.TrigerId,
 			TimeStamp: msgInfo.TimeStamp,
 			AttrList:  msgInfo.AttrList,
+			ExecCount: 0,
 		})
 		if err != nil {
 			return nil, err
