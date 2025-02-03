@@ -23,6 +23,7 @@ func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {
 
 	group := s.Group("/webhook")
 	triger_impl.Init(group, logger)
+
 	err := s.Run(fmt.Sprintf(":%d", httpPort))
 	if err != nil {
 		exitChan <- err

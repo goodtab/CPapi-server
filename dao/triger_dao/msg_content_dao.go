@@ -37,6 +37,13 @@ func (db *_MsgContentDao) Insert(ctx context.Context, dbItem *MsgContentDbItem) 
 	return err
 }
 
+func (db *_MsgContentDao) Get(ctx context.Context, trigerId, msgId string) (*MsgContentDbItem, error) {
+	recordId := GenMsgRecordId(trigerId, msgId)
+	retItem := &MsgContentDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": recordId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_MsgContentDao) ListById(ctx context.Context, recordIdList []string) ([]*MsgContentDbItem, error) {
 	cursor, err := db.mc.Find(ctx, bson.M{"_id": bson.M{"$in": recordIdList}})
 	if err != nil {

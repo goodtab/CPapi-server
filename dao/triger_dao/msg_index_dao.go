@@ -66,6 +66,13 @@ func (db *_MsgIndexDao) Count(ctx context.Context, trigerId string, filterByAttr
 	return uint32(count), err
 }
 
+func (db *_MsgIndexDao) Get(ctx context.Context, trigerId, msgId string) (*MsgIndexDbItem, error) {
+	recordId := GenMsgRecordId(trigerId, msgId)
+	retItem := &MsgIndexDbItem{}
+	err := db.mc.FindOne(ctx, bson.M{"_id": recordId}).Decode(retItem)
+	return retItem, err
+}
+
 func (db *_MsgIndexDao) List(ctx context.Context, trigerId string, filterByAttr bool, attrList []string, offset, limit int64) ([]*MsgIndexDbItem, error) {
 	query := bson.M{"trigerId": trigerId}
 	if filterByAttr {
