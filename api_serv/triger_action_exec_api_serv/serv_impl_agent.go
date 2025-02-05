@@ -5,6 +5,7 @@ package triger_action_exec_api_serv
 
 import (
 	"context"
+	"time"
 
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/triger_action_exec_api"
 )
@@ -14,8 +15,10 @@ type TrigerActionExecAgentApiImpl struct {
 }
 
 func (apiImpl *TrigerActionExecAgentApiImpl) GetTime(ctx context.Context, req *triger_action_exec_api.AgentGetTimeRequest) (*triger_action_exec_api.AgentGetTimeResponse, error) {
-	//TODO
-	return nil, nil
+	nowTime := time.Now().UnixMilli()
+	return &triger_action_exec_api.AgentGetTimeResponse{
+		TimeStamp: nowTime,
+	}, nil
 }
 
 func (apiImpl *TrigerActionExecAgentApiImpl) WaitExec(ctx context.Context, req *triger_action_exec_api.AgentWaitExecRequest) (*triger_action_exec_api.AgentWaitExecResponse, error) {
@@ -23,7 +26,12 @@ func (apiImpl *TrigerActionExecAgentApiImpl) WaitExec(ctx context.Context, req *
 	return nil, nil
 }
 
-func (apiImpl *TrigerActionExecAgentApiImpl) ReportResult(ctx context.Context, req *triger_action_exec_api.AgentReportResultRequest) (*triger_action_exec_api.AgentReportResultResponse, error) {
+func (apiImpl *TrigerActionExecAgentApiImpl) BeginExec(ctx context.Context, req *triger_action_exec_api.AgentBeginExecRequest) (*triger_action_exec_api.AgentBeginExecResponse, error) {
+	//TODO
+	return nil, nil
+}
+
+func (apiImpl *TrigerActionExecAgentApiImpl) EndExec(ctx context.Context, req *triger_action_exec_api.AgentEndExecRequest) (*triger_action_exec_api.AgentEndExecResponse, error) {
 	//TODO
 	return nil, nil
 }

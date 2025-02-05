@@ -5,6 +5,9 @@ package utils
 
 import (
 	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"fmt"
 	"math/rand"
 	"strings"
 
@@ -13,6 +16,14 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"google.golang.org/protobuf/proto"
 )
+
+func SignTrigerAgent(timeStamp int64, randomStr, secret string) string {
+	toSignStr := fmt.Sprintf("%d%s%s", timeStamp, randomStr, secret)
+	h := sha1.New()
+	h.Write([]byte(toSignStr))
+	resData := h.Sum(nil)
+	return strings.ToLower(hex.EncodeToString(resData))
+}
 
 func SendMsgToAgentList(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, actionItem *triger_dao.ActionInfoDbItem,
 	agentItemList []*triger_dao.ExecAgentInfoDbItem) {
