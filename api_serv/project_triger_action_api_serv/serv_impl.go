@@ -108,6 +108,7 @@ func (apiImpl *ProjectTrigerActionApiImpl) Create(ctx context.Context, req *proj
 			CreateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
 			UpdateUserId: sessionItem.UserId,
+			ExecCount:    0,
 		})
 		if err != nil {
 			return nil, err
@@ -382,6 +383,10 @@ func (apiImpl *ProjectTrigerActionApiImpl) Remove(ctx context.Context, req *proj
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = triger_dao.ActionInfoDao.Remove(sessCtx, req.TrigerId, req.ActionId)
+		if err != nil {
+			return nil, err
+		}
+		err = triger_dao.ExecResultDao.RemoveByAction(sessCtx, req.TrigerId, req.ActionId)
 		if err != nil {
 			return nil, err
 		}

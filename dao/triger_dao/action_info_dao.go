@@ -33,6 +33,7 @@ type ActionInfoDbItem struct {
 	CreateUserId  string           `bson:"createUserId"`
 	UpdateTime    int64            `bson:"updateTime"`
 	UpdateUserId  string           `bson:"updateUserId"`
+	ExecCount     uint32           `bson:"execCount"`
 }
 
 func (item *ActionInfoDbItem) ToActionInfo() (*project_triger_action_api.ActionInfo, error) {
@@ -64,6 +65,7 @@ func (item *ActionInfoDbItem) ToActionInfo() (*project_triger_action_api.ActionI
 		CreateUserId: item.CreateUserId,
 		UpdateTime:   item.UpdateTime,
 		UpdateUserId: item.UpdateUserId,
+		ExecCount:    item.ExecCount,
 	}, nil
 }
 
@@ -164,6 +166,14 @@ func (db *_ActionInfoDao) UpdateExecOption(ctx context.Context, trigerId, action
 			"execOption":   dbItem,
 			"updateUserId": updateUserId,
 			"updateTime":   updateTime,
+		}})
+	return err
+}
+
+func (db *_ActionInfoDao) UpdateExecCount(ctx context.Context, trigerId, actionId string, count uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"trigerId": trigerId, "_id": actionId},
+		bson.M{"$set": bson.M{
+			"execCount": count,
 		}})
 	return err
 }

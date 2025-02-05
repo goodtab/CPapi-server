@@ -18,7 +18,7 @@ type ExecAgentInfoDbItem struct {
 	LabelList    []string `bson:"labelList"`
 	Hostname     string   `bson:"hostname"`
 	LastExecTime int64    `bson:"lastExecTime"`
-	LastPullTime int64    `bson:"lastPullTime"`
+	LastWaitTime int64    `bson:"lastWaitTime"`
 }
 
 func (item *ExecAgentInfoDbItem) ToExecAgentInfo() *triger_action_exec_api.ExecAgentInfo {
@@ -27,7 +27,7 @@ func (item *ExecAgentInfoDbItem) ToExecAgentInfo() *triger_action_exec_api.ExecA
 		LabelList:    item.LabelList,
 		Hostname:     item.Hostname,
 		LastExecTime: item.LastExecTime,
-		LastPullTime: item.LastPullTime,
+		LastWaitTime: item.LastWaitTime,
 	}
 }
 

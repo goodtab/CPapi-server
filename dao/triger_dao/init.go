@@ -12,6 +12,7 @@ var MsgIndexDao *_MsgIndexDao
 var MsgContentDao *_MsgContentDao
 var AgentInfoDao *_AgentInfoDao
 var ActionTplInfoDao *_ActionTplInfoDao
+var ExecResultDao *_ExecResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
 	AgentSecretDao, err = newAgentSecretDao(mgoDb)
@@ -39,6 +40,10 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	ActionTplInfoDao, err = newActionTplInfoDao(mgoDb)
+	if err != nil {
+		return
+	}
+	ExecResultDao, err = newExecResultDao(mgoDb)
 	if err != nil {
 		return
 	}

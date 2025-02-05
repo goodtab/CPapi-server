@@ -608,6 +608,10 @@ func (apiImpl *ProjectTrigerApiImpl) Remove(ctx context.Context, req *project_tr
 		if err != nil {
 			return nil, err
 		}
+		err = triger_dao.ExecResultDao.RemoveByTriger(sessCtx, req.TrigerId)
+		if err != nil {
+			return nil, err
+		}
 		return &project_triger_api.RemoveResponse{
 			Code: project_triger_api.RemoveResponse_CODE_OK,
 		}, nil
