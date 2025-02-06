@@ -221,7 +221,7 @@ func AddProject(ctx context.Context, projectId, projectName, projectDesc, create
 		return err
 	}
 	//创建triger agent密钥
-	trigerAgentSecret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	trigerAgentSecret := uniuri.NewLenChars(64, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
 	err = triger_dao.AgentSecretDao.Insert(ctx, &triger_dao.AgentSecretDbItem{
 		ProjectId: projectId,
 		Secret:    trigerAgentSecret,
