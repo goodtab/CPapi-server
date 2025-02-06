@@ -62,9 +62,12 @@ func (db *_AgentInfoDao) Get(ctx context.Context, projectId, agentId string) (*E
 	return retItem, err
 }
 
-func (db *_AgentInfoDao) Update(ctx context.Context, dbItem *ExecAgentInfoDbItem) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": dbItem.ProjectId, "_id": dbItem.AgentId},
-		bson.M{"$set": dbItem})
+func (db *_AgentInfoDao) UpdateBasic(ctx context.Context, projectId, agentId string, labelList []string, hostname string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": agentId},
+		bson.M{"$set": bson.M{
+			"labelList": labelList,
+			"hostname":  hostname,
+		}})
 	return err
 }
 

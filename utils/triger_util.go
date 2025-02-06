@@ -10,10 +10,14 @@ import (
 	"fmt"
 	"math/rand"
 	"strings"
+	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
+	"atomgit.com/openlinksaas-org/api-server/notice_serv"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_action_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
+	"github.com/google/uuid"
+	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -26,11 +30,13 @@ func SignTrigerAgent(timeStamp int64, randomStr, secret string) string {
 }
 
 func SendMsgToAgentList(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, actionItem *triger_dao.ActionInfoDbItem,
-	agentItemList []*triger_dao.ExecAgentInfoDbItem) {
+	agentItemList []*triger_dao.ExecAgentInfoDbItem, logger *zap.Logger) {
 	filter := &project_triger_action_api.ActionFilter{}
 	err := proto.Unmarshal(actionItem.FilterData, filter)
 	if err != nil {
-		//TODO log
+		if logger != nil {
+			logger.Error("marshal filter failed", zap.Error(err))
+		}
 		return
 	}
 	//检查属性是否匹配
@@ -87,14 +93,33 @@ func SendMsgToAgentList(ctx context.Context, projectId string, msgInfo *project_
 	}
 	if actionItem.ExecOption.AllExec {
 		for _, agentItem := range newAgentItemList {
-			sendMsgToAgent(ctx, projectId, agentItem, msgInfo)
+			sendMsgToAgent(ctx, projectId, agentItem.AgentId, actionItem.ActionId, msgInfo)
 		}
 	} else {
 		n := rand.Intn(len(newAgentItemList))
-		sendMsgToAgent(ctx, projectId, newAgentItemList[n], msgInfo)
+		sendMsgToAgent(ctx, projectId, newAgentItemList[n].AgentId, actionItem.ActionId, msgInfo)
 	}
 }
 
-func sendMsgToAgent(ctx context.Context, projectId string, agentItem *triger_dao.ExecAgentInfoDbItem, msgInfo *project_triger_api.TrigerMsgInfo) {
-	//TODO
+func sendMsgToAgent(ctx context.Context, projectId, agentId, actionId string, msgInfo *project_triger_api.TrigerMsgInfo) {
+	execId := uuid.NewString()
+	for i := 0; i < 10; i++ {
+		exist, err := triger_dao.ExecResultDao.Exist(ctx, msgInfo.TrigerId, actionId, msgInfo.MsgId, execId)
+		if err != nil {
+			time.Sleep(10 * time.Second)
+			continue
+		}
+		if exist {
+			break
+		}
+		notice_serv.PublishToTrigerAgent(projectId, agentId, &notice_serv.TrigerAgentNotice{
+			TrigerId: msgInfo.TrigerId,
+			ActionId: actionId,
+			ExecId:   execId,
+			MsgId:    msgInfo.MsgId,
+			AttrList: msgInfo.AttrList,
+		})
+		time.Sleep(10 * time.Second)
+		continue
+	}
 }

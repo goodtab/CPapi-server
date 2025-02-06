@@ -53,7 +53,7 @@ func queryHandler(ctx context.Context, trigerTypeId, trigerId string) (*core.Tri
 	}, false
 }
 
-func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo) error {
+func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, logger *zap.Logger) error {
 	//保存数据
 	err := saveMsg(ctx, projectId, msgInfo)
 	if err != nil {
@@ -70,7 +70,7 @@ func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_a
 		return err
 	}
 	for _, actionItem := range actionItemList {
-		utils.SendMsgToAgentList(ctx, projectId, msgInfo, actionItem, agentItemList)
+		utils.SendMsgToAgentList(ctx, projectId, msgInfo, actionItem, agentItemList, logger)
 	}
 	return nil
 }

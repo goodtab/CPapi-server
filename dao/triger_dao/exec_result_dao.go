@@ -118,3 +118,14 @@ func (db *_ExecResultDao) List(ctx context.Context, trigerId string, filterType 
 	err = cursor.All(ctx, &retList)
 	return retList, err
 }
+
+func (db *_ExecResultDao) UpdateResult(ctx context.Context, trigerId, actionId, msgId, execId string, endTime int64, success bool, logContent string) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"_id": execId, "trigerId": trigerId, "actionId": actionId, "msgId": msgId},
+		bson.M{"$set": bson.M{
+			"hasEndtime": true,
+			"endTime":    endTime,
+			"success":    success,
+			"logContent": logContent,
+		}})
+	return err
+}

@@ -144,7 +144,7 @@ func (apiImpl *ProjectTrigerApiImpl) TrigerMsg(ctx context.Context, req *project
 		return nil, err
 	}
 	for _, actionItem := range actionItemList {
-		utils.SendMsgToAgentList(ctx, req.ProjectId, msgInfo, actionItem, agentItemList)
+		utils.SendMsgToAgentList(ctx, req.ProjectId, msgInfo, actionItem, agentItemList, nil)
 	}
 	return &project_triger_api.TrigerMsgResponse{
 		Code: project_triger_api.TrigerMsgResponse_CODE_OK,

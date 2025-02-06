@@ -111,7 +111,7 @@ func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerCo
 		TimeStamp: nowTime.UnixMilli(),
 		AttrList:  attrList,
 		Content:   reqData,
-	})
+	}, tr.logger)
 	if err != nil {
 		c.String(503, err.Error())
 		return
