@@ -33,6 +33,28 @@ func (apiImpl *ProjectTrigerApiImpl) ListType(ctx context.Context, req *project_
 	}, nil
 }
 
+func (apiImpl *ProjectTrigerApiImpl) GetType(ctx context.Context, req *project_triger_api.GetTypeRequest) (*project_triger_api.GetTypeResponse, error) {
+	var matchTypeInfo *project_triger_api.TrigerTypeInfo
+	for _, runner := range triger_impl.TrigerRunnerList {
+		typeInfo := runner.GetTypeInfo()
+		if typeInfo.TypeId == req.TypeId {
+			matchTypeInfo = typeInfo
+		}
+	}
+	if matchTypeInfo == nil {
+		return &project_triger_api.GetTypeResponse{
+			Code: project_triger_api.GetTypeResponse_CODE_NO_TRIGER_TYPE,
+			TrigerType: &project_triger_api.TrigerTypeInfo{
+				AttrDescGroupList: []*project_triger_api.AttrDescGroup{},
+			},
+		}, nil
+	}
+	return &project_triger_api.GetTypeResponse{
+		Code:       project_triger_api.GetTypeResponse_CODE_OK,
+		TrigerType: matchTypeInfo,
+	}, nil
+}
+
 func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_triger_api.CreateRequest) (*project_triger_api.CreateResponse, error) {
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {

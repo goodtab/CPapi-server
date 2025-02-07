@@ -46,10 +46,10 @@ func (tr *GiteeTrigerRunner) Init(group *gin.RouterGroup, queryHandler core.Quer
 
 func (tr *GiteeTrigerRunner) GetTypeInfo() *project_triger_api.TrigerTypeInfo {
 	return &project_triger_api.TrigerTypeInfo{
-		TypeId:       _RUNNER_NAME,
-		TypeDesc:     "接收来自gitee的webhook调用",
-		HasSecret:    true,
-		AttrDescList: core.GitAttrDescList,
+		TypeId:            _RUNNER_NAME,
+		TypeDesc:          "接收来自gitee的webhook调用",
+		HasSecret:         true,
+		AttrDescGroupList: core.GitAttrDescGroupList,
 	}
 }
 

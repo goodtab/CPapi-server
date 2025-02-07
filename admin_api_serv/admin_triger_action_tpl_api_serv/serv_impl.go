@@ -70,8 +70,10 @@ func (apiImpl *TrigerActionTplAdminApiImpl) Create(ctx context.Context, req *tri
 				ErrMsg: "触发器类型不存在",
 			}, nil
 		}
-		for _, attrDesc := range typeInfo.AttrDescList {
-			attrKeyMap[attrDesc.AttrKey] = true
+		for _, attrDescGroup := range typeInfo.AttrDescGroupList {
+			for _, attrDesc := range attrDescGroup.AttrDescList {
+				attrKeyMap[attrDesc.AttrKey] = true
+			}
 		}
 	}
 
@@ -314,8 +316,10 @@ func (apiImpl *TrigerActionTplAdminApiImpl) UpdateFilter(ctx context.Context, re
 		if !ok {
 			continue
 		}
-		for _, attrDesc := range typeInfo.AttrDescList {
-			attrKeyMap[attrDesc.AttrKey] = true
+		for _, attrDescGroup := range typeInfo.AttrDescGroupList {
+			for _, attrDesc := range attrDescGroup.AttrDescList {
+				attrKeyMap[attrDesc.AttrKey] = true
+			}
 		}
 	}
 
