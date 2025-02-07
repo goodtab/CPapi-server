@@ -12,6 +12,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/atomgit_triger"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/core"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/gitcode_triger"
+	"atomgit.com/openlinksaas-org/api-server/triger_impl/gitee_triger"
 	"atomgit.com/openlinksaas-org/api-server/utils"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"github.com/gin-gonic/gin"
@@ -25,6 +26,7 @@ func Init(group *gin.RouterGroup, logger *zap.Logger) {
 	runerList := []core.TrigerRunner{
 		atomgit_triger.NewAtomGitTrigerRunner(),
 		gitcode_triger.NewGitCodeTrigerRunner(),
+		gitee_triger.NewGiteeTrigerRunner(),
 		//TODO
 	}
 	for _, runner := range runerList {

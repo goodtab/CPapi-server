@@ -11,11 +11,11 @@ import (
 )
 
 type TagHookInfo struct {
-	Before     string     `json:"before"`
-	After      string     `json:"after"`
-	Ref        string     `json:"ref"`
-	Repository Repository `json:"repository"`
-	Sender     Sender     `json:"sender"`
+	Before     string         `json:"before"`
+	After      string         `json:"after"`
+	Ref        string         `json:"ref"`
+	Repository RepositoryInfo `json:"repository"`
+	Sender     SenderInfo     `json:"sender"`
 }
 
 func ExtractTagHookAttr(data []byte) ([]string, error) {

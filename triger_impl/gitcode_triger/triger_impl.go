@@ -119,6 +119,7 @@ func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerCo
 		}
 		attrList = append(attrList, newAttrList...)
 	}
+
 	err = tr.msgHandler(c.Request.Context(), trigerCfg.ProjectId, &project_triger_api.TrigerMsgInfo{
 		MsgId:     evId,
 		TrigerId:  trigerCfg.TrigerId,

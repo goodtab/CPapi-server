@@ -3,11 +3,11 @@
 
 package atomgit_triger
 
-type Sender struct {
+type SenderInfo struct {
 	Login string `json:"login"`
 }
 
-type Repository struct {
+type RepositoryInfo struct {
 	Name     string `json:"name"`
 	CloneUrl string `json:"clone_url"`
 	SshUrl   string `json:"ssh_url"`

@@ -11,9 +11,9 @@ import (
 )
 
 type NoteHookInfo struct {
-	Issue      IssueInfo  `json:"issue"`
-	Repository Repository `json:"repository"`
-	Sender     Sender     `json:"sender"`
+	Issue      IssueInfo      `json:"issue"`
+	Repository RepositoryInfo `json:"repository"`
+	Sender     SenderInfo     `json:"sender"`
 }
 
 func ExtractNoteHookAttr(data []byte) ([]string, error) {

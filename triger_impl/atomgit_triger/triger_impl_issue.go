@@ -19,10 +19,10 @@ type IssueInfo struct {
 }
 
 type IssueHookInfo struct {
-	Action     string     `json:"action"`
-	Issue      IssueInfo  `json:"issue"`
-	Repository Repository `json:"repository"`
-	Sender     Sender     `json:"sender"`
+	Action     string         `json:"action"`
+	Issue      IssueInfo      `json:"issue"`
+	Repository RepositoryInfo `json:"repository"`
+	Sender     SenderInfo     `json:"sender"`
 }
 
 func ExtractIssueHookAttr(data []byte) ([]string, error) {

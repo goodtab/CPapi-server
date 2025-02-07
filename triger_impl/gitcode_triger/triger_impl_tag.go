@@ -14,7 +14,6 @@ type TagHookInfo struct {
 	Before   string      `json:"before"`
 	After    string      `json:"after"`
 	Ref      string      `json:"ref"`
-	BaseRef  string      `json:"base_ref"`
 	UserName string      `json:"user_username"`
 	Project  ProjectInfo `json:"project"`
 }
