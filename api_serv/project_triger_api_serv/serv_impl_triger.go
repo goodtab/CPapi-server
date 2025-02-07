@@ -81,28 +81,6 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 			ErrMsg: "触发器类型不存在",
 		}, nil
 	}
-	//检查配置
-	configMap := map[string]string{}
-	for _, configDesc := range matchTypeInfo.ConfigDescList {
-		configMap[configDesc.ConfigKey] = configDesc.DefaultValue
-	}
-	for _, configItem := range req.ConfigList {
-		_, ok := configMap[configItem.Key]
-		if !ok {
-			return &project_triger_api.CreateResponse{
-				Code:   project_triger_api.CreateResponse_CODE_WRONG_CONFIG,
-				ErrMsg: "错误的配置",
-			}, nil
-		}
-		configMap[configItem.Key] = configItem.Value
-	}
-	configList := []*project_triger_api.TrigerConfig{}
-	for k, v := range configMap {
-		configList = append(configList, &project_triger_api.TrigerConfig{
-			Key:   k,
-			Value: v,
-		})
-	}
 
 	nowTime := time.Now().UnixMilli()
 	trigerId := uuid.NewString()
@@ -115,20 +93,12 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 	defer dao.EndSession(dbSess)
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		cfgItemList := []triger_dao.TrigerConfigDbItem{}
-		for _, cfg := range configList {
-			cfgItemList = append(cfgItemList, triger_dao.TrigerConfigDbItem{
-				Key:   cfg.Key,
-				Value: cfg.Value,
-			})
-		}
 		err = triger_dao.TrigerInfoDao.Insert(sessCtx, &triger_dao.TrigerInfoDbItem{
 			TrigerId:   trigerId,
 			ProjectId:  req.ProjectId,
 			TrigerName: req.TrigerName,
 			TypeId:     req.TypeId,
 			Secret:     secret,
-			ConfigList: cfgItemList,
 			Perm: triger_dao.TrigerPermDbItem{
 				CreateActionUserIdList: []string{},
 				UpdateActionUserIdList: []string{},
@@ -233,121 +203,6 @@ func (apiImpl *ProjectTrigerApiImpl) UpdateName(ctx context.Context, req *projec
 		TrigerId:  req.TrigerId,
 	})
 	return ret.(*project_triger_api.UpdateNameResponse), nil
-}
-
-func (apiImpl *ProjectTrigerApiImpl) UpdateConfig(ctx context.Context, req *project_triger_api.UpdateConfigRequest) (*project_triger_api.UpdateConfigResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	//检查触发器是否存在
-	trigerItem, err := triger_dao.TrigerInfoDao.Get(ctx, req.ProjectId, req.TrigerId)
-	if err != nil {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_TRIGER,
-			ErrMsg: "触发器不存在",
-		}, nil
-	}
-	//检查类型
-	var matchTypeInfo *project_triger_api.TrigerTypeInfo
-	for _, runner := range triger_impl.TrigerRunnerList {
-		typeInfo := runner.GetTypeInfo()
-		if typeInfo.TypeId == trigerItem.TypeId {
-			matchTypeInfo = typeInfo
-		}
-	}
-	if matchTypeInfo == nil {
-		return &project_triger_api.UpdateConfigResponse{
-			Code:   project_triger_api.UpdateConfigResponse_CODE_NO_TRIGER,
-			ErrMsg: "触发器类型不存在",
-		}, nil
-	}
-	//检查配置
-	configMap := map[string]string{}
-	for _, configDesc := range matchTypeInfo.ConfigDescList {
-		configMap[configDesc.ConfigKey] = configDesc.DefaultValue
-	}
-	for _, configItem := range req.ConfigList {
-		_, ok := configMap[configItem.Key]
-		if !ok {
-			return &project_triger_api.UpdateConfigResponse{
-				Code:   project_triger_api.UpdateConfigResponse_CODE_WRONG_CONFIG,
-				ErrMsg: "错误的配置",
-			}, nil
-		}
-		configMap[configItem.Key] = configItem.Value
-	}
-
-	configList := []*project_triger_api.TrigerConfig{}
-	for k, v := range configMap {
-		configList = append(configList, &project_triger_api.TrigerConfig{
-			Key:   k,
-			Value: v,
-		})
-	}
-
-	nowTime := time.Now().UnixMilli()
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		cfgItemList := []triger_dao.TrigerConfigDbItem{}
-		for _, cfg := range configList {
-			cfgItemList = append(cfgItemList, triger_dao.TrigerConfigDbItem{
-				Key:   cfg.Key,
-				Value: cfg.Value,
-			})
-		}
-		err = triger_dao.TrigerInfoDao.UpdateConfig(sessCtx, req.ProjectId, req.TrigerId, cfgItemList, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_triger_api.UpdateConfigResponse{
-			Code: project_triger_api.UpdateConfigResponse_CODE_OK,
-		}, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	//发送通知
-	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
-		ProjectId: req.ProjectId,
-		TrigerId:  req.TrigerId,
-	})
-	return ret.(*project_triger_api.UpdateConfigResponse), nil
 }
 
 func (apiImpl *ProjectTrigerApiImpl) UpdatePerm(ctx context.Context, req *project_triger_api.UpdatePermRequest) (*project_triger_api.UpdatePermResponse, error) {
@@ -711,7 +566,6 @@ func (apiImpl *ProjectTrigerApiImpl) List(ctx context.Context, req *project_trig
 
 func (apiImpl *ProjectTrigerApiImpl) Get(ctx context.Context, req *project_triger_api.GetRequest) (*project_triger_api.GetResponse, error) {
 	emptyInfo := &project_triger_api.TrigerInfo{
-		ConfigList: []*project_triger_api.TrigerConfig{},
 		Perm: &project_triger_api.TrigerPerm{
 			CreateActionUserIdList: []string{},
 			UpdateActionUserIdList: []string{},

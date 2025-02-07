@@ -46,11 +46,10 @@ func (tr *GitCodeTrigerRunner) Init(group *gin.RouterGroup, queryHandler core.Qu
 
 func (tr *GitCodeTrigerRunner) GetTypeInfo() *project_triger_api.TrigerTypeInfo {
 	return &project_triger_api.TrigerTypeInfo{
-		TypeId:         _RUNNER_NAME,
-		TypeDesc:       "接收来自gitcode的webhook调用",
-		HasSecret:      true,
-		ConfigDescList: []*project_triger_api.ConfigDesc{},
-		AttrDescList:   core.GitAttrDescList,
+		TypeId:       _RUNNER_NAME,
+		TypeDesc:     "接收来自gitcode的webhook调用",
+		HasSecret:    true,
+		AttrDescList: core.GitAttrDescList,
 	}
 }
 

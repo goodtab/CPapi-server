@@ -60,7 +60,7 @@ func (apiImpl *TrigerActionTplAdminApiImpl) Create(ctx context.Context, req *tri
 		typeInfoMap[typeInfo.TypeId] = typeInfo
 	}
 
-	cfgKeyMap := map[string]bool{}
+	attrKeyMap := map[string]bool{}
 
 	for _, typeId := range req.TrigerTypeIdList {
 		typeInfo, ok := typeInfoMap[typeId]
@@ -70,13 +70,13 @@ func (apiImpl *TrigerActionTplAdminApiImpl) Create(ctx context.Context, req *tri
 				ErrMsg: "触发器类型不存在",
 			}, nil
 		}
-		for _, cfgDesc := range typeInfo.ConfigDescList {
-			cfgKeyMap[cfgDesc.ConfigKey] = true
+		for _, attrDesc := range typeInfo.AttrDescList {
+			attrKeyMap[attrDesc.AttrKey] = true
 		}
 	}
 
 	for _, filterItem := range req.Filter.FilterItemList {
-		_, ok := cfgKeyMap[filterItem.AttrKey]
+		_, ok := attrKeyMap[filterItem.AttrKey]
 		if !ok {
 			return &triger_action_tpl_api.AdminCreateResponse{
 				Code:   triger_action_tpl_api.AdminCreateResponse_CODE_WRONG_FILTER,
@@ -307,20 +307,20 @@ func (apiImpl *TrigerActionTplAdminApiImpl) UpdateFilter(ctx context.Context, re
 		typeInfoMap[typeInfo.TypeId] = typeInfo
 	}
 
-	cfgKeyMap := map[string]bool{}
+	attrKeyMap := map[string]bool{}
 
 	for _, typeId := range tplItem.TrigerTypeIdList {
 		typeInfo, ok := typeInfoMap[typeId]
 		if !ok {
 			continue
 		}
-		for _, cfgDesc := range typeInfo.ConfigDescList {
-			cfgKeyMap[cfgDesc.ConfigKey] = true
+		for _, attrDesc := range typeInfo.AttrDescList {
+			attrKeyMap[attrDesc.AttrKey] = true
 		}
 	}
 
 	for _, filterItem := range req.Filter.FilterItemList {
-		_, ok := cfgKeyMap[filterItem.AttrKey]
+		_, ok := attrKeyMap[filterItem.AttrKey]
 		if !ok {
 			return &triger_action_tpl_api.AdminUpdateFilterResponse{
 				Code:   triger_action_tpl_api.AdminUpdateFilterResponse_CODE_WRONG_FILTER,

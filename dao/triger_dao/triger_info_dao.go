@@ -13,11 +13,6 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-type TrigerConfigDbItem struct {
-	Key   string `bson:"key"`
-	Value string `bson:"value"`
-}
-
 type TrigerPermDbItem struct {
 	CreateActionUserIdList []string `bson:"createActionUserIdList"`
 	UpdateActionUserIdList []string `bson:"updateActionUserIdList"`
@@ -26,29 +21,21 @@ type TrigerPermDbItem struct {
 }
 
 type TrigerInfoDbItem struct {
-	TrigerId     string               `bson:"_id"`
-	ProjectId    string               `bson:"projectId"`
-	TrigerName   string               `bson:"trigerName"`
-	TypeId       string               `bson:"typeId"`
-	Secret       string               `bson:"secret"`
-	ConfigList   []TrigerConfigDbItem `bson:"configList"`
-	Perm         TrigerPermDbItem     `bson:"perm"`
-	ActionCount  uint32               `bson:"actionCount"`
-	MsgCount     uint32               `bson:"msgCount"`
-	CreateTime   int64                `bson:"createTime"`
-	CreateUserId string               `bson:"createUserId"`
-	UpdateTime   int64                `bson:"updateTime"`
-	UpdateUserId string               `bson:"updateUserId"`
+	TrigerId     string           `bson:"_id"`
+	ProjectId    string           `bson:"projectId"`
+	TrigerName   string           `bson:"trigerName"`
+	TypeId       string           `bson:"typeId"`
+	Secret       string           `bson:"secret"`
+	Perm         TrigerPermDbItem `bson:"perm"`
+	ActionCount  uint32           `bson:"actionCount"`
+	MsgCount     uint32           `bson:"msgCount"`
+	CreateTime   int64            `bson:"createTime"`
+	CreateUserId string           `bson:"createUserId"`
+	UpdateTime   int64            `bson:"updateTime"`
+	UpdateUserId string           `bson:"updateUserId"`
 }
 
 func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
-	configList := []*project_triger_api.TrigerConfig{}
-	for _, cfgItem := range item.ConfigList {
-		configList = append(configList, &project_triger_api.TrigerConfig{
-			Key:   cfgItem.Key,
-			Value: cfgItem.Value,
-		})
-	}
 	perm := &project_triger_api.TrigerPerm{
 		CreateActionUserIdList: item.Perm.CreateActionUserIdList,
 		UpdateActionUserIdList: item.Perm.UpdateActionUserIdList,
@@ -60,7 +47,6 @@ func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
 		TrigerName:   item.TrigerName,
 		TypeId:       item.TypeId,
 		Secret:       item.Secret,
-		ConfigList:   configList,
 		Perm:         perm,
 		ActionCount:  item.ActionCount,
 		MsgCount:     item.MsgCount,
@@ -141,16 +127,6 @@ func (db *_TrigerInfoDao) UpdateName(ctx context.Context, projectId, trigerId, t
 	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
 		bson.M{"$set": bson.M{
 			"trigerName":   trigerName,
-			"updateUserId": updateUserId,
-			"updateTime":   updateTime,
-		}})
-	return err
-}
-
-func (db *_TrigerInfoDao) UpdateConfig(ctx context.Context, projectId, trigerId string, cfgList []TrigerConfigDbItem, updateUserId string, updateTime int64) error {
-	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
-		bson.M{"$set": bson.M{
-			"configList":   cfgList,
 			"updateUserId": updateUserId,
 			"updateTime":   updateTime,
 		}})

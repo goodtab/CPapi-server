@@ -15,7 +15,6 @@ type TrigerConfigInfo struct {
 	TrigerId  string
 	ProjectId string
 	Secret    string
-	CfgList   []*project_triger_api.TrigerConfig
 }
 
 type TrigerMsgHandler func(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, logger *zap.Logger) error

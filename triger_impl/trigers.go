@@ -41,19 +41,11 @@ func queryHandler(ctx context.Context, trigerTypeId, trigerId string) (*core.Tri
 	if err != nil {
 		return nil, false
 	}
-	cfgList := []*project_triger_api.TrigerConfig{}
-	for _, cfgItem := range trigerItem.ConfigList {
-		cfgList = append(cfgList, &project_triger_api.TrigerConfig{
-			Key:   cfgItem.Key,
-			Value: cfgItem.Value,
-		})
-	}
 
 	return &core.TrigerConfigInfo{
 		TrigerId:  trigerItem.TrigerId,
 		ProjectId: trigerItem.ProjectId,
 		Secret:    trigerItem.Secret,
-		CfgList:   cfgList,
 	}, false
 }
 
