@@ -16,10 +16,9 @@ const (
 	GIT_USERNAME  = "git.username"
 
 	//tag hook相关属性
-	GIT_TAG_BEFORE   = "git.tag.before"
-	GIT_TAG_AFTER    = "git.tag.after"
-	GIT_TAG_REF      = "git.tag.ref"
-	GIT_TAG_BASE_REF = "git.tag.baseRef"
+	GIT_TAG_BEFORE = "git.tag.before"
+	GIT_TAG_AFTER  = "git.tag.after"
+	GIT_TAG_REF    = "git.tag.ref"
 
 	//push hook相关属性
 	GIT_PUSH_BEFORE = "git.push.before"
@@ -39,6 +38,20 @@ const (
 	GIT_NOTE_UPDATE_AT = "git.note.updateAt"
 	GIT_NOTE_TITLE     = "git.note.title"
 	GIT_NOTE_URL       = "git.note.url"
+
+	//pr hook相关属性
+	GIT_PR_ID              = "git.pr.id"
+	GIT_PR_CREATE_AT       = "git.pr.createAt"
+	GIT_PR_UPDATE_AT       = "git.pr.updateAt"
+	GIT_PR_TITLE           = "git.pr.title"
+	GIT_PR_SOURCE_BRANCH   = "git.pr.source.branch"
+	GIT_PR_SOURCE_WEB_URL  = "git.pr.source.webUrl"
+	GIT_PR_SOURCE_HTTP_URL = "git.pr.source.httpUrl"
+	GIT_PR_SOURCE_SSH_URL  = "git.pr.source.sshUrl"
+	GIT_PR_TARGET_BRANCH   = "git.pr.target.branch"
+	GIT_PR_TARGET_WEB_URL  = "git.pr.target.webUrl"
+	GIT_PR_TARGET_HTTP_URL = "git.pr.target.httpUrl"
+	GIT_PR_TARGET_SSH_URL  = "git.pr.target.sshUrl"
 )
 
 var GitAttrDescList []*project_triger_api.AttrDesc
@@ -104,10 +117,6 @@ func init() {
 			AttrKey: GIT_TAG_REF,
 			Desc:    "标记名称",
 		},
-		{
-			AttrKey: GIT_TAG_BASE_REF,
-			Desc:    "打标记的分支名",
-		},
 		//push hook相关
 		{
 			AttrKey: GIT_PUSH_BEFORE,
@@ -162,6 +171,55 @@ func init() {
 		{
 			AttrKey: GIT_NOTE_URL,
 			Desc:    "评论的web地址",
+		},
+		//pr hook 相关
+		{
+			AttrKey: GIT_PR_ID,
+			Desc:    "PR ID",
+		},
+		{
+			AttrKey: GIT_PR_CREATE_AT,
+			Desc:    "PR创建时间",
+		},
+		{
+			AttrKey: GIT_PR_UPDATE_AT,
+			Desc:    "PR更新时间",
+		},
+		{
+			AttrKey: GIT_PR_TITLE,
+			Desc:    "PR标题",
+		},
+		{
+			AttrKey: GIT_PR_SOURCE_BRANCH,
+			Desc:    "源头仓库分支",
+		},
+		{
+			AttrKey: GIT_PR_SOURCE_WEB_URL,
+			Desc:    "源头仓库web地址",
+		},
+		{
+			AttrKey: GIT_PR_SOURCE_HTTP_URL,
+			Desc:    "源头仓库Git Clone https地址",
+		},
+		{
+			AttrKey: GIT_PR_SOURCE_SSH_URL,
+			Desc:    "源头仓库Git Clone ssh地址",
+		},
+		{
+			AttrKey: GIT_PR_TARGET_BRANCH,
+			Desc:    "目标仓库分支",
+		},
+		{
+			AttrKey: GIT_PR_TARGET_WEB_URL,
+			Desc:    "目标仓库web地址",
+		},
+		{
+			AttrKey: GIT_PR_TARGET_HTTP_URL,
+			Desc:    "目标仓库Git Clone https地址",
+		},
+		{
+			AttrKey: GIT_PR_TARGET_SSH_URL,
+			Desc:    "目标仓库Git Clone ssh地址",
 		},
 	}
 }

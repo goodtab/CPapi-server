@@ -37,7 +37,6 @@ func ExtractTagHookAttr(data []byte) ([]string, error) {
 		fmt.Sprintf("%s=%s", core.GIT_TAG_BEFORE, obj.Before),
 		fmt.Sprintf("%s=%s", core.GIT_TAG_AFTER, obj.After),
 		fmt.Sprintf("%s=%s", core.GIT_TAG_REF, obj.Ref),
-		fmt.Sprintf("%s=%s", core.GIT_TAG_BASE_REF, obj.BaseRef),
 	}
 	return retList, nil
 }

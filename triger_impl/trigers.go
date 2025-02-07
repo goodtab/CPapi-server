@@ -9,6 +9,7 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
+	"atomgit.com/openlinksaas-org/api-server/triger_impl/atomgit_triger"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/core"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/gitcode_triger"
 	"atomgit.com/openlinksaas-org/api-server/utils"
@@ -22,6 +23,7 @@ var TrigerRunnerList []core.TrigerRunner = []core.TrigerRunner{}
 
 func Init(group *gin.RouterGroup, logger *zap.Logger) {
 	runerList := []core.TrigerRunner{
+		atomgit_triger.NewAtomGitTrigerRunner(),
 		gitcode_triger.NewGitCodeTrigerRunner(),
 		//TODO
 	}

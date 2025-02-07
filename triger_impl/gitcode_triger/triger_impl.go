@@ -6,6 +6,7 @@ package gitcode_triger
 import (
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/core"
@@ -56,9 +57,15 @@ func (tr *GitCodeTrigerRunner) GetTypeInfo() *project_triger_api.TrigerTypeInfo 
 func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerConfigInfo) {
 	evType := c.GetHeader("X-GitCode-Event")
 	evId := c.GetHeader("X-GitCode-Delivery")
+	reqToken := c.GetHeader("X-Gitcode-Token")
 
 	if evId == "" {
 		c.String(403, "not gitcode webhook request")
+		return
+	}
+
+	if reqToken != trigerCfg.Secret {
+		c.String(403, "wrong gitcode token")
 		return
 	}
 
@@ -99,6 +106,13 @@ func (tr *GitCodeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerCo
 		attrList = append(attrList, newAttrList...)
 	} else if evType == "Tag Push Hook" {
 		newAttrList, err := ExtractTagHookAttr(reqData)
+		if err != nil {
+			c.String(503, err.Error())
+			return
+		}
+		attrList = append(attrList, newAttrList...)
+	} else if strings.Contains(evType, "Request Hook") {
+		newAttrList, err := ExtractPrHookAttr(reqData)
 		if err != nil {
 			c.String(503, err.Error())
 			return

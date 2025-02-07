@@ -46,7 +46,7 @@ func ExtractIssueHookAttr(data []byte) ([]string, error) {
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_TITLE, obj.ObjectAttr.Title),
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_ACTION, obj.ObjectAttr.Action),
 		fmt.Sprintf("%s=%s", core.GIT_ISSUE_STATE, obj.ObjectAttr.State),
-		fmt.Sprintf("%s=%s", core.GIT_ISSUE_URL, obj.ObjectAttr.State),
+		fmt.Sprintf("%s=%s", core.GIT_ISSUE_URL, obj.ObjectAttr.Url),
 	}
 	return retList, nil
 }
