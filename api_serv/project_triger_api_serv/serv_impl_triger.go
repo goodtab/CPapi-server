@@ -106,7 +106,10 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 
 	nowTime := time.Now().UnixMilli()
 	trigerId := uuid.NewString()
-	secret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	secret := ""
+	if matchTypeInfo.HasSecret {
+		secret = uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -381,19 +384,34 @@ func (apiImpl *ProjectTrigerApiImpl) ResetSecret(ctx context.Context, req *proje
 		}, nil
 	}
 	//检查触发器是否存在
-	exist, err := triger_dao.TrigerInfoDao.Exist(ctx, req.ProjectId, req.TrigerId)
+	trigerItem, err := triger_dao.TrigerInfoDao.Get(ctx, req.ProjectId, req.TrigerId)
 	if err != nil {
-		return nil, err
-	}
-	if !exist {
 		return &project_triger_api.ResetSecretResponse{
 			Code:   project_triger_api.ResetSecretResponse_CODE_NO_TRIGER,
 			ErrMsg: "触发器不存在",
 		}, nil
 	}
 
+	//检查类型
+	var matchTypeInfo *project_triger_api.TrigerTypeInfo
+	for _, runner := range triger_impl.TrigerRunnerList {
+		typeInfo := runner.GetTypeInfo()
+		if typeInfo.TypeId == trigerItem.TypeId {
+			matchTypeInfo = typeInfo
+		}
+	}
+	if matchTypeInfo == nil {
+		return &project_triger_api.ResetSecretResponse{
+			Code:   project_triger_api.ResetSecretResponse_CODE_NO_PERMISSION,
+			ErrMsg: "没有权限",
+		}, nil
+	}
+
 	nowTime := time.Now().UnixMilli()
-	secret := uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	secret := ""
+	if matchTypeInfo.HasSecret {
+		secret = uniuri.NewLenChars(32, []byte("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+	}
 
 	dbSess, err := dao.StartSession()
 	if err != nil {
@@ -577,6 +595,7 @@ func (apiImpl *ProjectTrigerApiImpl) List(ctx context.Context, req *project_trig
 		if !triger.UserPerm.CanViewSecret {
 			triger.Secret = ""
 		}
+		triger.HasSecret = triger.Secret != ""
 		trigerList = append(trigerList, triger)
 	}
 	return &project_triger_api.ListResponse{
@@ -660,6 +679,7 @@ func (apiImpl *ProjectTrigerApiImpl) Get(ctx context.Context, req *project_trige
 	if !triger.UserPerm.CanViewSecret {
 		triger.Secret = ""
 	}
+	triger.HasSecret = triger.Secret != ""
 
 	return &project_triger_api.GetResponse{
 		Code:   project_triger_api.GetResponse_CODE_OK,
