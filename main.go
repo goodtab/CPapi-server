@@ -27,6 +27,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_project_member_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_roadmap_api_serv"
 	admin_sw_strore_api_serv "atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_sw_store_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_triger_action_tpl_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_user_resume_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/admin_api_serv/admin_widget_store_api_serv"
@@ -64,6 +65,8 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_server_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_sprit_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/project_testcase_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/project_triger_action_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/project_triger_api_serv"
 	project_watch_api_serv "atomgit.com/openlinksaas-org/api-server/api_serv/project_watch_api_srev"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_content_api_serv"
@@ -71,6 +74,8 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/api_serv/roadmap_user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/short_note_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/sw_store_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/triger_action_exec_api_serv"
+	"atomgit.com/openlinksaas-org/api-server/api_serv/triger_action_tpl_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_app_api_serv"
 	"atomgit.com/openlinksaas-org/api-server/api_serv/user_mail_api_serv"
@@ -121,6 +126,8 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_server_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_sprit_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_testcase_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_action_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_watch_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_content_api"
@@ -128,6 +135,8 @@ import (
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/roadmap_user_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/short_note_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/sw_store_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/triger_action_exec_api"
+	"atomgit.com/openlinksaas-org/proto-gen-go.git/triger_action_tpl_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_app_api"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/user_mail_api"
@@ -150,7 +159,7 @@ import (
 )
 
 const (
-	VERSION = "0.3.42"
+	VERSION = "0.3.43"
 )
 
 var grpcServer *grpc.Server
@@ -233,6 +242,12 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 	roadmap_content_api.RegisterRoadmapContentApiServer(grpcServer, roadmap_content_api_serv.NewRoadmapContentApiImpl(&servCfg.Admin))
 	roadmap_state_api.RegisterRoadmapStateApiServer(grpcServer, &roadmap_state_api_serv.RoadmapStateApiImpl{})
 	roadmap_user_api.RegisterRoadmapUserApiServer(grpcServer, &roadmap_user_api_serv.RoadmapUserApiImpl{})
+	project_triger_api.RegisterProjectTrigerApiServer(grpcServer, &project_triger_api_serv.ProjectTrigerApiImpl{})
+	project_triger_action_api.RegisterProjectTrigerActionApiServer(grpcServer, &project_triger_action_api_serv.ProjectTrigerActionApiImpl{})
+	project_triger_action_api.RegisterProjectTrigerActionAgentApiServer(grpcServer, &project_triger_action_api_serv.ProjectTrigerActionAgentApiImpl{})
+	triger_action_exec_api.RegisterTrigerActionExecApiServer(grpcServer, &triger_action_exec_api_serv.TrigerActionExecApiImpl{})
+	triger_action_exec_api.RegisterTrigerActionExecAgentApiServer(grpcServer, &triger_action_exec_api_serv.TrigerActionExecAgentApiImpl{})
+	triger_action_tpl_api.RegisterTrigerActionTplApiServer(grpcServer, &triger_action_tpl_api_serv.TrigerActionTplApiImpl{})
 
 	if servCfg.Admin.Enable {
 		admin_auth_api.RegisterAdminAuthApiServer(grpcServer, admin_auth_api_serv.NewAdminAuthApiImpl(&servCfg.Admin, servCfg.GlobalServer))
@@ -252,6 +267,7 @@ func runGrpcServer(servCfg *config.ServerConfig, grpcLogger, errLogger *zap.Logg
 		keyword_api.RegisterKeywordAdminApiServer(grpcServer, admin_keyword_api_serv.NewKeywordAdminApiImpl(&servCfg.Admin))
 		feedback_api.RegisterFeedBackAdminApiServer(grpcServer, admin_feedback_api_serv.NewFeedBackAdminApiImpl(&servCfg.Admin))
 		roadmap_api.RegisterRoadmapAdminApiServer(grpcServer, admin_roadmap_api_serv.NewRoadmapAdminApiImpl(&servCfg.Admin))
+		triger_action_tpl_api.RegisterTrigerActionTplAdminApiServer(grpcServer, admin_triger_action_tpl_api_serv.NewTrigerActionTplAdminApiImpl(&servCfg.Admin))
 	}
 
 	addr, err := net.ResolveTCPAddr("tcp4", fmt.Sprintf("0.0.0.0:%d", servCfg.GrpcPort))

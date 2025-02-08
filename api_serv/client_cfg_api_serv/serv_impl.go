@@ -47,6 +47,7 @@ func (apiImpl *ClientCfgApiImpl) GetCfg(ctx context.Context, req *client_cfg_api
 		MaxMailCountPerUser:   apiImpl.servCfg.ClientCfg.MaxMailCountPerUser,
 		MaxMailAccountPerUser: apiImpl.servCfg.ClientCfg.MaxMailAccountPerUser,
 		UserMailDomain:        apiImpl.servCfg.ClientCfg.UserMailDomain,
+		ServHttpAddr:          apiImpl.servCfg.WebAddr,
 	}, nil
 }
 

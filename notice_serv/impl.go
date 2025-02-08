@@ -5,6 +5,7 @@ package notice_serv
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -15,7 +16,10 @@ import (
 
 var _rdb *redis.Client
 
-const _USER_NOTICE_CHANNEL_PREFIX = "usernotice:"
+const (
+	_USER_NOTICE_CHANNEL_PREFIX  = "usernotice:"
+	_TRIGER_AGENT_CHANNEL_PREFIX = "trigernotice:"
+)
 
 func Init(rdb *redis.Client) error {
 	_rdb = rdb
@@ -47,5 +51,36 @@ func PublishToUser(userId string, notice proto.Message) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	channel := _USER_NOTICE_CHANNEL_PREFIX + userId
+	return _rdb.Publish(ctx, channel, data).Err()
+}
+
+type TrigerAgentNotice struct {
+	TrigerId string   `json:"trigerId"`
+	ActionId string   `json:"actionId"`
+	ExecId   string   `json:"execId"`
+	MsgId    string   `json:"msgId"`
+	AttrList []string `json:"attrList"`
+}
+
+func SubscribeToTrigerAgent(ctx context.Context, projectId, agentId string) (*redis.PubSub, error) {
+	if _rdb == nil {
+		return nil, fmt.Errorf("no redis connection")
+	}
+	channel := fmt.Sprintf("%s%s%s", _TRIGER_AGENT_CHANNEL_PREFIX, projectId, agentId)
+	sub := _rdb.Subscribe(ctx, channel)
+	return sub, nil
+}
+
+func PublishToTrigerAgent(projectId, agentId string, notice *TrigerAgentNotice) error {
+	if _rdb == nil {
+		return fmt.Errorf("no redis connection")
+	}
+	data, err := json.Marshal(notice)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	channel := fmt.Sprintf("%s%s%s", _TRIGER_AGENT_CHANNEL_PREFIX, projectId, agentId)
 	return _rdb.Publish(ctx, channel, data).Err()
 }

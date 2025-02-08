@@ -1,4 +1,4 @@
-//SPDX-FileCopyrightText: Copyright 2022-2024 深圳市同心圆网络有限公司
+//SPDX-FileCopyrightText: Copyright 2022-2025 深圳市同心圆网络有限公司
 //SPDX-License-Identifier: GPL-3.0-only
 
 package dao
@@ -31,6 +31,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/short_note_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/sw_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/testcase_dao"
+	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/watch_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/widget_dao"
@@ -210,6 +211,11 @@ func InitDao(mgoDb *mongo.Database, rdb *redis.Client) (err error) {
 	}
 
 	err = project_review_dao.InitDao(mgoDb)
+	if err != nil {
+		return
+	}
+
+	err = triger_dao.InitDao(mgoDb)
 	if err != nil {
 		return
 	}
