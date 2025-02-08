@@ -116,7 +116,6 @@ func (tr *GiteeTrigerRunner) dispatch(c *gin.Context, trigerCfg *core.TrigerConf
 		}
 		attrList = append(attrList, newAttrList...)
 	}
-	//TODO
 
 	err = tr.msgHandler(c.Request.Context(), trigerCfg.ProjectId, &project_triger_api.TrigerMsgInfo{
 		MsgId:     evId,

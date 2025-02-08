@@ -46,7 +46,7 @@ func queryHandler(ctx context.Context, trigerTypeId, trigerId string) (*core.Tri
 		TrigerId:  trigerItem.TrigerId,
 		ProjectId: trigerItem.ProjectId,
 		Secret:    trigerItem.Secret,
-	}, false
+	}, true
 }
 
 func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, logger *zap.Logger) error {
