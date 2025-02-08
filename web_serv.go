@@ -10,6 +10,7 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/metric_serv"
+	"atomgit.com/openlinksaas-org/api-server/triger_impl"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )
@@ -19,6 +20,10 @@ func runWebServer(httpPort uint16, logger *zap.Logger, exitChan chan error) {
 	s.Use(gin.Recovery())
 	s.GET("/apptoken/:token", processAppToken)
 	s.POST("/usertoken", processUserToken)
+
+	group := s.Group("/webhook")
+	triger_impl.Init(group, logger)
+
 	err := s.Run(fmt.Sprintf(":%d", httpPort))
 	if err != nil {
 		exitChan <- err
