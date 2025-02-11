@@ -34,9 +34,6 @@ func (item *AdminUserInfoDbItem) ToAdminUserInfo() (*admin_auth_api.AdminUserInf
 	if permInfo.RoadmapPerm == nil {
 		permInfo.RoadmapPerm = &admin_auth_api.RoadmapPerm{}
 	}
-	if permInfo.TrigerActionTplPerm == nil {
-		permInfo.TrigerActionTplPerm = &admin_auth_api.TrigerActionTplPerm{}
-	}
 	return &admin_auth_api.AdminUserInfo{
 		UserName: item.UserName,
 		UserDesc: item.UserDesc,
