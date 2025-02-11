@@ -5,25 +5,12 @@ package triger_dao
 
 import "go.mongodb.org/mongo-driver/mongo"
 
-var AgentSecretDao *_AgentSecretDao
 var TrigerInfoDao *_TrigerInfoDao
-var ActionInfoDao *_ActionInfoDao
 var MsgIndexDao *_MsgIndexDao
 var MsgContentDao *_MsgContentDao
-var AgentInfoDao *_AgentInfoDao
-var ActionTplInfoDao *_ActionTplInfoDao
-var ExecResultDao *_ExecResultDao
 
 func InitDao(mgoDb *mongo.Database) (err error) {
-	AgentSecretDao, err = newAgentSecretDao(mgoDb)
-	if err != nil {
-		return
-	}
 	TrigerInfoDao, err = newTrigerInfoDao(mgoDb)
-	if err != nil {
-		return
-	}
-	ActionInfoDao, err = newActionInfoDao(mgoDb)
 	if err != nil {
 		return
 	}
@@ -32,18 +19,6 @@ func InitDao(mgoDb *mongo.Database) (err error) {
 		return
 	}
 	MsgContentDao, err = newMsgContentDao(mgoDb)
-	if err != nil {
-		return
-	}
-	AgentInfoDao, err = newAgentInfoDao(mgoDb)
-	if err != nil {
-		return
-	}
-	ActionTplInfoDao, err = newActionTplInfoDao(mgoDb)
-	if err != nil {
-		return
-	}
-	ExecResultDao, err = newExecResultDao(mgoDb)
 	if err != nil {
 		return
 	}

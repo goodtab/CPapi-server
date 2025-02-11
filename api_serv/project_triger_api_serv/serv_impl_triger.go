@@ -9,7 +9,6 @@ import (
 
 	"atomgit.com/openlinksaas-org/api-server/api_common"
 	"atomgit.com/openlinksaas-org/api-server/dao"
-	"atomgit.com/openlinksaas-org/api-server/dao/project_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/user_dao"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl"
@@ -119,19 +118,11 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 
 	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
 		err = triger_dao.TrigerInfoDao.Insert(sessCtx, &triger_dao.TrigerInfoDbItem{
-			TrigerId:   trigerId,
-			ProjectId:  req.ProjectId,
-			TrigerName: req.TrigerName,
-			TypeId:     req.TypeId,
-			Secret:     secret,
-			Perm: triger_dao.TrigerPermDbItem{
-				CreateActionUserIdList: []string{},
-				UpdateActionUserIdList: []string{},
-				RemoveActionUserIdList: []string{},
-				ViewSecretUserIdList:   []string{},
-			},
-			ActionCount:  0,
-			MsgCount:     0,
+			TrigerId:     trigerId,
+			ProjectId:    req.ProjectId,
+			TrigerName:   req.TrigerName,
+			TypeId:       req.TypeId,
+			Secret:       secret,
 			CreateTime:   nowTime,
 			CreateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
@@ -228,125 +219,6 @@ func (apiImpl *ProjectTrigerApiImpl) UpdateName(ctx context.Context, req *projec
 		TrigerId:  req.TrigerId,
 	})
 	return ret.(*project_triger_api.UpdateNameResponse), nil
-}
-
-func (apiImpl *ProjectTrigerApiImpl) UpdatePerm(ctx context.Context, req *project_triger_api.UpdatePermRequest) (*project_triger_api.UpdatePermResponse, error) {
-	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
-	if !ok {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_WRONG_SESSION,
-			ErrMsg: "会话不存在",
-		}, nil
-	}
-	projectItem, _, roleItem, err := utils.GetProjectMemberRole(ctx, req.ProjectId, sessionItem.UserId)
-	if err == utils.ErrNoProject {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_NO_PROJECT,
-			ErrMsg: "项目不存在",
-		}, nil
-	} else if err == utils.ErrNoRole {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	} else if err != nil {
-		return nil, err
-	}
-	if projectItem.Closed {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	if !(projectItem.OwnerUserId == sessionItem.UserId || roleItem.BasicInfo.Admin) {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_NO_PERMISSION,
-			ErrMsg: "没有权限",
-		}, nil
-	}
-	//检查触发器是否存在
-	exist, err := triger_dao.TrigerInfoDao.Exist(ctx, req.ProjectId, req.TrigerId)
-	if err != nil {
-		return nil, err
-	}
-	if !exist {
-		return &project_triger_api.UpdatePermResponse{
-			Code:   project_triger_api.UpdatePermResponse_CODE_NO_TRIGER,
-			ErrMsg: "触发器不存在",
-		}, nil
-	}
-
-	//调整权限成员
-	userIdList, err := project_dao.MemberInfoDao.ListMemberId(ctx, req.ProjectId)
-	if err != nil {
-		return nil, err
-	}
-	userIdMap := map[string]bool{}
-	for _, userId := range userIdList {
-		userIdMap[userId] = true
-	}
-
-	createActionUserIdList := []string{}
-	updateActionUserIdList := []string{}
-	removeActionUserIdList := []string{}
-	viewSecretUserIdList := []string{}
-
-	for _, userId := range req.Perm.CreateActionUserIdList {
-		if userIdMap[userId] {
-			createActionUserIdList = append(createActionUserIdList, userId)
-		}
-	}
-
-	for _, userId := range req.Perm.UpdateActionUserIdList {
-		if userIdMap[userId] {
-			updateActionUserIdList = append(updateActionUserIdList, userId)
-		}
-	}
-
-	for _, userId := range req.Perm.RemoveActionUserIdList {
-		if userIdMap[userId] {
-			removeActionUserIdList = append(removeActionUserIdList, userId)
-		}
-	}
-
-	for _, userId := range req.Perm.ViewSecretUserIdList {
-		if userIdMap[userId] {
-			viewSecretUserIdList = append(viewSecretUserIdList, userId)
-		}
-	}
-
-	nowTime := time.Now().UnixMilli()
-
-	dbSess, err := dao.StartSession()
-	if err != nil {
-		return nil, err
-	}
-	defer dao.EndSession(dbSess)
-
-	ret, err := dbSess.WithTransaction(ctx, func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = triger_dao.TrigerInfoDao.UpdatePerm(sessCtx, req.ProjectId, req.TrigerId, triger_dao.TrigerPermDbItem{
-			CreateActionUserIdList: createActionUserIdList,
-			UpdateActionUserIdList: updateActionUserIdList,
-			RemoveActionUserIdList: removeActionUserIdList,
-			ViewSecretUserIdList:   viewSecretUserIdList,
-		}, sessionItem.UserId, nowTime)
-		if err != nil {
-			return nil, err
-		}
-		return &project_triger_api.UpdatePermResponse{
-			Code: project_triger_api.UpdatePermResponse_CODE_OK,
-		}, nil
-	})
-
-	if err != nil {
-		return nil, err
-	}
-	//发送通知
-	go api_common.SendNoticeToProjectScope(context.Background(), req.ProjectId, &notices_triger.UpdateTrigerNotice{
-		ProjectId: req.ProjectId,
-		TrigerId:  req.TrigerId,
-	})
-	return ret.(*project_triger_api.UpdatePermResponse), nil
 }
 
 func (apiImpl *ProjectTrigerApiImpl) ResetSecret(ctx context.Context, req *project_triger_api.ResetSecretRequest) (*project_triger_api.ResetSecretResponse, error) {
@@ -495,15 +367,7 @@ func (apiImpl *ProjectTrigerApiImpl) Remove(ctx context.Context, req *project_tr
 		if err != nil {
 			return nil, err
 		}
-		err = triger_dao.ActionInfoDao.RemoveByTriger(sessCtx, req.TrigerId)
-		if err != nil {
-			return nil, err
-		}
 		err = triger_dao.TrigerInfoDao.Remove(sessCtx, req.ProjectId, req.TrigerId)
-		if err != nil {
-			return nil, err
-		}
-		err = triger_dao.ExecResultDao.RemoveByTriger(sessCtx, req.TrigerId)
 		if err != nil {
 			return nil, err
 		}
@@ -591,8 +455,7 @@ func (apiImpl *ProjectTrigerApiImpl) List(ctx context.Context, req *project_trig
 			triger.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 			triger.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 		}
-		triger.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, isAdmin, trigerItem)
-		if !triger.UserPerm.CanViewSecret {
+		if !isAdmin {
 			triger.Secret = ""
 		}
 		triger.HasSecret = triger.Secret != ""
@@ -606,15 +469,7 @@ func (apiImpl *ProjectTrigerApiImpl) List(ctx context.Context, req *project_trig
 }
 
 func (apiImpl *ProjectTrigerApiImpl) Get(ctx context.Context, req *project_triger_api.GetRequest) (*project_triger_api.GetResponse, error) {
-	emptyInfo := &project_triger_api.TrigerInfo{
-		Perm: &project_triger_api.TrigerPerm{
-			CreateActionUserIdList: []string{},
-			UpdateActionUserIdList: []string{},
-			RemoveActionUserIdList: []string{},
-			ViewSecretUserIdList:   []string{},
-		},
-		UserPerm: &project_triger_api.UserPerm{},
-	}
+	emptyInfo := &project_triger_api.TrigerInfo{}
 
 	sessionItem, ok := dao.CacheDao.GetSession(ctx, req.SessionId)
 	if !ok {
@@ -675,8 +530,7 @@ func (apiImpl *ProjectTrigerApiImpl) Get(ctx context.Context, req *project_trige
 		triger.UpdateDisplayName = updateUser.BasicInfo.DisplayName
 		triger.UpdateLogoUri = updateUser.BasicInfo.LogoUri
 	}
-	triger.UserPerm = apiImpl.calcUserPerm(sessionItem.UserId, isAdmin, trigerItem)
-	if !triger.UserPerm.CanViewSecret {
+	if !isAdmin {
 		triger.Secret = ""
 	}
 	triger.HasSecret = triger.Secret != ""
@@ -685,46 +539,4 @@ func (apiImpl *ProjectTrigerApiImpl) Get(ctx context.Context, req *project_trige
 		Code:   project_triger_api.GetResponse_CODE_OK,
 		Triger: triger,
 	}, nil
-}
-
-func (apiImpl *ProjectTrigerApiImpl) calcUserPerm(userId string, isAdmin bool, trigerItem *triger_dao.TrigerInfoDbItem) *project_triger_api.UserPerm {
-	canCreateAction := false
-	canUpdateAction := false
-	canRemoveAction := false
-	canViewSecret := false
-
-	if isAdmin {
-		canCreateAction = true
-		canUpdateAction = true
-		canRemoveAction = true
-		canViewSecret = true
-	} else {
-		for _, cmpUserId := range trigerItem.Perm.CreateActionUserIdList {
-			if cmpUserId == userId {
-				canCreateAction = true
-			}
-		}
-		for _, cmpUserId := range trigerItem.Perm.UpdateActionUserIdList {
-			if cmpUserId == userId {
-				canUpdateAction = true
-			}
-		}
-		for _, cmpUserId := range trigerItem.Perm.RemoveActionUserIdList {
-			if cmpUserId == userId {
-				canRemoveAction = true
-			}
-		}
-		for _, cmpUserId := range trigerItem.Perm.ViewSecretUserIdList {
-			if cmpUserId == userId {
-				canViewSecret = true
-			}
-		}
-	}
-
-	return &project_triger_api.UserPerm{
-		CanCreateAction: canCreateAction,
-		CanUpdateAction: canUpdateAction,
-		CanRemoveAction: canRemoveAction,
-		CanViewSecret:   canViewSecret,
-	}
 }
