@@ -74,7 +74,6 @@ func (apiImpl *ProjectTrigerApiImpl) ListMsg(ctx context.Context, req *project_t
 			TimeStamp: msgIndexItem.TimeStamp,
 			AttrList:  msgIndexItem.AttrList,
 			Content:   content,
-			ExecCount: msgIndexItem.ExecCount,
 		}
 		msgList = append(msgList, msg)
 	}

@@ -26,7 +26,7 @@ require (
 )
 
 require (
-	atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20250211031052-7359c7894df6 // indirect
+	atomgit.com/openlinksaas-org/proto-gen-go.git v0.0.0-20250211032043-14e874ba1b48 // indirect
 	github.com/cenkalti/backoff/v4 v4.2.1 // indirect
 	github.com/emersion/go-sasl v0.0.0-20200509203442-7bfe0ed36a21 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.16.0 // indirect
