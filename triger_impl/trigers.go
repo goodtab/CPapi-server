@@ -5,7 +5,6 @@ package triger_impl
 
 import (
 	"context"
-	"math"
 
 	"atomgit.com/openlinksaas-org/api-server/dao"
 	"atomgit.com/openlinksaas-org/api-server/dao/triger_dao"
@@ -13,7 +12,6 @@ import (
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/core"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/gitcode_triger"
 	"atomgit.com/openlinksaas-org/api-server/triger_impl/gitee_triger"
-	"atomgit.com/openlinksaas-org/api-server/utils"
 	"atomgit.com/openlinksaas-org/proto-gen-go.git/project_triger_api"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -55,19 +53,6 @@ func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_a
 	if err != nil {
 		return err
 	}
-	//列出所有Agent
-	agentItemList, err := triger_dao.AgentInfoDao.List(ctx, projectId)
-	if err != nil {
-		return err
-	}
-	//列出Action
-	actionItemList, err := triger_dao.ActionInfoDao.List(ctx, msgInfo.TrigerId, 0, math.MaxInt64)
-	if err != nil {
-		return err
-	}
-	for _, actionItem := range actionItemList {
-		utils.SendMsgToAgentList(ctx, projectId, msgInfo, actionItem, agentItemList, logger)
-	}
 	return nil
 }
 
@@ -84,7 +69,6 @@ func saveMsg(ctx context.Context, projectId string, msgInfo *project_triger_api.
 			TrigerId:  msgInfo.TrigerId,
 			TimeStamp: msgInfo.TimeStamp,
 			AttrList:  msgInfo.AttrList,
-			ExecCount: 0,
 		})
 		if err != nil {
 			return nil, err

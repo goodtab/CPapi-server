@@ -108,12 +108,6 @@ func GetAdminUserConfig(ctx context.Context, adminCfg *config.AdminCfg, adminUse
 					ModifyTag:       true,
 					RemoveTag:       true,
 				},
-				TrigerActionTplPerm: &admin_auth_api.TrigerActionTplPerm{
-					Read:   true,
-					Create: true,
-					Update: true,
-					Remove: true,
-				},
 				SuperAdminUser: true,
 			},
 		}, nil
