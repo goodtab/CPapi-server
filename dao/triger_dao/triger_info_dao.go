@@ -23,6 +23,7 @@ type TrigerInfoDbItem struct {
 	CreateUserId string `bson:"createUserId"`
 	UpdateTime   int64  `bson:"updateTime"`
 	UpdateUserId string `bson:"updateUserId"`
+	MsgCount     uint32 `bson:"msgCount"`
 }
 
 func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
@@ -35,6 +36,7 @@ func (item *TrigerInfoDbItem) ToTrigerInfo() *project_triger_api.TrigerInfo {
 		CreateUserId: item.CreateUserId,
 		UpdateTime:   item.UpdateTime,
 		UpdateUserId: item.UpdateUserId,
+		MsgCount:     item.MsgCount,
 	}
 }
 
@@ -120,6 +122,14 @@ func (db *_TrigerInfoDao) UpdateSecret(ctx context.Context, projectId, trigerId,
 			"secret":       secret,
 			"updateUserId": updateUserId,
 			"updateTime":   updateTime,
+		}})
+	return err
+}
+
+func (db *_TrigerInfoDao) UpdateMsgCount(ctx context.Context, projectId, trigerId string, msgCount uint32) error {
+	_, err := db.mc.UpdateOne(ctx, bson.M{"projectId": projectId, "_id": trigerId},
+		bson.M{"$set": bson.M{
+			"msgCount": msgCount,
 		}})
 	return err
 }

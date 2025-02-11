@@ -127,6 +127,7 @@ func (apiImpl *ProjectTrigerApiImpl) Create(ctx context.Context, req *project_tr
 			CreateUserId: sessionItem.UserId,
 			UpdateTime:   nowTime,
 			UpdateUserId: sessionItem.UserId,
+			MsgCount:     0,
 		})
 		if err != nil {
 			return nil, err

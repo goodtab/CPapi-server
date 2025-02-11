@@ -49,14 +49,14 @@ func queryHandler(ctx context.Context, trigerTypeId, trigerId string) (*core.Tri
 
 func msgHandler(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo, logger *zap.Logger) error {
 	//保存数据
-	err := saveMsg(ctx, msgInfo)
+	err := saveMsg(ctx, projectId, msgInfo)
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func saveMsg(ctx context.Context, msgInfo *project_triger_api.TrigerMsgInfo) error {
+func saveMsg(ctx context.Context, projectId string, msgInfo *project_triger_api.TrigerMsgInfo) error {
 	dbSess, err := dao.StartSession()
 	if err != nil {
 		return err
@@ -80,6 +80,14 @@ func saveMsg(ctx context.Context, msgInfo *project_triger_api.TrigerMsgInfo) err
 			TrigerId: msgInfo.TrigerId,
 			Content:  string(msgInfo.Content),
 		})
+		if err != nil {
+			return nil, err
+		}
+		count, err := triger_dao.MsgIndexDao.Count(sessCtx, msgInfo.TrigerId, false, []string{})
+		if err != nil {
+			return nil, err
+		}
+		err = triger_dao.TrigerInfoDao.UpdateMsgCount(sessCtx, projectId, msgInfo.TrigerId, count)
 		if err != nil {
 			return nil, err
 		}
