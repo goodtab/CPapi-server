@@ -3,6 +3,11 @@
 
 package atomgit_triger
 
+import (
+	"fmt"
+	"testing"
+)
+
 const _PUSH_HOOK_DATA = `
 {
   "after": "9a072fc1500a0de674734e13d116b3423ff5db56",
@@ -106,3 +111,12 @@ const _PUSH_HOOK_DATA = `
   }
 }
 `
+
+func TestExtractPushHookAttr(t *testing.T) {
+	attrList, err := ExtractPushHookAttr([]byte(_PUSH_HOOK_DATA))
+	if err != nil {
+		t.Fatal(err)
+		t.FailNow()
+	}
+	fmt.Println(attrList)
+}
